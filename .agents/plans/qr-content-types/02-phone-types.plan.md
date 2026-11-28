@@ -12,7 +12,7 @@ Add Telefonoa, WhatsApp and SMSa. They share a phone field with a country chip w
     - the region of the first `navigator.languages` entry that has one, explicit or likely (`eu` → ES, `fr-FR` → FR);
     - else ES.
 
-    — _proved by:_
+    — _proved by:_ `default-country.test.ts`, "starts on $country for $languages", "skips a tag with no country we know, …" and "falls back to Spain"
 
 - **B2.** The country list shows every country with its Basque name and calling code ("Frantzia (+33)"), the default first, then the rest in Basque alphabetical order. Picking one changes the prefix the code uses. — _proved by:_
 - **B3.** The number is accepted with spaces, dashes, dots and brackets, which are stripped:
