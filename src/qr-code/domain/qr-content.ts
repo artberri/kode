@@ -25,7 +25,7 @@ export const DOWNLOAD_NAMES: Readonly<Record<QrContentType, string>> = {
 	phone: "telefonoa",
 	whatsapp: "whatsapp",
 	sms: "sms",
-	email: "posta",
+	email: "e-maila",
 	wifi: "wifi",
 	contact: "kontaktua",
 	event: "ekitaldia",
@@ -57,6 +57,15 @@ export type QrContent =
 			readonly country: string;
 			readonly number: string;
 			/** Optional: written in the SMS, for people to send. */
+			readonly message: string;
+	  }
+	| {
+			readonly type: "email";
+			/** The recipient's address. */
+			readonly to: string;
+			/** Optional. */
+			readonly subject: string;
+			/** Optional: the email's body, for people to send. */
 			readonly message: string;
 	  };
 
@@ -92,12 +101,20 @@ export type EncodedContent =
 			/** For people to read: "+34 600 112 233". */
 			readonly number: string;
 			readonly hasMessage: boolean;
+	  }
+	| {
+			readonly type: "email";
+			readonly payload: string;
+			/** The address, trimmed. */
+			readonly to: string;
+			readonly hasMessage: boolean;
 	  };
 
 /** A field that is wrong, with a reason code; the UI words it. */
 export type ContentProblem =
 	| { readonly field: "link"; readonly reason: InvalidLinkReason }
 	| { readonly field: "number"; readonly reason: InvalidPhoneReason }
+	| { readonly field: "to"; readonly reason: "address" }
 	| { readonly field: "payload"; readonly reason: "too-long"; readonly excessBytes: number };
 
 export type ContentEncoding =

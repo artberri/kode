@@ -42,6 +42,17 @@ describe("QrGenerator's download step", () => {
 		expect(saver.saved.map((file) => file.name)).toEqual(["kode-testua.svg"]);
 	});
 
+	it("names an email's file kode-e-maila", async () => {
+		const { user, saver } = setup({ outliner: new BoxFrameTextOutliner() });
+		await pickType(user, "E-maila");
+		await user.type(screen.getByRole("textbox", { name: "Norentzat" }), "kaixo@kode.eus");
+
+		await user.click(downloadButton());
+
+		expect(await screen.findByText("Deskargatuta: kode-e-maila.png")).toBeVisible();
+		expect(saver.saved.map((file) => file.name)).toEqual(["kode-e-maila.png"]);
+	});
+
 	it("labels the download step and starts on PNG", () => {
 		setup();
 

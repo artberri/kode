@@ -1,3 +1,4 @@
+import { encodeEmail } from "./content/email";
 import { encodeLink } from "./content/link";
 import { encodePhone } from "./content/phone";
 import { encodeSms } from "./content/sms";
@@ -40,6 +41,7 @@ const ENCODERS: {
 	phone: encodePhone,
 	whatsapp: encodeWhatsApp,
 	sms: encodeSms,
+	email: encodeEmail,
 };
 
 function encodeByType<Type extends QrContent["type"]>(

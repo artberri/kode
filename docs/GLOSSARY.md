@@ -24,8 +24,6 @@ What people filled in for one content type, as they typed it. Code: `QrContent` 
 
 The kind of content a code holds, which decides how it is encoded and what scanning it does. Its kinds are `QR_CONTENT_TYPES`: link (_Esteka_), text (_Testua_), phone (_Telefonoa_), whatsapp (_WhatsApp_), sms (_SMSa_), email (_E-maila_), wifi (_Wifi_), contact (_Kontaktua_), event (_Ekitaldia_, never _Gertaera_), location (_Kokapena_) and social (_Sare sozialak_). `DOWNLOAD_NAMES` gives each kind's download file name. Code: `QrContentType` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)). Basque: none for the concept; each kind by its own name.
 
-**Rename pending:** `DOWNLOAD_NAMES.email` is still `"posta"`; plan 3 ([03-email-wifi.plan.md](../.agents/plans/qr-content-types/03-email-wifi.plan.md)) makes it `"e-maila"` and labels the pills _E-maila_ and _Wifi_.
-
 ### Density
 
 How many modules a side a code has, and the level that says how easily it scans: light up to 45 modules, medium up to 69, dense above. Code: `DensityMeter` and its `LEVELS` ([src/shared/ui/density-meter.tsx](../src/shared/ui/density-meter.tsx)). Basque: _Dentsitatea_; a module is a _modulu_; the levels _Arina_, _Ertaina_ and _Trinkoa_.

@@ -8,8 +8,8 @@ Add Posta and WiFi. Posta brings the TextField extensions that later forms reuse
 
 ## Behaviour
 
-- **B1.** Posta needs a valid recipient address; any other recipient is refused with "Adibidez: izena@domeinua.eus". The subject and message are optional, and the message stops at 500 characters. — _proved by:_
-- **B2.** Posta encodes `mailto:<address>`. It adds `subject` and `body` only when they are filled, both percent-encoded with `%20` for spaces, never `+`. — _proved by:_
+- **B1.** Posta needs a valid recipient address; any other recipient is refused with "Adibidez: izena@domeinua.eus". The subject and message are optional, and the message stops at 500 characters. — _proved by:_ `src/qr-code/application/design-qr-code.messaging.acceptance.test.ts`, "refuses an email to an address that isn't one, without encoding anything"; `src/qr-code/infrastructure/ui/qr-generator.email.test.tsx`, "waits until the field is left to say an address isn't one" and "stops the message at 500 characters"
+- **B2.** Posta encodes `mailto:<address>`. It adds `subject` and `body` only when they are filled, both percent-encoded with `%20` for spaces, never `+`. — _proved by:_ `src/qr-code/domain/content/email.test.ts`, "percent-encodes spaces as %20, never +" and "leaves out a subject or message of only whitespace, with no empty parameter"
 - **B3.** Fields marked optional show " (aukerakoa)" after the label, and required fields show nothing extra. — _proved by:_ `src/shared/ui/text-field.test.tsx`, "marks an optional field with \" (aukerakoa)\", and a required one with nothing"
 - **B4.** WiFi needs a network name of up to 32 bytes. Security is one of WPA/WPA2/WPA3 (the default), WEP or Irekia. — _proved by:_
 - **B5.** The password is refused when it doesn't fit the security type:
@@ -66,19 +66,19 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test `design-qr-code` (B1, B2): an address alone, an address with subject and message, and an invalid address.
-- [ ] Component test `qr-generator` (B1, B3): Posta's fields with "(aukerakoa)" on the subject and message; an invalid address shows its error after leaving the field.
+- [x] Acceptance test `design-qr-code` (B1, B2): an address alone, an address with subject and message, and an invalid address.
+- [x] Component test `qr-generator` (B1, B3): Posta's fields with "(aukerakoa)" on the subject and message; an invalid address shows its error after leaving the field.
 - [x] Component test `text-field.test.tsx` (B3): `optional`, `prefix` (visual only), `error` (border, `aria-invalid`, announced) and `success`, and only one message shows. The existing frame-text cases still pass.
-- [ ] Unit test `content/email` (B2): `%20` for spaces, "&" and "?" escaped in the subject and body, and no empty parameters.
+- [x] Unit test `content/email` (B2): `%20` for spaces, "&" and "?" escaped in the subject and body, and no empty parameters.
 
 **To-do:**
 
 - [x] Extend `src/shared/ui/text-field.tsx` to the design system's `TextFieldProps`.
-- [ ] Add `domain/content/email.ts`, its `QrContent` member, `forms/email-form.tsx` (recipient and subject side by side from 480px, then the message) and the registry entry with the `mail` icon, labelled "E-maila". Set `DOWNLOAD_NAMES.email` to `"e-maila"`, so the file is `kode-e-maila.png`.
+- [x] Add `domain/content/email.ts`, its `QrContent` member, `forms/email-form.tsx` (recipient and subject side by side from 480px, then the message) and the registry entry with the `mail` icon, labelled "E-maila". Set `DOWNLOAD_NAMES.email` to `"e-maila"`, so the file is `kode-e-maila.png`.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 - [ ] B8 for Posta.
 
 ## Phase 2: Add WiFi
@@ -111,4 +111,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 1, second to-do: add E-maila, now that TextField is extended. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 1, Verify: B8 for E-maila, scanning the code on a phone. Then phase 2, WiFi. Run `/execute-plan .agents/plans/qr-content-types`.
