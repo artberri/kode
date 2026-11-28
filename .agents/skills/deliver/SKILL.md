@@ -1,15 +1,15 @@
 ---
-name: ship
+name: deliver
 description: >-
     Take finished work from the working tree to shipped in one move: commit it, rebase onto origin/main, run the QA
     checks and a local review, then push to main. Use whenever the user wants to "ship", "ship it", "commit and push
-    this", "push this", "get this reviewed", "it's ready", or invokes `/ship`. Reach for it the moment the user says a
-    chunk of work is finished, before looking at the changes yourself: it reads the state itself.
+    this", "push this", "deliver", "get this reviewed", "it's ready", or invokes `/deliver`. Reach for it the moment the
+    user says a chunk of work is finished, before looking at the changes yourself: it reads the state itself.
 metadata:
-    template-revision: "6"
+    template-revision: "8"
 ---
 
-# Ship
+# Deliver
 
 Gets finished work shipped with as little ceremony as possible: the safe, conventional choices (what to commit, commit message) are made automatically, so the user goes from a dirty working tree to a shipped change in one invocation.
 
@@ -33,7 +33,7 @@ Stay on `main`. If you are on another branch, ask the user: don't merge or rebas
 
 ## Step 3: Commit
 
-**Keep the change coherent.** Look at the changed files. If some clearly don't belong to the same change as the rest (a fix to one feature plus an unrelated CI edit), ask whether to include them. The default is one coherent change per ship.
+**Keep the change coherent.** Look at the changed files. If some clearly don't belong to the same change as the rest (a fix to one feature plus an unrelated CI edit), ask whether to include them. The default is one coherent change per run.
 
 **Keep secrets out.** Never stage a file of local secrets (`.env` and its variants, `.dev.vars`, private keys, credential files) unless the user asks for it: leave it out without asking, and say so in the report. Stop and ask only when a secret is inside what you would otherwise commit: a token, key or password in a changed or new file that belongs to the change. The repository is public.
 

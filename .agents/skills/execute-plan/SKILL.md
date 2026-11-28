@@ -44,7 +44,7 @@ Before starting the phase:
 
 The project commits straight to `main`: no feature branches, no pull requests, no tickets. Check you're on `main` (`git branch --show-current`). If you're on another branch, stop and ask. Uncommitted changes that belong to this plan mean you're resuming (see Edge cases); any others, ask about before starting.
 
-This skill only commits. Pushing is `ship`'s job: it rebases onto `origin/main`, runs `bun run qa` and a local review, then pushes.
+This skill only commits. Pushing is `deliver`'s job: it rebases onto `origin/main`, runs `bun run qa` and a local review, then pushes.
 
 ## Step 4: Execute the phase
 
@@ -91,7 +91,7 @@ When the phase title has its ✅:
 
 1. Summarise the phase: the commits, the files touched, and any deviation from the plan.
 2. Raise anything surprising: tests you had to rework, scope the plan didn't foresee, follow-ups for later phases. A follow-up the user agrees to defer goes in the plan's **Open questions and risks** as `Deferred`.
-3. If this was the plan's last phase, go to step 7. Otherwise suggest `/ship` to push the phase, and **ask whether to start the next phase**; don't continue on your own. If the user agrees, go back to step 2.
+3. If this was the plan's last phase, go to step 7. Otherwise suggest `/deliver` to push the phase, and **ask whether to start the next phase**; don't continue on your own. If the user agrees, go back to step 2.
 
 ## Step 7: End of the plan: archive
 
@@ -106,7 +106,7 @@ When every phase of the plan is ✅:
 - **Board, other plans still open:** after the commit that closes the last phase, tick this plan on `board.md` in place, appending that commit's short sha, and commit the board on its own: `1. [x] ... | <short sha>`. Don't archive the folder yet. Show the updated board and suggest the next plan whose dependencies are done, ideally in a fresh session.
 - **Board, this was the last plan:** tick it the same way, then move the whole board folder into `done/`, prefixed with today's date, in that same commit.
 
-Use `git mv`, never `mv` or `rm`, so history records a rename. Then tell the user the plan is complete and where it was archived, and suggest `/ship`.
+Use `git mv`, never `mv` or `rm`, so history records a rename. Then tell the user the plan is complete and where it was archived, and suggest `/deliver`.
 
 A completed plan found unarchived (every phase ✅, or every board item ticked) gets archived in a commit of its own.
 

@@ -114,8 +114,8 @@ Changes of more than one step are planned in `.agents/plans/` before they are bu
 You don't need an AI agent to contribute. If you use one (Claude Code, Codex, GitHub Copilot CLI and others), the repository is set up for it:
 
 - [AGENTS.md](AGENTS.md) is what the agent reads first: the architecture, the toolchain and the conventions. `CLAUDE.md` links to it.
-- The project's skills live in [`.agents/skills/`](.agents/skills) (`.claude/skills` links to it): `create-plan` and `execute-plan` for plans, and `ship` to commit, check and review a finished change. They come from [artberri/skills](https://github.com/artberri/skills) as templates, adapted to this project with its `adapt-skill` skill; the maintainer refreshes them the same way when the template improves or the project's conventions change, so propose changes to them in an issue rather than editing them by hand.
-- Install the rest of [artberri/skills](https://github.com/artberri/skills#installation) too: its portable skills commit, review and capture learnings the way this project expects, and `ship` relies on one of them (`ocr-review`). In Claude Code:
+- The project's skills live in [`.agents/skills/`](.agents/skills) (`.claude/skills` links to it): `create-plan` and `execute-plan` for plans, and `deliver` to commit, check, review and push a finished change. They come from [artberri/skills](https://github.com/artberri/skills) as templates, adapted to this project with its `adapt-skill` skill; the maintainer refreshes them the same way when the template improves or the project's conventions change, so propose changes to them in an issue rather than editing them by hand.
+- Install the rest of [artberri/skills](https://github.com/artberri/skills#installation) too: its portable skills commit, review and capture learnings the way this project expects, and `deliver` relies on one of them (`ocr-review`). In Claude Code:
 
     ```sh
     claude plugin marketplace add artberri/claude-plugins
