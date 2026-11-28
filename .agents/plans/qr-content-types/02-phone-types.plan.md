@@ -109,7 +109,7 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 - [x] With the browser language set to French, the chip starts on FR (B1).
 - [x] B9 for Telefonoa: the iPhone camera dials it; Google Lens adds `835` in front (open question 4).
 
-## Phase 2: Add WhatsApp and SMSa
+## Phase 2: Add WhatsApp and SMSa ✅
 
 > Design: <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA> (`EdukiaWhatsApp.dc.html`, `EdukiaSms.dc.html`)
 
@@ -130,8 +130,8 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 **Verify:**
 
 - [x] `bun run qa` passes with zero warnings.
-- [ ] B9 for WhatsApp and SMSa.
+- [x] B9 for WhatsApp and SMSa.
 
 ## Next step
 
-Phase 2: check B9 by hand for WhatsApp and SMSa (the iPhone camera and Google Lens), then mark the phase done. Run `/execute-plan .agents/plans/qr-content-types`.
+Done: every phase is ✅. The board's next plan is `03-email-wifi.plan.md`.
