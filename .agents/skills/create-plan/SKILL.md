@@ -10,7 +10,7 @@ description: >-
     execute directly instead. For executing a plan, use `execute-plan`.
 argument-hint: "[what to plan | plan folder | revise <plan folder> | audit <plan folder>]"
 metadata:
-    template-revision: "3"
+    template-revision: "4"
 ---
 
 # Create a plan
@@ -79,6 +79,7 @@ Read what the task will touch; without it the plan is generic and the phases won
 - The project's `AGENTS.md` / `CLAUDE.md`, and the docs they point to, for architecture and conventions.
 - For UI work, the Claude Design artifacts listed in `AGENTS.md`, Design: link the approved artboard in each UI phase's `> Design:` line, and name the design-system components and tokens the phase builds.
 - The material the brief links: reference sites, documentation, screenshots. If a source can't be read with the tools available, ask the user to paste it. Check the existing code against the brief: a mismatch there is a decision for the user before the plan is written, not a bug to discover in phase two.
+- The glossary: `GLOSSARY.md` at the root, and the slice glossaries it links to, so the plan speaks the agreed names. Code is in English and the site in Basque, so each entry pairs the code identifier with the Basque word people see, and says which goes where (`AGENTS.md`). If it doesn't exist yet, the first plan that agrees on a term starts it there.
 - The code: trace the key files and note their paths for **Context**.
 
 **Verify every symbol you quote against the current code.** Naming a field, method, dependency or literal that doesn't exist is the most common plan defect, and an expensive one, because execution follows the plan literally. Before writing a line into the plan:
@@ -102,7 +103,17 @@ Walk the user through the proposed phases before writing anything. Each phase is
 
 When the work is too large for one plan, propose a board: each part gets its own plan, with 1-3 phases inside it if the part is large. Order the plans by their dependencies.
 
-Present the breakdown and ask for approval. If the user pushes back on a boundary or a contract, iterate in the conversation.
+**Settle the plan's terms.** Alongside the phases, list every domain concept the plan touches: each entity, state, role, value or kind of event its behaviour rules, contracts and phases name, including the ones it only reads or passes along. Check each against the glossary. A glossary is usually younger than the code, so expect gaps. Each concept ends up in one of these states:
+
+- **Defined, and the code matches:** use the term exactly as written.
+- **New:** propose an English name for the code, the Basque word people see, and a one-line definition. A name that already means something else elsewhere in the product (in another slice, say) gets a different one.
+- **In the code, missing from the glossary:** draft the entry from the code (definition, identifier, file, and the Basque word from the UI copy) and offer to add it. The user may decline.
+- **Defined, but wrong or stale,** or the plan stretches it to a new meaning: propose the updated entry.
+- **To rename:** the user wants a better name than the code's, or the glossary lists the concept as an open naming decision. Ask for the decision. If the code should follow, offer a **rename phase**: a pure refactor, first in the plan, so the later phases already use the new name. If the user defers the rename, the entry still takes the agreed name, marked rename pending.
+
+Draft each entry by the glossary's own rules, or by [references/glossary-guide.md](references/glossary-guide.md) when it states none or doesn't exist yet. Done when every concept on the list is in one of those states with the user's agreement, or the user has declined it. The identifiers the phases introduce follow the agreed names.
+
+Present the breakdown and the terms, with every concept on the list and its state (the ones already defined on one line), and ask for approval. If the user pushes back on a boundary or a contract, iterate in the conversation.
 
 ## Step 4: Decide whether the plan deserves a file
 
@@ -115,7 +126,7 @@ If most of these hold for the approved breakdown, ask the user before writing:
 - No alternatives weighed.
 - No handoff: work starts now, in this session.
 
-Offer two options with the concrete reasons: **execute directly** (keep the phases as a checklist in the conversation and start now, with the same small-commit discipline `execute-plan` uses) or **write the plan anyway** (for a record, a handoff, or later). Recommend executing directly; it's the user's call. Skip this step for plans that are clearly multi-phase or decision-heavy.
+Offer two options with the concrete reasons: **execute directly** (keep the phases as a checklist in the conversation and start now, with the same small-commit discipline `execute-plan` uses, writing the agreed terms to the glossary in the commit that introduces their code) or **write the plan anyway** (for a record, a handoff, or later). Recommend executing directly; it's the user's call. Skip this step for plans that are clearly multi-phase or decision-heavy.
 
 ## Step 5: Write the plan
 
