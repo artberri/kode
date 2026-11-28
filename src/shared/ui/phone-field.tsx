@@ -64,7 +64,7 @@ function CountryChip({
 			</span>
 			<Icon name="chevron-down" size={14} strokeWidth={2.6} />
 			<select
-				aria-label="Herrialdea eta aurrizkia"
+				aria-label="Herrialdea eta aurrezenbakia"
 				value={country}
 				onChange={handleChange}
 				className="absolute inset-0 m-0 size-full cursor-pointer opacity-0"

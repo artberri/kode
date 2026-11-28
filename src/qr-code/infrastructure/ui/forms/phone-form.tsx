@@ -15,7 +15,7 @@ const ERRORS: Record<InvalidPhoneReason, string> = {
 	characters: `Zenbakiak eta + bakarrik. ${EXAMPLE}`,
 	"too-short": `Zenbaki laburregia da. ${EXAMPLE}`,
 	"too-long": `Zenbaki luzeegia da: gehienez 15 zifra. ${EXAMPLE}`,
-	"calling-code": "Aurrizki hori ez dugu ezagutzen. Adibidez: +34 600 112 233",
+	"calling-code": "Aurrezenbaki hori ez dugu ezagutzen. Adibidez: +34 600 112 233",
 };
 
 /** Reasons a number still being typed has on its way to a good one: wait until the field is left. */
@@ -64,7 +64,7 @@ export function PhoneForm({ content, onChange, result }: ContentFormProps<"phone
 	return (
 		<PhoneField
 			id="phone"
-			label="Telefono zenbakia"
+			label="Telefono-zenbakia"
 			value={content.number}
 			onChange={changeNumber}
 			onBlur={leaveField}

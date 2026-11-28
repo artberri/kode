@@ -52,7 +52,7 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 - **Content** (backfill): what people filled in for one type, as they typed it. Code: `QrContent`. Basque: _Edukia_. Glossary: `docs/GLOSSARY.md`. Phase 1.
 - **Payload** (backfill): the text a code holds once its content is encoded, at most 1,000 UTF-8 bytes. Encoding ends empty, invalid with its problems, or valid. Code: `EncodedContent`, `ContentEncoding` and `encodeContent` (`src/qr-code/domain/encode-content.ts`). Basque: none on screen. Glossary: `docs/GLOSSARY.md`. Phase 1.
 - **Density** (backfill): how many modules a side the code has, and the level that says how easily it scans. Code: `DensityMeter` (`src/shared/ui/density-meter.tsx`). Basque: _modulu_; the levels _Arina_, _Ertaina_, _Trinkoa_. Glossary: `docs/GLOSSARY.md`. Phase 1.
-- **Phone number** (new): a number in international format: a country (ISO 3166-1 alpha-2), whose calling code prefixes it, and the national number. The country defaults to the browser's. Code: `domain/phone-number.ts`, `domain/countries.ts`, `defaultCountry`. Basque: _Telefono zenbakia_; _Herrialdea_, _aurrizkia_. Glossary: `docs/GLOSSARY.md`. Phase 1.
+- **Phone number** (new): a number in international format: a country (ISO 3166-1 alpha-2), whose calling code prefixes it, and the national number. The country defaults to the browser's. Code: `domain/phone-number.ts`, `domain/countries.ts`, `defaultCountry`. Basque: _Telefono-zenbakia_; _Herrialdea_, _aurrezenbakia_. Glossary: `docs/GLOSSARY.md`. Phase 1.
 
 ### Contracts
 
@@ -90,7 +90,7 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
     - picking Telefonoa shows the chip on the default country;
     - choosing France re-encodes with +33;
     - a short number shows its error after leaving the field.
-- [x] Component test `phone-field.test.tsx`: the label, the select named "Herrialdea eta aurrizkia", the chip text, messages and the invalid state.
+- [x] Component test `phone-field.test.tsx`: the label, the select named "Herrialdea eta aurrezenbakia", the chip text, messages and the invalid state.
 - [x] Unit tests: `phone-number` (B3, B4: stripping, the +/00 prefix, the trunk 0 and the Italy exception, the 6–15 digit range), `default-country` (B1) and `content/phone`.
 
 **To-do:**

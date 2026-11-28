@@ -59,7 +59,7 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 		Form: PhoneForm,
 		empty: { type: "phone", country: "", number: "" },
 		previewName: ({ number }) => `${number} zenbakira deitzeko`,
-		waitingLabel: "QR kodearen aurrebista, telefono zenbaki baten zain",
+		waitingLabel: "QR kodearen aurrebista, telefono-zenbaki baten zain",
 		scanSentence: ({ number }) => `${number} zenbakira deitzea proposatuko du.`,
 	},
 };

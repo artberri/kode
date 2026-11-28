@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { type Country, PhoneField, type PhoneFieldProps } from "./phone-field";
 
-const LABEL = "Telefono zenbakia";
-const COUNTRY = "Herrialdea eta aurrizkia";
+const LABEL = "Telefono-zenbakia";
+const COUNTRY = "Herrialdea eta aurrezenbakia";
 const COUNTRIES: readonly Country[] = [
 	{ code: "ES", name: "Espainia", dial: "+34" },
 	{ code: "FR", name: "Frantzia", dial: "+33" },

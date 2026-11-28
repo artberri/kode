@@ -105,7 +105,7 @@ describe("QrGenerator's Telefonoa", () => {
 		expect(phoneField()).toBeInvalid();
 		expect(
 			screen.getByRole("img", {
-				name: "QR kodearen aurrebista, telefono zenbaki baten zain",
+				name: "QR kodearen aurrebista, telefono-zenbaki baten zain",
 			}),
 		).toBeVisible();
 		expect(downloadButton()).toBeDisabled();

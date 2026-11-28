@@ -11,8 +11,8 @@ import { QrGenerator } from "./qr-generator";
 export const FIELD = "Nora eraman behar du zure QRak?";
 export const TEXT_FIELD = "Zure testua";
 export const TYPES = "Zer partekatu nahi duzu?";
-export const PHONE_FIELD = "Telefono zenbakia";
-export const COUNTRY = "Herrialdea eta aurrizkia";
+export const PHONE_FIELD = "Telefono-zenbakia";
+export const COUNTRY = "Herrialdea eta aurrezenbakia";
 export const FRAME_TEXT = "Markoaren testua";
 const PREVIEW = /^QR kodearen aurrebista/u;
 
