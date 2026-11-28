@@ -90,14 +90,14 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
     - picking Telefonoa shows the chip on the default country;
     - choosing France re-encodes with +33;
     - a short number shows its error after leaving the field.
-- [ ] Component test `phone-field.test.tsx`: the label, the select named "Herrialdea eta aurrizkia", the chip text, messages and the invalid state.
+- [x] Component test `phone-field.test.tsx`: the label, the select named "Herrialdea eta aurrizkia", the chip text, messages and the invalid state.
 - [ ] Unit tests: `phone-number` (B3, B4: stripping, the +/00 prefix, the trunk 0 and the Italy exception, the 6–15 digit range), `default-country` (B1) and `content/phone`.
 
 **To-do:**
 
 - [x] Add `domain/countries.ts` from the E.164 list, and `domain/phone-number.ts`.
 - [ ] Add `domain/default-country.ts` and the browser hook in `infrastructure/ui/`.
-- [ ] Build `src/shared/ui/phone-field.tsx` to the design system. Add the `phone` and `chevron-down` icons.
+- [x] Build `src/shared/ui/phone-field.tsx` to the design system. Add the `phone` and `chevron-down` icons.
 - [ ] Add `domain/content/phone.ts`, its `QrContent` member, `forms/phone-form.tsx` and its registry entry.
 - [ ] Start `docs/GLOSSARY.md` with this phase's **Terms**, the backfills included, in the shape `create-plan`'s glossary guide gives, asking the user to confirm each entry's Basque word before writing it. Add a line to `AGENTS.md` pointing at it. If another plan has started it already, add to it.
 - [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
