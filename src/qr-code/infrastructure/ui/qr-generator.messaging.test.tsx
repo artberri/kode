@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
 	downloadButton,
+	COUNTRY,
 	MESSAGE_FIELD,
+	PHONE_FIELD,
 	pickType,
 	preview,
 	setup,
@@ -96,5 +98,85 @@ describe("QrGenerator's WhatsApp", () => {
 				name: "QR kodearen aurrebista, WhatsApp zenbaki baten zain",
 			}),
 		).toBeVisible();
+	});
+});
+
+describe("QrGenerator's SMSa", () => {
+	beforeEach(() => {
+		vi.spyOn(navigator, "languages", "get").mockReturnValue(["eu"]);
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it("prepares an SMS to the number, with an optional message of up to 160 characters", async () => {
+		const { user } = setup();
+		await pickType(user, "SMSa");
+
+		await user.type(field(PHONE_FIELD), "600 112 233");
+
+		expect(field(PHONE_FIELD)).toHaveAccessibleDescription(
+			"SMS bat prestatuko du zenbaki honetara: +34 600 112 233",
+		);
+		expect(preview()).toHaveAccessibleName(
+			"QR kodearen aurrebista: +34 600 112 233 zenbakira SMSa bidaltzeko",
+		);
+		expect(scanLine()).toHaveTextContent(
+			"Eskaneatzean: SMS bat prestatuko du +34 600 112 233 zenbakira.",
+		);
+		expect(field(MESSAGE_FIELD)).toHaveAccessibleDescription(
+			"160 karaktere arte mezu bakarrean doa.",
+		);
+
+		await user.click(field(MESSAGE_FIELD));
+		await user.paste("a".repeat(161));
+
+		expect(field(MESSAGE_FIELD)).toHaveValue("a".repeat(160));
+		expect(screen.getByText("160/160")).toBeVisible();
+		expect(scanLine()).toHaveTextContent(
+			"Eskaneatzean: SMS bat prestatuko du +34 600 112 233 zenbakira, mezua idatzita.",
+		);
+		expect(downloadButton()).toBeEnabled();
+	});
+});
+
+describe("QrGenerator's WhatsApp and SMSa", () => {
+	beforeEach(() => {
+		vi.spyOn(navigator, "languages", "get").mockReturnValue(["eu"]);
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it("keep their own number, country and message while switching between them", async () => {
+		const { user } = setup();
+		await pickType(user, "WhatsApp");
+		await user.selectOptions(screen.getByRole("combobox", { name: COUNTRY }), "FR");
+		await user.type(field(WHATSAPP_FIELD), "6 12 34 56 78");
+		await user.type(field(MESSAGE_FIELD), "Salut");
+
+		await pickType(user, "SMSa");
+		expect(field(PHONE_FIELD)).toHaveValue("");
+		expect(field(MESSAGE_FIELD)).toHaveValue("");
+		expect(screen.getByRole("combobox", { name: COUNTRY })).toHaveValue("ES");
+		await user.type(field(PHONE_FIELD), "600 112 233");
+		await user.type(field(MESSAGE_FIELD), "Kaixo");
+
+		await pickType(user, "WhatsApp");
+		expect(field(WHATSAPP_FIELD)).toHaveValue("6 12 34 56 78");
+		expect(field(MESSAGE_FIELD)).toHaveValue("Salut");
+		expect(screen.getByRole("combobox", { name: COUNTRY })).toHaveValue("FR");
+		expect(preview()).toHaveAccessibleName(
+			"QR kodearen aurrebista: +33 612 345 678 zenbakiari WhatsApp bidez idazteko",
+		);
+
+		await pickType(user, "SMSa");
+		expect(field(PHONE_FIELD)).toHaveValue("600 112 233");
+		expect(field(MESSAGE_FIELD)).toHaveValue("Kaixo");
+		expect(preview()).toHaveAccessibleName(
+			"QR kodearen aurrebista: +34 600 112 233 zenbakira SMSa bidaltzeko",
+		);
 	});
 });

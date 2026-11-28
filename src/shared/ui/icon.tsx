@@ -10,7 +10,8 @@ export type IconName =
 	/** QR content types. */
 	| "text"
 	| "phone"
-	| "chat";
+	| "chat"
+	| "sms";
 
 const PATHS: Record<IconName, readonly string[]> = {
 	link: [
@@ -35,6 +36,7 @@ const PATHS: Record<IconName, readonly string[]> = {
 		"M6.5 3.5h3l1.5 4.5-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z",
 	],
 	chat: ["M4 20l1.3-3.9A8 8 0 1 1 8 18.8z", "M9 12h.01", "M12 12h.01", "M15 12h.01"],
+	sms: ["M4 5h16v11H9l-5 4z", "M8 9 H16", "M8 12 H13"],
 };
 
 export interface IconProps {

@@ -50,6 +50,14 @@ export type QrContent =
 			readonly number: string;
 			/** Optional: written in the chat, for people to send. */
 			readonly message: string;
+	  }
+	| {
+			readonly type: "sms";
+			/** ISO 3166-1 alpha-2; empty until people type, when the browser's default fills it. */
+			readonly country: string;
+			readonly number: string;
+			/** Optional: written in the SMS, for people to send. */
+			readonly message: string;
 	  };
 
 /** The content of one type. */
@@ -73,6 +81,13 @@ export type EncodedContent =
 	  }
 	| {
 			readonly type: "whatsapp";
+			readonly payload: string;
+			/** For people to read: "+34 600 112 233". */
+			readonly number: string;
+			readonly hasMessage: boolean;
+	  }
+	| {
+			readonly type: "sms";
 			readonly payload: string;
 			/** For people to read: "+34 600 112 233". */
 			readonly number: string;

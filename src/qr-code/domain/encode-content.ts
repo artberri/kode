@@ -1,5 +1,6 @@
 import { encodeLink } from "./content/link";
 import { encodePhone } from "./content/phone";
+import { encodeSms } from "./content/sms";
 import { encodeText } from "./content/text";
 import { encodeWhatsApp } from "./content/whatsapp";
 import type { ContentEncoding, ContentOf, EncodedContent, QrContent } from "./qr-content";
@@ -33,7 +34,13 @@ export function encodeContent(content: QrContent): ContentEncoding {
 /** One encoder per type, so adding a type is one line here. */
 const ENCODERS: {
 	readonly [Type in QrContent["type"]]: (content: ContentOf<Type>) => ContentEncoding;
-} = { link: encodeLink, text: encodeText, phone: encodePhone, whatsapp: encodeWhatsApp };
+} = {
+	link: encodeLink,
+	text: encodeText,
+	phone: encodePhone,
+	whatsapp: encodeWhatsApp,
+	sms: encodeSms,
+};
 
 function encodeByType<Type extends QrContent["type"]>(
 	type: Type,

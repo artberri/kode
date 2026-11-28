@@ -24,8 +24,8 @@ Add Telefonoa, WhatsApp and SMSa. They share a phone field with a country chip w
 - **B4.** A number with fewer than 6 national digits, more than 15 digits counting the calling code, or letters, is refused with an error that gives an example. Half-typed numbers wait until the field is left, as links do. — _proved by:_ `phone-number.test.ts`, "refuses $number as $reason" and "accepts 6 national digits, and 15 counting the calling code"; `content/phone.test.ts`, "says why a number is refused"; `design-qr-code.acceptance.test.ts`, "refuses a phone number that is too short, …"; `qr-generator.phone.test.tsx`, "waits until the field is left to say a number is too short" and "refuses letters at once, with an example"
 - **B5.** Telefonoa encodes `tel:+<code><number>`, and the scan sentence names the number in international format. — _proved by:_ `design-qr-code.acceptance.test.ts`, "encodes a phone number as a tel: link in international format"; `content/phone.test.ts`; `qr-generator.phone.test.tsx`, "calls the number in international format, and follows the chosen country"
 - **B6.** WhatsApp encodes `https://wa.me/<code><number>`. When there is a message it adds `?text=` with the message percent-encoded (`%20` for spaces). The message is optional and stops at 300 characters. — _proved by:_ `content/whatsapp.test.ts`; `design-qr-code.acceptance.test.ts`, "encodes a WhatsApp chat as a wa.me link: $payload" and "refuses a WhatsApp message whose encoded link is over 1000 bytes"; `qr-generator.messaging.test.tsx`, "opens a chat with the number, and says so" and "writes an optional message in the chat, up to 300 characters"
-- **B7.** SMSa encodes `SMSTO:+<code><number>:<message>`. The message is optional and stops at 160 characters, with the counter. — _proved by:_
-- **B8.** Each of the three types keeps its own number, country and message when switching types (plan 1, B6). — _proved by:_
+- **B7.** SMSa encodes `SMSTO:+<code><number>:<message>`. The message is optional and stops at 160 characters, with the counter. — _proved by:_ `content/sms.test.ts`; `design-qr-code.acceptance.test.ts`, "encodes an SMS as SMSTO: $payload"; `qr-generator.messaging.test.tsx`, "prepares an SMS to the number, with an optional message of up to 160 characters"
+- **B8.** Each of the three types keeps its own number, country and message when switching types (plan 1, B6). — _proved by:_ `qr-generator.messaging.test.tsx`, "keep their own number, country and message while switching between them"
 - **B9.** Manual: the three codes open the dialler, WhatsApp and the SMS app with the number and message filled, on an iPhone camera and on Google Lens. — _proved by:_ manual, scanners can't run in tests.
 
 ## Context
@@ -117,21 +117,21 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test `design-qr-code` (B6, B7): both payloads, with and without a message, and a message with accents and "&".
-- [ ] Component test `qr-generator` (B8): numbers and messages typed in WhatsApp and in SMSa survive switching between them.
-- [ ] Unit tests `content/whatsapp` and `content/sms` (B6, B7): percent-encoding with `encodeURIComponent`, no `?text=` without a message, and the colon after the number in `SMSTO`.
+- [x] Acceptance test `design-qr-code` (B6, B7): both payloads, with and without a message, and a message with accents and "&".
+- [x] Component test `qr-generator` (B8): numbers and messages typed in WhatsApp and in SMSa survive switching between them.
+- [x] Unit tests `content/whatsapp` and `content/sms` (B6, B7): percent-encoding with `encodeURIComponent`, no `?text=` without a message, and the colon after the number in `SMSTO`.
 
 **To-do:**
 
-- [ ] Add `domain/content/whatsapp.ts` and `domain/content/sms.ts` and their `QrContent` members.
-- [ ] Add `forms/whatsapp-form.tsx` (300 characters, hint "Mezua idatzita agertuko da; bidali aurretik alda daiteke.") and `forms/sms-form.tsx` (160 characters, hint "160 karaktere arte mezu bakarrean doa.").
-- [ ] Register both, with the `chat` and `sms` icons and their scan sentences.
+- [x] Add `domain/content/whatsapp.ts` and `domain/content/sms.ts` and their `QrContent` members.
+- [x] Add `forms/whatsapp-form.tsx` (300 characters, hint "Mezua idatzita agertuko da; bidali aurretik alda daiteke.") and `forms/sms-form.tsx` (160 characters, hint "160 karaktere arte mezu bakarrean doa.").
+- [x] Register both, with the `chat` and `sms` icons and their scan sentences.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 - [ ] B9 for WhatsApp and SMSa.
 
 ## Next step
 
-Phase 2: WhatsApp is in; add SMSa next. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2: check B9 by hand for WhatsApp and SMSa (the iPhone camera and Google Lens), then mark the phase done. Run `/execute-plan .agents/plans/qr-content-types`.

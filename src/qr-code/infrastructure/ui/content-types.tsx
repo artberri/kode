@@ -11,6 +11,7 @@ import {
 import type { ContentFormProps } from "./forms/content-form";
 import { LinkForm } from "./forms/link-form";
 import { PhoneForm } from "./forms/phone-form";
+import { SmsForm } from "./forms/sms-form";
 import { TextForm } from "./forms/text-form";
 import { WhatsAppForm } from "./forms/whatsapp-form";
 
@@ -73,6 +74,16 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 		scanSentence: ({ number, hasMessage }) =>
 			`WhatsApp-en txata irekiko du ${number} zenbakiarekin${hasMessage ? ", mezua idatzita" : ""}.`,
 	},
+	sms: {
+		label: "SMSa",
+		icon: "sms",
+		Form: SmsForm,
+		empty: { type: "sms", country: "", number: "", message: "" },
+		previewName: ({ number }) => `${number} zenbakira SMSa bidaltzeko`,
+		waitingLabel: "QR kodearen aurrebista, telefono-zenbaki baten zain",
+		scanSentence: ({ number, hasMessage }) =>
+			`SMS bat prestatuko du ${number} zenbakira${hasMessage ? ", mezua idatzita" : ""}.`,
+	},
 };
 
 /** Every offered type, in the design system's order. */
@@ -92,6 +103,7 @@ export const EMPTY_DRAFTS: ContentDrafts = {
 	text: CONTENT_TYPES.text.empty,
 	phone: CONTENT_TYPES.phone.empty,
 	whatsapp: CONTENT_TYPES.whatsapp.empty,
+	sms: CONTENT_TYPES.sms.empty,
 };
 
 function previewNameAs<Type extends OfferedType>(type: Type, encoded: EncodedOf<Type>): string {

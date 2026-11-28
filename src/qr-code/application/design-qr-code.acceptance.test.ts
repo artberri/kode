@@ -164,6 +164,28 @@ describe("designQrCode", () => {
 		expect(encoder.encoded).toEqual([]);
 	});
 
+	it.each([
+		{ message: "", payload: "SMSTO:+34600112233:" },
+		{
+			message: "Kaixo! Txanda bat nahi nuke, Goñi & lagunentzat.",
+			payload: "SMSTO:+34600112233:Kaixo! Txanda bat nahi nuke, Goñi & lagunentzat.",
+		},
+	])("encodes an SMS as SMSTO: $payload", ({ message, payload }) => {
+		const encoder = new FixedMatrixEncoder();
+		const result = designQrCode(
+			{
+				content: { type: "sms", country: "ES", number: "600 112 233", message },
+				design: design(),
+			},
+			{ encoder },
+		);
+		expect(result).toMatchObject({
+			status: "ready",
+			encoded: { type: "sms", payload, number: "+34 600 112 233" },
+		});
+		expect(encoder.encoded).toEqual([payload]);
+	});
+
 	it("says how many modules a side the code has, for the density meter", () => {
 		const encoder = new FixedMatrixEncoder();
 		const result = designQrCode(
