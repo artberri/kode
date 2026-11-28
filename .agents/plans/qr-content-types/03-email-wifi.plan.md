@@ -40,13 +40,20 @@ Add Posta and WiFi. Posta brings the TextField extensions that later forms reuse
 | Shared UI  | [text-field.tsx](../../../src/shared/ui/text-field.tsx), [text-field.test.tsx](../../../src/shared/ui/text-field.test.tsx), [segmented-control.tsx](../../../src/shared/ui/segmented-control.tsx) |
 | Frame text | [design-panels.tsx](../../../src/qr-code/infrastructure/ui/design-panels.tsx): the existing TextField consumer, which must keep working unchanged                                                 |
 
+### Terms
+
+The Basque words are proposals: the phase that writes an entry confirms its Basque word with the user first.
+
+- **WiFi network** (new): the network a WiFi code joins: its name, how it is secured and whether it hides its name. Security is `"wpa" | "wep" | "open"`. Code: `wifi`, with `ssid`, `security`, `password` and `hidden`. Basque: _WiFi_; security _WPA/WPA2/WPA3_, _WEP_, _Irekia_. Glossary: `docs/GLOSSARY.md`. Phase 2.
+
 ### Contracts
 
-- **Domain:** `QrContent` gains `email` (`to`, `subject`, `body`) and `wifi` (`ssid`, `security`, `password`, `hidden`), each with an encoder module and unit tests.
+- **Domain:** `QrContent` gains `email` (`to`, `subject`, `message`) and `wifi` (`ssid`, `security` as `"wpa" | "wep" | "open"`, `password`, `hidden`), each with an encoder module and unit tests. `message` is the same field WhatsApp and SMSa use; the email encoder writes it as `mailto`'s `body`.
 - **Shared UI:**
     - TextField gains `optional`, `type`, `inputMode`, `autoComplete`, `prefix`, `error`, `success` and `onBlur`. Existing props keep their meaning.
     - New `PasswordField` and `Switch`.
     - Icon gains `mail` and `wifi`.
+- **Each new type** also touches `EncodedContent` and `ContentProblem` in `domain/qr-content.ts`, `ENCODERS` in `domain/encode-content.ts`, `CONTENT_TYPES` and `EMPTY_DRAFTS` in `infrastructure/ui/content-types.tsx`, and `IconName` in `src/shared/ui/icon.tsx`. `DOWNLOAD_NAMES` already names every type.
 
 ### Dependencies
 
@@ -93,6 +100,7 @@ Add Posta and WiFi. Posta brings the TextField extensions that later forms reuse
     - the password, with the hint "Pasahitza ez da zure gailutik ateratzen…";
     - the "Sare ezkutua da" switch.
 - [ ] Register WiFi with its scan sentence.
+- [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
 - [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
 **Verify:**

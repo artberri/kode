@@ -38,10 +38,18 @@ Add the two structured types: Kontaktua (a vCard) and Ekitaldia (a calendar even
 - Design system, `Disclosure`, `DateTimeField`, `Switch`, and the `contact`, `calendar` and `plus` icons: <https://claude.ai/artifact/F6S7WRQ3iMjcHHgbProwWe>.
 - RFC 2426, vCard 3.0: <https://www.rfc-editor.org/rfc/rfc2426>. RFC 5545, iCalendar: <https://www.rfc-editor.org/rfc/rfc5545>.
 
+### Terms
+
+The Basque words are proposals: the phase that writes an entry confirms its Basque word with the user first.
+
+- **Contact** (new): a person's card, saved to the phone's contacts as a vCard. Code: `contact`. Basque: _Kontaktua_. Its web address is `website`, not `link`: that is the Esteka content type. Glossary: `docs/GLOSSARY.md`. Phase 1.
+- **Event** (new): something on a date, added to the phone's calendar. Its times are in the browser's time zone, or whole days. Code: `event`. Basque: _Ekitaldia_, never _Gertaera_. Where it happens is `place` and its web address `url`, not `location` and `link`: those are the Kokapena and Esteka content types. Glossary: `docs/GLOSSARY.md`. Phase 2.
+
 ### Contracts
 
-- **Domain:** `QrContent` gains `contact` and `event`, each with an encoder module and unit tests. Both share a text-escaping helper, `domain/content/escape-text.ts`, for the RFC 2426 and RFC 5545 rules.
+- **Domain:** `QrContent` gains `contact` (`firstName`, `lastName`, `phone`, `email`, `organisation`, `jobTitle`, `website`, `street`, `town`, `postcode`, `note`) and `event` (`title`, `start`, `end`, `allDay`, `place`, `description`, `url`), each with an encoder module and unit tests. Both share a text-escaping helper, `domain/content/escape-text.ts`, for the RFC 2426 and RFC 5545 rules.
 - **Shared UI:** new `Disclosure` and `DateTimeField`; Icon gains `contact`, `calendar` and `plus`.
+- **Each new type** also touches `EncodedContent` and `ContentProblem` in `domain/qr-content.ts`, `ENCODERS` in `domain/encode-content.ts`, `CONTENT_TYPES` and `EMPTY_DRAFTS` in `infrastructure/ui/content-types.tsx`, and `IconName` in `src/shared/ui/icon.tsx`. `DOWNLOAD_NAMES` already names every type.
 
 ### Dependencies
 
@@ -71,6 +79,7 @@ Add the two structured types: Kontaktua (a vCard) and Ekitaldia (a calendar even
 
 - [ ] Build `src/shared/ui/disclosure.tsx` to the design system. Add the `contact` and `plus` icons.
 - [ ] Add `domain/content/escape-text.ts`, `domain/content/contact.ts`, its `QrContent` member, `forms/contact-form.tsx` and its registry entry.
+- [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
 - [ ] Below the form, show "Zenbat eta datu gehiago, orduan eta QR trinkoagoa…".
 - [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
@@ -102,6 +111,7 @@ Add the two structured types: Kontaktua (a vCard) and Ekitaldia (a calendar even
     - Lekua (optional);
     - the closed Azalpena and "Esteka (sarrerak, izen-ematea)" sections.
 - [ ] Register Ekitaldia (label "Ekitaldia", never "Gertaera") with its scan sentence.
+- [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it.
 
 **Verify:**
 

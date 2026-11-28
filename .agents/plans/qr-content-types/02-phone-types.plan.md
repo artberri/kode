@@ -23,7 +23,7 @@ Add Telefonoa, WhatsApp and SMSa. They share a phone field with a country chip w
     — _proved by:_
 
 - **B4.** A number with fewer than 6 or more than 15 digits, or with letters, is refused with an error that gives an example. Half-typed numbers wait until the field is left, as links do. — _proved by:_
-- **B5.** Telefonoa encodes `tel:+<code><number>`, and the scan line names the number in international format. — _proved by:_
+- **B5.** Telefonoa encodes `tel:+<code><number>`, and the scan sentence names the number in international format. — _proved by:_
 - **B6.** WhatsApp encodes `https://wa.me/<code><number>`. When there is a message it adds `?text=` with the message percent-encoded (`%20` for spaces). The message is optional and stops at 300 characters. — _proved by:_
 - **B7.** SMSa encodes `SMSTO:+<code><number>:<message>`. The message is optional and stops at 160 characters, with the counter. — _proved by:_
 - **B8.** Each of the three types keeps its own number, country and message when switching types (plan 1, B6). — _proved by:_
@@ -45,6 +45,16 @@ Add Telefonoa, WhatsApp and SMSa. They share a phone field with a country chip w
 | Plan 1    | `src/qr-code/domain/qr-content.ts`, `src/qr-code/domain/content/`, `src/qr-code/infrastructure/ui/content-types.tsx`                           |
 | Shared UI | [text-field.tsx](../../../src/shared/ui/text-field.tsx) and [url-field.tsx](../../../src/shared/ui/url-field.tsx) (field and message patterns) |
 
+### Terms
+
+This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domain terms plan 1 left in the code. The Basque words are proposals: the phase that writes an entry confirms its Basque word with the user first.
+
+- **Content type** (backfill): the kind of content a code holds, which decides how it is encoded and what scanning it does. Its kinds are `QR_CONTENT_TYPES`. Code: `QrContentType` (`src/qr-code/domain/qr-content.ts`). Basque: each kind by its own name (_Esteka_, _Testua_ … _Ekitaldia_, never _Gertaera_); `DOWNLOAD_NAMES` gives the file names. Glossary: `docs/GLOSSARY.md`. Phase 1.
+- **Content** (backfill): what people filled in for one type, as they typed it. Code: `QrContent`. Basque: _Edukia_. Glossary: `docs/GLOSSARY.md`. Phase 1.
+- **Payload** (backfill): the text a code holds once its content is encoded, at most 1,000 UTF-8 bytes. Encoding ends empty, invalid with its problems, or valid. Code: `EncodedContent`, `ContentEncoding` and `encodeContent` (`src/qr-code/domain/encode-content.ts`). Basque: none on screen. Glossary: `docs/GLOSSARY.md`. Phase 1.
+- **Density** (backfill): how many modules a side the code has, and the level that says how easily it scans. Code: `DensityMeter` (`src/shared/ui/density-meter.tsx`). Basque: _modulu_; the levels _Arina_, _Ertaina_, _Trinkoa_. Glossary: `docs/GLOSSARY.md`. Phase 1.
+- **Phone number** (new): a number in international format: a country (ISO 3166-1 alpha-2), whose calling code prefixes it, and the national number. The country defaults to the browser's. Code: `domain/phone-number.ts`, `domain/countries.ts`, `defaultCountry`. Basque: _Telefono zenbakia_; _Herrialdea_, _aurrizkia_. Glossary: `docs/GLOSSARY.md`. Phase 1.
+
 ### Contracts
 
 - **Domain:**
@@ -54,6 +64,7 @@ Add Telefonoa, WhatsApp and SMSa. They share a phone field with a country chip w
     - `QrContent` gains `phone`, `whatsapp` and `sms`, each with `country`, `number` and, for WhatsApp and SMSa, `message`.
 - **Browser adapter:** a small hook reads `navigator.languages` and `Intl.DateTimeFormat().resolvedOptions().timeZone` once. Country names come from `Intl.DisplayNames(["eu"], { type: "region" })`.
 - **Shared UI:** new `PhoneField`; Icon gains `phone`, `chat`, `sms` and `chevron-down`.
+- **Each new type** also touches `EncodedContent` and `ContentProblem` in `domain/qr-content.ts`, `ENCODERS` in `domain/encode-content.ts`, `CONTENT_TYPES` and `EMPTY_DRAFTS` in `infrastructure/ui/content-types.tsx`, and `IconName` in `src/shared/ui/icon.tsx`. `DOWNLOAD_NAMES` already names every type.
 
 ### Dependencies
 
@@ -89,6 +100,7 @@ Add Telefonoa, WhatsApp and SMSa. They share a phone field with a country chip w
 - [ ] Add `domain/default-country.ts` and the browser hook in `infrastructure/ui/`.
 - [ ] Build `src/shared/ui/phone-field.tsx` to the design system. Add the `phone` and `chevron-down` icons.
 - [ ] Add `domain/content/phone.ts`, its `QrContent` member, `forms/phone-form.tsx` and its registry entry.
+- [ ] Start `docs/GLOSSARY.md` with this phase's **Terms**, the backfills included, in the shape `create-plan`'s glossary guide gives, asking the user to confirm each entry's Basque word before writing it. Add a line to `AGENTS.md` pointing at it. If another plan has started it already, add to it.
 - [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
 **Verify:**

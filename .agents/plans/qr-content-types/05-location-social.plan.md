@@ -54,9 +54,17 @@ Add the last two types, Kokapena and Sare sozialak, with their Tabler brand icon
 | Assets    | [ASSETS.md](../../../ASSETS.md), "Images and drawings"                                                                                                    |
 | Security  | [docs/SECURITY_HEADERS.md](../../../docs/SECURITY_HEADERS.md): the CSP is unaffected, because the icons are inline and the map link is a plain navigation |
 
+### Terms
+
+The Basque words are proposals: the phase that writes an entry confirms its Basque word with the user first.
+
+- **Location** (new): a place, given by its address or its coordinates, opened in Google Maps or OpenStreetMap. Code: `location`, with `mode` as `"address" | "coordinates"` and `map` as `"google-maps" | "openstreetmap"`. Basque: _Kokapena_; _Helbidea_, _Koordenatuak_. An event's place is `place`, not a location. Glossary: `docs/GLOSSARY.md`. Phase 1.
+- **Social profile** (new): a person's profile on one social network, given by its username (and, on Mastodon, its server). Its networks are Instagram, TikTok, YouTube, X, Facebook, LinkedIn, Mastodon, Bluesky, Telegram and Twitch. Code: `social`, with `network`, `username` and `server`. Basque: _Sare sozialak_ for the type, _Sare soziala_ for one network. Glossary: `docs/GLOSSARY.md`. Phase 2.
+
 ### Contracts
 
-- **Domain:** `QrContent` gains `location` (`mode`, `address`, `latitude`, `longitude`, `map`) and `social` (`network`, `username`, `server`), each with an encoder module and unit tests.
+- **Domain:** `QrContent` gains `location` (`mode`, `address`, `latitude`, `longitude`, `map`) and `social` (`network`, `username`, `server`), with the values in **Terms**, each with an encoder module and unit tests.
+- **Each new type** also touches `EncodedContent` and `ContentProblem` in `domain/qr-content.ts`, `ENCODERS` in `domain/encode-content.ts`, `CONTENT_TYPES` and `EMPTY_DRAFTS` in `infrastructure/ui/content-types.tsx`, and `IconName` in `src/shared/ui/icon.tsx`. `DOWNLOAD_NAMES` already names every type.
 - **Shared UI:** Icon gains `pin`, `share` and the ten `brand-*` icons. `brand-*` icons draw at 2px by default, as the design system's `Icon` does.
 - **Assets:** one `ASSETS.md` row for the Tabler path data in `icon.tsx`, naming Tabler Icons 3.24.0, MIT, © Paweł Kuna.
 - **Page metadata:** `metadata.description` in `page.tsx`.
@@ -92,6 +100,7 @@ Add the last two types, Kokapena and Sare sozialak, with their Tabler brand icon
     - a SegmentedControl "Zein mapatan ireki", with its hint;
     - the test link.
 - [ ] Register Kokapena with the `pin` icon and its scan sentence.
+- [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
 
 **Verify:**
 
@@ -120,6 +129,7 @@ Add the last two types, Kokapena and Sare sozialak, with their Tabler brand icon
     - the username field with the network's prefix chip and success line;
     - the Mastodon server field.
 - [ ] Register Sare sozialak with its scan sentence.
+- [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it.
 - [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
 **Verify:**
