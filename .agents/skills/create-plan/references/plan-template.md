@@ -27,12 +27,12 @@
 
 ### Terms
 
-<The glossary changes agreed while planning, each with its definition, its code identifier, the Basque word people see, the glossary it goes in and the phase that writes it. Drop the section if there are none.>
+<The glossary changes agreed while planning, each with its definition, its code identifier, its proposed Basque name (confirmed with the user when the phase writes it), the glossary it goes in and the phase that writes it. Drop the section if there are none.>
 
-- **<Term>** (new): <definition>. Code: `<Identifier>`. Basque: _<word>_. Glossary: `GLOSSARY.md`. Phase N.
-- **<Term>** (backfill): <definition>. Code: `<Identifier>`. Basque: _<word>_. Glossary: `GLOSSARY.md`. Phase 1.
-- **<Term>** (updated): <new definition, and what changed>. Glossary: `GLOSSARY.md`. Phase 1.
-- **<Term>** (renamed from `<OldIdentifier>`): <definition>. Glossary: `GLOSSARY.md`. Phase 1, the rename phase; or `Rename pending` when the rename is deferred.
+- **<Term>** (new): <definition>. Code: `<Identifier>`. Basque: _<name>_. Glossary: `docs/GLOSSARY.md`. Phase N.
+- **<Term>** (backfill): <definition>. Code: `<Identifier>`. Basque: _<name>_. Glossary: `docs/GLOSSARY.md`. Phase 1.
+- **<Term>** (updated): <new definition, and what changed>. Glossary: `docs/GLOSSARY.md`. Phase 1.
+- **<Term>** (renamed from `<OldIdentifier>`): <definition>. Glossary: `docs/GLOSSARY.md`. Phase 1, the rename phase; or `Rename pending` when the rename is deferred.
 
 ### Contracts
 

@@ -2,7 +2,7 @@
 
 Loaded by `create-plan` in step 3, to draft entries when the project's glossary states no rules of its own or doesn't exist yet. Once a glossary states its rules, they win over these.
 
-A glossary holds the agreed names for a product's domain concepts: what each one means, and the identifier the code uses for it. Plans, pull requests and code use each term exactly as written there. Match the format of the entries already in it.
+A glossary holds the agreed names for a product's domain concepts: what each one means, and the identifier the code uses for it. It is not a dictionary of the app's words: form fields, labels and UI state stay out, and a concept's fields are named in its entry only where a name could be mistaken for another concept. Plans, pull requests and code use each term exactly as written there. Match the format of the entries already in it.
 
 ## Entries
 
@@ -10,7 +10,7 @@ A glossary holds the agreed names for a product's domain concepts: what each one
 - **One `###` heading per term, in alphabetical order**, so `grep '^### '` lists them.
 - **Define a term once, in the narrowest glossary that owns it.** A word that means something else in another area says so in its entry, in each area's glossary.
 - **A kind, state or other member of a set belongs to its concept's entry**, not an entry of its own.
-- **Name the Basque word people see.** Code is in English and the site is in Basque (`AGENTS.md`), so the entry gives both: the identifier for code, file names and `id`s, and the Basque word for copy, download names and URL fragments. When the code maps one to the other in a table, such as `DOWNLOAD_NAMES`, the entry points at it.
+- **Name the concept in Basque, confirmed by the user.** Code is in English and the site is in Basque (`AGENTS.md`), so the entry gives both: the identifier for code, file names and `id`s, and the Basque name for copy, download names and URL fragments. When the code maps one to the other in a table, such as `DOWNLOAD_NAMES`, the entry points at it. Ask the user to confirm the Basque name before writing the entry.
 
 ```markdown
 ### Content type
