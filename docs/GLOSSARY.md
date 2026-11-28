@@ -1,0 +1,39 @@
+# Glossary
+
+The agreed names for KODE's domain concepts: what each one means, and the identifier the code uses for it. Plans, pull requests and code use each term exactly as written here. Code is in English and the site in Basque, so each entry gives both names.
+
+## Adding or changing a term
+
+- **Domain concepts only.** This is not a dictionary of the app's words: form fields, labels and UI state stay out. A concept's fields are named in its entry only where a name could be mistaken for another concept.
+- **An entry is a definition, the code identifier with its file, the Basque name and any names to avoid.** Point at the file, not a line: lines move.
+- **One `###` heading per term, in alphabetical order**, so `grep '^### '` lists them.
+- **Define a term once, in the narrowest glossary that owns it.** When another slice gets its own glossary, link it from here; a word that means something else there says so in both.
+- **A kind, state or other member of a set belongs to its concept's entry**, not an entry of its own.
+- **The Basque name is confirmed by the user** before the entry is written. Where the code maps one name to the other in a table, such as `DOWNLOAD_NAMES`, the entry points at it.
+- **Rename pending:** a rename agreed before the code follows. The entry takes the agreed name and a `**Rename pending:**` line naming the identifiers still on the old name and the plan that renames them; the rename removes the line. Code and glossary disagreeing without that line is a bug in the glossary.
+- **Planned terms** go under `## Planned terms`, with a definition and no identifier, until the phase that builds them moves them up. **Open naming decisions** go under `## Open naming decisions`, with a proposal, until a plan settles them.
+- **When entries are written:** the phase that introduces a concept's code writes its entry, in the same commit, so the glossary only describes code that exists.
+
+## Terms
+
+### Content
+
+What people filled in for one content type, as they typed it. Code: `QrContent` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)). Basque: _Edukia_.
+
+### Content type
+
+The kind of content a code holds, which decides how it is encoded and what scanning it does. Its kinds are `QR_CONTENT_TYPES`: link (_Esteka_), text (_Testua_), phone (_Telefonoa_), whatsapp (_WhatsApp_), sms (_SMSa_), email (_E-maila_), wifi (_Wifi_), contact (_Kontaktua_), event (_Ekitaldia_, never _Gertaera_), location (_Kokapena_) and social (_Sare sozialak_). `DOWNLOAD_NAMES` gives each kind's download file name. Code: `QrContentType` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)). Basque: none for the concept; each kind by its own name.
+
+**Rename pending:** `DOWNLOAD_NAMES.email` is still `"posta"`; plan 3 ([03-email-wifi.plan.md](../.agents/plans/qr-content-types/03-email-wifi.plan.md)) makes it `"e-maila"` and labels the pills _E-maila_ and _Wifi_.
+
+### Density
+
+How many modules a side a code has, and the level that says how easily it scans: light up to 45 modules, medium up to 69, dense above. Code: `DensityMeter` and its `LEVELS` ([src/shared/ui/density-meter.tsx](../src/shared/ui/density-meter.tsx)). Basque: _Dentsitatea_; a module is a _modulu_; the levels _Arina_, _Ertaina_ and _Trinkoa_.
+
+### Payload
+
+The text a code holds once its content is encoded, at most 1,000 UTF-8 bytes. Encoding ends empty, invalid with its problems, or valid. Code: `EncodedContent` and `ContentEncoding` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), `encodeContent` ([src/qr-code/domain/encode-content.ts](../src/qr-code/domain/encode-content.ts)). Basque: none.
+
+### Phone number
+
+A number in international format: a country (ISO 3166-1 alpha-2), whose calling code goes in front, and the national number, without a trunk 0. The country starts on the browser's default. Code: `parsePhoneNumber` ([src/qr-code/domain/phone-number.ts](../src/qr-code/domain/phone-number.ts)), the calling codes in [src/qr-code/domain/countries.ts](../src/qr-code/domain/countries.ts) and `defaultCountry` ([src/qr-code/domain/default-country.ts](../src/qr-code/domain/default-country.ts)). Basque: _Telefono-zenbakia_; the country _Herrialdea_, the calling code _aurrezenbakia_.

@@ -6,6 +6,8 @@ The site is in **Basque only** for now: write all user-facing text in Basque, in
 
 **Code is in English**, even where it names a Basque concept: file names, identifiers, union and enum values, HTML `id` and `name` attributes, and test fixtures (`LinkForm`, `type: "link"`, `id="step-content"`). Basque goes only where people see it: copy, download file names and URL fragments such as `#sortzailea`. When a value is both, keep the code value in English and map it to its Basque form in one table, as `DOWNLOAD_NAMES` does for the content types.
 
+[`docs/GLOSSARY.md`](docs/GLOSSARY.md) holds the domain's terms, each with its code identifier and its Basque name: use them exactly as written there.
+
 ## Toolchain
 
 - proto pins Node and Bun in `.prototools`. Bun installs packages and runs scripts (`bun add`, `bun run <script>`); Node runs Next.js, OpenNext and Wrangler, which are Node CLIs. Keep `bun.lock` as the only lockfile.

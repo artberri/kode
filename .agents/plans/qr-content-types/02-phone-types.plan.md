@@ -99,7 +99,7 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 - [x] Add `domain/default-country.ts` and the browser hook in `infrastructure/ui/`.
 - [x] Build `src/shared/ui/phone-field.tsx` to the design system. Add the `phone` and `chevron-down` icons.
 - [x] Add `domain/content/phone.ts`, its `QrContent` member, `forms/phone-form.tsx` and its registry entry.
-- [ ] Start `docs/GLOSSARY.md` with this phase's **Terms**, the backfills included, in the shape `create-plan`'s glossary guide gives, asking the user to confirm each entry's Basque word before writing it. Add a line to `AGENTS.md` pointing at it. If another plan has started it already, add to it.
+- [x] Start `docs/GLOSSARY.md` with this phase's **Terms**, the backfills included, in the shape `create-plan`'s glossary guide gives, asking the user to confirm each entry's Basque word before writing it. Add a line to `AGENTS.md` pointing at it. If another plan has started it already, add to it.
 - [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
 **Verify:**

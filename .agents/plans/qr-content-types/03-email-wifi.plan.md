@@ -44,7 +44,8 @@ Add Posta and WiFi. Posta brings the TextField extensions that later forms reuse
 
 The Basque words are proposals: the phase that writes an entry confirms its Basque word with the user first.
 
-- **WiFi network** (new): the network a WiFi code joins: its name, how it is secured and whether it hides its name. Security is `"wpa" | "wep" | "open"`. Code: `wifi`, with `ssid`, `security`, `password` and `hidden`. Basque: _WiFi_; security _WPA/WPA2/WPA3_, _WEP_, _Irekia_. Glossary: `docs/GLOSSARY.md`. Phase 2.
+- **Content type** (rename pending in the glossary): the email and WiFi kinds are _E-maila_ and _Wifi_, not _Posta_ and _WiFi_, wherever the plan or the designs say otherwise. Code: `DOWNLOAD_NAMES.email` becomes `"e-maila"`. Glossary: `docs/GLOSSARY.md`, removing the entry's Rename pending line. Phase 1.
+- **WiFi network** (new): the network a WiFi code joins: its name, how it is secured and whether it hides its name. Security is `"wpa" | "wep" | "open"`. Code: `wifi`, with `ssid`, `security`, `password` and `hidden`. Basque: _Wifi_; security _WPA/WPA2/WPA3_, _WEP_, _Irekia_. Glossary: `docs/GLOSSARY.md`. Phase 2.
 
 ### Contracts
 
@@ -73,7 +74,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 **To-do:**
 
 - [ ] Extend `src/shared/ui/text-field.tsx` to the design system's `TextFieldProps`.
-- [ ] Add `domain/content/email.ts`, its `QrContent` member, `forms/email-form.tsx` (recipient and subject side by side from 480px, then the message) and the registry entry with the `mail` icon.
+- [ ] Add `domain/content/email.ts`, its `QrContent` member, `forms/email-form.tsx` (recipient and subject side by side from 480px, then the message) and the registry entry with the `mail` icon, labelled "E-maila". Set `DOWNLOAD_NAMES.email` to `"e-maila"`, so the file is `kode-e-maila.png`.
 
 **Verify:**
 
@@ -99,7 +100,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
     - a SegmentedControl "Segurtasuna", with the hint "Ez badakizu, utzi WPA…";
     - the password, with the hint "Pasahitza ez da zure gailutik ateratzen…";
     - the "Sare ezkutua da" switch.
-- [ ] Register WiFi with its scan sentence.
+- [ ] Register WiFi, labelled "Wifi", with its scan sentence.
 - [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
 - [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
