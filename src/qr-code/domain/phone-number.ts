@@ -20,6 +20,7 @@ export type PhoneNumberParse =
 	  };
 
 const MIN_DIGITS = 6;
+/** E.164's limit, calling code included. */
 const MAX_DIGITS = 15;
 
 /** Digits, the separators people type, and a plus only at the start. */
@@ -73,7 +74,7 @@ export function parsePhoneNumber(country: string, number: string): PhoneNumberPa
 	if (national.length < MIN_DIGITS) {
 		return { status: "invalid", reason: "too-short" };
 	}
-	if (national.length > MAX_DIGITS) {
+	if (split.callingCode.length + national.length > MAX_DIGITS) {
 		return { status: "invalid", reason: "too-long" };
 	}
 	return {

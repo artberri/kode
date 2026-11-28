@@ -54,7 +54,7 @@ describe("parsePhoneNumber", () => {
 
 	it.each([
 		{ number: "12345", reason: "too-short" },
-		{ number: "1234567890123456", reason: "too-long" },
+		{ number: "12345678901234", reason: "too-long" },
 		{ number: "600 ABC 233", reason: "characters" },
 		{ number: "600+112233", reason: "characters" },
 		{ number: "+999 600 112 233", reason: "calling-code" },
@@ -62,9 +62,12 @@ describe("parsePhoneNumber", () => {
 		expect(parsePhoneNumber("ES", number)).toEqual({ status: "invalid", reason });
 	});
 
-	it("accepts 6 and 15 digits", () => {
+	it("accepts 6 national digits, and 15 counting the calling code", () => {
 		expect(parsePhoneNumber("ES", "123456")).toMatchObject({ status: "valid" });
-		expect(parsePhoneNumber("ES", "123456789012345")).toMatchObject({ status: "valid" });
+		expect(parsePhoneNumber("ES", "1234567890123")).toMatchObject({
+			international: "+341234567890123",
+		});
+		expect(parsePhoneNumber("US", "12345678901234")).toMatchObject({ status: "valid" });
 	});
 });
 
