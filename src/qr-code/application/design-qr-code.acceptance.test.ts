@@ -98,6 +98,30 @@ describe("designQrCode", () => {
 		expect(encoder.encoded).toEqual([text]);
 	});
 
+	it("encodes a phone number as a tel: link in international format", () => {
+		const encoder = new FixedMatrixEncoder();
+		const result = designQrCode(
+			{ content: { type: "phone", country: "ES", number: "600 112 233" }, design: design() },
+			{ encoder },
+		);
+		expect(result).toMatchObject({
+			status: "ready",
+			encoded: { type: "phone", payload: "tel:+34600112233", number: "+34 600 112 233" },
+		});
+		expect(encoder.encoded).toEqual(["tel:+34600112233"]);
+	});
+
+	it("refuses a phone number that is too short, without encoding anything", () => {
+		const encoder = new FixedMatrixEncoder();
+		expect(
+			designQrCode(
+				{ content: { type: "phone", country: "ES", number: "600 11" }, design: design() },
+				{ encoder },
+			),
+		).toEqual({ status: "invalid", problems: [{ field: "number", reason: "too-short" }] });
+		expect(encoder.encoded).toEqual([]);
+	});
+
 	it("says how many modules a side the code has, for the density meter", () => {
 		const encoder = new FixedMatrixEncoder();
 		const result = designQrCode(

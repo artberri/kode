@@ -25,6 +25,7 @@ describe("QrGenerator's content types", () => {
 		expect(types.getAllByRole("radio").map((radio) => radio.getAttribute("value"))).toEqual([
 			"link",
 			"text",
+			"phone",
 		]);
 		expect(types.getByRole("radio", { name: "Esteka" })).toBeChecked();
 	});

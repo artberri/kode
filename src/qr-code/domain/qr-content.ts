@@ -1,4 +1,5 @@
 import type { InvalidLinkReason } from "./parse-link";
+import type { InvalidPhoneReason } from "./phone-number";
 
 /** Every kind of content a code can hold, in the order the page offers them. */
 export const QR_CONTENT_TYPES = [
@@ -35,7 +36,13 @@ export const DOWNLOAD_NAMES: Readonly<Record<QrContentType, string>> = {
 /** What people filled in for one type, as they typed it. */
 export type QrContent =
 	| { readonly type: "link"; readonly link: string }
-	| { readonly type: "text"; readonly text: string };
+	| { readonly type: "text"; readonly text: string }
+	| {
+			readonly type: "phone";
+			/** ISO 3166-1 alpha-2; empty until people type, when the browser's default fills it. */
+			readonly country: string;
+			readonly number: string;
+	  };
 
 /** The content of one type. */
 export type ContentOf<Type extends QrContent["type"]> = Extract<QrContent, { type: Type }>;
@@ -49,11 +56,18 @@ export type EncodedContent =
 			readonly link: string;
 			readonly schemeAdded: boolean;
 	  }
-	| { readonly type: "text"; readonly payload: string };
+	| { readonly type: "text"; readonly payload: string }
+	| {
+			readonly type: "phone";
+			readonly payload: string;
+			/** For people to read: "+34 600 112 233". */
+			readonly number: string;
+	  };
 
 /** A field that is wrong, with a reason code; the UI words it. */
 export type ContentProblem =
 	| { readonly field: "link"; readonly reason: InvalidLinkReason }
+	| { readonly field: "number"; readonly reason: InvalidPhoneReason }
 	| { readonly field: "payload"; readonly reason: "too-long"; readonly excessBytes: number };
 
 export type ContentEncoding =

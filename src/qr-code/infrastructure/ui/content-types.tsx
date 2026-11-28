@@ -10,6 +10,7 @@ import {
 } from "../../domain/qr-content";
 import type { ContentFormProps } from "./forms/content-form";
 import { LinkForm } from "./forms/link-form";
+import { PhoneForm } from "./forms/phone-form";
 import { TextForm } from "./forms/text-form";
 
 /** The types the generator offers: those with a form. */
@@ -52,6 +53,15 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 		waitingLabel: "QR kodearen aurrebista, testu laburrago baten zain",
 		scanSentence: () => "testua pantailan erakutsiko du, kopiatzeko prest.",
 	},
+	phone: {
+		label: "Telefonoa",
+		icon: "phone",
+		Form: PhoneForm,
+		empty: { type: "phone", country: "", number: "" },
+		previewName: ({ number }) => `${number} zenbakira deitzeko`,
+		waitingLabel: "QR kodearen aurrebista, telefono zenbaki baten zain",
+		scanSentence: ({ number }) => `${number} zenbakira deitzea proposatuko du.`,
+	},
 };
 
 /** Every offered type, in the design system's order. */
@@ -69,6 +79,7 @@ export type ContentDrafts = { readonly [Type in OfferedType]: ContentOf<Type> };
 export const EMPTY_DRAFTS: ContentDrafts = {
 	link: CONTENT_TYPES.link.empty,
 	text: CONTENT_TYPES.text.empty,
+	phone: CONTENT_TYPES.phone.empty,
 };
 
 function previewNameAs<Type extends OfferedType>(type: Type, encoded: EncodedOf<Type>): string {

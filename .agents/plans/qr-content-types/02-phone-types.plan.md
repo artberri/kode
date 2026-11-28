@@ -12,17 +12,17 @@ Add Telefonoa, WhatsApp and SMSa. They share a phone field with a country chip w
     - the region of the first `navigator.languages` entry that has one, explicit or likely (`eu` → ES, `fr-FR` → FR);
     - else ES.
 
-    — _proved by:_ `default-country.test.ts`, "starts on $country for $languages", "skips a tag with no country we know, …" and "falls back to Spain"
+    — _proved by:_ `default-country.test.ts`, "starts on $country for $languages", "skips a tag with no country we know, …" and "falls back to Spain"; `qr-generator.phone.test.tsx`, "starts the country chip on the browser's country, and says where it came from"
 
-- **B2.** The country list shows every country with its Basque name and calling code ("Frantzia (+33)"), the default first, then the rest in Basque alphabetical order. Picking one changes the prefix the code uses. — _proved by:_
+- **B2.** The country list shows every country with its Basque name and calling code ("Frantzia (+33)"), the default first, then the rest in Basque alphabetical order. Picking one changes the prefix the code uses. — _proved by:_ `qr-generator.phone.test.tsx`, "lists every country by its Basque name, the default first" and "calls the number in international format, and follows the chosen country"
 - **B3.** The number is accepted with spaces, dashes, dots and brackets, which are stripped:
     - a pasted "+33 6 12…" or "0033 6 12…" sets the country from its prefix;
     - a national trunk "0" is dropped ("06 12…" in France encodes as +33 6 12…), except for Italy, where the 0 is part of the number.
 
-    — _proved by:_ `phone-number.test.ts`, "strips spaces, dashes, dots and brackets, …", "takes the country from $label", "drops a national trunk 0, …", "keeps Italy's 0, …", "keeps the selected country when a pasted code is one it shares" and "splitInternational › moves a pasted prefix into the country, …"
+    — _proved by:_ `phone-number.test.ts`, "strips spaces, dashes, dots and brackets, …", "takes the country from $label", "drops a national trunk 0, …", "keeps Italy's 0, …", "keeps the selected country when a pasted code is one it shares" and "splitInternational › moves a pasted prefix into the country, …"; `qr-generator.phone.test.tsx`, "takes the country from a pasted international number"
 
-- **B4.** A number with fewer than 6 or more than 15 digits, or with letters, is refused with an error that gives an example. Half-typed numbers wait until the field is left, as links do. — _proved by:_
-- **B5.** Telefonoa encodes `tel:+<code><number>`, and the scan sentence names the number in international format. — _proved by:_
+- **B4.** A number with fewer than 6 or more than 15 digits, or with letters, is refused with an error that gives an example. Half-typed numbers wait until the field is left, as links do. — _proved by:_ `phone-number.test.ts`, "refuses $number as $reason" and "accepts 6 and 15 digits"; `content/phone.test.ts`, "says why a number is refused"; `design-qr-code.acceptance.test.ts`, "refuses a phone number that is too short, …"; `qr-generator.phone.test.tsx`, "waits until the field is left to say a number is too short" and "refuses letters at once, with an example"
+- **B5.** Telefonoa encodes `tel:+<code><number>`, and the scan sentence names the number in international format. — _proved by:_ `design-qr-code.acceptance.test.ts`, "encodes a phone number as a tel: link in international format"; `content/phone.test.ts`; `qr-generator.phone.test.tsx`, "calls the number in international format, and follows the chosen country"
 - **B6.** WhatsApp encodes `https://wa.me/<code><number>`. When there is a message it adds `?text=` with the message percent-encoded (`%20` for spaces). The message is optional and stops at 300 characters. — _proved by:_
 - **B7.** SMSa encodes `SMSTO:+<code><number>:<message>`. The message is optional and stops at 160 characters, with the counter. — _proved by:_
 - **B8.** Each of the three types keeps its own number, country and message when switching types (plan 1, B6). — _proved by:_
@@ -85,20 +85,20 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test `design-qr-code` (B5): `{ type: "phone", country: "ES", number: "600 112 233" }` encodes `tel:+34600112233`.
-- [ ] Component test `qr-generator` (B1, B2, B4, B5):
+- [x] Acceptance test `design-qr-code` (B5): `{ type: "phone", country: "ES", number: "600 112 233" }` encodes `tel:+34600112233`.
+- [x] Component test `qr-generator` (B1, B2, B4, B5):
     - picking Telefonoa shows the chip on the default country;
     - choosing France re-encodes with +33;
     - a short number shows its error after leaving the field.
 - [x] Component test `phone-field.test.tsx`: the label, the select named "Herrialdea eta aurrizkia", the chip text, messages and the invalid state.
-- [ ] Unit tests: `phone-number` (B3, B4: stripping, the +/00 prefix, the trunk 0 and the Italy exception, the 6–15 digit range), `default-country` (B1) and `content/phone`.
+- [x] Unit tests: `phone-number` (B3, B4: stripping, the +/00 prefix, the trunk 0 and the Italy exception, the 6–15 digit range), `default-country` (B1) and `content/phone`.
 
 **To-do:**
 
 - [x] Add `domain/countries.ts` from the E.164 list, and `domain/phone-number.ts`.
-- [ ] Add `domain/default-country.ts` and the browser hook in `infrastructure/ui/`.
+- [x] Add `domain/default-country.ts` and the browser hook in `infrastructure/ui/`.
 - [x] Build `src/shared/ui/phone-field.tsx` to the design system. Add the `phone` and `chevron-down` icons.
-- [ ] Add `domain/content/phone.ts`, its `QrContent` member, `forms/phone-form.tsx` and its registry entry.
+- [x] Add `domain/content/phone.ts`, its `QrContent` member, `forms/phone-form.tsx` and its registry entry.
 - [ ] Start `docs/GLOSSARY.md` with this phase's **Terms**, the backfills included, in the shape `create-plan`'s glossary guide gives, asking the user to confirm each entry's Basque word before writing it. Add a line to `AGENTS.md` pointing at it. If another plan has started it already, add to it.
 - [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
