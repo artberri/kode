@@ -95,4 +95,120 @@ describe("TextField", () => {
 		expect(field).toHaveValue("Eskaneatu");
 		expect(field).toHaveAccessibleDescription("Markorik gabe, ez dago testurik.");
 	});
+
+	it('marks an optional field with " (aukerakoa)", and a required one with nothing', () => {
+		render(
+			<>
+				<TextField
+					id="to"
+					label="Norentzat"
+					value=""
+					onChange={vi.fn<(value: string) => void>()}
+				/>
+				<TextField
+					id="subject"
+					label="Gaia"
+					optional
+					value=""
+					onChange={vi.fn<(value: string) => void>()}
+				/>
+			</>,
+		);
+
+		expect(screen.getByRole("textbox", { name: "Norentzat" })).toBeInTheDocument();
+		expect(screen.getByRole("textbox", { name: "Gaia (aukerakoa)" })).toBeInTheDocument();
+	});
+
+	it("sets the input type, keyboard and autofill for what it holds", () => {
+		render(
+			<TextField
+				id="to"
+				label="Norentzat"
+				value=""
+				onChange={vi.fn<(value: string) => void>()}
+				type="email"
+				inputMode="email"
+				autoComplete="email"
+			/>,
+		);
+
+		const field = screen.getByRole("textbox", { name: "Norentzat" });
+		expect(field).toHaveAttribute("type", "email");
+		expect(field).toHaveAttribute("inputmode", "email");
+		expect(field).toHaveAttribute("autocomplete", "email");
+	});
+
+	it("shows a prefix before the input, as decoration only", () => {
+		render(
+			<TextField
+				id="handle"
+				label="Erabiltzailea"
+				value="kode.eus"
+				onChange={vi.fn<(value: string) => void>()}
+				prefix="instagram.com/"
+			/>,
+		);
+
+		expect(screen.getByText("instagram.com/")).toHaveAttribute("aria-hidden", "true");
+		expect(screen.getByRole("textbox", { name: "Erabiltzailea" })).toHaveValue("kode.eus");
+	});
+
+	it("announces an error, marks the field invalid, and shows it in place of the hint", () => {
+		render(
+			<TextField
+				id="to"
+				label="Norentzat"
+				value="kaixo"
+				onChange={vi.fn<(value: string) => void>()}
+				hint="Adibidez: izena@domeinua.eus"
+				success="Ondo"
+				error="Helbidea ez da zuzena."
+			/>,
+		);
+
+		const field = screen.getByRole("textbox", { name: "Norentzat" });
+		expect(field).toBeInvalid();
+		expect(field).toHaveAccessibleDescription("Helbidea ez da zuzena.");
+		expect(screen.getByRole("alert")).toHaveTextContent("Helbidea ez da zuzena.");
+		expect(screen.queryByText("Ondo")).not.toBeInTheDocument();
+		expect(screen.queryByText("Adibidez: izena@domeinua.eus")).not.toBeInTheDocument();
+	});
+
+	it("confirms with a success message in place of the hint, without an alert", () => {
+		render(
+			<TextField
+				id="to"
+				label="Norentzat"
+				value="kaixo@kode.eus"
+				onChange={vi.fn<(value: string) => void>()}
+				hint="Adibidez: izena@domeinua.eus"
+				success="Mezua kaixo@kode.eus helbidera"
+			/>,
+		);
+
+		const field = screen.getByRole("textbox", { name: "Norentzat" });
+		expect(field).toBeValid();
+		expect(field).toHaveAccessibleDescription("Mezua kaixo@kode.eus helbidera");
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+		expect(screen.queryByText("Adibidez: izena@domeinua.eus")).not.toBeInTheDocument();
+	});
+
+	it("tells when the field is left", async () => {
+		const user = userEvent.setup();
+		const onBlur = vi.fn<() => void>();
+		render(
+			<TextField
+				id="to"
+				label="Norentzat"
+				value=""
+				onChange={vi.fn<(value: string) => void>()}
+				onBlur={onBlur}
+			/>,
+		);
+
+		await user.click(screen.getByRole("textbox", { name: "Norentzat" }));
+		await user.tab();
+
+		expect(onBlur).toHaveBeenCalledOnce();
+	});
 });
