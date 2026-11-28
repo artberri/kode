@@ -23,7 +23,7 @@ Add Telefonoa, WhatsApp and SMSa. They share a phone field with a country chip w
 
 - **B4.** A number with fewer than 6 national digits, more than 15 digits counting the calling code, or letters, is refused with an error that gives an example. Half-typed numbers wait until the field is left, as links do. — _proved by:_ `phone-number.test.ts`, "refuses $number as $reason" and "accepts 6 national digits, and 15 counting the calling code"; `content/phone.test.ts`, "says why a number is refused"; `design-qr-code.acceptance.test.ts`, "refuses a phone number that is too short, …"; `qr-generator.phone.test.tsx`, "waits until the field is left to say a number is too short" and "refuses letters at once, with an example"
 - **B5.** Telefonoa encodes `tel:+<code><number>`, and the scan sentence names the number in international format. — _proved by:_ `design-qr-code.acceptance.test.ts`, "encodes a phone number as a tel: link in international format"; `content/phone.test.ts`; `qr-generator.phone.test.tsx`, "calls the number in international format, and follows the chosen country"
-- **B6.** WhatsApp encodes `https://wa.me/<code><number>`. When there is a message it adds `?text=` with the message percent-encoded (`%20` for spaces). The message is optional and stops at 300 characters. — _proved by:_
+- **B6.** WhatsApp encodes `https://wa.me/<code><number>`. When there is a message it adds `?text=` with the message percent-encoded (`%20` for spaces). The message is optional and stops at 300 characters. — _proved by:_ `content/whatsapp.test.ts`; `design-qr-code.acceptance.test.ts`, "encodes a WhatsApp chat as a wa.me link: $payload" and "refuses a WhatsApp message whose encoded link is over 1000 bytes"; `qr-generator.messaging.test.tsx`, "opens a chat with the number, and says so" and "writes an optional message in the chat, up to 300 characters"
 - **B7.** SMSa encodes `SMSTO:+<code><number>:<message>`. The message is optional and stops at 160 characters, with the counter. — _proved by:_
 - **B8.** Each of the three types keeps its own number, country and message when switching types (plan 1, B6). — _proved by:_
 - **B9.** Manual: the three codes open the dialler, WhatsApp and the SMS app with the number and message filled, on an iPhone camera and on Google Lens. — _proved by:_ manual, scanners can't run in tests.
@@ -134,4 +134,4 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 
 ## Next step
 
-Phase 2: add WhatsApp and SMSa. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2: WhatsApp is in; add SMSa next. Run `/execute-plan .agents/plans/qr-content-types`.

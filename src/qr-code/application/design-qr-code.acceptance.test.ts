@@ -122,6 +122,48 @@ describe("designQrCode", () => {
 		expect(encoder.encoded).toEqual([]);
 	});
 
+	it.each([
+		{ message: "", payload: "https://wa.me/34600112233" },
+		{
+			message: "Kaixo! Mahai bat nahi nuke, Goñi & lagunentzat.",
+			payload:
+				"https://wa.me/34600112233?text=Kaixo!%20Mahai%20bat%20nahi%20nuke%2C%20Go%C3%B1i%20%26%20lagunentzat.",
+		},
+	])("encodes a WhatsApp chat as a wa.me link: $payload", ({ message, payload }) => {
+		const encoder = new FixedMatrixEncoder();
+		const result = designQrCode(
+			{
+				content: { type: "whatsapp", country: "ES", number: "600 112 233", message },
+				design: design(),
+			},
+			{ encoder },
+		);
+		expect(result).toMatchObject({
+			status: "ready",
+			encoded: { type: "whatsapp", payload, number: "+34 600 112 233" },
+		});
+		expect(encoder.encoded).toEqual([payload]);
+	});
+
+	it("refuses a WhatsApp message whose encoded link is over 1000 bytes", () => {
+		const encoder = new FixedMatrixEncoder();
+		// 300 euro signs, nine bytes each once percent-encoded, after 31 bytes of link.
+		const message = "€".repeat(300);
+		expect(
+			designQrCode(
+				{
+					content: { type: "whatsapp", country: "ES", number: "600 112 233", message },
+					design: design(),
+				},
+				{ encoder },
+			),
+		).toEqual({
+			status: "invalid",
+			problems: [{ field: "payload", reason: "too-long", excessBytes: 1731 }],
+		});
+		expect(encoder.encoded).toEqual([]);
+	});
+
 	it("says how many modules a side the code has, for the density meter", () => {
 		const encoder = new FixedMatrixEncoder();
 		const result = designQrCode(

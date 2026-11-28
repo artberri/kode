@@ -13,6 +13,8 @@ export const TEXT_FIELD = "Zure testua";
 export const TYPES = "Zer partekatu nahi duzu?";
 export const PHONE_FIELD = "Telefono-zenbakia";
 export const COUNTRY = "Herrialdea eta aurrezenbakia";
+export const WHATSAPP_FIELD = "WhatsApp zenbakia";
+export const MESSAGE_FIELD = "Mezua (aukerakoa)";
 export const FRAME_TEXT = "Markoaren testua";
 const PREVIEW = /^QR kodearen aurrebista/u;
 

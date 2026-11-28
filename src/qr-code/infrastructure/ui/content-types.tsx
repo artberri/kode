@@ -12,6 +12,7 @@ import type { ContentFormProps } from "./forms/content-form";
 import { LinkForm } from "./forms/link-form";
 import { PhoneForm } from "./forms/phone-form";
 import { TextForm } from "./forms/text-form";
+import { WhatsAppForm } from "./forms/whatsapp-form";
 
 /** The types the generator offers: those with a form. */
 export type OfferedType = QrContent["type"];
@@ -62,6 +63,16 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 		waitingLabel: "QR kodearen aurrebista, telefono-zenbaki baten zain",
 		scanSentence: ({ number }) => `${number} zenbakira deitzea proposatuko du.`,
 	},
+	whatsapp: {
+		label: "WhatsApp",
+		icon: "chat",
+		Form: WhatsAppForm,
+		empty: { type: "whatsapp", country: "", number: "", message: "" },
+		previewName: ({ number }) => `${number} zenbakiari WhatsApp bidez idazteko`,
+		waitingLabel: "QR kodearen aurrebista, WhatsApp zenbaki baten zain",
+		scanSentence: ({ number, hasMessage }) =>
+			`WhatsApp-en txata irekiko du ${number} zenbakiarekin${hasMessage ? ", mezua idatzita" : ""}.`,
+	},
 };
 
 /** Every offered type, in the design system's order. */
@@ -80,6 +91,7 @@ export const EMPTY_DRAFTS: ContentDrafts = {
 	link: CONTENT_TYPES.link.empty,
 	text: CONTENT_TYPES.text.empty,
 	phone: CONTENT_TYPES.phone.empty,
+	whatsapp: CONTENT_TYPES.whatsapp.empty,
 };
 
 function previewNameAs<Type extends OfferedType>(type: Type, encoded: EncodedOf<Type>): string {
