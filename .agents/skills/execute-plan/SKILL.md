@@ -8,7 +8,7 @@ description: >-
     they point at a plan folder or file and ask to start implementing it. For creating a plan, use `create-plan`.
 argument-hint: "[plan folder | plan file]"
 metadata:
-    template-revision: "2"
+    template-revision: "3"
 ---
 
 # Execute a plan
@@ -58,6 +58,8 @@ Work through the phase's **TDD checklist** and **To-do** top to bottom, outside 
 2. Some to-dos need an extra step:
     - **`wrangler.jsonc` changes:** run `bun run cf-typegen` and commit the regenerated `cloudflare-env.d.ts` in the same commit.
     - **Caching, middleware, headers or bindings:** verify on `bun run preview` (the real Worker on `workerd`), not only `bun run dev`. See [FOOTGUNS.md](../../../docs/FOOTGUNS.md).
+    - **A page loads something new** (a script, style, font, image, connection or another origin), or serves user content: update the Content Security Policy in `next.config.ts` in the same commit. See [SECURITY_HEADERS.md](../../../docs/SECURITY_HEADERS.md).
+    - **A new or replaced font, image or drawing:** add its row to [`ASSETS.md`](../../../ASSETS.md) in the same commit, and read its font rules before touching a font.
     - **New dependencies:** add them with `bun add` (or `bun add -d`) and commit `bun.lock` with them.
     - **Shared UI or tokens** (`src/shared/ui`, the `@theme` in `globals.css`): build to the design-system artifact, and update the artifact wherever the code ends up different, as `AGENTS.md`, Design, says.
 3. Commit **small, stable units**: one atomic change per commit, not one commit per phase.
