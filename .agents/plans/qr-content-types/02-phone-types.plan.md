@@ -100,11 +100,11 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 - [x] Build `src/shared/ui/phone-field.tsx` to the design system. Add the `phone` and `chevron-down` icons.
 - [x] Add `domain/content/phone.ts`, its `QrContent` member, `forms/phone-form.tsx` and its registry entry.
 - [x] Start `docs/GLOSSARY.md` with this phase's **Terms**, the backfills included, in the shape `create-plan`'s glossary guide gives, asking the user to confirm each entry's Basque word before writing it. Add a line to `AGENTS.md` pointing at it. If another plan has started it already, add to it.
-- [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
+- [x] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 - [ ] With the browser language set to French, the chip starts on FR (B1).
 - [ ] B9 for Telefonoa.
 
@@ -133,4 +133,4 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 
 ## Next step
 
-Phase 1: build the phone-number rules and PhoneField, and ship Telefonoa. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 1: check Telefonoa by hand (a French browser starts the chip on FR; B9 on an iPhone camera and Google Lens), then mark the phase done. Run `/execute-plan .agents/plans/qr-content-types`.
