@@ -38,10 +38,13 @@ describe("parsePhoneNumber", () => {
 		});
 	});
 
-	it("keeps Italy's 0, which is part of the number", () => {
-		expect(parsePhoneNumber("IT", "06 1234 5678")).toMatchObject({
-			international: "+390612345678",
-		});
+	it.each([
+		{ country: "IT", number: "06 1234 5678", international: "+390612345678" },
+		{ country: "VA", number: "06 698 12345", international: "+390669812345" },
+		{ country: "SM", number: "0549 123456", international: "+3780549123456" },
+		{ country: "CI", number: "07 07 12 34 56", international: "+2250707123456" },
+	])("keeps $country's 0, which is part of the number", ({ country, number, international }) => {
+		expect(parsePhoneNumber(country, number)).toMatchObject({ international });
 	});
 
 	it("keeps the selected country when a pasted code is one it shares", () => {

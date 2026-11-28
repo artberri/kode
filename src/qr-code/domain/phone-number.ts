@@ -26,7 +26,7 @@ const MAX_DIGITS = 15;
 const ALLOWED = /^\+?[\d\s().-]*$/u;
 
 /** Countries whose leading 0 is part of the number, not a national trunk prefix. */
-const KEEPS_TRUNK_ZERO: ReadonlySet<string> = new Set(["IT"]);
+const KEEPS_TRUNK_ZERO: ReadonlySet<string> = new Set(["IT", "VA", "SM", "CI"]);
 
 /** The number's digits after an international prefix ("+" or "00"), if it has one. */
 function internationalDigits(number: string): string | undefined {
