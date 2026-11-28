@@ -44,7 +44,7 @@ Before starting the phase:
 
 The project commits straight to `main`: no feature branches, no pull requests, no tickets. Check you're on `main` (`git branch --show-current`). If you're on another branch, stop and ask. Uncommitted changes that belong to this plan mean you're resuming (see Edge cases); any others, ask about before starting.
 
-This skill only commits. Pushing is `deliver`'s job: it rebases onto `origin/main`, runs `bun run qa` and a local review, then pushes.
+This skill only commits. Pushing is `deliver`'s job: it rebases onto `origin/main`, runs `bun run qa` and a local review, pushes, then watches CI.
 
 ## Step 4: Execute the phase
 

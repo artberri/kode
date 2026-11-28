@@ -2,9 +2,10 @@
 name: deliver
 description: >-
     Take finished work from the working tree to shipped in one move: commit it, rebase onto origin/main, run the QA
-    checks and a local review, then push to main. Use whenever the user wants to "ship", "ship it", "commit and push
-    this", "push this", "deliver", "get this reviewed", "it's ready", or invokes `/deliver`. Reach for it the moment the
-    user says a chunk of work is finished, before looking at the changes yourself: it reads the state itself.
+    checks and a local review, push to main, then watch the CI run that deploys it. Use whenever the user wants to
+    "ship", "ship it", "deliver", "commit and push this", "push this", "get this reviewed", "it's ready", or invokes
+    `/deliver`. Reach for it the moment the user says a chunk of work is finished, before looking at the changes
+    yourself: it reads the state itself.
 metadata:
     template-revision: "8"
 ---
@@ -15,7 +16,7 @@ Gets finished work shipped with as little ceremony as possible: the safe, conven
 
 **Operating principle:** decide and act, don't interrogate. Stop and ask only for the judgment calls the user must own: a secret inside the change, files that look unrelated to the change, a rebase conflict, a check that fails for a reason the change didn't cause or that you couldn't fix, or a review finding that needs a product decision.
 
-This project ships **by committing straight to `main`**: no feature branches, no pull requests. A push to `main` is the release, so the checks and the review happen before it.
+This project ships **by committing straight to `main`**: no feature branches, no pull requests. A push to `main` is the release: CI runs QA on it and deploys it to production, so the checks and the review happen before the push.
 
 ## Step 1: Read the current state
 
@@ -59,7 +60,7 @@ On a conflict, stop: report the conflicting files and ask how to proceed. Never 
 - **A failure the change didn't cause** (a flaky test, something already broken on `main`): say why you think so, and ask whether to push anyway.
 - Never skip, delete or loosen a test or a check to make it pass.
 
-**Checks before pushing:** `bun run qa` (route types, lint, type check, and the tests once the project has them). There is no CI, so this is the only gate before the push.
+**Checks before pushing:** `bun run qa` (route types, lint, type check and tests). CI runs the same QA after the push and deploys only if it passes, so this catches a failure before it blocks the deploy.
 
 ## Step 5: Review before pushing
 
@@ -75,12 +76,20 @@ One bounded pass: at most that one re-review, then go on to step 6.
 
 `git push origin main`, never forced. If it is rejected, run step 4 once more and retry, without reviewing again: the rebase only replayed commits step 5 already reviewed; if it is rejected again, stop and ask.
 
-## Step 7: Report
+## Step 7: Watch CI
 
-Give the user the result plainly: the pushed commits, as a one-line recap of their subjects. Say which checks ran in step 4 and how they ended. Note what the review in step 5 found and what happened to each finding, any file left out of the commits and why, and anything left for the user to decide.
+The push starts the `CI` workflow (`.github/workflows/ci.yml`): the `QA` job, then `Deploy` to production at https://kode.eus. A run takes about two minutes.
+
+Find the run for the pushed commit with `gh run list --branch main --commit "$(git rev-parse HEAD)" --json databaseId,status,conclusion,url`, and poll it about every 30 seconds for at most 10 minutes. If it hasn't finished by then, report it as pending; never hang the run on a slow job.
+
+A failed run is a finding: say which job failed and link the run. A failed `QA` means nothing was deployed; a failed `Deploy` means production didn't update. Read the failing job's log (`gh run view <id> --log-failed`) and report the cause; don't re-run the deploy or push a fix without asking. If `gh` isn't authenticated, say so, suggest `gh auth login`, and report CI as unchecked.
+
+## Step 8: Report
+
+Give the user the result plainly: the pushed commits, as a one-line recap of their subjects. Say which checks ran in step 4 and how they ended, and how the CI run in step 7 ended, with its link. Note what the review in step 5 found and what happened to each finding, any file left out of the commits and why, and anything left for the user to decide.
 
 ## Edge cases
 
 - **Clean tree, already pushed.** Nothing to do but confirm: return the last pushed commit. Don't rebase, check or push it again.
 - **Clean tree, nothing unpushed.** There's nothing to ship. Say so.
-- **A review never arrived.** Deliver the result with the review noted as pending. Never imply a change is clean because no review came in.
+- **A review or the CI run never arrived.** Deliver the result with it noted as pending. Never imply a change is clean or deployed because nothing came in.
