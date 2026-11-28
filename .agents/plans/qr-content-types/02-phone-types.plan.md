@@ -71,13 +71,14 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                                                                                                                                                        | Source        | Affects | Status   |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------- | -------- |
-| 1   | `new Intl.Locale(tag).maximize()` almost always yields a region, so a time-zone table may be dead weight. Decide in phase 1 whether to ship a zone-to-country table, or only fall back to ES when `navigator.languages` is empty. Resolved: no table; B1 falls back to ES, so a bare `en` starts on US. | Brief, B1     | Phase 1 | Resolved |
-| 2   | A browser without Basque locale data returns English names or the bare code from `Intl.DisplayNames`. Accept that fallback rather than ship names, and sort with `Intl.Collator("eu")`. Resolved: accepted.                                                                                             | Design system | Phase 1 | Resolved |
-| 3   | Trunk prefixes differ by country (Italy keeps its 0; a few countries use other trunk digits). The rule covers "0" except Italy. Countries with other trunk digits may need entries later. Deferred until someone reports one.                                                                           | B3            | Phase 1 | Deferred |
+| #   | Question or risk                                                                                                                                                                                                                                                                                                                        | Source        | Affects          | Status   |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ---------------- | -------- |
+| 1   | `new Intl.Locale(tag).maximize()` almost always yields a region, so a time-zone table may be dead weight. Decide in phase 1 whether to ship a zone-to-country table, or only fall back to ES when `navigator.languages` is empty. Resolved: no table; B1 falls back to ES, so a bare `en` starts on US.                                 | Brief, B1     | Phase 1          | Resolved |
+| 2   | A browser without Basque locale data returns English names or the bare code from `Intl.DisplayNames`. Accept that fallback rather than ship names, and sort with `Intl.Collator("eu")`. Resolved: accepted.                                                                                                                             | Design system | Phase 1          | Resolved |
+| 3   | Trunk prefixes differ by country (Italy keeps its 0; a few countries use other trunk digits). The rule covers "0" except Italy. Countries with other trunk digits may need entries later. Deferred until someone reports one.                                                                                                           | B3            | Phase 1          | Deferred |
+| 4   | Google Lens reads a `tel:` code right, but tapping the number opens the dialer with `835` in front (`835+34616149830`). A reference code made with `qrencode`, outside KODE, does the same, so the bug is Lens's and can't be fixed in KODE. The iPhone camera dials correctly. Expect the same when WhatsApp and SMSa go through Lens. | B9            | Phase 1, Phase 2 | Resolved |
 
-## Phase 1: Add the phone field and Telefonoa
+## Phase 1: Add the phone field and Telefonoa ✅
 
 > Design: <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA> (`EdukiaTelefonoa.dc.html`)
 
@@ -105,8 +106,8 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 **Verify:**
 
 - [x] `bun run qa` passes with zero warnings.
-- [ ] With the browser language set to French, the chip starts on FR (B1).
-- [ ] B9 for Telefonoa.
+- [x] With the browser language set to French, the chip starts on FR (B1).
+- [x] B9 for Telefonoa: the iPhone camera dials it; Google Lens adds `835` in front (open question 4).
 
 ## Phase 2: Add WhatsApp and SMSa
 
@@ -133,4 +134,4 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 
 ## Next step
 
-Phase 1: check Telefonoa by hand (a French browser starts the chip on FR; B9 on an iPhone camera and Google Lens), then mark the phase done. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2: add WhatsApp and SMSa. Run `/execute-plan .agents/plans/qr-content-types`.
