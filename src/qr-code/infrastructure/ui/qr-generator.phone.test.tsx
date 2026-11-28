@@ -122,4 +122,16 @@ describe("QrGenerator's Telefonoa", () => {
 			"Zenbakiak eta + bakarrik. Adibidez: 600 112 233",
 		);
 	});
+
+	it("says the 15-digit limit counts the calling code", async () => {
+		browserLanguages(["eu"]);
+		const { user } = setup();
+		await pickType(user, "Telefonoa");
+
+		await user.type(phoneField(), "12345678901234");
+
+		expect(screen.getByRole("alert")).toHaveTextContent(
+			"Zenbaki luzeegia da: gehienez 15 zifra, aurrezenbakia barne.",
+		);
+	});
 });

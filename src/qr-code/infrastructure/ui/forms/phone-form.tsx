@@ -14,7 +14,7 @@ const EXAMPLE = "Adibidez: 600 112 233";
 const ERRORS: Record<InvalidPhoneReason, string> = {
 	characters: `Zenbakiak eta + bakarrik. ${EXAMPLE}`,
 	"too-short": `Zenbaki laburregia da. ${EXAMPLE}`,
-	"too-long": `Zenbaki luzeegia da: gehienez 15 zifra. ${EXAMPLE}`,
+	"too-long": `Zenbaki luzeegia da: gehienez 15 zifra, aurrezenbakia barne. ${EXAMPLE}`,
 	"calling-code": "Aurrezenbaki hori ez dugu ezagutzen. Adibidez: +34 600 112 233",
 };
 
