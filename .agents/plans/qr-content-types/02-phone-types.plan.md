@@ -9,8 +9,7 @@ Add Telefonoa, WhatsApp and SMSa. They share a phone field with a country chip w
 ## Behaviour
 
 - **B1.** The country chip starts on the browser's country:
-    - the region of the first `navigator.languages` entry, explicit or likely (`eu` → ES, `fr-FR` → FR);
-    - else the time zone's country;
+    - the region of the first `navigator.languages` entry that has one, explicit or likely (`eu` → ES, `fr-FR` → FR);
     - else ES.
 
     — _proved by:_
@@ -20,7 +19,7 @@ Add Telefonoa, WhatsApp and SMSa. They share a phone field with a country chip w
     - a pasted "+33 6 12…" or "0033 6 12…" sets the country from its prefix;
     - a national trunk "0" is dropped ("06 12…" in France encodes as +33 6 12…), except for Italy, where the 0 is part of the number.
 
-    — _proved by:_
+    — _proved by:_ `phone-number.test.ts`, "strips spaces, dashes, dots and brackets, …", "takes the country from $label", "drops a national trunk 0, …", "keeps Italy's 0, …", "keeps the selected country when a pasted code is one it shares" and "splitInternational › moves a pasted prefix into the country, …"
 
 - **B4.** A number with fewer than 6 or more than 15 digits, or with letters, is refused with an error that gives an example. Half-typed numbers wait until the field is left, as links do. — _proved by:_
 - **B5.** Telefonoa encodes `tel:+<code><number>`, and the scan sentence names the number in international format. — _proved by:_
@@ -60,9 +59,9 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 - **Domain:**
     - `domain/phone-number.ts` normalises, validates and formats numbers in international format, including the trunk-0 rule.
     - `domain/countries.ts` maps ISO 3166-1 alpha-2 codes to calling codes and holds no names.
-    - `domain/default-country.ts` holds a pure `defaultCountry(languages, timeZone)`.
+    - `domain/default-country.ts` holds a pure `defaultCountry(languages)`.
     - `QrContent` gains `phone`, `whatsapp` and `sms`, each with `country`, `number` and, for WhatsApp and SMSa, `message`.
-- **Browser adapter:** a small hook reads `navigator.languages` and `Intl.DateTimeFormat().resolvedOptions().timeZone` once. Country names come from `Intl.DisplayNames(["eu"], { type: "region" })`.
+- **Browser adapter:** a small hook reads `navigator.languages` once. Country names come from `Intl.DisplayNames(["eu"], { type: "region" })`.
 - **Shared UI:** new `PhoneField`; Icon gains `phone`, `chat`, `sms` and `chevron-down`.
 - **Each new type** also touches `EncodedContent` and `ContentProblem` in `domain/qr-content.ts`, `ENCODERS` in `domain/encode-content.ts`, `CONTENT_TYPES` and `EMPTY_DRAFTS` in `infrastructure/ui/content-types.tsx`, and `IconName` in `src/shared/ui/icon.tsx`. `DOWNLOAD_NAMES` already names every type.
 
@@ -72,11 +71,11 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                                                                                  | Source        | Affects | Status |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------- | ------ |
-| 1   | `new Intl.Locale(tag).maximize()` almost always yields a region, so a time-zone table may be dead weight. Decide in phase 1 whether to ship a zone-to-country table, or only fall back to ES when `navigator.languages` is empty. | Brief, B1     | Phase 1 | Open   |
-| 2   | A browser without Basque locale data returns English names or the bare code from `Intl.DisplayNames`. Accept that fallback rather than ship names, and sort with `Intl.Collator("eu")`.                                           | Design system | Phase 1 | Open   |
-| 3   | Trunk prefixes differ by country (Italy keeps its 0; a few countries use other trunk digits). The rule covers "0" except Italy. Countries with other trunk digits may need entries later.                                         | B3            | Phase 1 | Open   |
+| #   | Question or risk                                                                                                                                                                                                                                                                                        | Source        | Affects | Status   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------- | -------- |
+| 1   | `new Intl.Locale(tag).maximize()` almost always yields a region, so a time-zone table may be dead weight. Decide in phase 1 whether to ship a zone-to-country table, or only fall back to ES when `navigator.languages` is empty. Resolved: no table; B1 falls back to ES, so a bare `en` starts on US. | Brief, B1     | Phase 1 | Resolved |
+| 2   | A browser without Basque locale data returns English names or the bare code from `Intl.DisplayNames`. Accept that fallback rather than ship names, and sort with `Intl.Collator("eu")`. Resolved: accepted.                                                                                             | Design system | Phase 1 | Resolved |
+| 3   | Trunk prefixes differ by country (Italy keeps its 0; a few countries use other trunk digits). The rule covers "0" except Italy. Countries with other trunk digits may need entries later. Deferred until someone reports one.                                                                           | B3            | Phase 1 | Deferred |
 
 ## Phase 1: Add the phone field and Telefonoa
 
@@ -96,7 +95,7 @@ This plan starts `docs/GLOSSARY.md`, so its first phase also backfills the domai
 
 **To-do:**
 
-- [ ] Add `domain/countries.ts` from the E.164 list, and `domain/phone-number.ts`.
+- [x] Add `domain/countries.ts` from the E.164 list, and `domain/phone-number.ts`.
 - [ ] Add `domain/default-country.ts` and the browser hook in `infrastructure/ui/`.
 - [ ] Build `src/shared/ui/phone-field.tsx` to the design system. Add the `phone` and `chevron-down` icons.
 - [ ] Add `domain/content/phone.ts`, its `QrContent` member, `forms/phone-form.tsx` and its registry entry.
