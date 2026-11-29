@@ -121,4 +121,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 2: Ekitaldia is in; what remains is the design system's DateTimeField README (floating times, the new time zone line) and B8 on real phones. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2: Ekitaldia is in, and the design system's DateTimeField README now says floating times and gives the new time zone line; what remains is B8 on real phones. Run `/execute-plan .agents/plans/qr-content-types`.
