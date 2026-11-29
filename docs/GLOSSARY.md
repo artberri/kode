@@ -16,6 +16,10 @@ The agreed names for KODE's domain concepts: what each one means, and the identi
 
 ## Terms
 
+### Contact
+
+A person's card, saved to the phone's contacts as a vCard 3.0. It needs a first name; the rest is optional, and its phone, email and web address follow the rules of Telefonoa, E-maila and Esteka. Its web address is `website`, not `link`, which is the Esteka content type. Code: the `contact` member of `QrContent` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeContact` ([src/qr-code/domain/content/contact.ts](../src/qr-code/domain/content/contact.ts)), which escapes its values with `escapeText` ([src/qr-code/domain/content/escape-text.ts](../src/qr-code/domain/content/escape-text.ts)). Basque: _Kontaktua_.
+
 ### Content
 
 What people filled in for one content type, as they typed it. Code: `QrContent` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)). Basque: _Edukia_.

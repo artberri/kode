@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 
 import { PhoneField } from "@/shared/ui/phone-field";
 
@@ -33,7 +33,10 @@ function fieldMessages(
 	if (success !== undefined) {
 		return { success };
 	}
-	const problem = result.status === "invalid" ? result.problems[0] : undefined;
+	const problem =
+		result.status === "invalid"
+			? result.problems.find((candidate) => candidate.field === "number")
+			: undefined;
 	if (problem?.field !== "number") {
 		return { hint: "Herrialdea zure nabigatzailearen hizkuntzatik hartu dugu; alda dezakezu." };
 	}
@@ -51,7 +54,7 @@ export interface PhoneNumberValue {
 
 export interface PhoneNumberInputProps {
 	readonly id: string;
-	readonly label: string;
+	readonly label: ReactNode;
 	readonly value: PhoneNumberValue;
 	readonly onChange: (value: PhoneNumberValue) => void;
 	readonly result: DesignQrCodeResult;

@@ -8,16 +8,16 @@ Add the two structured types: Kontaktua (a vCard) and Ekitaldia (a calendar even
 
 ## Behaviour
 
-- **B1.** Kontaktua needs a first name. Abizenak, Telefonoa, Posta and the Lana, Webgunea, Helbidea and Oharra sections are optional, and the optional sections start closed, except Lana. — _proved by:_
+- **B1.** Kontaktua needs a first name. Abizenak, Telefonoa, Posta and the Lana, Webgunea, Helbidea and Oharra sections are optional, and the optional sections start closed, except Lana. — _proved by:_ `src/qr-code/infrastructure/ui/qr-generator.contact.test.tsx`, "needs only a first name, and offers to save the contact" and "opens Lana and keeps Webgunea, Helbidea and Oharra closed"; `src/qr-code/application/design-qr-code.contact.acceptance.test.ts`, "waits for a first name".
 - **B2.** Kontaktua encodes a vCard 3.0:
     - lines end in CRLF;
     - each value has `\`, `,`, `;` and line breaks escaped;
     - only filled fields get a line;
     - the lines are `N:<abizenak>;<izena>;;;`, `FN:<izena abizenak>`, `TEL;TYPE=CELL:+<international>`, `EMAIL`, `ORG`, `TITLE`, `URL`, `ADR;TYPE=WORK:;;<kalea>;<herria>;;<posta-kodea>;` and `NOTE`.
 
-    — _proved by:_
+    — _proved by:_ `src/qr-code/domain/content/contact.test.ts`, "writes every filled field, in order", "escapes commas, semicolons and backslashes in every value" and the rest of `encodeContact`; `src/qr-code/domain/content/escape-text.test.ts`; `src/qr-code/application/design-qr-code.contact.acceptance.test.ts`, "encodes $name as a vCard".
 
-- **B3.** Kontaktua's phone uses PhoneField and its rules (plan 2); its email uses Posta's address rule (plan 3); its website uses Esteka's link rule. — _proved by:_
+- **B3.** Kontaktua's phone uses PhoneField and its rules (plan 2); its email uses Posta's address rule (plan 3); its website uses Esteka's link rule. — _proved by:_ `src/qr-code/application/design-qr-code.contact.acceptance.test.ts`, "refuses a card whose $field is wrong, as $reason, without encoding anything"; `src/qr-code/infrastructure/ui/qr-generator.contact.test.tsx`, "tells a wrong email once it is left" and "checks the phone with Telefonoa's rules".
 - **B4.** Ekitaldia needs a title and a start. The end is optional, and an end before the start is refused. Moving the start past the end moves the end with it, keeping the same length. — _proved by:_
 - **B5.** Ekitaldia encodes `BEGIN:VEVENT`, `SUMMARY`, `DTSTART`, `DTEND` (when set), `LOCATION`, `DESCRIPTION` and `URL` (when filled), and `END:VEVENT`, escaped as in B2:
     - times are converted from the browser's time zone to UTC (`…Z`);
@@ -26,7 +26,7 @@ Add the two structured types: Kontaktua (a vCard) and Ekitaldia (a calendar even
     — _proved by:_
 
 - **B6.** The time zone used is named under the dates ("Orduak zure ordu-eremukoak dira (Europe/Madrid)…"). — _proved by:_
-- **B7.** Disclosure rows open and close with Enter and Space, announce whether they are open, and keep their fields' values when closed. A closed section's filled fields still go into the code. — _proved by:_
+- **B7.** Disclosure rows open and close with Enter and Space, announce whether they are open, and keep their fields' values when closed. A closed section's filled fields still go into the code. — _proved by:_ `src/shared/ui/disclosure.test.tsx` (Enter and Space are native to `<summary>`, which happy-dom doesn't toggle: the test proves a real summary that Tab reaches, and the keys are checked in a browser); `src/qr-code/infrastructure/ui/qr-generator.contact.test.tsx`, "adds the address once Helbidea is opened and filled, and keeps it closed".
 - **B8.** Manual: the vCard saves the contact, accents included, and the event adds itself to the calendar at the right local time, from an iPhone camera and from Google Lens. — _proved by:_ manual.
 
 ## Context
@@ -59,10 +59,10 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                                                        | Source | Affects | Status |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- | ------ |
-| 1   | Some scanners only take a bare `VEVENT`, others want it inside `BEGIN:VCALENDAR` with `VERSION:2.0`. Test both on an iPhone camera and Google Lens at the start of phase 2, and ship the one both read. | B5, B8 | Phase 2 | Open   |
-| 2   | A full contact with every section may reach Trinkoa. The density meter warns about it, but check that a realistic card stays at Ertaina or below.                                                       | Plan 1 | Phase 1 | Open   |
+| #   | Question or risk                                                                                                                                                                                                                                                                                                                              | Source | Affects | Status                                                    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- | --------------------------------------------------------- |
+| 1   | Some scanners only take a bare `VEVENT`, others want it inside `BEGIN:VCALENDAR` with `VERSION:2.0`. Test both on an iPhone camera and Google Lens at the start of phase 2, and ship the one both read.                                                                                                                                       | B5, B8 | Phase 2 | Open                                                      |
+| 2   | A full contact with every section may reach Trinkoa. The density meter warns about it, but check that a realistic card stays at Ertaina or below. Checked in phase 1: the artboard's card (name, phone, email, Lana) is 188 bytes, 65 modules, Ertaina; every section filled is 309 bytes, 81 modules, Trinkoa, with a 200-character note 97. | Plan 1 | Phase 1 | Checked: realistic card is Ertaina; a full one is Trinkoa |
 
 ## Phase 1: Add Disclosure and Kontaktua
 
@@ -70,22 +70,22 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test `design-qr-code` (B1, B2, B3): the name alone, a full card and an invalid phone or email inside the card.
-- [ ] Component test `qr-generator` (B1, B7): Lana starts open and the rest start closed; opening Helbidea and typing adds the address to the code; closing it keeps the address.
+- [x] Acceptance test `design-qr-code` (B1, B2, B3): the name alone, a full card and an invalid phone or email inside the card.
+- [x] Component test `qr-generator` (B1, B7): Lana starts open and the rest start closed; opening Helbidea and typing adds the address to the code; closing it keeps the address.
 - [x] Component test `disclosure.test.tsx` (B7).
-- [ ] Unit tests `content/contact` and `escape-text` (B2).
+- [x] Unit tests `content/contact` and `escape-text` (B2).
 
 **To-do:**
 
 - [x] Build `src/shared/ui/disclosure.tsx` to the design system. Add the `contact` and `plus` icons.
-- [ ] Add `domain/content/escape-text.ts`, `domain/content/contact.ts`, its `QrContent` member, `forms/contact-form.tsx` and its registry entry.
-- [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
-- [ ] Below the form, show "Zenbat eta datu gehiago, orduan eta QR trinkoagoa…".
-- [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
+- [x] Add `domain/content/escape-text.ts`, `domain/content/contact.ts`, its `QrContent` member, `forms/contact-form.tsx` and its registry entry.
+- [x] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
+- [x] Below the form, show "Zenbat eta datu gehiago, orduan eta QR trinkoagoa…".
+- [x] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 - [ ] B8 for Kontaktua.
 
 ## Phase 2: Add DateTimeField and Ekitaldia
@@ -120,4 +120,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 1: Disclosure is built; next, the Kontaktua encoder, form and registry entry. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 1: Kontaktua is in; what remains is B8 on real phones (iPhone camera and Google Lens), and Enter and Space on a Disclosure row in a browser. Run `/execute-plan .agents/plans/qr-content-types`.

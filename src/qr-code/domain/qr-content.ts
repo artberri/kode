@@ -82,6 +82,24 @@ export type QrContent =
 			readonly password: string;
 			/** The network doesn't broadcast its name. */
 			readonly hidden: boolean;
+	  }
+	| {
+			readonly type: "contact";
+			/** The only field a card needs. */
+			readonly firstName: string;
+			readonly lastName: string;
+			/** The phone's country, ISO 3166-1 alpha-2; empty until people type, as Telefonoa's. */
+			readonly country: string;
+			readonly phone: string;
+			readonly email: string;
+			readonly organisation: string;
+			readonly jobTitle: string;
+			/** Its web address; not `link`, which is the Esteka type. */
+			readonly website: string;
+			readonly street: string;
+			readonly town: string;
+			readonly postcode: string;
+			readonly note: string;
 	  };
 
 /** The content of one type. */
@@ -130,13 +148,24 @@ export type EncodedContent =
 			readonly ssid: string;
 			/** False for an open network. */
 			readonly hasPassword: boolean;
+	  }
+	| {
+			readonly type: "contact";
+			readonly payload: string;
+			/** The full name: "Miren Etxeberria Goñi". */
+			readonly name: string;
 	  };
 
 /** A field that is wrong, with a reason code; the UI words it. */
 export type ContentProblem =
 	| { readonly field: "link"; readonly reason: InvalidLinkReason }
+	/** The phone number of any type that holds one, a card's included. */
 	| { readonly field: "number"; readonly reason: InvalidPhoneReason }
 	| { readonly field: "to"; readonly reason: "address" }
+	/** A card's email address, by E-maila's rule. */
+	| { readonly field: "email"; readonly reason: "address" }
+	/** A card's web address, by Esteka's rule. */
+	| { readonly field: "website"; readonly reason: InvalidLinkReason }
 	/** Over 32 UTF-8 bytes. */
 	| { readonly field: "ssid"; readonly reason: "too-long" }
 	/** Doesn't fit the security's passphrase length or hex key. */

@@ -7,6 +7,11 @@ import type { ContentEncoding, ContentOf } from "../qr-content";
  */
 const ADDRESS = /^[^\s@,]+@(?:[^\s@,.]+\.)+[^\s@,.]{2,}$/u;
 
+/** Whether an address looks like one people can write to, as `ADDRESS` describes. */
+export function isEmailAddress(address: string): boolean {
+	return ADDRESS.test(address);
+}
+
 /** What `encodeURIComponent` escapes that RFC 6068 lets an address keep: "$", "+", ";", ":" and "@". */
 const ADDRESS_DELIMITERS = /%(?:24|2B|3B|3A|40)/gu;
 
@@ -25,7 +30,7 @@ export function encodeEmail({ to, subject, message }: ContentOf<"email">): Conte
 	if (address === "") {
 		return { status: "empty" };
 	}
-	if (!ADDRESS.test(address)) {
+	if (!isEmailAddress(address)) {
 		return { status: "invalid", problems: [{ field: "to", reason: "address" }] };
 	}
 	const hasMessage = message.trim() !== "";

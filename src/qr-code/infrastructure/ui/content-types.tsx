@@ -9,6 +9,7 @@ import {
 	QR_CONTENT_TYPES,
 	type QrContent,
 } from "../../domain/qr-content";
+import { ContactForm } from "./forms/contact-form";
 import type { ContentFormProps } from "./forms/content-form";
 import { EmailForm } from "./forms/email-form";
 import { LinkForm } from "./forms/link-form";
@@ -107,6 +108,29 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 		scanSentence: ({ ssid, hasPassword }) =>
 			`${ssid} sarera konektatzea proposatuko du${hasPassword ? ", pasahitza idatzi gabe" : ""}.`,
 	},
+	contact: {
+		label: "Kontaktua",
+		icon: "contact",
+		Form: ContactForm,
+		empty: {
+			type: "contact",
+			firstName: "",
+			lastName: "",
+			country: "",
+			phone: "",
+			email: "",
+			organisation: "",
+			jobTitle: "",
+			website: "",
+			street: "",
+			town: "",
+			postcode: "",
+			note: "",
+		},
+		previewName: ({ name }) => `${name} kontaktua`,
+		waitingLabel: "QR kodearen aurrebista, kontaktu baten zain",
+		scanSentence: ({ name }) => `${name} kontaktuetan gordetzea proposatuko du.`,
+	},
 };
 
 /** Every offered type, in the design system's order. */
@@ -129,6 +153,7 @@ export const EMPTY_DRAFTS: ContentDrafts = {
 	sms: CONTENT_TYPES.sms.empty,
 	email: CONTENT_TYPES.email.empty,
 	wifi: CONTENT_TYPES.wifi.empty,
+	contact: CONTENT_TYPES.contact.empty,
 };
 
 function previewNameAs<Type extends OfferedType>(type: Type, encoded: EncodedOf<Type>): string {
