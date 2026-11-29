@@ -32,6 +32,10 @@ The kind of content a code holds, which decides how it is encoded and what scann
 
 How many modules a side a code has, and the level that says how easily it scans: light up to 45 modules, medium up to 69, dense above. Code: `DensityMeter` and its `LEVELS` ([src/shared/ui/density-meter.tsx](../src/shared/ui/density-meter.tsx)). Basque: _Dentsitatea_; a module is a _modulu_; the levels _Arina_, _Ertaina_ and _Trinkoa_.
 
+### Event
+
+Something on a date, added to the phone's calendar: a title and a start, which it needs, an optional end, place, description and web address, or whole days. Its times are floating local times, read as the scanning phone's own clock time, and the page names the browser's time zone they were typed in. Where it happens is `place` and its web address `url`, not `location` and `link`, which are the Kokapena and Esteka content types. Code: the `event` member of `QrContent` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeEvent` and `moveStart` ([src/qr-code/domain/content/event.ts](../src/qr-code/domain/content/event.ts)). Basque: _Ekitaldia_, never _Gertaera_; all day _Egun osoa_.
+
 ### Payload
 
 The text a code holds once its content is encoded, at most 1,000 UTF-8 bytes. Encoding ends empty, invalid with its problems, or valid. Code: `EncodedContent` and `ContentEncoding` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), `encodeContent` ([src/qr-code/domain/encode-content.ts](../src/qr-code/domain/encode-content.ts)). Basque: none.

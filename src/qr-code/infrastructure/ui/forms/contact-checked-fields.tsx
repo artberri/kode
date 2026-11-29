@@ -4,7 +4,7 @@ import { TextField } from "@/shared/ui/text-field";
 
 import type { DesignQrCodeResult } from "../../../application/design-qr-code";
 import type { InvalidLinkReason } from "../../../domain/parse-link";
-import type { ContentProblem } from "../../../domain/qr-content";
+import { problemOf } from "./problem-of";
 
 const WEBSITE_ERRORS: Record<InvalidLinkReason, string> = {
 	scheme: "Webguneak http:// edo https:// izan behar du. Adibidez: kafetegia.eus",
@@ -12,18 +12,6 @@ const WEBSITE_ERRORS: Record<InvalidLinkReason, string> = {
 	spaces: "Webguneak ezin du hutsunerik izan. Adibidez: kafetegia.eus",
 	"too-long": "Webgune luzeegia: gehienez 1000 karaktere.",
 };
-
-function problemOf<Field extends ContentProblem["field"]>(
-	result: DesignQrCodeResult,
-	field: Field,
-): Extract<ContentProblem, { field: Field }> | undefined {
-	if (result.status !== "invalid") {
-		return undefined;
-	}
-	return result.problems.find(
-		(problem): problem is Extract<ContentProblem, { field: Field }> => problem.field === field,
-	);
-}
 
 /** Says a half-typed value is wrong only once its field is left. */
 function useLeft() {

@@ -7,7 +7,8 @@ import type { InvalidLinkReason } from "../../../domain/parse-link";
 import type { ContentProblem } from "../../../domain/qr-content";
 import type { ContentFormProps } from "./content-form";
 
-const ERRORS: Record<InvalidLinkReason, string> = {
+/** What is wrong with a link, for every field that takes one by Esteka's rule. */
+export const LINK_ERRORS: Record<InvalidLinkReason, string> = {
 	scheme: "Estekak http:// edo https:// izan behar du. Adibidez: kode.eus",
 	host: "Helbide hori ez da baliozkoa. Adibidez: kode.eus",
 	spaces: "Estekak ezin du hutsunerik izan. Adibidez: kode.eus/nire-menua",
@@ -39,7 +40,7 @@ function fieldMessages(result: DesignQrCodeResult, left: boolean): FieldMessages
 	// "kode" is a host without a dot until ".eus" is typed: only call it wrong once the field is left.
 	return reason === "host" && !left
 		? { hint: "Adibidez: kode.eus/menua" }
-		: { error: ERRORS[reason] };
+		: { error: LINK_ERRORS[reason] };
 }
 
 /** Esteka: the link field, with what the code will open or why it can't. */

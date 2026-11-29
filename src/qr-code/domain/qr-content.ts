@@ -100,6 +100,21 @@ export type QrContent =
 			readonly town: string;
 			readonly postcode: string;
 			readonly note: string;
+	  }
+	| {
+			readonly type: "event";
+			readonly title: string;
+			/** Local `YYYY-MM-DDTHH:mm`, as typed; only its date counts for an all-day event. */
+			readonly start: string;
+			/** Optional, as `start`. */
+			readonly end: string;
+			/** Whole days: the times are kept, so switching back brings them. */
+			readonly allDay: boolean;
+			/** Where it happens; not `location`, which is the Kokapena type. */
+			readonly place: string;
+			readonly description: string;
+			/** Its web address, for tickets or sign-up; not `link`, which is the Esteka type. */
+			readonly url: string;
 	  };
 
 /** The content of one type. */
@@ -154,6 +169,12 @@ export type EncodedContent =
 			readonly payload: string;
 			/** The full name: "Miren Etxeberria Goñi". */
 			readonly name: string;
+	  }
+	| {
+			readonly type: "event";
+			readonly payload: string;
+			/** The title, trimmed. */
+			readonly title: string;
 	  };
 
 /** A field that is wrong, with a reason code; the UI words it. */
@@ -166,6 +187,10 @@ export type ContentProblem =
 	| { readonly field: "email"; readonly reason: "address" }
 	/** A card's web address, by Esteka's rule. */
 	| { readonly field: "website"; readonly reason: InvalidLinkReason }
+	/** An event that ends before it starts. */
+	| { readonly field: "end"; readonly reason: "before-start" }
+	/** An event's web address, by Esteka's rule. */
+	| { readonly field: "url"; readonly reason: InvalidLinkReason }
 	/** Over 32 UTF-8 bytes. */
 	| { readonly field: "ssid"; readonly reason: "too-long" }
 	/** Doesn't fit the security's passphrase length or hex key. */

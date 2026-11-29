@@ -18,14 +18,14 @@ Add the two structured types: Kontaktua (a vCard) and Ekitaldia (a calendar even
     — _proved by:_ `src/qr-code/domain/content/contact.test.ts`, "writes every filled field, in order", "escapes commas, semicolons and backslashes in every value" and the rest of `encodeContact`; `src/qr-code/domain/content/escape-text.test.ts`; `src/qr-code/application/design-qr-code.contact.acceptance.test.ts`, "encodes $name as a vCard".
 
 - **B3.** Kontaktua's phone uses PhoneField and its rules (plan 2); its email uses Posta's address rule (plan 3); its website uses Esteka's link rule. — _proved by:_ `src/qr-code/application/design-qr-code.contact.acceptance.test.ts`, "refuses a card whose $field is wrong, as $reason, without encoding anything"; `src/qr-code/infrastructure/ui/qr-generator.contact.test.tsx`, "tells a wrong email once it is left" and "checks the phone with Telefonoa's rules".
-- **B4.** Ekitaldia needs a title and a start. The end is optional, and an end before the start is refused. Moving the start past the end moves the end with it, keeping the same length. — _proved by:_
+- **B4.** Ekitaldia needs a title and a start. The end is optional, and an end before the start is refused. Moving the start past the end moves the end with it, keeping the same length. — _proved by:_ `src/qr-code/application/design-qr-code.event.acceptance.test.ts`, "refuses $field as $reason, without encoding anything" and "waits for $name"; `src/qr-code/domain/content/event.test.ts`, `moveStart`; `src/qr-code/infrastructure/ui/qr-generator.event.test.tsx`, "moves the end with a start that passes it, keeping the length" and "refuses an end set before the start".
 - **B5.** Ekitaldia encodes `BEGIN:VEVENT`, `SUMMARY`, `DTSTART`, `DTEND` (when set), `LOCATION`, `DESCRIPTION` and `URL` (when filled), and `END:VEVENT`, escaped as in B2:
     - times are floating local times (`DTSTART:20261130T180000`, no `Z` and no `TZID`), which the scanning phone reads as its own clock time: the only form Google Lens and the Mi scanner both put at the right hour (open question 1);
     - with "Egun osoa" on, the fields ask for dates only and the code holds `DTSTART;VALUE=DATE:` and an exclusive `DTEND;VALUE=DATE:` the day after the last day.
 
-    — _proved by:_
+    — _proved by:_ `src/qr-code/domain/content/event.test.ts`, `encodeEvent`; `src/qr-code/application/design-qr-code.event.acceptance.test.ts`, "encodes $name"; `src/qr-code/infrastructure/ui/qr-generator.event.test.tsx`, "asks for dates only with Egun osoa, and brings the times back".
 
-- **B6.** The time zone the times are in, the browser's, is named under the dates ("Orduak zure ordu-eremukoak dira (Europe/Madrid)…"). — _proved by:_
+- **B6.** The time zone the times are in, the browser's, is named under the dates ("Orduak zure ordu-eremukoak dira (Europe/Madrid), eta egutegian ordu berean agertuko dira."). — _proved by:_ `src/qr-code/infrastructure/ui/qr-generator.event.test.tsx`, "names the browser's time zone under the dates".
 - **B7.** Disclosure rows open and close with Enter and Space, announce whether they are open, and keep their fields' values when closed. A closed section's filled fields still go into the code. — _proved by:_ `src/shared/ui/disclosure.test.tsx` (Enter and Space are native to `<summary>`, which happy-dom doesn't toggle: the test proves a real summary that Tab reaches, and the keys are checked in a browser); `src/qr-code/infrastructure/ui/qr-generator.contact.test.tsx`, "adds the address once Helbidea is opened and filled, and keeps it closed".
 - **B8.** Manual: the vCard saves the contact, accents included, and the event adds itself to the calendar at the right local time, from an iPhone camera and from Google Lens. — _proved by:_ manual.
 
@@ -95,30 +95,30 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test `design-qr-code` (B4, B5): a timed event as floating local times, an all-day event over two days, and an end before the start.
-- [ ] Component test `qr-generator` (B4, B6): moving the start past the end moves the end; "Egun osoa" switches both fields to dates; the time zone line names the browser's zone.
+- [x] Acceptance test `design-qr-code` (B4, B5): a timed event as floating local times, an all-day event over two days, and an end before the start.
+- [x] Component test `qr-generator` (B4, B6): moving the start past the end moves the end; "Egun osoa" switches both fields to dates; the time zone line names the browser's zone.
 - [x] Component test `date-time-field.test.tsx`: the `datetime-local` and `date` types, `min`, and messages.
-- [ ] Unit test `content/event` (B5): floating local times, the exclusive all-day end across a month's end, and escaping.
+- [x] Unit test `content/event` (B5): floating local times, the exclusive all-day end across a month's end, and escaping.
 
 **To-do:**
 
 - [x] Resolve open question 1 by scanning both shapes on real phones.
 - [x] Build `src/shared/ui/date-time-field.tsx` to the design system. Add the `calendar` icon.
-- [ ] Add `domain/content/event.ts`, which writes the times as typed, with no time zone, so it stays pure. Add its `QrContent` member.
-- [ ] Add `forms/event-form.tsx`:
+- [x] Add `domain/content/event.ts`, which writes the times as typed, with no time zone, so it stays pure. Add its `QrContent` member.
+- [x] Add `forms/event-form.tsx`:
     - Izenburua;
     - Hasiera and Amaiera side by side;
     - the "Egun osoa" switch and its time zone hint;
     - Lekua (optional);
     - the closed Azalpena and "Esteka (sarrerak, izen-ematea)" sections.
-- [ ] Register Ekitaldia (label "Ekitaldia", never "Gertaera") with its scan sentence.
-- [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it.
+- [x] Register Ekitaldia (label "Ekitaldia", never "Gertaera") with its scan sentence.
+- [x] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 - [ ] B8 for Ekitaldia, including the iPhone camera. Google Lens dropping the place is a Lens limitation (open question 1), not a failure.
 
 ## Next step
 
-Phase 2: DateTimeField is built; next, the Ekitaldia encoder, form and registry entry. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2: Ekitaldia is in; what remains is the design system's DateTimeField README (floating times, the new time zone line) and B8 on real phones. Run `/execute-plan .agents/plans/qr-content-types`.

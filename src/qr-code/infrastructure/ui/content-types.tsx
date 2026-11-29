@@ -12,6 +12,7 @@ import {
 import { ContactForm } from "./forms/contact-form";
 import type { ContentFormProps } from "./forms/content-form";
 import { EmailForm } from "./forms/email-form";
+import { EventForm } from "./forms/event-form";
 import { LinkForm } from "./forms/link-form";
 import { PhoneForm } from "./forms/phone-form";
 import { SmsForm } from "./forms/sms-form";
@@ -131,6 +132,24 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 		waitingLabel: "QR kodearen aurrebista, kontaktu baten zain",
 		scanSentence: ({ name }) => `${name} kontaktuetan gordetzea proposatuko du.`,
 	},
+	event: {
+		label: "Ekitaldia",
+		icon: "calendar",
+		Form: EventForm,
+		empty: {
+			type: "event",
+			title: "",
+			start: "",
+			end: "",
+			allDay: false,
+			place: "",
+			description: "",
+			url: "",
+		},
+		previewName: ({ title }) => `${title} ekitaldia`,
+		waitingLabel: "QR kodearen aurrebista, ekitaldi baten zain",
+		scanSentence: ({ title }) => `${title} egutegian gehitzea proposatuko du.`,
+	},
 };
 
 /** Every offered type, in the design system's order. */
@@ -154,6 +173,7 @@ export const EMPTY_DRAFTS: ContentDrafts = {
 	email: CONTENT_TYPES.email.empty,
 	wifi: CONTENT_TYPES.wifi.empty,
 	contact: CONTENT_TYPES.contact.empty,
+	event: CONTENT_TYPES.event.empty,
 };
 
 function previewNameAs<Type extends OfferedType>(type: Type, encoded: EncodedOf<Type>): string {
