@@ -72,12 +72,12 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 - [ ] Acceptance test `design-qr-code` (B1, B2, B3): the name alone, a full card and an invalid phone or email inside the card.
 - [ ] Component test `qr-generator` (B1, B7): Lana starts open and the rest start closed; opening Helbidea and typing adds the address to the code; closing it keeps the address.
-- [ ] Component test `disclosure.test.tsx` (B7).
+- [x] Component test `disclosure.test.tsx` (B7).
 - [ ] Unit tests `content/contact` and `escape-text` (B2).
 
 **To-do:**
 
-- [ ] Build `src/shared/ui/disclosure.tsx` to the design system. Add the `contact` and `plus` icons.
+- [x] Build `src/shared/ui/disclosure.tsx` to the design system. Add the `contact` and `plus` icons.
 - [ ] Add `domain/content/escape-text.ts`, `domain/content/contact.ts`, its `QrContent` member, `forms/contact-form.tsx` and its registry entry.
 - [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
 - [ ] Below the form, show "Zenbat eta datu gehiago, orduan eta QR trinkoagoa…".
@@ -120,4 +120,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 1: build Disclosure and ship Kontaktua. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 1: Disclosure is built; next, the Kontaktua encoder, form and registry entry. Run `/execute-plan .agents/plans/qr-content-types`.

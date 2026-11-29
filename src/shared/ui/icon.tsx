@@ -7,13 +7,15 @@ export type IconName =
 	| "none"
 	| "scan"
 	| "chevron-down"
+	| "plus"
 	/** QR content types. */
 	| "text"
 	| "phone"
 	| "chat"
 	| "sms"
 	| "mail"
-	| "wifi";
+	| "wifi"
+	| "contact";
 
 const PATHS: Record<IconName, readonly string[]> = {
 	link: [
@@ -33,6 +35,7 @@ const PATHS: Record<IconName, readonly string[]> = {
 		"M7 12 H17",
 	],
 	"chevron-down": ["M6 9 L12 15 L18 9"],
+	plus: ["M12 5 V19", "M5 12 H19"],
 	text: ["M5 6 H19", "M5 10 H19", "M5 14 H15", "M5 18 H12"],
 	phone: [
 		"M6.5 3.5h3l1.5 4.5-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z",
@@ -45,6 +48,11 @@ const PATHS: Record<IconName, readonly string[]> = {
 		"M5.5 12.5a9.5 9.5 0 0 1 13 0",
 		"M8.5 16a5 5 0 0 1 7 0",
 		"M12 19.5h.01",
+	],
+	contact: [
+		"M4 4h16v16H4z",
+		"M12 11.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5z",
+		"M7.5 17a4.5 4.5 0 0 1 9 0",
 	],
 };
 
