@@ -60,7 +60,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 - Plan 1 blocks every phase.
 
-## Phase 1: Extend TextField and add Posta
+## Phase 1: Extend TextField and add Posta ✅
 
 > Design: <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA> (`EdukiaPosta.dc.html`)
 
@@ -79,7 +79,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 **Verify:**
 
 - [x] `bun run qa` passes with zero warnings.
-- [ ] B8 for Posta.
+- [x] B8 for Posta.
 
 ## Phase 2: Add WiFi
 
@@ -111,4 +111,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 1, Verify: B8 for E-maila, scanning the code on a phone. Then phase 2, WiFi. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2: build PasswordField and Switch, and add WiFi. Run `/execute-plan .agents/plans/qr-content-types`.
