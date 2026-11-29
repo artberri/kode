@@ -18,6 +18,10 @@ It doesn't replace the formatters, linters, type checks and tests. Run `bun run 
 - **No relative import climbs into another slice.** oxlint only catches `@/` aliases; a path like `../../short-links/...` from inside a slice gets past it. Cross-slice code goes through `@/shared`.
 - **A new port is named for what the use case needs, and has a fake.** A port named after a technology (`D1LinkStore`) belongs in `infrastructure/` as an adapter, not in `application/`.
 
+## When the diff changes how the UI looks
+
+- **Someone has seen it rendered, at a phone and a desktop width, before it was committed.** A wrap onto a second line or an icon that suggests the wrong action passes every test. Render it on `bun run dev` (the `run` skill) and show the user a screenshot, before publishing the change to the design-system artifact too.
+
 ## When the diff touches Cloudflare, caching, middleware, headers or bindings
 
 - **The change was verified with `bun run preview`, not only `bun run dev`.** `next dev` runs on Node; production runs on `workerd`, and some failures only show there (see [FOOTGUNS.md](./FOOTGUNS.md)).

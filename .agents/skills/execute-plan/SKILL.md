@@ -62,6 +62,7 @@ Work through the phase's **TDD checklist** and **To-do** top to bottom, outside 
     - **A new or replaced font, image or drawing:** add its row to [`ASSETS.md`](../../../ASSETS.md) in the same commit, and read its font rules before touching a font.
     - **New dependencies:** add them with `bun add` (or `bun add -d`) and commit `bun.lock` with them.
     - **Shared UI or tokens** (`src/shared/ui`, the `@theme` in `globals.css`): build to the design-system artifact, and update the artifact wherever the code ends up different, as `AGENTS.md`, Design, says.
+    - **A change to how the UI looks** (a component's style, a layout, what shows on the page): render it on `bun run dev` at a phone and a desktop width (the `run` skill), check that it fits the layout, and show the user a screenshot before committing it or publishing it to the design-system artifact. Tests can't see a wrap or a misleading icon, and a publish is the costliest step to redo.
 3. Commit **small, stable units**: one atomic change per commit, not one commit per phase.
 4. Don't silently expand scope. If you find something the phase doesn't cover, raise it with the user instead of tacking it on.
 
