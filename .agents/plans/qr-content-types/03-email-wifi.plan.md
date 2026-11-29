@@ -102,13 +102,13 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
     - the "Sare ezkutua da" switch.
 - [x] Register WiFi, labelled "Wifi", with its scan sentence.
 - [x] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
-- [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
+- [x] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 - [ ] B8 for WiFi.
 
 ## Next step
 
-Phase 2: update the design system's PasswordField (onBlur), then Verify, B8 for WiFi. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2, Verify: B8 for WiFi, joining a network from a phone. Run `/execute-plan .agents/plans/qr-content-types`.
