@@ -78,6 +78,7 @@ The design lives in two Claude Design artifacts. Read them with the Artifact too
 - [`docs/KNOWN_NON_ISSUES.md`](docs/KNOWN_NON_ISSUES.md): deliberate patterns that look like defects. Read it before acting on a review comment, and before writing code in an area it covers.
 - [`docs/PRE_PR_REVIEW.md`](docs/PRE_PR_REVIEW.md): check your diff against it before opening a pull request.
 - [`docs/FOOTGUNS.md`](docs/FOOTGUNS.md): runtime traps that pass review and type checks. Scan its headings when a change touches the same areas.
+- [`docs/SCANNER_COMPATIBILITY.md`](docs/SCANNER_COMPATIBILITY.md): what real phone scanners do with each kind of code. Read it before changing an encoder or adding a content type, and add what a real-phone check finds; `scanner-compatibility.test.ts` guards the known traps.
 - [`docs/FOLLOW_UPS.md`](docs/FOLLOW_UPS.md): work deferred until a backend exists. Add to it rather than building what it lists, and check it when starting the URL shortener or bio pages.
 
 ## Worktrees

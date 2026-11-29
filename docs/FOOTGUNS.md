@@ -57,3 +57,7 @@ rm -rf .open-next && bun run cf-typegen
 ```
 
 Then check that the diff of `cloudflare-env.d.ts` doesn't mention `.open-next`.
+
+## A payload that follows its format can still fail on a phone scanner
+
+Scanners don't always follow the formats they read. An event escaped as RFC 5545 asks shows `\,` and `\n` on screen, a UTC time lands an hour early, and a `VCALENDAR` wrapper turns the event into plain text on some phones. Unit tests can't see this. Before changing an encoder, read [SCANNER_COMPATIBILITY.md](./SCANNER_COMPATIBILITY.md); `src/qr-code/domain/scanner-compatibility.test.ts` fails on the traps it lists.
