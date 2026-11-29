@@ -117,21 +117,27 @@ export function encodeEvent(event: Event): ContentEncoding {
 	return { status: "valid", encoded: { type: "event", payload: lines.join("\r\n"), title } };
 }
 
-/** An event's start and end, as `YYYY-MM-DDTHH:mm`. */
+/** An event's start and end, as `YYYY-MM-DDTHH:mm`, and whether it lasts whole days. */
 export interface EventTimes {
 	readonly start: string;
 	readonly end: string;
+	readonly allDay?: boolean;
 }
 
 /**
  * Moves the start. A start that passes the end takes the end with it, keeping the event's length,
- * rather than leaving an end before the start to refuse.
+ * rather than leaving an end before the start to refuse. An all-day event compares days only: its
+ * times are hidden, so a start on the end's day doesn't pass it.
  */
-export function moveStart({ start, end }: EventTimes, nextStart: string): EventTimes {
+export function moveStart(
+	{ start, end, allDay = false }: EventTimes,
+	nextStart: string,
+): Pick<EventTimes, "start" | "end"> {
 	const before = toClock(start);
 	const after = toClock(nextStart);
 	const finish = toClock(end);
-	if (Number.isNaN(finish) || Number.isNaN(after) || after <= finish) {
+	const passes = allDay ? dayOf(after) > dayOf(finish) : after > finish;
+	if (Number.isNaN(finish) || Number.isNaN(after) || !passes) {
 		return { start: nextStart, end };
 	}
 	return {

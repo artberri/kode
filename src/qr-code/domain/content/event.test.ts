@@ -146,6 +146,24 @@ describe("moveStart", () => {
 		});
 	});
 
+	it("keeps an all-day end while the start's day stays on or before the end's day", () => {
+		expect(
+			moveStart(
+				{ start: "2026-12-12T19:00", end: "2026-12-13T10:00", allDay: true },
+				"2026-12-13T19:00",
+			),
+		).toEqual({ start: "2026-12-13T19:00", end: "2026-12-13T10:00" });
+	});
+
+	it("moves an all-day end with a start whose day passes it, keeping the length", () => {
+		expect(
+			moveStart(
+				{ start: "2026-12-12T19:00", end: "2026-12-13T10:00", allDay: true },
+				"2026-12-15T19:00",
+			),
+		).toEqual({ start: "2026-12-15T19:00", end: "2026-12-16T10:00" });
+	});
+
 	it("leaves an empty end empty", () => {
 		expect(moveStart({ start: "2026-12-12T19:00", end: "" }, "2026-12-20T19:00")).toEqual({
 			start: "2026-12-20T19:00",
