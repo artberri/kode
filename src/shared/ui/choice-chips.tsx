@@ -43,10 +43,13 @@ const CHIP =
 	"has-checked:border-firm has-checked:border-ink has-checked:bg-butter has-checked:font-bold " +
 	"has-focus-visible:outline-focus has-focus-visible:outline-offset-2 has-focus-visible:outline-violet";
 
-/** The "more" button: a dashed ink outline and a plus, so it reads as an action, not a choice. */
+/**
+ * The "more" button: drawn as an unselected pill, with a chevron after its label, as a Disclosure
+ * opens, so it reads as "show more choices" rather than as one of them.
+ */
 const MORE_BUTTON =
 	"inline-flex min-h-11 cursor-pointer items-center gap-space-2 rounded-pill border-soft " +
-	"border-dashed border-ink bg-transparent pr-4 pl-3 text-[15px] font-semibold text-ink " +
+	"border-line-strong bg-surface pr-3 pl-4 text-[15px] font-semibold text-ink " +
 	"focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-violet";
 
 /** One pill: a visually hidden radio inside its label. */
@@ -84,8 +87,8 @@ function Chip<Value extends string>({
 function MoreButton({ label, onClick }: { readonly label: string; readonly onClick: () => void }) {
 	return (
 		<button type="button" aria-expanded="false" onClick={onClick} className={MORE_BUTTON}>
-			<Icon name="plus" size={20} />
 			{label}
+			<Icon name="chevron-down" size={20} />
 		</button>
 	);
 }
