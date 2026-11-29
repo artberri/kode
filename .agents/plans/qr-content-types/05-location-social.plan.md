@@ -130,11 +130,11 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
     - the Mastodon server field.
 - [x] Register Sare sozialak with its scan sentence.
 - [x] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it.
-- [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
+- [x] If the code diverges from the design system's README or preview, update the artifact in the same change. (No divergence: the Icon README, `bundle.js` and `index.d.ts` already had `share` and the `brand-*` icons at 2px.)
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 - [ ] B9 for Sare sozialak.
 
 ## Phase 3: Rewrite the page copy for every type
