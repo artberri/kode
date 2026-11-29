@@ -81,7 +81,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 | 1   | Brand logos are trademarks. Using them to link to a person's own profile is the use the brands' guidelines allow, but keep them in ink, unaltered and next to the network's name. | Design | Phase 2 | Open   |
 | 2   | The final lead and description are the user's call. Propose two or three versions in phase 3 and wait for a pick.                                                                 | Brief  | Phase 3 | Open   |
 
-## Phase 1: Add Kokapena
+## Phase 1: Add Kokapena ✅
 
 > Design: <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA> (`EdukiaKokapena.dc.html`)
 
@@ -105,7 +105,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 **Verify:**
 
 - [x] `bun run qa` passes with zero warnings.
-- [ ] B9 for Kokapena.
+- [x] B9 for Kokapena.
 
 ## Phase 2: Add Sare sozialak with the Tabler icons
 
@@ -154,4 +154,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 1: check B9 for Kokapena by hand (iPhone camera and Google Lens, both maps, an address and coordinates), then mark the phase ✅. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2: add Sare sozialak with the Tabler icons. Run `/execute-plan .agents/plans/qr-content-types`.
