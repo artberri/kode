@@ -1,3 +1,4 @@
+// oxlint-disable import/max-dependencies -- the registry imports one form per content type, so it grows with every type
 import type { ComponentType } from "react";
 
 import type { IconName } from "@/shared/ui/icon";
@@ -15,6 +16,7 @@ import { PhoneForm } from "./forms/phone-form";
 import { SmsForm } from "./forms/sms-form";
 import { TextForm } from "./forms/text-form";
 import { WhatsAppForm } from "./forms/whatsapp-form";
+import { WifiForm } from "./forms/wifi-form";
 
 /** The types the generator offers: those with a form. */
 export type OfferedType = QrContent["type"];
@@ -95,6 +97,16 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 		scanSentence: ({ to, hasMessage }) =>
 			`posta-aplikazioa irekiko du ${to} helbidera idazteko${hasMessage ? ", mezua idatzita" : ""}.`,
 	},
+	wifi: {
+		label: "Wifi",
+		icon: "wifi",
+		Form: WifiForm,
+		empty: { type: "wifi", ssid: "", security: "wpa", password: "", hidden: false },
+		previewName: ({ ssid }) => `${ssid} sarea`,
+		waitingLabel: "QR kodearen aurrebista, wifi sare baten zain",
+		scanSentence: ({ ssid, hasPassword }) =>
+			`${ssid} sarera konektatzea proposatuko du${hasPassword ? ", pasahitza idatzi gabe" : ""}.`,
+	},
 };
 
 /** Every offered type, in the design system's order. */
@@ -116,6 +128,7 @@ export const EMPTY_DRAFTS: ContentDrafts = {
 	whatsapp: CONTENT_TYPES.whatsapp.empty,
 	sms: CONTENT_TYPES.sms.empty,
 	email: CONTENT_TYPES.email.empty,
+	wifi: CONTENT_TYPES.wifi.empty,
 };
 
 function previewNameAs<Type extends OfferedType>(type: Type, encoded: EncodedOf<Type>): string {

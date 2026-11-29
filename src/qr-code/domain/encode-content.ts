@@ -4,6 +4,7 @@ import { encodePhone } from "./content/phone";
 import { encodeSms } from "./content/sms";
 import { encodeText } from "./content/text";
 import { encodeWhatsApp } from "./content/whatsapp";
+import { encodeWifi } from "./content/wifi";
 import type { ContentEncoding, ContentOf, EncodedContent, QrContent } from "./qr-content";
 
 /**
@@ -42,6 +43,7 @@ const ENCODERS: {
 	whatsapp: encodeWhatsApp,
 	sms: encodeSms,
 	email: encodeEmail,
+	wifi: encodeWifi,
 };
 
 function encodeByType<Type extends QrContent["type"]>(

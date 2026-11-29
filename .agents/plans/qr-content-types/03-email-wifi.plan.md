@@ -11,15 +11,15 @@ Add Posta and WiFi. Posta brings the TextField extensions that later forms reuse
 - **B1.** Posta needs a valid recipient address; any other recipient is refused with "Adibidez: izena@domeinua.eus". The subject and message are optional, and the message stops at 500 characters. — _proved by:_ `src/qr-code/application/design-qr-code.messaging.acceptance.test.ts`, "refuses an email to an address that isn't one, without encoding anything"; `src/qr-code/infrastructure/ui/qr-generator.email.test.tsx`, "waits until the field is left to say an address isn't one" and "stops the message at 500 characters"
 - **B2.** Posta encodes `mailto:<address>`. It adds `subject` and `body` only when they are filled, both percent-encoded with `%20` for spaces, never `+`. — _proved by:_ `src/qr-code/domain/content/email.test.ts`, "percent-encodes spaces as %20, never +" and "leaves out a subject or message of only whitespace, with no empty parameter"
 - **B3.** Fields marked optional show " (aukerakoa)" after the label, and required fields show nothing extra. — _proved by:_ `src/shared/ui/text-field.test.tsx`, "marks an optional field with \" (aukerakoa)\", and a required one with nothing"
-- **B4.** WiFi needs a network name of up to 32 bytes. Security is one of WPA/WPA2/WPA3 (the default), WEP or Irekia. — _proved by:_
+- **B4.** WiFi needs a network name of up to 32 bytes. Security is one of WPA/WPA2/WPA3 (the default), WEP or Irekia. — _proved by:_ `src/qr-code/domain/content/wifi.test.ts`, "takes a name of up to 32 bytes, not characters"; `src/qr-code/infrastructure/ui/qr-generator.wifi.test.tsx`, "joins the network with its password, on WPA by default"
 - **B5.** The password is refused when it doesn't fit the security type:
     - WPA needs 8–63 characters, or exactly 64 hexadecimal digits;
     - WEP needs 5 or 13 characters, or 10 or 26 hexadecimal digits;
     - with Irekia the password field disappears and the code holds no password.
 
-    — _proved by:_
+    — _proved by:_ `src/qr-code/domain/content/wifi.test.ts`, "refuses %j as a WPA password" and "refuses %j as a WEP password"; `src/qr-code/infrastructure/ui/qr-generator.wifi.test.tsx`, "removes the password field for an open network, and brings it back"
 
-- **B6.** WiFi encodes `WIFI:T:<WPA|WEP|nopass>;S:<name>;P:<password>;` plus `H:true;` when "Sare ezkutua da" is on, ending in `;;`. `\`, `;`, `,`, `:` and `"` in the name and password are escaped with a backslash. — _proved by:_
+- **B6.** WiFi encodes `WIFI:T:<WPA|WEP|nopass>;S:<name>;P:<password>;` plus `H:true;` when "Sare ezkutua da" is on, ending in `;;`. `\`, `;`, `,`, `:` and `"` in the name and password are escaped with a backslash. — _proved by:_ `src/qr-code/application/design-qr-code.wifi.acceptance.test.ts`, "encodes a network as WIFI: $payload"; `src/qr-code/domain/content/wifi.test.ts`, "escapes %s with a backslash in the name and the password"
 - **B7.** The password is hidden by default. "Erakutsi" shows it and becomes "Ezkutatu", with `aria-pressed` saying which state it is in. The browser isn't offered the field for autofill. — _proved by:_ `src/shared/ui/password-field.test.tsx`, "shows it with \"Erakutsi\", which becomes \"Ezkutatu\" and says it is pressed" and "isn't offered for autofill or spell checking"
 - **B8.** Manual: the WiFi code joins the network from an iPhone camera and from Google Lens, including a name or password with `;` and accents; the Posta code opens a mail app with the subject and message. — _proved by:_ manual.
 
@@ -87,21 +87,21 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test `design-qr-code` (B4, B5, B6): WPA, WEP, Irekia and hidden, plus names and passwords that need escaping.
-- [ ] Component test `qr-generator` (B5, B7): choosing Irekia removes the password field; "Erakutsi" toggles the input type and `aria-pressed`; the hidden-network switch changes the code.
+- [x] Acceptance test `design-qr-code` (B4, B5, B6): WPA, WEP, Irekia and hidden, plus names and passwords that need escaping.
+- [x] Component test `qr-generator` (B5, B7): choosing Irekia removes the password field; "Erakutsi" toggles the input type and `aria-pressed`; the hidden-network switch changes the code.
 - [x] Component tests `password-field.test.tsx` (B7) and `switch.test.tsx`. The switch is a checkbox with `role="switch"`, its label and its hint.
-- [ ] Unit test `content/wifi` (B4, B5, B6): the escaping, the length rules per security type, the 32-byte name and `nopass`.
+- [x] Unit test `content/wifi` (B4, B5, B6): the escaping, the length rules per security type, the 32-byte name and `nopass`.
 
 **To-do:**
 
 - [x] Build `src/shared/ui/password-field.tsx` and `src/shared/ui/switch.tsx` to the design system. Add the `wifi` icon.
-- [ ] Add `domain/content/wifi.ts`, its `QrContent` member and `forms/wifi-form.tsx`:
+- [x] Add `domain/content/wifi.ts`, its `QrContent` member and `forms/wifi-form.tsx`:
     - the network name;
     - a SegmentedControl "Segurtasuna", with the hint "Ez badakizu, utzi WPA…";
     - the password, with the hint "Pasahitza ez da zure gailutik ateratzen…";
     - the "Sare ezkutua da" switch.
-- [ ] Register WiFi, labelled "Wifi", with its scan sentence.
-- [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
+- [x] Register WiFi, labelled "Wifi", with its scan sentence.
+- [x] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
 - [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
 **Verify:**
@@ -111,4 +111,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 2, second to-do: add WiFi, now that PasswordField and Switch exist. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2: update the design system's PasswordField (onBlur), then Verify, B8 for WiFi. Run `/execute-plan .agents/plans/qr-content-types`.

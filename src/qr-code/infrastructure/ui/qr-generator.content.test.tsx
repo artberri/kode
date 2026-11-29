@@ -29,6 +29,7 @@ describe("QrGenerator's content types", () => {
 			"whatsapp",
 			"sms",
 			"email",
+			"wifi",
 		]);
 		expect(types.getByRole("radio", { name: "Esteka" })).toBeChecked();
 	});

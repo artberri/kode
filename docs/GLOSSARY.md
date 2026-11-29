@@ -35,3 +35,7 @@ The text a code holds once its content is encoded, at most 1,000 UTF-8 bytes. En
 ### Phone number
 
 A number in international format: a country (ISO 3166-1 alpha-2), whose calling code goes in front, and the national number, without a trunk 0. The country starts on the browser's default. Code: `parsePhoneNumber` ([src/qr-code/domain/phone-number.ts](../src/qr-code/domain/phone-number.ts)), the calling codes in [src/qr-code/domain/countries.ts](../src/qr-code/domain/countries.ts) and `defaultCountry` ([src/qr-code/domain/default-country.ts](../src/qr-code/domain/default-country.ts)). Basque: _Telefono-zenbakia_; the country _Herrialdea_, the calling code _aurrezenbakia_.
+
+### WiFi network
+
+The network a Wifi code joins: its name, how it is secured, its password and whether it hides its name. The name keeps its spaces and holds at most 32 UTF-8 bytes. The security is `WifiSecurity`, one of `WIFI_SECURITIES`: wpa (_WPA/WPA2/WPA3_), wep (_WEP_) and open (_Irekia_), which holds no password. Code: the `wifi` member of `QrContent`, with `ssid`, `security`, `password` and `hidden` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeWifi` ([src/qr-code/domain/content/wifi.ts](../src/qr-code/domain/content/wifi.ts)). Basque: _Wifi sarea_; its name _Sarearen izena_, the security _Segurtasuna_, a hidden network _sare ezkutua_.
