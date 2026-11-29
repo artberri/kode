@@ -76,10 +76,10 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                                  | Source | Affects | Status |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- | ------ |
-| 1   | Brand logos are trademarks. Using them to link to a person's own profile is the use the brands' guidelines allow, but keep them in ink, unaltered and next to the network's name. | Design | Phase 2 | Open   |
-| 2   | The final lead and description are the user's call. Propose two or three versions in phase 3 and wait for a pick.                                                                 | Brief  | Phase 3 | Open   |
+| #   | Question or risk                                                                                                                                                                  | Source | Affects | Status                                                                                                              |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1   | Brand logos are trademarks. Using them to link to a person's own profile is the use the brands' guidelines allow, but keep them in ink, unaltered and next to the network's name. | Design | Phase 2 | Resolved: the Tabler paths are drawn unaltered in `currentColor`, ink, always inside a chip with the network's name |
+| 2   | The final lead and description are the user's call. Propose two or three versions in phase 3 and wait for a pick.                                                                 | Brief  | Phase 3 | Open                                                                                                                |
 
 ## Phase 1: Add Kokapena ✅
 
@@ -122,7 +122,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 **To-do:**
 
-- [ ] Add the `share` and ten `brand-*` icons to `icon.tsx` from the design system's `bundle.js`, with the 2px default for brand icons. Add the `ASSETS.md` row.
+- [x] Add the `share` and ten `brand-*` icons to `icon.tsx` from the design system's `bundle.js`, with the 2px default for brand icons. Add the `ASSETS.md` row.
 - [ ] Add `domain/content/social.ts` and its `QrContent` member.
 - [ ] Add `forms/social-form.tsx`:
     - ChoiceChips "Sare soziala", with icons and the Mastodon hint;
