@@ -20,12 +20,12 @@ Add the two structured types: Kontaktua (a vCard) and Ekitaldia (a calendar even
 - **B3.** Kontaktua's phone uses PhoneField and its rules (plan 2); its email uses Posta's address rule (plan 3); its website uses Esteka's link rule. — _proved by:_ `src/qr-code/application/design-qr-code.contact.acceptance.test.ts`, "refuses a card whose $field is wrong, as $reason, without encoding anything"; `src/qr-code/infrastructure/ui/qr-generator.contact.test.tsx`, "tells a wrong email once it is left" and "checks the phone with Telefonoa's rules".
 - **B4.** Ekitaldia needs a title and a start. The end is optional, and an end before the start is refused. Moving the start past the end moves the end with it, keeping the same length. — _proved by:_
 - **B5.** Ekitaldia encodes `BEGIN:VEVENT`, `SUMMARY`, `DTSTART`, `DTEND` (when set), `LOCATION`, `DESCRIPTION` and `URL` (when filled), and `END:VEVENT`, escaped as in B2:
-    - times are converted from the browser's time zone to UTC (`…Z`);
+    - times are floating local times (`DTSTART:20261130T180000`, no `Z` and no `TZID`), which the scanning phone reads as its own clock time: the only form Google Lens and the Mi scanner both put at the right hour (open question 1);
     - with "Egun osoa" on, the fields ask for dates only and the code holds `DTSTART;VALUE=DATE:` and an exclusive `DTEND;VALUE=DATE:` the day after the last day.
 
     — _proved by:_
 
-- **B6.** The time zone used is named under the dates ("Orduak zure ordu-eremukoak dira (Europe/Madrid)…"). — _proved by:_
+- **B6.** The time zone the times are in, the browser's, is named under the dates ("Orduak zure ordu-eremukoak dira (Europe/Madrid)…"). — _proved by:_
 - **B7.** Disclosure rows open and close with Enter and Space, announce whether they are open, and keep their fields' values when closed. A closed section's filled fields still go into the code. — _proved by:_ `src/shared/ui/disclosure.test.tsx` (Enter and Space are native to `<summary>`, which happy-dom doesn't toggle: the test proves a real summary that Tab reaches, and the keys are checked in a browser); `src/qr-code/infrastructure/ui/qr-generator.contact.test.tsx`, "adds the address once Helbidea is opened and filled, and keeps it closed".
 - **B8.** Manual: the vCard saves the contact, accents included, and the event adds itself to the calendar at the right local time, from an iPhone camera and from Google Lens. — _proved by:_ manual.
 
@@ -59,10 +59,11 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                                                                                                                                                                                              | Source | Affects | Status                                                    |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- | --------------------------------------------------------- |
-| 1   | Some scanners only take a bare `VEVENT`, others want it inside `BEGIN:VCALENDAR` with `VERSION:2.0`. Test both on an iPhone camera and Google Lens at the start of phase 2, and ship the one both read.                                                                                                                                       | B5, B8 | Phase 2 | Open                                                      |
-| 2   | A full contact with every section may reach Trinkoa. The density meter warns about it, but check that a realistic card stays at Ertaina or below. Checked in phase 1: the artboard's card (name, phone, email, Lana) is 188 bytes, 65 modules, Ertaina; every section filled is 309 bytes, 81 modules, Trinkoa, with a 200-character note 97. | Plan 1 | Phase 1 | Checked: realistic card is Ertaina; a full one is Trinkoa |
+| #   | Question or risk                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Source     | Affects   | Status                                                                       |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------- | ---------------------------------------------------------------------------- |
+| 1   | Some scanners only take a bare `VEVENT`, others want it inside `BEGIN:VCALENDAR` with `VERSION:2.0`. Test both on an iPhone camera and Google Lens at the start of phase 2, and ship the one both read. Tested on 2026-11-29 with Google Lens and a Xiaomi phone's own scanner: Lens reads both shapes, the Mi scanner only the bare `VEVENT` (inside `VCALENDAR`, or with `TZID`, it shows plain text). Both read `…Z` UTC times as local clock time, an hour early in Madrid; only floating local times (`20261130T180000`) show the right hour on both. Lens never adds `LOCATION`, whatever its text. | B5, B8     | Phase 2   | Resolved: a bare `VEVENT` with floating local times                          |
+| 2   | A full contact with every section may reach Trinkoa. The density meter warns about it, but check that a realistic card stays at Ertaina or below. Checked in phase 1: the artboard's card (name, phone, email, Lana) is 188 bytes, 65 modules, Ertaina; every section filled is 309 bytes, 81 modules, Trinkoa, with a 200-character note 97.                                                                                                                                                                                                                                                             | Plan 1     | Phase 1   | Checked: realistic card is Ertaina; a full one is Trinkoa                    |
+| 3   | The Mi scanner shows "ñ" wrong in every event variant, while Lens shows it right. It is likely every type: the code holds UTF-8 bytes with no ECI marker, and a scanner that assumes ISO-8859-1 misreads them. Plan 1 owns the encoding.                                                                                                                                                                                                                                                                                                                                                                  | Plan 1, B8 | All types | Deferred: confirm with a Testua code on the Mi scanner, then plan an ECI fix |
 
 ## Phase 1: Add Disclosure and Kontaktua ✅
 
@@ -94,16 +95,16 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test `design-qr-code` (B4, B5): a timed event in Europe/Madrid across a daylight-saving change, an all-day event over two days, and an end before the start.
+- [ ] Acceptance test `design-qr-code` (B4, B5): a timed event as floating local times, an all-day event over two days, and an end before the start.
 - [ ] Component test `qr-generator` (B4, B6): moving the start past the end moves the end; "Egun osoa" switches both fields to dates; the time zone line names the browser's zone.
 - [ ] Component test `date-time-field.test.tsx`: the `datetime-local` and `date` types, `min`, and messages.
-- [ ] Unit test `content/event` (B5): the UTC conversion with an injected time zone, the exclusive all-day end, and escaping.
+- [ ] Unit test `content/event` (B5): floating local times, the exclusive all-day end across a month's end, and escaping.
 
 **To-do:**
 
-- [ ] Resolve open question 1 by scanning both shapes on real phones.
+- [x] Resolve open question 1 by scanning both shapes on real phones.
 - [ ] Build `src/shared/ui/date-time-field.tsx` to the design system. Add the `calendar` icon.
-- [ ] Add `domain/content/event.ts`. It takes the time zone as input, so it stays pure and testable. Add its `QrContent` member.
+- [ ] Add `domain/content/event.ts`, which writes the times as typed, with no time zone, so it stays pure. Add its `QrContent` member.
 - [ ] Add `forms/event-form.tsx`:
     - Izenburua;
     - Hasiera and Amaiera side by side;
@@ -116,8 +117,8 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 **Verify:**
 
 - [ ] `bun run qa` passes with zero warnings.
-- [ ] B8 for Ekitaldia.
+- [ ] B8 for Ekitaldia, including the iPhone camera. Google Lens dropping the place is a Lens limitation (open question 1), not a failure.
 
 ## Next step
 
-Phase 2: resolve open question 1 on real phones, then build DateTimeField and ship Ekitaldia. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2: open question 1 is resolved (a bare `VEVENT` with floating local times); next, build DateTimeField. Run `/execute-plan .agents/plans/qr-content-types`.
