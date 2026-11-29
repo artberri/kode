@@ -64,7 +64,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 | 1   | Some scanners only take a bare `VEVENT`, others want it inside `BEGIN:VCALENDAR` with `VERSION:2.0`. Test both on an iPhone camera and Google Lens at the start of phase 2, and ship the one both read.                                                                                                                                       | B5, B8 | Phase 2 | Open                                                      |
 | 2   | A full contact with every section may reach Trinkoa. The density meter warns about it, but check that a realistic card stays at Ertaina or below. Checked in phase 1: the artboard's card (name, phone, email, Lana) is 188 bytes, 65 modules, Ertaina; every section filled is 309 bytes, 81 modules, Trinkoa, with a 200-character note 97. | Plan 1 | Phase 1 | Checked: realistic card is Ertaina; a full one is Trinkoa |
 
-## Phase 1: Add Disclosure and Kontaktua
+## Phase 1: Add Disclosure and Kontaktua ✅
 
 > Design: <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA> (`EdukiaKontaktua.dc.html`)
 
@@ -86,7 +86,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 **Verify:**
 
 - [x] `bun run qa` passes with zero warnings.
-- [ ] B8 for Kontaktua.
+- [x] B8 for Kontaktua.
 
 ## Phase 2: Add DateTimeField and Ekitaldia
 
@@ -120,4 +120,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 1: Kontaktua is in; what remains is B8 on real phones (iPhone camera and Google Lens), and Enter and Space on a Disclosure row in a browser. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2: resolve open question 1 on real phones, then build DateTimeField and ship Ekitaldia. Run `/execute-plan .agents/plans/qr-content-types`.
