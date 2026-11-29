@@ -81,9 +81,7 @@ function PersonFields(props: ContentFormProps<"contact">) {
 					value={content.firstName}
 					onChange={changeFirstName}
 					placeholder="Miren"
-					error={
-						content.note.trim() === "" ? tooLongError(result, "Kontaktu") : undefined
-					}
+					error={tooLongError(result, "Kontaktu")}
 				/>
 				<TextField
 					id="contact-last-name"
@@ -193,7 +191,6 @@ function OptionalSections(props: ContentFormProps<"contact">) {
 					onChange={changeNote}
 					maxLength={MAX_NOTE_LENGTH}
 					hint="Lerro bat edo bi, kontaktuarekin gordetzeko."
-					error={content.note.trim() === "" ? undefined : tooLongError(result, "Ohar")}
 				/>
 			</Disclosure>
 		</div>
@@ -203,7 +200,7 @@ function OptionalSections(props: ContentFormProps<"contact">) {
 /**
  * Kontaktua: a person's card. The first name is all it needs; the phone, email and website are
  * checked as Telefonoa, E-maila and Esteka check them. A code over the byte limit is told under the
- * note, or under the first name when the note is empty.
+ * first name, which no closed section can hide.
  */
 export function ContactForm(props: ContentFormProps<"contact">) {
 	return (

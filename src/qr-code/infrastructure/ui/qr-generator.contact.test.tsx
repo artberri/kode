@@ -87,6 +87,23 @@ describe("QrGenerator's Kontaktua", () => {
 		).toBeVisible();
 	});
 
+	it("says a card is too long under the first name, even with the note filled and closed", async () => {
+		const { user } = setup();
+		await pickType(user, "Kontaktua");
+		await user.click(screen.getByText("Oharra", { selector: "summary" }));
+		await user.type(screen.getByRole("textbox", { name: "Oharra" + OPTIONAL }), "Goizez");
+		await user.click(screen.getByText("Oharra", { selector: "summary" }));
+
+		await user.click(screen.getByRole("textbox", { name: FIRST_NAME }));
+		await user.paste("M".repeat(1000));
+
+		expect(screen.getByRole("alert")).toBeVisible();
+		expect(screen.getByRole("alert")).toHaveTextContent(
+			/^Kontaktu luzeegia QR baterako: kendu \d+ karaktere\.$/u,
+		);
+		expect(screen.getByRole("textbox", { name: FIRST_NAME })).toBeInvalid();
+	});
+
 	it("checks the phone with Telefonoa's rules", async () => {
 		const { user } = setup();
 		await pickType(user, "Kontaktua");
