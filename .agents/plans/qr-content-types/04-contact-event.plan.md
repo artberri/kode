@@ -90,7 +90,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 - [x] `bun run qa` passes with zero warnings.
 - [x] B8 for Kontaktua.
 
-## Phase 2: Add DateTimeField and Ekitaldia
+## Phase 2: Add DateTimeField and Ekitaldia ✅
 
 > Design: <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA> (`EdukiaGertaera.dc.html`)
 
@@ -118,8 +118,8 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 **Verify:**
 
 - [x] `bun run qa` passes with zero warnings.
-- [ ] B8 for Ekitaldia, including the iPhone camera. Google Lens dropping the place is a Lens limitation (open question 1), not a failure.
+- [x] B8 for Ekitaldia, including the iPhone camera. Google Lens dropping the place is a Lens limitation (open question 1), not a failure.
 
 ## Next step
 
-Phase 2: Ekitaldia is in, and the design system's DateTimeField README now says floating times and gives the new time zone line; what remains is B8 on real phones. Run `/execute-plan .agents/plans/qr-content-types`.
+None: both phases are done. The board's next plan is #5, Kokapena and Sare sozialak. Run `/execute-plan .agents/plans/qr-content-types`.
