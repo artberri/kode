@@ -18,20 +18,19 @@ function scanLine(): HTMLElement | null {
 }
 
 describe("QrGenerator's content types", () => {
-	it("opens on the five main type pills with Esteka checked, and the rest behind Gehiago", async () => {
+	it("opens on the four main type pills with Esteka checked, and the rest behind Gehiago", async () => {
 		const { user } = setup();
 
 		const types = within(screen.getByRole("group", { name: TYPES }));
 		const values = () =>
 			types.getAllByRole("radio").map((radio) => radio.getAttribute("value"));
-		expect(values()).toEqual(["link", "wifi", "contact", "whatsapp", "social"]);
+		expect(values()).toEqual(["link", "contact", "whatsapp", "social"]);
 		expect(types.getByRole("radio", { name: "Esteka" })).toBeChecked();
 
 		await user.click(types.getByRole("button", { name: "Gehiago" }));
 
 		expect(values()).toEqual([
 			"link",
-			"wifi",
 			"contact",
 			"whatsapp",
 			"social",
@@ -39,6 +38,7 @@ describe("QrGenerator's content types", () => {
 			"phone",
 			"sms",
 			"email",
+			"wifi",
 			"event",
 			"location",
 		]);

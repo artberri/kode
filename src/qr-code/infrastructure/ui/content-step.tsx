@@ -14,7 +14,7 @@ import {
 } from "./content-types";
 
 /** The types most people want, shown first; the rest wait behind "Gehiago". */
-const MAIN_TYPES: readonly OfferedType[] = ["link", "wifi", "contact", "whatsapp", "social"];
+const MAIN_TYPES: readonly OfferedType[] = ["link", "contact", "whatsapp", "social"];
 
 function typeChip(type: OfferedType) {
 	const { label, icon } = contentTypeUi(type);
