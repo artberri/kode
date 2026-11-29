@@ -32,7 +32,7 @@ describe("designQrCode's Ekitaldia", () => {
 				"SUMMARY:Bertso saioa",
 				"DTSTART:20261212T190000",
 				"DTEND:20261212T210000",
-				String.raw`LOCATION:Kultur Etxea\, Azpeitia`,
+				"LOCATION:Kultur Etxea, Azpeitia",
 			),
 		},
 		{
@@ -62,7 +62,7 @@ describe("designQrCode's Ekitaldia", () => {
 			payload: vevent(
 				"SUMMARY:Bertso saioa",
 				"DTSTART:20261212T190000",
-				String.raw`DESCRIPTION:Sarrera doan.\nEserlekuak mugatuak.`,
+				"DESCRIPTION:Sarrera doan. Eserlekuak mugatuak.",
 				"URL:https://kode.eus/sarrerak",
 			),
 		},

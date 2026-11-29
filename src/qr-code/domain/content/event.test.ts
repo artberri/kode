@@ -65,21 +65,21 @@ describe("encodeEvent", () => {
 		},
 	);
 
-	it("writes the place, description and url, trimmed and escaped", () => {
+	it("writes the place, description and url trimmed and unescaped, line breaks as spaces", () => {
 		expect(
 			event({
 				title: " Bertso saioa; Azpeitia ",
 				place: "Kultur Etxea, Azpeitia",
-				description: String.raw`Lehena\bigarrena` + "\r\nHirugarrena",
+				description: String.raw`Lehena\bigarrena` + " \r\n Hirugarrena\n\nLaugarrena",
 				url: "https://kode.eus/sarrerak",
 			}),
 		).toMatchObject({
 			encoded: {
 				payload: vevent(
-					String.raw`SUMMARY:Bertso saioa\; Azpeitia`,
+					"SUMMARY:Bertso saioa; Azpeitia",
 					"DTSTART:20261212T190000",
-					String.raw`LOCATION:Kultur Etxea\, Azpeitia`,
-					String.raw`DESCRIPTION:Lehena\\bigarrena\nHirugarrena`,
+					"LOCATION:Kultur Etxea, Azpeitia",
+					String.raw`DESCRIPTION:Lehena\bigarrena Hirugarrena Laugarrena`,
 					"URL:https://kode.eus/sarrerak",
 				),
 				title: "Bertso saioa; Azpeitia",

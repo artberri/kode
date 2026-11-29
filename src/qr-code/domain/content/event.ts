@@ -1,6 +1,5 @@
 import { parseLink } from "../parse-link";
 import type { ContentEncoding, ContentOf, ContentProblem } from "../qr-content";
-import { escapeText } from "./escape-text";
 
 type Event = ContentOf<"event">;
 
@@ -44,15 +43,26 @@ function dayOf(clock: number): number {
 	return clock - (clock % DAY_MS);
 }
 
-/** A `NAME:value` line, escaped, or nothing for an empty value. */
+/**
+ * A value as the scanner should show it, trimmed. Google Lens and the Mi scanner show iCalendar's
+ * escapes as typed (`\,`, `\n`) rather than undoing them, so nothing is escaped; a line break,
+ * which would end the line, becomes a space.
+ */
+function plainText(value: string): string {
+	return value.trim().replaceAll(/\s*[\r\n]+\s*/gu, " ");
+}
+
+/** A `NAME:value` line, or nothing for an empty value. */
 function line(name: string, value: string): string[] {
-	const trimmed = value.trim();
-	return trimmed === "" ? [] : [`${name}:${escapeText(trimmed)}`];
+	const text = plainText(value);
+	return text === "" ? [] : [`${name}:${text}`];
 }
 
 function timeLines(event: Event, start: number, end: number): string[] {
 	if (event.allDay) {
 		// The end is exclusive: the day after the last day, or after the start's when there is no end.
+		// The Mi scanner shows it as plain text, but its other readings are worse: bare dates take
+		// the scan's time, and midnight to midnight isn't all day on Google Lens.
 		const lastDay = Number.isNaN(end) ? dayOf(start) : dayOf(end);
 		return [
 			`DTSTART;VALUE=DATE:${dateOf(start)}`,
@@ -97,7 +107,7 @@ export function encodeEvent(event: Event): ContentEncoding {
 	}
 	const lines = [
 		"BEGIN:VEVENT",
-		`SUMMARY:${escapeText(title)}`,
+		`SUMMARY:${plainText(title)}`,
 		...timeLines(event, start, end),
 		...line("LOCATION", event.place),
 		...line("DESCRIPTION", event.description),
