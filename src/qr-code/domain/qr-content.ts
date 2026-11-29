@@ -48,6 +48,22 @@ export const LOCATION_MAPS = ["google-maps", "openstreetmap"] as const;
 
 export type LocationMap = (typeof LOCATION_MAPS)[number];
 
+/** The social networks a profile can be on, in the order the page offers them. */
+export const SOCIAL_NETWORKS = [
+	"instagram",
+	"tiktok",
+	"youtube",
+	"x",
+	"facebook",
+	"linkedin",
+	"mastodon",
+	"bluesky",
+	"telegram",
+	"twitch",
+] as const;
+
+export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
+
 /** What people filled in for one type, as they typed it. */
 export type QrContent =
 	| { readonly type: "link"; readonly link: string }
@@ -135,6 +151,14 @@ export type QrContent =
 			readonly latitude: string;
 			readonly longitude: string;
 			readonly map: LocationMap;
+	  }
+	| {
+			readonly type: "social";
+			readonly network: SocialNetwork;
+			/** As typed: "kode.eus", "@kode.eus", a pasted profile link or, on Mastodon, "@kode@mastodon.eus". */
+			readonly username: string;
+			/** Mastodon's server, "mastodon.eus"; kept, and ignored, on the other networks. */
+			readonly server: string;
 	  };
 
 /** The content of one type. */
@@ -202,6 +226,13 @@ export type EncodedContent =
 			readonly mode: LocationMode;
 			/** What the map opens on, for people to read: the address, trimmed, or "43.1849, -2.2567". */
 			readonly label: string;
+	  }
+	| {
+			readonly type: "social";
+			readonly payload: string;
+			readonly network: SocialNetwork;
+			/** Without "@" or the pasted link around it: "kode.eus". */
+			readonly username: string;
 	  };
 
 /** A field that is wrong, with a reason code; the UI words it. */
@@ -222,6 +253,10 @@ export type ContentProblem =
 	| { readonly field: "latitude"; readonly reason: "range" }
 	/** Not a number from -180 to 180. */
 	| { readonly field: "longitude"; readonly reason: "range" }
+	/** Has a space, or a character the network doesn't allow in a profile's path. */
+	| { readonly field: "username"; readonly reason: "invalid" }
+	/** Not a domain such as "mastodon.eus". */
+	| { readonly field: "server"; readonly reason: "invalid" }
 	/** Over 32 UTF-8 bytes. */
 	| { readonly field: "ssid"; readonly reason: "too-long" }
 	/** Doesn't fit the security's passphrase length or hex key. */

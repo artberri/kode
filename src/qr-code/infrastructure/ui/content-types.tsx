@@ -17,9 +17,11 @@ import { LinkForm } from "./forms/link-form";
 import { LocationForm } from "./forms/location-form";
 import { PhoneForm } from "./forms/phone-form";
 import { SmsForm } from "./forms/sms-form";
+import { SocialForm } from "./forms/social-form";
 import { TextForm } from "./forms/text-form";
 import { WhatsAppForm } from "./forms/whatsapp-form";
 import { WifiForm } from "./forms/wifi-form";
+import { SOCIAL_NETWORK_UI } from "./social-networks";
 
 /** The types the generator offers: those with a form. */
 export type OfferedType = QrContent["type"];
@@ -170,6 +172,17 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 				? `mapa irekiko du helbide honetan: ${label}.`
 				: `mapa irekiko du koordenatu hauetan: ${label}.`,
 	},
+	social: {
+		label: "Sare sozialak",
+		icon: "share",
+		Form: SocialForm,
+		empty: { type: "social", network: "instagram", username: "", server: "" },
+		previewName: ({ network, username }) =>
+			`${username} ${SOCIAL_NETWORK_UI[network].label} profila`,
+		waitingLabel: "QR kodearen aurrebista, erabiltzaile-izen baten zain",
+		scanSentence: ({ network }) =>
+			`zure ${SOCIAL_NETWORK_UI[network].label} profila irekiko du.`,
+	},
 };
 
 /** Every offered type, in the design system's order. */
@@ -195,6 +208,7 @@ export const EMPTY_DRAFTS: ContentDrafts = {
 	contact: CONTENT_TYPES.contact.empty,
 	event: CONTENT_TYPES.event.empty,
 	location: CONTENT_TYPES.location.empty,
+	social: CONTENT_TYPES.social.empty,
 };
 
 function previewNameAs<Type extends OfferedType>(type: Type, encoded: EncodedOf<Type>): string {

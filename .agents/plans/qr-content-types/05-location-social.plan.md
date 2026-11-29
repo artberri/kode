@@ -22,17 +22,17 @@ Add the last two types, Kokapena and Sare sozialak, with their Tabler brand icon
     — _proved by:_ `design-qr-code.location.acceptance.test.ts` ("encodes a place as a map link: $payload"); `content/location.test.ts` ("searches an address in Google Maps, percent-encoded" and the other map formats).
 
 - **B3.** "Probatu esteka nabigatzailean" opens the encoded link in a new tab, without giving it access to the page. — _proved by:_ `qr-generator.location.test.tsx` ("tries the encoded link in a new tab, without giving it the page").
-- **B4.** Sare sozialak offers Instagram, TikTok, YouTube, X, Facebook, LinkedIn, Mastodon, Bluesky, Telegram and Twitch, each with its Tabler icon, with Instagram selected by default. — _proved by:_
+- **B4.** Sare sozialak offers Instagram, TikTok, YouTube, X, Facebook, LinkedIn, Mastodon, Bluesky, Telegram and Twitch, each with its Tabler icon, with Instagram selected by default. — _proved by:_ `qr-generator.social.test.tsx` ("offers each network with its icon, Instagram first and checked"); `icon.test.tsx` ("draws at 2.4px, and a brand icon at 2px as Tabler does").
 - **B5.** The username becomes the profile link:
     - `instagram.com/<u>`, `tiktok.com/@<u>`, `youtube.com/@<u>`, `x.com/<u>`, `facebook.com/<u>`, `linkedin.com/in/<u>`, `bsky.app/profile/<handle>`, `t.me/<u>`, `twitch.tv/<u>`, and for Mastodon `<server>/@<u>`, all over https;
     - a leading "@" is dropped;
     - a pasted profile URL of the selected network is reduced to its username;
     - the success line shows the full link.
 
-    — _proved by:_
+    — _proved by:_ `design-qr-code.social.acceptance.test.ts` ("encodes a profile as its link: $payload", "reduces a pasted profile link to its username"); `content/social.test.ts` ("links %s's %s as %s", "drops a leading @ and the spaces around", "reduces a pasted %s link, %s, to %s"); `qr-generator.social.test.tsx` ("turns the username into the profile link, and says it in full", "moves the prefix chip and the link with the network").
 
-- **B6.** Mastodon needs both a username and a server. "@izena@mastodon.eus", typed in the username field, fills both. — _proved by:_
-- **B7.** A username with spaces, or with characters the network doesn't allow in a profile path, is refused with an example. — _proved by:_
+- **B6.** Mastodon needs both a username and a server. "@izena@mastodon.eus", typed in the username field, fills both. — _proved by:_ `design-qr-code.social.acceptance.test.ts` ("reads a whole Mastodon address from the username field", "waits for a Mastodon server"); `content/social.test.ts` ("takes the server from a Mastodon address, over the server field", "splitMastodonAddress"); `qr-generator.social.test.tsx` ("asks Mastodon for its server, and splits a whole address into both fields", "refuses a wrong Mastodon server once it is left").
+- **B7.** A username with spaces, or with characters the network doesn't allow in a profile path, is refused with an example. — _proved by:_ `design-qr-code.social.acceptance.test.ts` ("refuses a username with a space, without encoding anything"); `content/social.test.ts` ("refuses %s's %j", "refuses %j as a Mastodon server"); `qr-generator.social.test.tsx` ("waits until the username is left to refuse it, with an example").
 - **B8.** The page's lead, its metadata description and the design system's "Real copy" no longer speak only of links, and the new wording is agreed with the user before it ships. — _proved by:_
 - **B9.** Manual: each map link opens the right place in Google Maps or OpenStreetMap, and each network's link opens the profile (or the app), from an iPhone camera and from Google Lens. — _proved by:_ manual.
 
@@ -113,23 +113,23 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test `design-qr-code` (B5, B6, B7): one username per network, a pasted profile URL, "@izena@mastodon.eus", and a username with a space.
-- [ ] Component test `qr-generator` (B4, B5, B6):
+- [x] Acceptance test `design-qr-code` (B5, B6, B7): one username per network, a pasted profile URL, "@izena@mastodon.eus", and a username with a space.
+- [x] Component test `qr-generator` (B4, B5, B6):
     - the network chips have their icons and Instagram is checked;
     - the field's prefix chip follows the network;
     - choosing Mastodon shows the server field.
-- [ ] Unit test `content/social` (B5, B6, B7).
+- [x] Unit test `content/social` (B5, B6, B7).
 
 **To-do:**
 
 - [x] Add the `share` and ten `brand-*` icons to `icon.tsx` from the design system's `bundle.js`, with the 2px default for brand icons. Add the `ASSETS.md` row.
-- [ ] Add `domain/content/social.ts` and its `QrContent` member.
-- [ ] Add `forms/social-form.tsx`:
+- [x] Add `domain/content/social.ts` and its `QrContent` member.
+- [x] Add `forms/social-form.tsx`:
     - ChoiceChips "Sare soziala", with icons and the Mastodon hint;
     - the username field with the network's prefix chip and success line;
     - the Mastodon server field.
-- [ ] Register Sare sozialak with its scan sentence.
-- [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it.
+- [x] Register Sare sozialak with its scan sentence.
+- [x] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it.
 - [ ] If the code diverges from the design system's README or preview, update the artifact in the same change.
 
 **Verify:**

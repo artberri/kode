@@ -6,6 +6,7 @@ import { encodeLink } from "./content/link";
 import { encodeLocation } from "./content/location";
 import { encodePhone } from "./content/phone";
 import { encodeSms } from "./content/sms";
+import { encodeSocial } from "./content/social";
 import { encodeText } from "./content/text";
 import { encodeWhatsApp } from "./content/whatsapp";
 import { encodeWifi } from "./content/wifi";
@@ -51,6 +52,7 @@ const ENCODERS: {
 	contact: encodeContact,
 	event: encodeEvent,
 	location: encodeLocation,
+	social: encodeSocial,
 };
 
 function encodeByType<Type extends QrContent["type"]>(
