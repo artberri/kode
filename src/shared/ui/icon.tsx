@@ -16,7 +16,8 @@ export type IconName =
 	| "mail"
 	| "wifi"
 	| "contact"
-	| "calendar";
+	| "calendar"
+	| "pin";
 
 const PATHS: Record<IconName, readonly string[]> = {
 	link: [
@@ -56,6 +57,10 @@ const PATHS: Record<IconName, readonly string[]> = {
 		"M7.5 17a4.5 4.5 0 0 1 9 0",
 	],
 	calendar: ["M4 6h16v14H4z", "M4 10 H20", "M8 3.5 V7.5", "M16 3.5 V7.5"],
+	pin: [
+		"M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z",
+		"M12 12a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5z",
+	],
 };
 
 export interface IconProps {
