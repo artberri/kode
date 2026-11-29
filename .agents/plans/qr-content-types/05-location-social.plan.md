@@ -107,7 +107,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 - [x] `bun run qa` passes with zero warnings.
 - [x] B9 for Kokapena.
 
-## Phase 2: Add Sare sozialak with the Tabler icons
+## Phase 2: Add Sare sozialak with the Tabler icons ✅
 
 > Design: <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA> (`EdukiaSareak.dc.html`)
 
@@ -135,7 +135,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 **Verify:**
 
 - [x] `bun run qa` passes with zero warnings.
-- [ ] B9 for Sare sozialak.
+- [x] B9 for Sare sozialak.
 
 ## Phase 3: Rewrite the page copy for every type
 
@@ -154,4 +154,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 2: add Sare sozialak with the Tabler icons. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 3: rewrite the page copy for every type, starting with two or three versions of the lead and the description for the user to pick from. Run `/execute-plan .agents/plans/qr-content-types`.
