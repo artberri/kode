@@ -97,13 +97,13 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 - [ ] Acceptance test `design-qr-code` (B4, B5): a timed event as floating local times, an all-day event over two days, and an end before the start.
 - [ ] Component test `qr-generator` (B4, B6): moving the start past the end moves the end; "Egun osoa" switches both fields to dates; the time zone line names the browser's zone.
-- [ ] Component test `date-time-field.test.tsx`: the `datetime-local` and `date` types, `min`, and messages.
+- [x] Component test `date-time-field.test.tsx`: the `datetime-local` and `date` types, `min`, and messages.
 - [ ] Unit test `content/event` (B5): floating local times, the exclusive all-day end across a month's end, and escaping.
 
 **To-do:**
 
 - [x] Resolve open question 1 by scanning both shapes on real phones.
-- [ ] Build `src/shared/ui/date-time-field.tsx` to the design system. Add the `calendar` icon.
+- [x] Build `src/shared/ui/date-time-field.tsx` to the design system. Add the `calendar` icon.
 - [ ] Add `domain/content/event.ts`, which writes the times as typed, with no time zone, so it stays pure. Add its `QrContent` member.
 - [ ] Add `forms/event-form.tsx`:
     - Izenburua;
@@ -121,4 +121,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 2: open question 1 is resolved (a bare `VEVENT` with floating local times); next, build DateTimeField. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2: DateTimeField is built; next, the Ekitaldia encoder, form and registry entry. Run `/execute-plan .agents/plans/qr-content-types`.
