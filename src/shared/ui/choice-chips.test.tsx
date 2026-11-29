@@ -33,6 +33,34 @@ function iconOf(name: string): SVGElement | null | undefined {
 	return screen.getByRole("radio", { name }).closest("label")?.querySelector("svg");
 }
 
+type Many = Kind | "phone" | "sms";
+const MORE = {
+	label: "Gehiago",
+	items: [
+		{ value: "phone", label: "Telefonoa", icon: "phone" },
+		{ value: "sms", label: "SMSa", icon: "sms" },
+	],
+} as const;
+
+/** The values of the radios on show, in order. */
+function values(): (string | null)[] {
+	return screen.getAllByRole("radio").map((radio) => radio.getAttribute("value"));
+}
+
+function MoreHarness({ initial = "link" }: { readonly initial?: Many }) {
+	const [value, setValue] = useState<Many>(initial);
+	return (
+		<ChoiceChips<Many>
+			name="content-type"
+			legend={LEGEND}
+			items={ITEMS}
+			more={MORE}
+			value={value}
+			onChange={setValue}
+		/>
+	);
+}
+
 describe("ChoiceChips", () => {
 	it("is a radio group named by its visible legend, with the value checked", () => {
 		render(<Harness />);
@@ -98,5 +126,36 @@ describe("ChoiceChips", () => {
 		expect(screen.getByRole("group", { name: LEGEND })).toHaveAccessibleDescription(
 			"Aukeratu mota bat.",
 		);
+	});
+	describe("with more items behind Gehiago", () => {
+		it("shows the first items and a collapsed Gehiago button", () => {
+			render(<MoreHarness />);
+
+			expect(values()).toEqual(["link", "text", "wifi"]);
+			expect(screen.getByRole("button", { name: "Gehiago" })).toHaveAttribute(
+				"aria-expanded",
+				"false",
+			);
+		});
+
+		it("reveals the rest after the first items, and hands focus to the first of them", async () => {
+			const user = userEvent.setup();
+			render(<MoreHarness />);
+
+			await user.click(screen.getByRole("button", { name: "Gehiago" }));
+
+			expect(values()).toEqual(["link", "text", "wifi", "phone", "sms"]);
+			expect(screen.queryByRole("button", { name: "Gehiago" })).not.toBeInTheDocument();
+			expect(screen.getByRole("radio", { name: "Telefonoa" })).toHaveFocus();
+			expect(screen.getByRole("radio", { name: "Esteka" })).toBeChecked();
+		});
+
+		it("shows every item, with no button, while one of the rest is checked", () => {
+			render(<MoreHarness initial="sms" />);
+
+			expect(values()).toEqual(["link", "text", "wifi", "phone", "sms"]);
+			expect(screen.getByRole("radio", { name: "SMSa" })).toBeChecked();
+			expect(screen.queryByRole("button", { name: "Gehiago" })).not.toBeInTheDocument();
+		});
 	});
 });
