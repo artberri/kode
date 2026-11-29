@@ -12,7 +12,8 @@ export type IconName =
 	| "phone"
 	| "chat"
 	| "sms"
-	| "mail";
+	| "mail"
+	| "wifi";
 
 const PATHS: Record<IconName, readonly string[]> = {
 	link: [
@@ -39,6 +40,12 @@ const PATHS: Record<IconName, readonly string[]> = {
 	chat: ["M4 20l1.3-3.9A8 8 0 1 1 8 18.8z", "M9 12h.01", "M12 12h.01", "M15 12h.01"],
 	sms: ["M4 5h16v11H9l-5 4z", "M8 9 H16", "M8 12 H13"],
 	mail: ["M3.5 6h17v12h-17z", "M3.5 6l8.5 7 8.5-7"],
+	wifi: [
+		"M2.5 9a14 14 0 0 1 19 0",
+		"M5.5 12.5a9.5 9.5 0 0 1 13 0",
+		"M8.5 16a5 5 0 0 1 7 0",
+		"M12 19.5h.01",
+	],
 };
 
 export interface IconProps {

@@ -20,7 +20,7 @@ Add Posta and WiFi. Posta brings the TextField extensions that later forms reuse
     — _proved by:_
 
 - **B6.** WiFi encodes `WIFI:T:<WPA|WEP|nopass>;S:<name>;P:<password>;` plus `H:true;` when "Sare ezkutua da" is on, ending in `;;`. `\`, `;`, `,`, `:` and `"` in the name and password are escaped with a backslash. — _proved by:_
-- **B7.** The password is hidden by default. "Erakutsi" shows it and becomes "Ezkutatu", with `aria-pressed` saying which state it is in. The browser isn't offered the field for autofill. — _proved by:_
+- **B7.** The password is hidden by default. "Erakutsi" shows it and becomes "Ezkutatu", with `aria-pressed` saying which state it is in. The browser isn't offered the field for autofill. — _proved by:_ `src/shared/ui/password-field.test.tsx`, "shows it with \"Erakutsi\", which becomes \"Ezkutatu\" and says it is pressed" and "isn't offered for autofill or spell checking"
 - **B8.** Manual: the WiFi code joins the network from an iPhone camera and from Google Lens, including a name or password with `;` and accents; the Posta code opens a mail app with the subject and message. — _proved by:_ manual.
 
 ## Context
@@ -89,12 +89,12 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 - [ ] Acceptance test `design-qr-code` (B4, B5, B6): WPA, WEP, Irekia and hidden, plus names and passwords that need escaping.
 - [ ] Component test `qr-generator` (B5, B7): choosing Irekia removes the password field; "Erakutsi" toggles the input type and `aria-pressed`; the hidden-network switch changes the code.
-- [ ] Component tests `password-field.test.tsx` (B7) and `switch.test.tsx`. The switch is a checkbox with `role="switch"`, its label and its hint.
+- [x] Component tests `password-field.test.tsx` (B7) and `switch.test.tsx`. The switch is a checkbox with `role="switch"`, its label and its hint.
 - [ ] Unit test `content/wifi` (B4, B5, B6): the escaping, the length rules per security type, the 32-byte name and `nopass`.
 
 **To-do:**
 
-- [ ] Build `src/shared/ui/password-field.tsx` and `src/shared/ui/switch.tsx` to the design system. Add the `wifi` icon.
+- [x] Build `src/shared/ui/password-field.tsx` and `src/shared/ui/switch.tsx` to the design system. Add the `wifi` icon.
 - [ ] Add `domain/content/wifi.ts`, its `QrContent` member and `forms/wifi-form.tsx`:
     - the network name;
     - a SegmentedControl "Segurtasuna", with the hint "Ez badakizu, utzi WPA…";
@@ -111,4 +111,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 2: build PasswordField and Switch, and add WiFi. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 2, second to-do: add WiFi, now that PasswordField and Switch exist. Run `/execute-plan .agents/plans/qr-content-types`.
