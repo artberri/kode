@@ -72,6 +72,8 @@ The brief is the spec: there is no tracker or design tool behind it. **Grill** t
 
 3. **What must be true when it's done:** the behaviour the work delivers, as rules a test can check: who can do what, what happens on each outcome, which edge cases are refused and how. Draft them from the brief and the answers to the grilling rather than asking the user to write them. Contracts say what the surface looks like; these rules say what it does, and they are what the plan's tests prove.
 
+    When the work writes a standard format (an E.164 number, a vCard, an iCalendar event, a `mailto:`, `geo:` or `WIFI:` payload), name the format and turn its edge cases into rules: the characters it escapes, empty and optional fields, length limits, precision, non-ASCII text. Check them against [SCANNER_COMPATIBILITY.md](../../../docs/SCANNER_COMPATIBILITY.md) too, since scanners don't always follow the format. Each edge case is a rule a test proves, so review stops finding them after the feature commit.
+
 ## Step 2: Research before drafting
 
 Read what the task will touch; without it the plan is generic and the phases won't match reality.

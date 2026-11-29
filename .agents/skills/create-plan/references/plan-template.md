@@ -12,6 +12,7 @@
 
 - **B1.** <e.g. "A user lists only their own orders; another user's id answers 403."> — _proved by:_
 - **B2.** ...
+- **B3.** <one rule per edge case of a format the plan writes, e.g. "A comma in an event's place shows on the scanner as a comma, not `\,`."> — _proved by:_
 
 ## Context
 
