@@ -2,12 +2,13 @@ import type { ContentEncoding, ContentOf } from "../qr-content";
 
 /**
  * One address, as people write them: something before a single "@", then a domain of at least two
- * labels whose last has two or more characters. No spaces anywhere.
+ * labels whose last has two or more characters. No spaces anywhere, and no commas, which a mailto
+ * reads as a second recipient.
  */
-const ADDRESS = /^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]{2,}$/u;
+const ADDRESS = /^[^\s@,]+@(?:[^\s@,.]+\.)+[^\s@,.]{2,}$/u;
 
-/** What `encodeURIComponent` escapes that RFC 6068 lets an address keep: "$", "+", ",", ";", ":" and "@". */
-const ADDRESS_DELIMITERS = /%(?:24|2B|2C|3B|3A|40)/gu;
+/** What `encodeURIComponent` escapes that RFC 6068 lets an address keep: "$", "+", ";", ":" and "@". */
+const ADDRESS_DELIMITERS = /%(?:24|2B|3B|3A|40)/gu;
 
 /** Percent-encodes a header value: spaces as %20, line breaks as CRLF, as RFC 6068 asks. */
 function encodeValue(value: string): string {

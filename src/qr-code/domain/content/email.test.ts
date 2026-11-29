@@ -77,6 +77,8 @@ describe("encodeEmail", () => {
 		"a@b@kode.eus",
 		"kaixo@kode..eus",
 		"kaixo@.kode.eus",
+		"ana,jon@kode.eus",
+		"kaixo@kode,eus",
 	])("refuses %s as an address", (to) => {
 		expect(email(to)).toEqual({
 			status: "invalid",
