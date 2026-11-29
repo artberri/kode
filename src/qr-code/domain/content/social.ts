@@ -18,7 +18,8 @@ const RULES: { readonly [Network in Exclude<SocialNetwork, "mastodon">]: Network
 	tiktok: { hosts: ["tiktok.com"], path: "@", username: /^[a-z0-9._]+$/iu },
 	youtube: { hosts: ["youtube.com"], path: "@", username: /^[a-z0-9._-]+$/iu },
 	x: { hosts: ["x.com", "twitter.com"], path: "", username: /^\w+$/iu },
-	facebook: { hosts: ["facebook.com"], path: "", username: /^[a-z0-9.]+$/iu },
+	// "profile.php?id=…" is a profile without a username: there is none to keep.
+	facebook: { hosts: ["facebook.com"], path: "", username: /^(?!.*\.php$)[a-z0-9.]+$/iu },
 	linkedin: { hosts: ["linkedin.com"], path: "in/", username: /^[a-z0-9-]+$/iu },
 	bluesky: { hosts: ["bsky.app"], path: "profile/", username: DOMAIN },
 	telegram: { hosts: ["t.me", "telegram.me"], path: "", username: /^\w+$/iu },
@@ -30,9 +31,9 @@ const MASTODON_USERNAME = /^[a-z0-9_.-]+$/iu;
 /** A Mastodon address typed whole: "@kode@mastodon.eus" or "kode@mastodon.eus". */
 const MASTODON_ADDRESS = /^@?([^@\s/:]+)@([^@\s/]+)$/u;
 
-/** "https://www.instagram.com/kode.eus/?hl=eu" as its host and path: "instagram.com", "kode.eus/". */
+/** "https://www.instagram.com/kode.eus/?hl=eu" as its whole host and path: "www.instagram.com", "kode.eus/". */
 function readLink(typed: string): { readonly host: string; readonly path: string } | undefined {
-	const match = /^(?:https?:\/\/)?(?:www\.|m\.|mobile\.)?([^/?#\s]+)\/([^?#]*)/iu.exec(typed);
+	const match = /^(?:https?:\/\/)?([^/?#\s]+)\/([^?#]*)/iu.exec(typed);
 	if (match === null) {
 		return undefined;
 	}
@@ -40,13 +41,26 @@ function readLink(typed: string): { readonly host: string; readonly path: string
 	return { host: host.toLowerCase(), path };
 }
 
-/** A pasted profile link of this network as its username; anything else as typed. */
+/** The big networks' own aliases for their host, which a pasted link may carry. */
+const HOST_ALIASES = /^(?:www|m|mobile)\./u;
+
+/**
+ * A pasted profile link of this network as its username; anything else as typed, which the rule
+ * then refuses. The username must be the whole path, so "instagram.com/p/abc" is no profile; after
+ * an "@" it is a profile for sure, and a tab such as "/videos" may follow.
+ */
 function usernameOf(rule: NetworkRule, typed: string): string {
 	const link = readLink(typed);
-	if (link === undefined || !rule.hosts.includes(link.host) || !link.path.startsWith(rule.path)) {
+	if (
+		link === undefined ||
+		!rule.hosts.includes(link.host.replace(HOST_ALIASES, "")) ||
+		!link.path.startsWith(rule.path)
+	) {
 		return typed;
 	}
-	return link.path.slice(rule.path.length).split("/")[0] ?? "";
+	const [name = "", ...rest] = link.path.slice(rule.path.length).split("/");
+	const whole = rest.length === 0 || (rest.length === 1 && rest[0] === "");
+	return whole || rule.path === "@" ? name : typed;
 }
 
 /** "@kode@mastodon.eus" as its username and server, when typed whole. */

@@ -62,9 +62,32 @@ describe("encodeSocial", () => {
 		expect(social(network, pasted)).toMatchObject({ status: "valid", encoded: { username } });
 	});
 
+	it.each<[SocialNetwork, string]>([
+		["instagram", "instagram.com/p/abc"],
+		["instagram", "https://www.instagram.com/kode.eus/reels/"],
+		["facebook", "https://www.facebook.com/profile.php?id=123"],
+		["twitch", "twitch.tv/videos/1"],
+		["x", "https://x.com/kode_eus/status/1"],
+		["linkedin", "https://www.linkedin.com/company/kode"],
+	])("refuses a pasted %s link that isn't a profile: %s", (network, pasted) => {
+		expect(social(network, pasted)).toEqual({
+			status: "invalid",
+			problems: [{ field: "username", reason: "invalid" }],
+		});
+	});
+
 	it("reduces a pasted Mastodon link to its username and server", () => {
 		expect(social("mastodon", "https://mastodon.eus/@kode", "")).toMatchObject({
 			encoded: { payload: "https://mastodon.eus/@kode", username: "kode" },
+		});
+	});
+
+	it("keeps a Mastodon server's own www. or m. from a pasted link", () => {
+		expect(social("mastodon", "https://m.cmx.im/@kode")).toMatchObject({
+			encoded: { payload: "https://m.cmx.im/@kode" },
+		});
+		expect(social("mastodon", "https://www.example.social/@kode/")).toMatchObject({
+			encoded: { payload: "https://www.example.social/@kode" },
 		});
 	});
 
