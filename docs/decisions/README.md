@@ -1,0 +1,23 @@
+# Decision records
+
+A decision record captures one choice that is hard to reverse or easy to break by accident: what was decided, why, and what it costs. Read the records before changing what they cover, and write one when a change needs an exception to an accepted record.
+
+## Files
+
+One record per file, `NNNN-<kebab-title>.md`, numbered in order (`0001-self-host-everything.md`). A number is never reused, and an accepted record is never rewritten to say something else: a new record supersedes it.
+
+## Sections
+
+- **Status:** `Proposed`, `Accepted` or `Superseded by NNNN` (with a link).
+- **Context:** the situation and the forces at play, as they stood when the decision was taken.
+- **Decision:** what we do, stated as a rule.
+- **Consequences:** what the decision costs and enables, and the conditions under which it stops holding.
+
+## Accepting a record
+
+A record starts as `Proposed`. It becomes `Accepted` only when the project owner accepts it, and an exception it grants counts from then on. Until then, the code follows the records already accepted.
+
+## Records
+
+- [0001: Self-host everything](0001-self-host-everything.md)
+- [0002: Allow inline scripts in the Content Security Policy](0002-unsafe-inline-scripts.md)

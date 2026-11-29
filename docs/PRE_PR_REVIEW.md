@@ -11,6 +11,7 @@ It doesn't replace the formatters, linters, type checks and tests. Run `bun run 
 - **The diff contains only this change.** No drive-by reformatting, unrelated files or reordered imports in files you didn't otherwise edit.
 - **Every consumer of what you changed is updated in the same PR.** Interfaces, config keys, exports, payloads, and the ones the compiler won't catch: test mocks, fixtures and fakes.
 - **Docs that describe what you changed are updated in the same PR.** After a rename, search the Markdown files too.
+- **Everything is still self-hosted.** No new origin, CDN, or download at build time (a plugin URL, a remote script or font) without an accepted record in [decisions/](./decisions/README.md).
 
 ## When the diff adds or changes a use case
 

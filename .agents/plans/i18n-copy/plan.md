@@ -84,23 +84,23 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 | 8   | Does inlang accept a local `node_modules` path in `settings.json` `modules`?                                                                         | audit                          | Phase 2         | Resolved: yes. The SDK reads non-`http` modules from disk, resolved against the folder holding `project.inlang/`. Phase 2's network-off compile confirms it.                                          |
 | 9   | Do the inlang SDK or the Paraglide CLI send telemetry?                                                                                               | audit                          | Phase 2         | Resolved: Paraglide removed its telemetry in 2.14.0, and the SDK has none. Phase 2's network-off compile confirms it.                                                                                 |
 
-## Phase 1: Record the no-third-parties rule as decision records
+## Phase 1: Record the no-third-parties rule as decision records ✅
 
 **Description:** Starts `docs/decisions/` and records the rule against third-party origins and CDNs (at run time and at build time), and the one CSP exception that already exists. It comes first so the Paraglide setup in phase 2 already follows it. Docs only.
 
 **To-do:**
 
-- [ ] `docs/decisions/README.md`: what a decision record is, file names `NNNN-<kebab-title>.md`, the sections (Status: Proposed, Accepted or Superseded by NNNN; Context; Decision; Consequences), and the rule that an exception counts only once the user has accepted it.
-- [ ] `docs/decisions/0001-self-host-everything.md` (Accepted): no third-party origins at run time (enforced by the CSP) and no code the build downloads from a CDN (such as inlang plugins). Packages come from npm through `bun.lock`, and fonts and assets are committed. Every exception gets its own accepted decision record, and the CSP row that allows it links to that record.
-- [ ] `docs/decisions/0002-unsafe-inline-scripts.md` (Accepted): moves the reasoning from SECURITY_HEADERS.md's "The trade-off: `'unsafe-inline'` scripts" section into this record, including when it stops holding (user content).
-- [ ] `docs/SECURITY_HEADERS.md`: link `0002` in place of the moved section. Add a column to the policy table linking each exception's record. In "When to review it", require an accepted decision record before any new source is allowed.
-- [ ] AGENTS.md: a short **Third parties** rule in the Cloudflare section (self-host everything; exceptions only through an accepted record in `docs/decisions/`), and add `docs/decisions/` to the Review docs list.
-- [ ] `docs/PRE_PR_REVIEW.md`: one checklist item: no new origin, CDN or build-time download without an accepted decision record.
+- [x] `docs/decisions/README.md`: what a decision record is, file names `NNNN-<kebab-title>.md`, the sections (Status: Proposed, Accepted or Superseded by NNNN; Context; Decision; Consequences), and the rule that an exception counts only once the user has accepted it.
+- [x] `docs/decisions/0001-self-host-everything.md` (Accepted): no third-party origins at run time (enforced by the CSP) and no code the build downloads from a CDN (such as inlang plugins). Packages come from npm through `bun.lock`, and fonts and assets are committed. Every exception gets its own accepted decision record, and the CSP row that allows it links to that record.
+- [x] `docs/decisions/0002-unsafe-inline-scripts.md` (Accepted): moves the reasoning from SECURITY_HEADERS.md's "The trade-off: `'unsafe-inline'` scripts" section into this record, including when it stops holding (user content).
+- [x] `docs/SECURITY_HEADERS.md`: link `0002` in place of the moved section. Add a column to the policy table linking each exception's record. In "When to review it", require an accepted decision record before any new source is allowed.
+- [x] AGENTS.md: a short **Third parties** rule in the Cloudflare section (self-host everything; exceptions only through an accepted record in `docs/decisions/`), and add `docs/decisions/` to the Review docs list.
+- [x] `docs/PRE_PR_REVIEW.md`: one checklist item: no new origin, CDN or build-time download without an accepted decision record.
 
 **Verify:**
 
-- [ ] `bun run format:check` is clean, and every link in the changed docs resolves.
-- [ ] The CSP in `next.config.ts` has no source the docs don't account for.
+- [x] `bun run format:check` is clean, and every link in the changed docs resolves.
+- [x] The CSP in `next.config.ts` has no source the docs don't account for.
 
 ## Phase 2: Set up Paraglide and move the layout and home page copy
 
@@ -243,4 +243,4 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 ## Next step
 
-Phase 1: write the decision records for the no-third-parties rule and the `'unsafe-inline'` exception. Run `/execute-plan .agents/plans/i18n-copy`.
+Phase 2: install Paraglide, compile it from `node_modules` with no network, and move the home page's copy into `messages/eu.json`. Run `/execute-plan .agents/plans/i18n-copy`.

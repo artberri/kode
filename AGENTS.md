@@ -58,6 +58,7 @@ The app deploys to Cloudflare Workers through OpenNext (`@opennextjs/cloudflare`
 - Read bindings through `getCloudflareContext()`. After editing `wrangler.jsonc`, run `bun run cf-typegen` to refresh `cloudflare-env.d.ts`, with no `.open-next/` on disk: see [FOOTGUNS.md](docs/FOOTGUNS.md).
 - No incremental cache is configured (`open-next.config.ts`). Add the R2 cache when a page needs ISR or revalidation.
 - `next.config.ts` sends a Content Security Policy that allows only what the pages load today. Read [SECURITY_HEADERS.md](docs/SECURITY_HEADERS.md) and update the policy in the same change whenever a page loads something new (script, style, font, image, connection, another origin) or serves user content.
+- **Third parties:** self-host everything. Pages load only from their own origin, and the build downloads nothing from a CDN: packages come from npm through `bun.lock`, and fonts and assets are committed. An exception needs an accepted record in [`docs/decisions/`](docs/decisions/README.md) ([0001](docs/decisions/0001-self-host-everything.md)).
 - Every push to `main` deploys to production once QA passes, so `main` is always live. Infrastructure is `wrangler.jsonc` only; the dashboard-side setup (token, secrets, `www` redirect) is in [DEPLOYMENT.md](docs/DEPLOYMENT.md): read it before touching the domain, the deploy job or the zone. To commit and push, use the `deliver` skill, so QA and the local review run before a push goes live.
 
 ## Design
@@ -75,6 +76,7 @@ The design lives in two Claude Design artifacts. Read them with the Artifact too
 
 ## Review docs
 
+- [`docs/decisions/`](docs/decisions/README.md): accepted decision records. Read the ones covering an area before changing it, and write one when a change needs an exception.
 - [`docs/KNOWN_NON_ISSUES.md`](docs/KNOWN_NON_ISSUES.md): deliberate patterns that look like defects. Read it before acting on a review comment, and before writing code in an area it covers.
 - [`docs/PRE_PR_REVIEW.md`](docs/PRE_PR_REVIEW.md): check your diff against it before opening a pull request.
 - [`docs/FOOTGUNS.md`](docs/FOOTGUNS.md): runtime traps that pass review and type checks. Scan its headings when a change touches the same areas.
