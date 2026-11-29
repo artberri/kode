@@ -79,6 +79,17 @@ The design lives in two Claude Design artifacts. Read them with the Artifact too
 - [`docs/FOOTGUNS.md`](docs/FOOTGUNS.md): runtime traps that pass review and type checks. Scan its headings when a change touches the same areas.
 - [`docs/FOLLOW_UPS.md`](docs/FOLLOW_UPS.md): work deferred until a backend exists. Add to it rather than building what it lists, and check it when starting the URL shortener or bio pages.
 
+## Worktrees
+
+Run `scripts/worktree-setup.sh` inside a new worktree, and again after a branch changes a lockfile. It copies the files `.worktreeinclude` lists from the main checkout and installs what CI installs.
+
+| Server                    | Start             | Port | Move it with                                      | Also listens on                                                             |
+| ------------------------- | ----------------- | ---- | ------------------------------------------------- | --------------------------------------------------------------------------- |
+| Next.js dev               | `bun run dev`     | 3000 | `bun run dev -- -p <port>`, `PORT=<port>`         | -                                                                           |
+| Worker preview (Wrangler) | `bun run preview` | 8787 | `bun run preview -- --port <port>` _(unverified)_ | inspector 9229 (`bun run preview -- --inspector-port <port>`, _unverified_) |
+
+Both servers move to a free port on their own when the default is taken.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

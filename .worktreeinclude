@@ -1,0 +1,5 @@
+# Gitignored files a worktree needs to run, copied from the main checkout.
+# Local env vars for Next.js:
+/.env*
+# Local Wrangler vars and secrets:
+/.dev.vars*
