@@ -81,7 +81,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 - [x] `bun run qa` passes with zero warnings.
 - [x] B8 for Posta.
 
-## Phase 2: Add WiFi
+## Phase 2: Add WiFi ✅
 
 > Design: <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA> (`EdukiaWifi.dc.html`)
 
@@ -107,8 +107,8 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 **Verify:**
 
 - [x] `bun run qa` passes with zero warnings.
-- [ ] B8 for WiFi.
+- [x] B8 for WiFi.
 
 ## Next step
 
-Phase 2, Verify: B8 for WiFi, joining a network from a phone. Run `/execute-plan .agents/plans/qr-content-types`.
+Plan complete. The board's next plans are #4 (contact and event) and #5 (location and social). Run `/execute-plan .agents/plans/qr-content-types`.
