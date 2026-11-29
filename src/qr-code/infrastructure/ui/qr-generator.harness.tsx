@@ -65,9 +65,12 @@ export function preview(): HTMLElement {
 	return screen.getByRole("img", { name: PREVIEW });
 }
 
-/** Picks a content type from the pills in step 1. */
+/** Picks a content type from the pills in step 1, opening "Gehiago" when the type is behind it. */
 export async function pickType(user: ReturnType<typeof userEvent.setup>, label: string) {
-	await user.click(
-		within(screen.getByRole("group", { name: TYPES })).getByRole("radio", { name: label }),
-	);
+	const types = within(screen.getByRole("group", { name: TYPES }));
+	const more = types.queryByRole("button", { name: "Gehiago" });
+	if (types.queryByRole("radio", { name: label }) === null && more !== null) {
+		await user.click(more);
+	}
+	await user.click(types.getByRole("radio", { name: label }));
 }

@@ -13,10 +13,20 @@ import {
 	type OfferedType,
 } from "./content-types";
 
-const TYPE_CHIPS = OFFERED_TYPES.map((type) => {
+/** The types most people want, shown first; the rest wait behind "Gehiago". */
+const MAIN_TYPES: readonly OfferedType[] = ["link", "wifi", "contact", "whatsapp", "social"];
+
+function typeChip(type: OfferedType) {
 	const { label, icon } = contentTypeUi(type);
 	return { value: type, label, icon };
-});
+}
+
+const TYPE_CHIPS = MAIN_TYPES.map((type) => typeChip(type));
+
+const MORE_TYPES = {
+	label: "Gehiago",
+	items: OFFERED_TYPES.filter((type) => !MAIN_TYPES.includes(type)).map((type) => typeChip(type)),
+};
 
 /**
  * The selected type's content, keeping what was typed in every type for the visit, in memory
@@ -69,6 +79,7 @@ export function ContentStep({ content, onTypeChange, onChange, result }: Content
 				name="content-type"
 				legend="Zer partekatu nahi duzu?"
 				items={TYPE_CHIPS}
+				more={MORE_TYPES}
 				value={content.type}
 				onChange={onTypeChange}
 			/>

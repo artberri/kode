@@ -18,24 +18,30 @@ function scanLine(): HTMLElement | null {
 }
 
 describe("QrGenerator's content types", () => {
-	it("opens on the type pills with Esteka checked, listing only the types that work", () => {
-		setup();
+	it("opens on the five main type pills with Esteka checked, and the rest behind Gehiago", async () => {
+		const { user } = setup();
 
 		const types = within(screen.getByRole("group", { name: TYPES }));
-		expect(types.getAllByRole("radio").map((radio) => radio.getAttribute("value"))).toEqual([
+		const values = () =>
+			types.getAllByRole("radio").map((radio) => radio.getAttribute("value"));
+		expect(values()).toEqual(["link", "wifi", "contact", "whatsapp", "social"]);
+		expect(types.getByRole("radio", { name: "Esteka" })).toBeChecked();
+
+		await user.click(types.getByRole("button", { name: "Gehiago" }));
+
+		expect(values()).toEqual([
 			"link",
-			"text",
-			"phone",
-			"whatsapp",
-			"sms",
-			"email",
 			"wifi",
 			"contact",
+			"whatsapp",
+			"social",
+			"text",
+			"phone",
+			"sms",
+			"email",
 			"event",
 			"location",
-			"social",
 		]);
-		expect(types.getByRole("radio", { name: "Esteka" })).toBeChecked();
 	});
 
 	it("shows the chosen type's field in place of the link's", async () => {
