@@ -12,17 +12,26 @@ type ReadCoordinate =
 	| { readonly status: "invalid"; readonly problem: ContentProblem }
 	| { readonly status: "valid"; readonly degrees: string };
 
-/** One coordinate as the map takes it, with a point and no "+": "43,1849" is "43.1849". */
+/**
+ * One coordinate as the map takes it, with a point and no "+": "43,1849" is "43.1849". Built from
+ * the text, not from the number, which would write a tiny one as "5e-7".
+ */
 function readCoordinate(axis: Axis, typed: string): ReadCoordinate {
 	const trimmed = typed.trim();
 	if (trimmed === "") {
 		return { status: "blank" };
 	}
-	const degrees = DECIMAL.test(trimmed) ? Number(trimmed.replace(",", ".")) : Number.NaN;
-	if (!(Math.abs(degrees) <= LIMITS[axis])) {
+	const degrees = DECIMAL.test(trimmed)
+		? trimmed
+				.replace(",", ".")
+				.replace(/^\+/u, "")
+				.replace(/^(-?)\./u, "$10.")
+				.replace(/\.$/u, "")
+		: "";
+	if (degrees === "" || !(Math.abs(Number(degrees)) <= LIMITS[axis])) {
 		return { status: "invalid", problem: { field: axis, reason: "range" } };
 	}
-	return { status: "valid", degrees: String(degrees) };
+	return { status: "valid", degrees };
 }
 
 function search(map: ContentOf<"location">["map"], query: string): string {
