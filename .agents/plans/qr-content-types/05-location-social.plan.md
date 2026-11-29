@@ -33,7 +33,7 @@ Add the last two types, Kokapena and Sare sozialak, with their Tabler brand icon
 
 - **B6.** Mastodon needs both a username and a server. "@izena@mastodon.eus", typed in the username field, fills both. — _proved by:_ `design-qr-code.social.acceptance.test.ts` ("reads a whole Mastodon address from the username field", "waits for a Mastodon server"); `content/social.test.ts` ("takes the server from a Mastodon address, over the server field", "splitMastodonAddress"); `qr-generator.social.test.tsx` ("asks Mastodon for its server, and splits a whole address into both fields", "refuses a wrong Mastodon server once it is left").
 - **B7.** A username with spaces, or with characters the network doesn't allow in a profile path, is refused with an example. — _proved by:_ `design-qr-code.social.acceptance.test.ts` ("refuses a username with a space, without encoding anything"); `content/social.test.ts` ("refuses %s's %j", "refuses %j as a Mastodon server"); `qr-generator.social.test.tsx` ("waits until the username is left to refuse it, with an example").
-- **B8.** The page's lead, its metadata description and the design system's "Real copy" no longer speak only of links, and the new wording is agreed with the user before it ships. — _proved by:_
+- **B8.** The page's lead, its metadata description and the design system's "Real copy" no longer speak only of links, and the new wording is agreed with the user before it ships. — _proved by:_ `page.test.tsx` ("opens with the headline, the lead and a link to the generator", "describes the generator for every content type, not only links"); the design system README's "Real copy" carries the same lead.
 - **B9.** Manual: each map link opens the right place in Google Maps or OpenStreetMap, and each network's link opens the profile (or the app), from an iPhone camera and from Google Lens. — _proved by:_ manual.
 
 ## Context
@@ -79,7 +79,7 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 | #   | Question or risk                                                                                                                                                                  | Source | Affects | Status                                                                                                              |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------- |
 | 1   | Brand logos are trademarks. Using them to link to a person's own profile is the use the brands' guidelines allow, but keep them in ink, unaltered and next to the network's name. | Design | Phase 2 | Resolved: the Tabler paths are drawn unaltered in `currentColor`, ink, always inside a chip with the network's name |
-| 2   | The final lead and description are the user's call. Propose two or three versions in phase 3 and wait for a pick.                                                                 | Brief  | Phase 3 | Open                                                                                                                |
+| 2   | The final lead and description are the user's call. Propose two or three versions in phase 3 and wait for a pick.                                                                 | Brief  | Phase 3 | Resolved: the user wrote the lead and picked description B                                                          |
 
 ## Phase 1: Add Kokapena ✅
 
@@ -137,21 +137,21 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 - [x] `bun run qa` passes with zero warnings.
 - [x] B9 for Sare sozialak.
 
-## Phase 3: Rewrite the page copy for every type
+## Phase 3: Rewrite the page copy for every type ✅
 
 **Description:** This phase runs once all eleven types work, so the copy describes what the page does.
 
 **To-do:**
 
-- [ ] Propose two or three versions of the lead and the description to the user, and wait for a pick.
-- [ ] Update the hero lead and `metadata.description` in `page.tsx`, and the README's description of the generator if it only mentions links.
-- [ ] Update the design system README's "Real copy" with the new lead.
+- [x] Propose two or three versions of the lead and the description to the user, and wait for a pick.
+- [x] Update the hero lead and `metadata.description` in `page.tsx`, and the README's description of the generator if it only mentions links. (The README never mentioned links: no change.)
+- [x] Update the design system README's "Real copy" with the new lead.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings, including `page.test.tsx`.
-- [ ] B8: the page, its metadata and the design system say the same thing.
+- [x] `bun run qa` passes with zero warnings, including `page.test.tsx`.
+- [x] B8: the page, its metadata and the design system say the same thing.
 
 ## Next step
 
-Phase 3: rewrite the page copy for every type, starting with two or three versions of the lead and the description for the user to pick from. Run `/execute-plan .agents/plans/qr-content-types`.
+Every phase is done: tick the plan on the board and archive it.

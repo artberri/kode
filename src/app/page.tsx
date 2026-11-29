@@ -14,8 +14,9 @@ export const metadata: Metadata = {
 	// The layout's "%s · KODE" template only reaches child segments, so this page names KODE itself.
 	title: { absolute: "KODE · QR kode sortzailea, euskaraz eta doan" },
 	description:
-		"Sortu QR kodeak doan eta konturik gabe: itsatsi esteka, aukeratu markoa, formak eta koloreak, " +
-		"eta deskargatu PNG, SVG edo WebP. Dena zure nabigatzailean.",
+		"Sortu QR kodeak doan eta konturik gabe esteka, testu, wifi, kontaktu, ekitaldi, kokapen edo " +
+		"sare sozialetarako. Aukeratu markoa, formak eta koloreak, eta deskargatu PNG, SVG edo WebP. " +
+		"Dena zure nabigatzailean.",
 };
 
 const COLUMN = "mx-auto w-full max-w-[1200px] px-space-4 sm:px-space-6";
@@ -54,8 +55,8 @@ function Hero() {
 					</span>
 				</h1>
 				<p className="m-0 max-w-[540px] text-lead text-ink-muted">
-					Itsatsi esteka, jolastu markoarekin, formekin eta koloreekin, eta deskargatu.
-					Konturik gabe, eta dena zure nabigatzailean.
+					Aukeratu zer partekatu, emaiozu nahi duzun itxura eta deskargatu. Konturik gabe,
+					eta dena zure nabigatzailean.
 				</p>
 				<div className="flex flex-wrap items-center gap-[18px]">
 					<Button href="#sortzailea" size="lg">

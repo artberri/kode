@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import Home from "./page";
+import Home, { metadata } from "./page";
 
 describe("the home page", () => {
 	it("opens with the headline, the lead and a link to the generator", () => {
@@ -11,7 +11,7 @@ describe("the home page", () => {
 		);
 		expect(
 			screen.getByText(
-				"Itsatsi esteka, jolastu markoarekin, formekin eta koloreekin, eta deskargatu. Konturik gabe, eta dena zure nabigatzailean.",
+				"Aukeratu zer partekatu, emaiozu nahi duzun itxura eta deskargatu. Konturik gabe, eta dena zure nabigatzailean.",
 			),
 		).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: "Hasi orain" })).toHaveAttribute(
@@ -20,6 +20,14 @@ describe("the home page", () => {
 		);
 		expect(document.querySelector("#sortzailea")).toContainElement(
 			screen.getByRole("region", { name: "QR sortzailea" }),
+		);
+	});
+
+	it("describes the generator for every content type, not only links", () => {
+		expect(metadata.description).toBe(
+			"Sortu QR kodeak doan eta konturik gabe esteka, testu, wifi, kontaktu, ekitaldi, kokapen edo " +
+				"sare sozialetarako. Aukeratu markoa, formak eta koloreak, eta deskargatu PNG, SVG edo WebP. " +
+				"Dena zure nabigatzailean.",
 		);
 	});
 
