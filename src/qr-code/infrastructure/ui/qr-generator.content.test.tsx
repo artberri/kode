@@ -32,6 +32,7 @@ describe("QrGenerator's content types", () => {
 			"wifi",
 			"contact",
 			"event",
+			"location",
 		]);
 		expect(types.getByRole("radio", { name: "Esteka" })).toBeChecked();
 	});

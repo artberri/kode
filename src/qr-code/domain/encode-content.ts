@@ -1,7 +1,9 @@
+// oxlint-disable import/max-dependencies -- one encoder per content type, so it grows with every type
 import { encodeContact } from "./content/contact";
 import { encodeEmail } from "./content/email";
 import { encodeEvent } from "./content/event";
 import { encodeLink } from "./content/link";
+import { encodeLocation } from "./content/location";
 import { encodePhone } from "./content/phone";
 import { encodeSms } from "./content/sms";
 import { encodeText } from "./content/text";
@@ -48,6 +50,7 @@ const ENCODERS: {
 	wifi: encodeWifi,
 	contact: encodeContact,
 	event: encodeEvent,
+	location: encodeLocation,
 };
 
 function encodeByType<Type extends QrContent["type"]>(

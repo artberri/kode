@@ -14,6 +14,7 @@ import type { ContentFormProps } from "./forms/content-form";
 import { EmailForm } from "./forms/email-form";
 import { EventForm } from "./forms/event-form";
 import { LinkForm } from "./forms/link-form";
+import { LocationForm } from "./forms/location-form";
 import { PhoneForm } from "./forms/phone-form";
 import { SmsForm } from "./forms/sms-form";
 import { TextForm } from "./forms/text-form";
@@ -150,6 +151,25 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 		waitingLabel: "QR kodearen aurrebista, ekitaldi baten zain",
 		scanSentence: ({ title }) => `${title} egutegian gehitzea proposatuko du.`,
 	},
+	location: {
+		label: "Kokapena",
+		icon: "pin",
+		Form: LocationForm,
+		empty: {
+			type: "location",
+			mode: "address",
+			address: "",
+			latitude: "",
+			longitude: "",
+			map: "google-maps",
+		},
+		previewName: ({ label }) => `mapa, ${label}`,
+		waitingLabel: "QR kodearen aurrebista, leku baten zain",
+		scanSentence: ({ mode, label }) =>
+			mode === "address"
+				? `mapa irekiko du helbide honetan: ${label}.`
+				: `mapa irekiko du koordenatu hauetan: ${label}.`,
+	},
 };
 
 /** Every offered type, in the design system's order. */
@@ -174,6 +194,7 @@ export const EMPTY_DRAFTS: ContentDrafts = {
 	wifi: CONTENT_TYPES.wifi.empty,
 	contact: CONTENT_TYPES.contact.empty,
 	event: CONTENT_TYPES.event.empty,
+	location: CONTENT_TYPES.location.empty,
 };
 
 function previewNameAs<Type extends OfferedType>(type: Type, encoded: EncodedOf<Type>): string {

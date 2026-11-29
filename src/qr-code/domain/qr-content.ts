@@ -38,6 +38,16 @@ export const WIFI_SECURITIES = ["wpa", "wep", "open"] as const;
 
 export type WifiSecurity = (typeof WIFI_SECURITIES)[number];
 
+/** How a location gives the place, in the order the page offers them. */
+export const LOCATION_MODES = ["address", "coordinates"] as const;
+
+export type LocationMode = (typeof LOCATION_MODES)[number];
+
+/** The maps a location can open in, in the order the page offers them. */
+export const LOCATION_MAPS = ["google-maps", "openstreetmap"] as const;
+
+export type LocationMap = (typeof LOCATION_MAPS)[number];
+
 /** What people filled in for one type, as they typed it. */
 export type QrContent =
 	| { readonly type: "link"; readonly link: string }
@@ -115,6 +125,16 @@ export type QrContent =
 			readonly description: string;
 			/** Its web address, for tickets or sign-up; not `link`, which is the Esteka type. */
 			readonly url: string;
+	  }
+	| {
+			readonly type: "location";
+			readonly mode: LocationMode;
+			/** As the map would search it: "Kultur Etxea, Azpeitia". Kept while on coordinates. */
+			readonly address: string;
+			/** Decimal degrees as typed, with a comma or a point; kept while on an address. */
+			readonly latitude: string;
+			readonly longitude: string;
+			readonly map: LocationMap;
 	  };
 
 /** The content of one type. */
@@ -175,6 +195,13 @@ export type EncodedContent =
 			readonly payload: string;
 			/** The title, trimmed. */
 			readonly title: string;
+	  }
+	| {
+			readonly type: "location";
+			readonly payload: string;
+			readonly mode: LocationMode;
+			/** What the map opens on, for people to read: the address, trimmed, or "43.1849, -2.2567". */
+			readonly label: string;
 	  };
 
 /** A field that is wrong, with a reason code; the UI words it. */
@@ -191,6 +218,10 @@ export type ContentProblem =
 	| { readonly field: "end"; readonly reason: "before-start" }
 	/** An event's web address, by Esteka's rule. */
 	| { readonly field: "url"; readonly reason: InvalidLinkReason }
+	/** Not a number from -90 to 90. */
+	| { readonly field: "latitude"; readonly reason: "range" }
+	/** Not a number from -180 to 180. */
+	| { readonly field: "longitude"; readonly reason: "range" }
 	/** Over 32 UTF-8 bytes. */
 	| { readonly field: "ssid"; readonly reason: "too-long" }
 	/** Doesn't fit the security's passphrase length or hex key. */

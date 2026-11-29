@@ -36,6 +36,10 @@ How many modules a side a code has, and the level that says how easily it scans:
 
 Something on a date, added to the phone's calendar: a title and a start, which it needs, an optional end, place, description and web address, or whole days. Its times are floating local times, read as the scanning phone's own clock time, and the page names the browser's time zone they were typed in. Where it happens is `place` and its web address `url`, not `location` and `link`, which are the Kokapena and Esteka content types. Code: the `event` member of `QrContent` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeEvent` and `moveStart` ([src/qr-code/domain/content/event.ts](../src/qr-code/domain/content/event.ts)). Basque: _Ekitaldia_, never _Gertaera_; all day _Egun osoa_.
 
+### Location
+
+A place, opened in a map: given by its address, as the map would search it, or by its coordinates, a latitude from -90 to 90 and a longitude from -180 to 180 in decimal degrees, typed with a comma or a point. How it is given is `LocationMode`, one of `LOCATION_MODES`: address (_Helbidea_) and coordinates (_Koordenatuak_). The map is `LocationMap`, one of `LOCATION_MAPS`: google-maps (_Google Maps_) and openstreetmap (_OpenStreetMap_). An event's place is `place`, not a location. Code: the `location` member of `QrContent`, with `mode`, `address`, `latitude`, `longitude` and `map` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeLocation` ([src/qr-code/domain/content/location.ts](../src/qr-code/domain/content/location.ts)). Basque: _Kokapena_; the latitude _Latitudea_, the longitude _Longitudea_.
+
 ### Payload
 
 The text a code holds once its content is encoded, at most 1,000 UTF-8 bytes. Encoding ends empty, invalid with its problems, or valid. Code: `EncodedContent` and `ContentEncoding` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), `encodeContent` ([src/qr-code/domain/encode-content.ts](../src/qr-code/domain/encode-content.ts)). Basque: none.

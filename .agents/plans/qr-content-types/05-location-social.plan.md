@@ -12,16 +12,16 @@ Add the last two types, Kokapena and Sare sozialak, with their Tabler brand icon
     - an address needs some text;
     - coordinates need a latitude from -90 to 90 and a longitude from -180 to 180, accepting a comma or a point as the decimal mark.
 
-    — _proved by:_
+    — _proved by:_ `design-qr-code.location.acceptance.test.ts` ("refuses a $field out of range…", "waits for an address"); `content/location.test.ts` ("reads %j and %j as %s,%s", "refuses %j as a latitude", "refuses %j as a longitude"); `qr-generator.location.test.tsx` ("switches to Latitudea and Longitudea for coordinates, with a decimal comma", "waits until a coordinate is left to say it is out of range").
 
 - **B2.** Kokapena encodes a map link:
     - Google Maps (the default) is `https://www.google.com/maps/search/?api=1&query=<address or lat,lng>`;
     - OpenStreetMap is `https://www.openstreetmap.org/search?query=<address>` for an address, or `https://www.openstreetmap.org/?mlat=<lat>&mlon=<lng>#map=17/<lat>/<lng>` for coordinates;
     - the query is percent-encoded.
 
-    — _proved by:_
+    — _proved by:_ `design-qr-code.location.acceptance.test.ts` ("encodes a place as a map link: $payload"); `content/location.test.ts` ("searches an address in Google Maps, percent-encoded" and the other map formats).
 
-- **B3.** "Probatu esteka nabigatzailean" opens the encoded link in a new tab, without giving it access to the page. — _proved by:_
+- **B3.** "Probatu esteka nabigatzailean" opens the encoded link in a new tab, without giving it access to the page. — _proved by:_ `qr-generator.location.test.tsx` ("tries the encoded link in a new tab, without giving it the page").
 - **B4.** Sare sozialak offers Instagram, TikTok, YouTube, X, Facebook, LinkedIn, Mastodon, Bluesky, Telegram and Twitch, each with its Tabler icon, with Instagram selected by default. — _proved by:_
 - **B5.** The username becomes the profile link:
     - `instagram.com/<u>`, `tiktok.com/@<u>`, `youtube.com/@<u>`, `x.com/<u>`, `facebook.com/<u>`, `linkedin.com/in/<u>`, `bsky.app/profile/<handle>`, `t.me/<u>`, `twitch.tv/<u>`, and for Mastodon `<server>/@<u>`, all over https;
@@ -87,24 +87,24 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test `design-qr-code` (B1, B2): an address in each map, coordinates in each map, and out-of-range coordinates.
-- [ ] Component test `qr-generator` (B1, B3): switching to Koordenatuak shows Latitudea and Longitudea; the test link has the encoded `href`, `target="_blank"` and `rel="noopener noreferrer"`.
-- [ ] Unit test `content/location` (B1, B2): decimal commas, percent-encoding and both map formats.
+- [x] Acceptance test `design-qr-code` (B1, B2): an address in each map, coordinates in each map, and out-of-range coordinates.
+- [x] Component test `qr-generator` (B1, B3): switching to Koordenatuak shows Latitudea and Longitudea; the test link has the encoded `href`, `target="_blank"` and `rel="noopener noreferrer"`.
+- [x] Unit test `content/location` (B1, B2): decimal commas, percent-encoding and both map formats.
 
 **To-do:**
 
-- [ ] Add `domain/content/location.ts` and its `QrContent` member.
-- [ ] Add `forms/location-form.tsx`:
+- [x] Add `domain/content/location.ts` and its `QrContent` member.
+- [x] Add `forms/location-form.tsx`:
     - a SegmentedControl "Nola adierazi lekua";
     - the address field, or Latitudea and Longitudea side by side;
     - a SegmentedControl "Zein mapatan ireki", with its hint;
     - the test link.
-- [ ] Register Kokapena with the `pin` icon and its scan sentence.
-- [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
+- [x] Register Kokapena with the `pin` icon and its scan sentence.
+- [x] Write this phase's **Terms** to `docs/GLOSSARY.md`, asking the user to confirm each entry's Basque word before writing it. If the glossary doesn't exist yet, start it as plan 2, phase 1 describes, with plan 2's backfills.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 - [ ] B9 for Kokapena.
 
 ## Phase 2: Add Sare sozialak with the Tabler icons
@@ -154,4 +154,4 @@ The Basque words are proposals: the phase that writes an entry confirms its Basq
 
 ## Next step
 
-Phase 1: ship Kokapena. Run `/execute-plan .agents/plans/qr-content-types`.
+Phase 1: check B9 for Kokapena by hand (iPhone camera and Google Lens, both maps, an address and coordinates), then mark the phase ✅. Run `/execute-plan .agents/plans/qr-content-types`.
