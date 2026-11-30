@@ -1,6 +1,6 @@
 # 0010: Ship through squash-merged pull requests
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
