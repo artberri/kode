@@ -4,9 +4,14 @@
 	"main": ".open-next/worker.js",
 	"compatibility_date": "2026-11-16",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-	// The site is served only on kode.eus: deploying creates its DNS record and certificate.
-	// www.kode.eus redirects to it through a zone redirect rule, see docs/DEPLOYMENT.md.
-	"routes": [{ "pattern": "kode.eus", "custom_domain": true }],
+	// The site is served only on kode.eus, and the dashboard on app.kode.eus, routed by host in
+	// next.config.ts (docs/decisions/0008-app-subdomain-same-app.md). Deploying creates each
+	// domain's DNS record and certificate; those records belong to Wrangler, never to OpenTofu.
+	// www.kode.eus redirects to kode.eus through a zone redirect rule, see docs/DEPLOYMENT.md.
+	"routes": [
+		{ "pattern": "kode.eus", "custom_domain": true },
+		{ "pattern": "app.kode.eus", "custom_domain": true },
+	],
 	"workers_dev": false,
 	"preview_urls": false,
 	"assets": {

@@ -62,7 +62,7 @@ Serve `app.kode.eus` from the same Next.js app as `kode.eus`, routed by host in 
 | 2   | The app host's catch-all must run in `beforeFiles` (in `afterFiles`, `/` would match the site's home page first), and `beforeFiles` swallows `public/` files under `next dev` (FOOTGUNS). Exclude `_next` and the public files in the pattern, or by a list derived from `public/`; prove B5 on dev and preview. | FOOTGUNS.md   | Phase 1 | Resolved: the rewrite's pattern skips `_next`, `__nextjs*` and every top-level entry of `public/`, read by `next.config.ts` when it loads; B5 holds on dev and preview                                               |
 | 3   | Does `wrangler dev` (behind `opennextjs-cloudflare preview`) pass the request's `Host` through to Next.js, so `curl --resolve app.kode.eus:8787:127.0.0.1` exercises the app host? If not, find what does before writing the script.                                                                             | 0008          | Phase 1 | Resolved: not by default, since Wrangler rewrites `request.url` and `Host` to the first route's host (`kode.eus`); with `--infer-origin-from-routes=false` the request's own host reaches Next.js                    |
 | 4   | Building the Worker on every QA run adds minutes to every push and makes every deploy wait for it. Accepted.                                                                                                                                                                                                     | brief         | Phase 1 | Resolved                                                                                                                                                                                                             |
-| 5   | Deploying the second Custom Domain creates the `app.kode.eus` DNS record and certificate from CI; HSTS has subdomains off, so nothing else changes.                                                                                                                                                              | DEPLOYMENT.md | Phase 2 | Open                                                                                                                                                                                                                 |
+| 5   | Deploying the second Custom Domain creates the `app.kode.eus` DNS record and certificate from CI; HSTS has subdomains off, so nothing else changes.                                                                                                                                                              | DEPLOYMENT.md | Phase 2 | Resolved: accepted; the zone had no `app` record to conflict with, and Universal SSL already covers `app.kode.eus`                                                                                                   |
 | 6   | Phase 1 deploys the redirect from `kode.eus/dashboard` before phase 2 creates `app.kode.eus`, so for a while it points at a host that doesn't resolve. Nothing links to `/dashboard`.                                                                                                                            | audit         | Phase 1 | Resolved: accepted                                                                                                                                                                                                   |
 
 ## Phase 1: Route the app host to a placeholder dashboard, proved on the Worker ✅
@@ -108,10 +108,10 @@ Serve `app.kode.eus` from the same Next.js app as `kode.eus`, routed by host in 
 
 **To-do:**
 
-- [ ] Add `{ "pattern": "app.kode.eus", "custom_domain": true }` to `routes` in `wrangler.jsonc`, with a comment pointing at 0008
+- [x] Add `{ "pattern": "app.kode.eus", "custom_domain": true }` to `routes` in `wrangler.jsonc`, with a comment pointing at 0008
 - [x] `docs/SECURITY_HEADERS.md`: the policy per host, and the dashboard's own headers (done with phase 1, after the local review)
-- [ ] `docs/DEPLOYMENT.md`: the second Custom Domain, and that its DNS record belongs to Wrangler
-- [ ] `docs/ARCHITECTURE.md` "Where the code is today": `app.kode.eus` exists and is routed by host
+- [x] `docs/DEPLOYMENT.md`: the second Custom Domain, and that its DNS record belongs to Wrangler
+- [x] `docs/ARCHITECTURE.md` "Where the code is today": `app.kode.eus` exists and is routed by host
 - [ ] After the deploy, run the B8 check and record the result in the plan
 
 **Verify:**
@@ -121,4 +121,4 @@ Serve `app.kode.eus` from the same Next.js app as `kode.eus`, routed by host in 
 
 ## Next step
 
-Phase 2: add `app.kode.eus` as a second Custom Domain, document it, and check B8 and B9 on the real zone after the deploy. Run `/execute-plan .agents/plans/foundations`.
+Phase 2: the Custom Domain and docs are committed; push them with `/deliver`, then check B8 and B9 on the real zone (`curl -sI https://app.kode.eus/`, `https://kode.eus/`, `https://kode.eus/dashboard`), record the result and close the phase. Run `/execute-plan .agents/plans/foundations`.
