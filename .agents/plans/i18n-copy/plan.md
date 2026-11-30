@@ -10,7 +10,7 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 - **B2.** The document keeps `<html lang="eu">`, and the home page keeps its title and description. — _proved by:_ `page.test.tsx` for the title and description; manual, view the page source on `preview` for `lang`, because the layout has no test
 - **B3.** Calling a message key that doesn't exist, or leaving out one of its parameters, fails `bun run typecheck`. — _proved by:_
 - **B4.** Downloaded files keep their names: `kode-esteka.png`, `kode-sareak.svg`, `kode-e-maila.webp` and so on, one per content type. — _proved by:_
-- **B5.** Code in `src/*/domain/` or `src/*/application/` that imports messages fails `bun run lint`. — _proved by:_ manual: a deliberate import in phase 2, reverted, because oxlint has no fixture tests
+- **B5.** Code in `src/*/domain/` or `src/*/application/` that imports messages fails `bun run lint`. — _proved by:_ manual: a deliberate import in phase 2, reverted, because oxlint has no fixture tests. Done: both `@/shared/i18n/…` and `../../shared/i18n/…` fail in `domain/` and `application/`
 - **B6.** A fresh clone passes `bun install && bun run qa`, and `bun run build` works, with none of Paraglide's generated output committed. — _proved by:_ CI on the phase 2 push
 - **B7.** No Basque copy is left as a literal in `src/` outside the generated output. Test fixtures, which stand for what people type, are the exception. — _proved by:_ manual: a search in phase 5's Verify
 - **B8.** `bun run preview` serves the home page and the generator with no Content Security Policy errors in the console. — _proved by:_ manual, phases 2 and 5
@@ -110,15 +110,15 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 - [ ] Page test (B1, B2): `src/app/page.test.tsx` passes unchanged against the page reading from messages, plus a new assertion on the title from `generateMetadata()`
 - [ ] Type test (B3): `src/shared/i18n/messages.test.ts` has `// @ts-expect-error` on a call to a missing key and on a call that leaves out a parameter, so `bun run typecheck` fails if either becomes valid. A runtime case checks that a known message returns its Basque text.
-- [ ] Manual (B5): importing `@/shared/i18n/paraglide/messages` from a `domain/` file fails `bun run lint`; revert it
+- [x] Manual (B5): importing `@/shared/i18n/paraglide/messages` from a `domain/` file fails `bun run lint`; revert it
 
 **To-do:**
 
-- [ ] `bun add -d @inlang/paraglide-js @inlang/plugin-message-format` (Paraglide 3.2.x). Check the lockfile stays `bun.lock` only.
-- [ ] Write `project.inlang/settings.json` by hand (no `init`): `baseLocale: "eu"`, `locales: ["eu"]`, `modules: ["./node_modules/@inlang/plugin-message-format/dist/index.js"]`, and `plugin.inlang.messageFormat.pathPattern: "./messages/{locale}.json"`. Add `messages/eu.json`. Put the compiler options (`outdir: "./src/shared/i18n/paraglide"`, `strategy: ["baseLocale"]`, `emitTsDeclarations`) in `project.inlang/paraglide.config.ts`. Commit or ignore whatever else inlang writes into `project.inlang/`, according to what it is.
-- [ ] Add a `paraglide` script (`paraglide-js compile --project ./project.inlang`). Run it before `next typegen` in `lint`, `lint:fix`, `typecheck` and `qa`, and first in `test`, `test:watch`, `build`, `preview` and `deploy`. Have `dev` run the compiler in `--watch` mode and `next dev` together with `bun run --parallel`.
-- [ ] Gitignore `/src/shared/i18n/paraglide/`, and add it to `ignorePatterns` in `.oxlintrc.json` and `.oxfmtrc.json`.
-- [ ] Add a `no-restricted-imports` pattern for `@/shared/i18n/**` (and the relative path) to the `domain/` and `application/` overrides in `.oxlintrc.json`, with a message saying copy belongs in the UI.
+- [x] `bun add -d @inlang/paraglide-js @inlang/plugin-message-format` (Paraglide 3.2.x). Check the lockfile stays `bun.lock` only.
+- [x] Write `project.inlang/settings.json` by hand (no `init`): `baseLocale: "eu"`, `locales: ["eu"]`, `modules: ["./node_modules/@inlang/plugin-message-format/dist/index.js"]`, and `plugin.inlang.messageFormat.pathPattern: "./messages/{locale}.json"`. Add `messages/eu.json`. Put the compiler options (`outdir: "./src/shared/i18n/paraglide"`, `strategy: ["baseLocale"]`, `emitTsDeclarations`) in `project.inlang/paraglide.config.ts`. Commit or ignore whatever else inlang writes into `project.inlang/`, according to what it is.
+- [x] Add a `paraglide` script (`paraglide-js compile --project ./project.inlang`). Run it before `next typegen` in `lint`, `lint:fix`, `typecheck` and `qa`, and first in `test`, `test:watch`, `build`, `preview` and `deploy`. Have `dev` run the compiler in `--watch` mode and `next dev` together with `bun run --parallel`.
+- [x] Gitignore `/src/shared/i18n/paraglide/`, and add it to `ignorePatterns` in `.oxlintrc.json` and `.oxfmtrc.json`.
+- [x] Add a `no-restricted-imports` pattern for `@/shared/i18n/**` (and the relative path) to the `domain/` and `application/` overrides in `.oxlintrc.json`, with a message saying copy belongs in the UI.
 - [ ] Move the copy of `src/app/layout.tsx` (`metadata.description`) and `src/app/page.tsx` (hero, `REASONS`, footer, `alt` text, the sticker's `label`) into `messages/eu.json`, following the Decisions: `REASONS` holds message functions, the hero title is three messages, and both `metadata` exports become `generateMetadata()`.
 - [ ] Add `src/shared/i18n/messages.test.ts` (B3).
 - [ ] AGENTS.md: a short **Copy** section with the source file, the key naming convention, and the rules from Decisions: call messages at render time, one message per sentence, split text with markup, and no case ending on a parameter. Under Toolchain, add the `paraglide` step, the fact that its output is gitignored, and the no-`init` rule.
@@ -243,4 +243,4 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 ## Next step
 
-Phase 2: install Paraglide, compile it from `node_modules` with no network, and move the home page's copy into `messages/eu.json`. Run `/execute-plan .agents/plans/i18n-copy`.
+Phase 2, to-do 6: move the layout and home page copy into `messages/eu.json`, with `generateMetadata()` and the type test in `src/shared/i18n/messages.test.ts`. Run `/execute-plan .agents/plans/i18n-copy`.

@@ -66,7 +66,17 @@
 		],
 		"typescript/prefer-readonly-parameter-types": "off"
 	},
-	"ignorePatterns": [".next", ".open-next", ".wrangler", "next-env.d.ts", "cloudflare-env.d.ts"],
+	"ignorePatterns": [
+		".next",
+		".open-next",
+		".wrangler",
+		"next-env.d.ts",
+		"cloudflare-env.d.ts",
+		"src/shared/i18n/paraglide"
+	],
+	// oxlint applies a `!` negation in one pattern to every pattern of the rule, so the slice
+	// patterns that allow `@/shared/**` also re-list `@/shared/i18n`: without it, the copy pattern
+	// never fires on an `@/` import.
 	"overrides": [
 		{
 			"files": ["src/*/domain/**"],
@@ -100,7 +110,22 @@
 								"message": "domain is pure: no frameworks, no I/O, and no imports from application or infrastructure."
 							},
 							{
-								"group": ["@/**", "!@/shared", "!@/shared/**"],
+								"group": [
+									"@/shared/i18n",
+									"@/shared/i18n/**",
+									"**/shared/i18n",
+									"**/shared/i18n/**"
+								],
+								"message": "Copy belongs in the UI: domain and application stay free of messages."
+							},
+							{
+								"group": [
+									"@/**",
+									"!@/shared",
+									"!@/shared/**",
+									"@/shared/i18n",
+									"@/shared/i18n/**"
+								],
 								"message": "Slices stay independent: import your own slice with relative paths, and shared code from @/shared only."
 							}
 						]
@@ -135,7 +160,22 @@
 								"message": "application depends only on domain and its own ports: no frameworks and no imports from infrastructure."
 							},
 							{
-								"group": ["@/**", "!@/shared", "!@/shared/**"],
+								"group": [
+									"@/shared/i18n",
+									"@/shared/i18n/**",
+									"**/shared/i18n",
+									"**/shared/i18n/**"
+								],
+								"message": "Copy belongs in the UI: domain and application stay free of messages."
+							},
+							{
+								"group": [
+									"@/**",
+									"!@/shared",
+									"!@/shared/**",
+									"@/shared/i18n",
+									"@/shared/i18n/**"
+								],
 								"message": "Slices stay independent: import your own slice with relative paths, and shared code from @/shared only."
 							}
 						]

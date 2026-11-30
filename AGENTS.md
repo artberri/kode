@@ -14,6 +14,7 @@ The site is in **Basque only** for now: write all user-facing text in Basque, in
 - `bun run qa` (lint, type check, tests) is the gate: a change is done when it passes with zero warnings. Formatting is left to the `pre-commit` hook.
 - Format with `bun run format` rather than by hand. Indentation comes from `.editorconfig` (tabs; spaces only for YAML), which oxfmt reads.
 - Claude Code's TypeScript language server is the project plugin in `.claude/marketplace/`, which runs TypeScript 7's built-in `tsc --lsp`. TypeScript 7 ships no `tsserver.js`, so `.claude/settings.json` turns off the official `typescript-lsp` plugin (built on `typescript-language-server`) for this project.
+- Copy compiles with Paraglide: `bun run paraglide` turns `messages/` into `src/shared/i18n/paraglide/`, which is gitignored, and every script that needs it (`dev`, `build`, `lint`, `typecheck`, `test`, `qa`…) runs it first; `dev` also watches `messages/`. The inlang project in `project.inlang/` is written by hand, so never run `paraglide-js init`, which rewrites it and loads plugins from a CDN.
 - Git hooks live in `.githooks/`; `bun install` points `core.hooksPath` at them. `pre-commit` formats staged files and `commit-msg` runs commitlint, so commit messages follow Conventional Commits with body lines of 100 characters or fewer.
 
 ## Linting and types
@@ -89,7 +90,7 @@ Run `scripts/worktree-setup.sh` inside a new worktree, and again after a branch 
 
 | Server                    | Start             | Port | Move it with                                      | Also listens on                                                             |
 | ------------------------- | ----------------- | ---- | ------------------------------------------------- | --------------------------------------------------------------------------- |
-| Next.js dev               | `bun run dev`     | 3000 | `bun run dev -- -p <port>`, `PORT=<port>`         | -                                                                           |
+| Next.js dev               | `bun run dev`     | 3000 | `PORT=<port> bun run dev`                         | -                                                                           |
 | Worker preview (Wrangler) | `bun run preview` | 8787 | `bun run preview -- --port <port>` _(unverified)_ | inspector 9229 (`bun run preview -- --inspector-port <port>`, _unverified_) |
 
 Both servers move to a free port on their own when the default is taken.
