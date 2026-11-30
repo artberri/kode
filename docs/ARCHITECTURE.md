@@ -12,7 +12,7 @@ Checked against `wrangler.jsonc`, `open-next.config.ts`, `next.config.ts` and `s
 - **No bindings but `ASSETS`.** No D1, KV, R2, Analytics Engine, Queues or cron triggers. Add them in `wrangler.jsonc` and run `bun run cf-typegen` with no `.open-next/` on disk ([FOOTGUNS.md](FOOTGUNS.md)); read them through `getCloudflareContext()`.
 - **No incremental cache.** `open-next.config.ts` configures none and every page is prerendered. Caching bio pages at the edge and purging them on change needs a cache first: OpenNext's R2 incremental cache or the Workers Cache API. Leave `cacheComponents` off ([FOOTGUNS.md](FOOTGUNS.md)).
 - **CSP.** `next.config.ts` allows `script-src 'self' 'unsafe-inline'` and only the site's own origin for everything else, with `img-src 'self' data: blob:`. [0002](decisions/0002-unsafe-inline-scripts.md) holds only while no page serves user content, so bio pages need a nonce-based CSP and a record that supersedes 0002 for them. Avatars must be served from `kode.eus` itself, not from an R2 public bucket on another host, or they need an exception to [0001](decisions/0001-self-host-everything.md). Update [SECURITY_HEADERS.md](SECURITY_HEADERS.md) with each change.
-- **Routing.** Next.js 16 calls middleware `proxy.ts`, and OpenNext calls the Node.js proxy experimental on Cloudflare ([i18n research](research/i18n-library-after-spike.md)). The locale-routing spike used static rewrites instead ([paraglide-js-for-copy.md](research/paraglide-js-for-copy.md#spike-results-locale-routing)); host-based routing for `app.kode.eus` faces the same choice.
+- **Routing.** Next.js 16 calls middleware `proxy.ts`, and OpenNext calls the Node.js proxy experimental on Cloudflare ([i18n research](research/i18n-library-after-spike.md)). The locale-routing spike used static rewrites instead ([paraglide-js-for-copy.md](research/paraglide-js-for-copy.md#spike-results-locale-routing)), and `app.kode.eus` is routed the same way, with host-matched rewrites to an internal `/dashboard` segment ([decision 0008](decisions/0008-app-subdomain-same-app.md)).
 - **CPU budget.** The Workers free plan allows 10 ms of CPU per request ([0002](decisions/0002-unsafe-inline-scripts.md)). Server-rendered bio pages, the dashboard and the redirect path must fit it, or the plan changes.
 - **Code layout.** Ports and adapters in vertical slices ([AGENTS.md](../AGENTS.md#architecture)): `src/qr-code/` exists; short links and bio pages are the planned `short-links` and `bio-pages` slices. Code shared between them, such as the slug table, goes in `src/shared/`.
 
@@ -91,6 +91,7 @@ Analytics Engine keeps raw data for three months, which fits the privacy model: 
 
 - Magic links sent by email; short-lived single-use tokens stored hashed in D1.
 - Session cookie only on `app.kode.eus` (`HttpOnly`, `Secure`, `SameSite=Lax`, host-only).
+- `kode.eus` is the same site, so `SameSite=Lax` doesn't stop a form there from posting to `app.kode.eus`: every state-changing request checks its `Origin` ([decision 0008](decisions/0008-app-subdomain-same-app.md)).
 - Bot protection on sign-up with Cloudflare Turnstile.
 
 ### Abuse protection
@@ -105,6 +106,6 @@ Analytics Engine keeps raw data for three months, which fits the privacy model: 
 2. How bio page buttons are counted
 3. D1 schema and migrations tool
 4. ~~Stats: Analytics Engine + cron vs Queues + D1~~: Analytics Engine and a scheduled job, [decision 0007](decisions/0007-analytics-engine-stats.md)5. Email provider for magic links
-5. Whether `app.kode.eus` is the same Next.js app (host-based routing) or a separate deployment
+5. ~~Whether `app.kode.eus` is the same Next.js app (host-based routing) or a separate deployment~~: the same app, [decision 0008](decisions/0008-app-subdomain-same-app.md)
 6. Where accounts and stats live in the code: slices of their own, or `src/shared/`
 7. How bio pages, which serve user content, move to a nonce-based CSP (supersedes [0002](decisions/0002-unsafe-inline-scripts.md) for them)
