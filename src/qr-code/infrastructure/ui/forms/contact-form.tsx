@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { Disclosure } from "@/shared/ui/disclosure";
 import { TextArea } from "@/shared/ui/text-area";
 import { TextField } from "@/shared/ui/text-field";
@@ -81,7 +82,7 @@ function PersonFields(props: ContentFormProps<"contact">) {
 					value={content.firstName}
 					onChange={changeFirstName}
 					placeholder="Miren"
-					error={tooLongError(result, "Kontaktu")}
+					error={tooLongError(result, m.form_contact_too_long)}
 				/>
 				<TextField
 					id="contact-last-name"

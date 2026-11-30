@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { TextArea } from "@/shared/ui/text-area";
 
 import type { ContentFormProps } from "./content-form";
@@ -47,7 +48,7 @@ export function WhatsAppForm({ content, onChange, result }: ContentFormProps<"wh
 				maxLength={MAX_MESSAGE_LENGTH}
 				placeholder="Kaixo! Mahai bat erreserbatu nahi nuke larunbaterako."
 				hint="Mezua idatzita agertuko da; bidali aurretik alda daiteke."
-				error={tooLongError(result, "Mezu")}
+				error={tooLongError(result, m.form_common_message_too_long)}
 			/>
 		</>
 	);

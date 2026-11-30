@@ -138,5 +138,12 @@
 	"generator_download_no_webp": "Nabigatzaile honek ezin du WebP sortu. Aukeratu PNG edo SVG.",
 	"generator_download_failed": "Ezin izan dugu QRa deskargatu. Saiatu berriro.",
 	"generator_download_incomplete": "Osatu edukia lehenago.",
-	"generator_download_privacy": "Zure gailuan sortua. Ez dugu ezer gordetzen."
+	"generator_download_privacy": "Zure gailuan sortua. Ez dugu ezer gordetzen.",
+	"form_text_too_long": "Testu luzeegia QR baterako: kendu {excess} karaktere.",
+	"form_common_message_too_long": "Mezu luzeegia QR baterako: kendu {excess} karaktere.",
+	"form_email_subject_too_long": "Gai luzeegia QR baterako: kendu {excess} karaktere.",
+	"form_event_too_long": "Ekitaldi luzeegia QR baterako: kendu {excess} karaktere.",
+	"form_location_address_too_long": "Helbide luzeegia QR baterako: kendu {excess} karaktere.",
+	"form_social_username_too_long": "Erabiltzaile-izen luzeegia QR baterako: kendu {excess} karaktere.",
+	"form_contact_too_long": "Kontaktu luzeegia QR baterako: kendu {excess} karaktere."
 }

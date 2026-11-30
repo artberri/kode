@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { TextArea } from "@/shared/ui/text-area";
 import { TextField } from "@/shared/ui/text-field";
 
@@ -84,7 +85,11 @@ export function EmailForm({ content, onChange, result }: ContentFormProps<"email
 					onChange={changeSubject}
 					placeholder="Galdera bat"
 					hint="Mezuaren gaia, laburra."
-					error={messageEmpty ? tooLongError(result, "Gai") : undefined}
+					error={
+						messageEmpty
+							? tooLongError(result, m.form_email_subject_too_long)
+							: undefined
+					}
 				/>
 			</div>
 			<TextArea
@@ -96,7 +101,9 @@ export function EmailForm({ content, onChange, result }: ContentFormProps<"email
 				maxLength={MAX_MESSAGE_LENGTH}
 				placeholder="Kaixo! Zuen kodea eskaneatu dut eta galdera bat dut."
 				hint="Posta-aplikazioak mezua idatzita irekiko du; bidali aurretik alda daiteke."
-				error={messageEmpty ? undefined : tooLongError(result, "Mezu")}
+				error={
+					messageEmpty ? undefined : tooLongError(result, m.form_common_message_too_long)
+				}
 			/>
 		</>
 	);

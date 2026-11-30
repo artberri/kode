@@ -181,7 +181,7 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 **To-do:**
 
-- [ ] `too-long-error.ts`: `tooLongError` takes a message function (`(excess: number) => string`) in place of `noun`. Each caller passes its own complete message (`form_text_too_long({ excess })`, `form_sms_too_long(…)`), with no sentence built from pieces.
+- [x] `too-long-error.ts`: `tooLongError` takes a message function (`(excess: number) => string`) in place of `noun`. Each caller passes its own complete message (`form_text_too_long({ excess })`, `form_sms_too_long(…)`), with no sentence built from pieces. Done: it takes the message itself, typed `(inputs: { excess: string }) => string`, so callers pass `m.form_text_too_long` with no wrapper. E-maila's and WhatsApp's "Mezu" share `form_common_message_too_long`. `social-form.tsx` went over 10 imports, so its fields moved to `social-fields.tsx` first.
 - [ ] `problem-of.ts`: messages with parameters.
 - [ ] Every `forms/*-form.tsx`, plus `content-form.ts`, `contact-checked-fields.tsx`, `event-sections.tsx`, `event-times.tsx` and `phone-number-input.tsx`: move to `form_<type>_…` messages. Messages common to several forms go under `form_common_…`.
 - [ ] Check `qr-generator.harness.tsx`: its Basque is fixture data, so it stays.

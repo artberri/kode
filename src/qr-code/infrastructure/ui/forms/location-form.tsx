@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { SegmentedControl } from "@/shared/ui/segmented-control";
 import { TextField } from "@/shared/ui/text-field";
 
@@ -110,7 +111,7 @@ function PlaceFields({ content, onChange, result }: ContentFormProps<"location">
 			autoComplete="street-address"
 			placeholder="Kultur Etxea, Azpeitia"
 			hint="Mapan bilatuko den bezala: lekua, kalea, herria."
-			error={tooLongError(result, "Helbide")}
+			error={tooLongError(result, m.form_location_address_too_long)}
 		/>
 	) : (
 		<div className="grid gap-space-5 min-[480px]:grid-cols-2">

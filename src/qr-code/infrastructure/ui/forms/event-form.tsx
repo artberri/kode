@@ -1,3 +1,4 @@
+import { m } from "@/shared/i18n/paraglide/messages";
 import { TextField } from "@/shared/ui/text-field";
 
 import type { ContentFormProps } from "./content-form";
@@ -22,7 +23,7 @@ export function EventForm(props: ContentFormProps<"event">) {
 				value={content.title}
 				onChange={changeTitle}
 				placeholder="Bertso saioa"
-				error={tooLongError(result, "Ekitaldi")}
+				error={tooLongError(result, m.form_event_too_long)}
 			/>
 			<EventTimes {...props} />
 			<AllDaySwitch {...props} />

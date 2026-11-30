@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { TextArea } from "@/shared/ui/text-area";
 
 import type { ContentFormProps } from "./content-form";
@@ -24,7 +25,7 @@ export function TextForm({ content, onChange, result }: ContentFormProps<"text">
 			onChange={changeText}
 			maxLength={MAX_TEXT_LENGTH}
 			hint="Testua bera gordetzen da QRan: ez du ezer irekitzen."
-			error={tooLongError(result, "Testu")}
+			error={tooLongError(result, m.form_text_too_long)}
 		/>
 	);
 }

@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { TextField } from "@/shared/ui/text-field";
 
 import type { DesignQrCodeResult } from "../../../application/design-qr-code";
@@ -58,7 +59,7 @@ export function UsernameField({ content, onChange, result }: ContentFormProps<"s
 			error={
 				refused
 					? `Erabiltzaile-izen hori ez da baliozkoa: idatzi hutsunerik eta ikur berezirik gabe. Adibidez: ${example}`
-					: tooLongError(result, "Erabiltzaile-izen")
+					: tooLongError(result, m.form_social_username_too_long)
 			}
 		/>
 	);
