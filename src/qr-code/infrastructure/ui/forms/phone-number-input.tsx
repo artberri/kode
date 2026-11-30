@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { PhoneField } from "@/shared/ui/phone-field";
 
 import type { DesignQrCodeResult } from "../../../application/design-qr-code";
@@ -8,13 +9,11 @@ import { splitInternational, type InvalidPhoneReason } from "../../../domain/pho
 import { countryOptions } from "../country-options";
 import { useBrowserLanguages } from "../use-browser-languages";
 
-const EXAMPLE = "Adibidez: 600 112 233";
-
-const ERRORS: Record<InvalidPhoneReason, string> = {
-	characters: `Zenbakiak eta + bakarrik. ${EXAMPLE}`,
-	"too-short": `Zenbaki laburregia da. ${EXAMPLE}`,
-	"too-long": `Zenbaki luzeegia da: gehienez 15 zifra, aurrezenbakia barne. ${EXAMPLE}`,
-	"calling-code": "Aurrezenbaki hori ez dugu ezagutzen. Adibidez: +34 600 112 233",
+const ERRORS: Record<InvalidPhoneReason, () => string> = {
+	characters: m.form_common_phone_error_characters,
+	"too-short": m.form_common_phone_error_too_short,
+	"too-long": m.form_common_phone_error_too_long,
+	"calling-code": m.form_common_phone_error_calling_code,
 };
 
 /** Reasons a number still being typed has on its way to a good one: wait until the field is left. */
@@ -38,11 +37,11 @@ function fieldMessages(
 			? result.problems.find((candidate) => candidate.field === "number")
 			: undefined;
 	if (problem?.field !== "number") {
-		return { hint: "Herrialdea zure nabigatzailearen hizkuntzatik hartu dugu; alda dezakezu." };
+		return { hint: m.form_common_phone_country_hint() };
 	}
 	return HALF_TYPED.has(problem.reason) && !left
-		? { hint: EXAMPLE }
-		: { error: ERRORS[problem.reason] };
+		? { hint: m.form_common_phone_example() }
+		: { error: ERRORS[problem.reason]() };
 }
 
 /** A country and a number, as the types that call or write to one hold them. */

@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { TextArea } from "@/shared/ui/text-area";
 
 import type { ContentFormProps } from "./content-form";
@@ -28,25 +29,21 @@ export function SmsForm({ content, onChange, result }: ContentFormProps<"sms">) 
 		<>
 			<PhoneNumberInput
 				id="sms-number"
-				label="Telefono-zenbakia"
+				label={m.form_common_phone_number_label()}
 				value={content}
 				onChange={changeNumber}
 				result={result}
-				success={
-					ready
-						? `SMS bat prestatuko du zenbaki honetara: ${result.encoded.number}`
-						: undefined
-				}
+				success={ready ? m.form_sms_success({ number: result.encoded.number }) : undefined}
 			/>
 			<TextArea
 				id="sms-message"
-				label="Mezua"
+				label={m.form_common_message_label()}
 				optional
 				value={content.message}
 				onChange={changeMessage}
 				maxLength={MAX_MESSAGE_LENGTH}
-				placeholder="Kaixo! Txanda bat nahi nuke ostiralerako."
-				hint="160 karaktere arte mezu bakarrean doa."
+				placeholder={m.form_sms_message_placeholder()}
+				hint={m.form_sms_message_hint()}
 			/>
 		</>
 	);

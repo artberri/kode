@@ -20,11 +20,11 @@ export function TextForm({ content, onChange, result }: ContentFormProps<"text">
 	return (
 		<TextArea
 			id="text"
-			label="Zure testua"
+			label={m.form_text_label()}
 			value={content.text}
 			onChange={changeText}
 			maxLength={MAX_TEXT_LENGTH}
-			hint="Testua bera gordetzen da QRan: ez du ezer irekitzen."
+			hint={m.form_text_hint()}
 			error={tooLongError(result, m.form_text_too_long)}
 		/>
 	);

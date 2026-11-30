@@ -29,25 +29,23 @@ export function WhatsAppForm({ content, onChange, result }: ContentFormProps<"wh
 		<>
 			<PhoneNumberInput
 				id="whatsapp-number"
-				label="WhatsApp zenbakia"
+				label={m.form_whatsapp_number_label()}
 				value={content}
 				onChange={changeNumber}
 				result={result}
 				success={
-					ready
-						? `WhatsApp-en txata irekiko du zenbaki honekin: ${result.encoded.number}`
-						: undefined
+					ready ? m.form_whatsapp_success({ number: result.encoded.number }) : undefined
 				}
 			/>
 			<TextArea
 				id="whatsapp-message"
-				label="Mezua"
+				label={m.form_common_message_label()}
 				optional
 				value={content.message}
 				onChange={changeMessage}
 				maxLength={MAX_MESSAGE_LENGTH}
-				placeholder="Kaixo! Mahai bat erreserbatu nahi nuke larunbaterako."
-				hint="Mezua idatzita agertuko da; bidali aurretik alda daiteke."
+				placeholder={m.form_whatsapp_message_placeholder()}
+				hint={m.form_whatsapp_message_hint()}
 				error={tooLongError(result, m.form_common_message_too_long)}
 			/>
 		</>

@@ -9,8 +9,6 @@ import type { ContentOf } from "../../../domain/qr-content";
 import type { ContentFormProps } from "./content-form";
 import { tooLongError } from "./too-long-error";
 
-const EXAMPLE = "Adibidez: izena@domeinua.eus";
-
 /** The most an email's message may hold, as the design system sets. */
 const MAX_MESSAGE_LENGTH = 500;
 
@@ -49,17 +47,17 @@ function RecipientField({
 	return (
 		<TextField
 			id="email-to"
-			label="Norentzat"
+			label={m.form_email_to_label()}
 			type="email"
 			inputMode="email"
 			autoComplete="email"
 			value={value}
 			onChange={onChange}
 			onBlur={leaveField}
-			placeholder="kaixo@kode.eus"
+			placeholder={m.form_email_to_placeholder()}
 			{...(refused && left
-				? { error: `Helbide hori ez da baliozkoa. ${EXAMPLE}` }
-				: { hint: EXAMPLE })}
+				? { error: m.form_common_email_invalid() }
+				: { hint: m.form_email_to_hint() })}
 		/>
 	);
 }
@@ -79,12 +77,12 @@ export function EmailForm({ content, onChange, result }: ContentFormProps<"email
 				<RecipientField value={content.to} onChange={changeTo} result={result} />
 				<TextField
 					id="email-subject"
-					label="Gaia"
+					label={m.form_email_subject_label()}
 					optional
 					value={content.subject}
 					onChange={changeSubject}
-					placeholder="Galdera bat"
-					hint="Mezuaren gaia, laburra."
+					placeholder={m.form_email_subject_placeholder()}
+					hint={m.form_email_subject_hint()}
 					error={
 						messageEmpty
 							? tooLongError(result, m.form_email_subject_too_long)
@@ -94,13 +92,13 @@ export function EmailForm({ content, onChange, result }: ContentFormProps<"email
 			</div>
 			<TextArea
 				id="email-message"
-				label="Mezua"
+				label={m.form_common_message_label()}
 				optional
 				value={content.message}
 				onChange={changeMessage}
 				maxLength={MAX_MESSAGE_LENGTH}
-				placeholder="Kaixo! Zuen kodea eskaneatu dut eta galdera bat dut."
-				hint="Posta-aplikazioak mezua idatzita irekiko du; bidali aurretik alda daiteke."
+				placeholder={m.form_email_message_placeholder()}
+				hint={m.form_email_message_hint()}
 				error={
 					messageEmpty ? undefined : tooLongError(result, m.form_common_message_too_long)
 				}
