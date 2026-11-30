@@ -18,19 +18,39 @@
 			"rule": "Read the 'When the diff touches Cloudflare, caching, middleware, headers or bindings' section of docs/PRE_PR_REVIEW.md first. Check that a change here comes with a regenerated cloudflare-env.d.ts in the same diff, and that compatibility_flags keeps nodejs_compat."
 		},
 		{
+			"path": "src/qr-code/{domain,application}/**",
+			"merge_system_rule": true,
+			"rule": "Read the 'When the diff adds or changes a use case' section of docs/PRE_PR_REVIEW.md first. domain is pure: no framework, I/O, or imports from application or infrastructure. application holds use cases and their ports and imports only domain. Check that each use case has an acceptance test with in-memory fakes, that no relative import climbs into another slice, and that ports are named for what the use case needs rather than a technology. The QR code generator runs only in the browser, with no account: flag any code that sends what people type to a server or stores it. Before changing an encoder, read docs/SCANNER_COMPATIBILITY.md and check the change against the traps it lists."
+		},
+		{
 			"path": "src/*/{domain,application}/**",
 			"merge_system_rule": true,
-			"rule": "Read the 'When the diff adds or changes a use case' section of docs/PRE_PR_REVIEW.md first. domain is pure: no framework, I/O, or imports from application or infrastructure. application holds use cases and their ports and imports only domain. Check that each use case has an acceptance test with in-memory fakes, that no relative import climbs into another slice, and that ports are named for what the use case needs rather than a technology. Also: Server code runs on Cloudflare workerd, not Node: flag Node-only APIs not covered by nodejs_compat, and filesystem access at request time. The QR code generator runs only in the browser: flag any code that sends user input to a server or stores it."
+			"rule": "Read the 'When the diff adds or changes a use case' section of docs/PRE_PR_REVIEW.md first. domain is pure: no framework, I/O, or imports from application or infrastructure. application holds use cases and their ports and imports only domain. Check that each use case has an acceptance test with in-memory fakes, that no relative import climbs into another slice, and that ports are named for what the use case needs rather than a technology. Server code runs on Cloudflare workerd, not Node: flag Node-only APIs not covered by nodejs_compat, and filesystem access at request time. Anything that records a visit, click or scan follows docs/STATS_PRIVACY.md: only the fields it lists, no IP address or full user agent stored, and no cookie on kode.eus public pages."
 		},
 		{
-			"path": "src/**/*.{ts,tsx}",
+			"path": "src/qr-code/**/*.tsx",
 			"merge_system_rule": true,
-			"rule": "Server code runs on Cloudflare workerd, not Node: flag Node-only APIs not covered by nodejs_compat, and filesystem access at request time. The QR code generator runs only in the browser: flag any code that sends user input to a server or stores it."
+			"rule": "Read the Copy section of AGENTS.md first. Text people see (labels, errors, metadata, alt and aria-label) comes from m.<key>() in @/shared/i18n/paraglide/messages, never a hard-coded string; brand and format names, URLs and URL fragments are the exception. Messages are called when rendering, never when a module loads. Identifiers, ids and union values stay in English. The QR code generator runs only in the browser, with no account: flag any code that sends what people type to a server or stores it. Before changing an encoder, read docs/SCANNER_COMPATIBILITY.md and check the change against the traps it lists."
 		},
 		{
-			"path": ".githooks/*",
+			"path": "src/qr-code/**",
 			"merge_system_rule": true,
-			"rule": "Hooks must run on macOS /bin/bash 3.2: no mapfile, readarray or associative arrays, and guard empty-array expansion under set -u. Check for set -euo pipefail, quoted variables, and that the hook never stages changes the user left unstaged."
+			"rule": "The QR code generator runs only in the browser, with no account: flag any code that sends what people type to a server or stores it. Before changing an encoder, read docs/SCANNER_COMPATIBILITY.md and check the change against the traps it lists."
+		},
+		{
+			"path": "src/**/*.tsx",
+			"merge_system_rule": true,
+			"rule": "Read the Copy section of AGENTS.md first. Text people see (labels, errors, metadata, alt and aria-label) comes from m.<key>() in @/shared/i18n/paraglide/messages, never a hard-coded string; brand and format names, URLs and URL fragments are the exception. Messages are called when rendering, never when a module loads. Identifiers, ids and union values stay in English. Server code runs on Cloudflare workerd, not Node: flag Node-only APIs not covered by nodejs_compat, and filesystem access at request time. Anything that records a visit, click or scan follows docs/STATS_PRIVACY.md: only the fields it lists, no IP address or full user agent stored, and no cookie on kode.eus public pages."
+		},
+		{
+			"path": "src/**/*.ts",
+			"merge_system_rule": true,
+			"rule": "Server code runs on Cloudflare workerd, not Node: flag Node-only APIs not covered by nodejs_compat, and filesystem access at request time. Anything that records a visit, click or scan follows docs/STATS_PRIVACY.md: only the fields it lists, no IP address or full user agent stored, and no cookie on kode.eus public pages."
+		},
+		{
+			"path": "{.githooks/*,scripts/*.sh}",
+			"merge_system_rule": true,
+			"rule": "Shell scripts must run on macOS /bin/bash 3.2: no mapfile, readarray or associative arrays, and guard empty-array expansion under set -u. Check for set -euo pipefail, quoted variables, and that a hook never stages changes the user left unstaged."
 		}
 	]
 }
