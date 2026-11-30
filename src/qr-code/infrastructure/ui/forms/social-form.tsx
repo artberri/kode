@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { ChoiceChips } from "@/shared/ui/choice-chips";
 
 import { SOCIAL_NETWORKS, type SocialNetwork } from "../../../domain/qr-content";
@@ -29,11 +30,11 @@ export function SocialForm(props: ContentFormProps<"social">) {
 		<>
 			<ChoiceChips
 				name="social-network"
-				legend="Sare soziala"
+				legend={m.form_social_network_legend()}
 				items={NETWORKS}
 				value={content.network}
 				onChange={changeNetwork}
-				hint="Mastodon aukeratzean, zerbitzaria ere eskatuko dugu (adibidez, mastodon.eus)."
+				hint={m.form_social_network_hint()}
 			/>
 			<UsernameField {...props} />
 			{content.network === "mastodon" && <ServerField {...props} />}

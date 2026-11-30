@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { m } from "@/shared/i18n/paraglide/messages";
 import { SegmentedControl } from "@/shared/ui/segmented-control";
@@ -10,9 +10,10 @@ import type { ContentFormProps } from "./content-form";
 import { problemOf } from "./problem-of";
 import { tooLongError } from "./too-long-error";
 
-const MODES: readonly { readonly value: LocationMode; readonly label: string }[] = [
-	{ value: "address", label: "Helbidea" },
-	{ value: "coordinates", label: "Koordenatuak" },
+/** The modes, each label called when rendering so it follows the language. */
+const MODES: readonly { readonly value: LocationMode; readonly label: () => string }[] = [
+	{ value: "address", label: m.form_location_mode_address },
+	{ value: "coordinates", label: m.form_location_mode_coordinates },
 ];
 
 const MAPS: readonly { readonly value: LocationMap; readonly label: string }[] = [
@@ -22,14 +23,14 @@ const MAPS: readonly { readonly value: LocationMap; readonly label: string }[] =
 
 const COORDINATES = {
 	latitude: {
-		label: "Latitudea",
-		example: "43,1849",
-		error: "Latitudeak -90 eta 90 artean egon behar du. Adibidez: 43,1849",
+		label: m.form_location_latitude_label,
+		example: m.form_location_latitude_example,
+		error: m.form_location_latitude_error,
 	},
 	longitude: {
-		label: "Longitudea",
-		example: "-2,2567",
-		error: "Longitudeak -180 eta 180 artean egon behar du. Adibidez: -2,2567",
+		label: m.form_location_longitude_label,
+		example: m.form_location_longitude_example,
+		error: m.form_location_longitude_error,
 	},
 } as const;
 
@@ -69,13 +70,13 @@ function CoordinateField({
 	return (
 		<TextField
 			id={`location-${axis}`}
-			label={label}
+			label={label()}
 			value={value}
 			onChange={onChange}
 			onBlur={leaveField}
 			autoComplete="off"
-			placeholder={example}
-			error={left && problemOf(result, axis) !== undefined ? error : undefined}
+			placeholder={example()}
+			error={left && problemOf(result, axis) !== undefined ? error() : undefined}
 		/>
 	);
 }
@@ -92,7 +93,7 @@ function TryLink({ result }: { readonly result: DesignQrCodeResult }) {
 			rel="noopener noreferrer"
 			className="self-start text-small font-bold text-ink hover:text-violet"
 		>
-			Probatu esteka nabigatzailean
+			{m.form_location_try_link()}
 		</a>
 	);
 }
@@ -105,12 +106,12 @@ function PlaceFields({ content, onChange, result }: ContentFormProps<"location">
 	return content.mode === "address" ? (
 		<TextField
 			id="location-address"
-			label="Helbidea"
+			label={m.form_location_address_label()}
 			value={content.address}
 			onChange={changeAddress}
 			autoComplete="street-address"
-			placeholder="Kultur Etxea, Azpeitia"
-			hint="Mapan bilatuko den bezala: lekua, kalea, herria."
+			placeholder={m.form_location_address_placeholder()}
+			hint={m.form_location_address_hint()}
 			error={tooLongError(result, m.form_location_address_too_long)}
 		/>
 	) : (
@@ -139,25 +140,26 @@ export function LocationForm(props: ContentFormProps<"location">) {
 	const { content, onChange, result } = props;
 	const changeMode = useLocationField(content, onChange, "mode");
 	const changeMap = useLocationField(content, onChange, "map");
+	const modes = useMemo(() => MODES.map(({ value, label }) => ({ value, label: label() })), []);
 	return (
 		<>
 			<SegmentedControl
 				name="location-mode"
-				legend="Nola adierazi lekua"
+				legend={m.form_location_mode_legend()}
 				showLegend
-				items={MODES}
+				items={modes}
 				value={content.mode}
 				onChange={changeMode}
 			/>
 			<PlaceFields {...props} />
 			<SegmentedControl
 				name="location-map"
-				legend="Zein mapatan ireki"
+				legend={m.form_location_map_legend()}
 				showLegend
 				items={MAPS}
 				value={content.map}
 				onChange={changeMap}
-				hint="Google Maps-ek mugikor gehienetan mapen aplikazioa irekitzen du."
+				hint={m.form_location_map_hint()}
 			/>
 			<TryLink result={result} />
 		</>

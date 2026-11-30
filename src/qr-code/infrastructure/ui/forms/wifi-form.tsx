@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { PasswordField } from "@/shared/ui/password-field";
 import { SegmentedControl } from "@/shared/ui/segmented-control";
 import { Switch } from "@/shared/ui/switch";
@@ -9,16 +10,22 @@ import type { DesignQrCodeResult } from "../../../application/design-qr-code";
 import type { ContentOf, ContentProblem, WifiSecurity } from "../../../domain/qr-content";
 import type { ContentFormProps } from "./content-form";
 
-const SECURITIES: readonly { readonly value: WifiSecurity; readonly label: string }[] = [
-	{ value: "wpa", label: "WPA/WPA2/WPA3" },
-	{ value: "wep", label: "WEP" },
-	{ value: "open", label: "Irekia" },
+/** The securities, each label called when rendering so it follows the language. */
+const SECURITIES: readonly { readonly value: WifiSecurity; readonly label: () => string }[] = [
+	{ value: "wpa", label: () => "WPA/WPA2/WPA3" },
+	{ value: "wep", label: () => "WEP" },
+	{ value: "open", label: m.form_wifi_security_open },
 ];
 
-const PASSWORD_RULES: Readonly<Record<Exclude<WifiSecurity, "open">, string>> = {
-	wpa: "WPA pasahitzak 8 eta 63 karaktere artean ditu.",
-	wep: "WEP pasahitzak 5 edo 13 karaktere ditu, edo 10 edo 26 zifra hamaseitar.",
+const PASSWORD_RULES: Readonly<Record<Exclude<WifiSecurity, "open">, () => string>> = {
+	wpa: m.form_wifi_password_rule_wpa,
+	wep: m.form_wifi_password_rule_wep,
 };
+
+/** The securities with their labels, for the page being rendered. */
+function useSecurities() {
+	return useMemo(() => SECURITIES.map(({ value, label }) => ({ value, label: label() })), []);
+}
 
 function refuses(result: DesignQrCodeResult, field: ContentProblem["field"]): boolean {
 	return (
@@ -59,12 +66,12 @@ function NetworkPassword({
 	return (
 		<PasswordField
 			id="wifi-password"
-			label="Pasahitza"
+			label={m.form_wifi_password_label()}
 			value={value}
 			onChange={onChange}
 			onBlur={leaveField}
-			hint="Pasahitza ez da zure gailutik ateratzen: QRa hemen bertan sortzen da."
-			error={left && refuses(result, "password") ? PASSWORD_RULES[security] : undefined}
+			hint={m.form_wifi_password_hint()}
+			error={left && refuses(result, "password") ? PASSWORD_RULES[security]() : undefined}
 		/>
 	);
 }
@@ -78,30 +85,27 @@ export function WifiForm({ content, onChange, result }: ContentFormProps<"wifi">
 	const changeSecurity = useWifiField(content, onChange, "security");
 	const changePassword = useWifiField(content, onChange, "password");
 	const changeHidden = useWifiField(content, onChange, "hidden");
+	const securities = useSecurities();
 	return (
 		<>
 			<TextField
 				id="wifi-ssid"
-				label="Sarearen izena"
+				label={m.form_wifi_ssid_label()}
 				value={content.ssid}
 				onChange={changeSsid}
 				autoComplete="off"
-				placeholder="Kafetegia_Wifi"
-				hint="Mugikorraren wifi zerrendan agertzen den bezala, maiuskulak barne."
-				error={
-					refuses(result, "ssid")
-						? "Izen luzeegia: gehienez 32 byte, eta azentudun letra batek bi hartzen ditu."
-						: undefined
-				}
+				placeholder={m.form_wifi_ssid_placeholder()}
+				hint={m.form_wifi_ssid_hint()}
+				error={refuses(result, "ssid") ? m.form_wifi_ssid_too_long() : undefined}
 			/>
 			<SegmentedControl
 				name="wifi-security"
-				legend="Segurtasuna"
+				legend={m.form_wifi_security_legend()}
 				showLegend
-				items={SECURITIES}
+				items={securities}
 				value={content.security}
 				onChange={changeSecurity}
-				hint="Ez badakizu, utzi WPA: gaur egungo sare gehienek hori erabiltzen dute."
+				hint={m.form_wifi_security_hint()}
 			/>
 			{content.security !== "open" && (
 				<NetworkPassword
@@ -113,10 +117,10 @@ export function WifiForm({ content, onChange, result }: ContentFormProps<"wifi">
 			)}
 			<Switch
 				id="wifi-hidden"
-				label="Sare ezkutua da"
+				label={m.form_wifi_hidden_label()}
 				checked={content.hidden}
 				onChange={changeHidden}
-				hint="Aktibatu bakarrik zure sarea wifi zerrendan agertzen ez bada."
+				hint={m.form_wifi_hidden_hint()}
 			/>
 		</>
 	);

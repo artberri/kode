@@ -22,7 +22,7 @@ function useLeft(onLeave?: () => void) {
 
 function successOf(result: DesignQrCodeResult): string | undefined {
 	return result.status === "ready" && result.encoded.type === "social"
-		? `Zure QRak profil hau irekiko du: ${result.encoded.payload}`
+		? m.form_social_success({ link: result.encoded.payload })
 		: undefined;
 }
 
@@ -47,18 +47,18 @@ export function UsernameField({ content, onChange, result }: ContentFormProps<"s
 	return (
 		<TextField
 			id="social-username"
-			label="Erabiltzaile-izena"
+			label={m.form_social_username_label()}
 			value={username}
 			onChange={changeUsername}
 			onBlur={leave}
 			autoComplete="off"
 			prefix={prefix}
 			placeholder={example}
-			hint="Profilaren esteka ere itsats dezakezu."
+			hint={m.form_social_username_hint()}
 			success={successOf(result)}
 			error={
 				refused
-					? `Erabiltzaile-izen hori ez da baliozkoa: idatzi hutsunerik eta ikur berezirik gabe. Adibidez: ${example}`
+					? m.form_social_username_invalid({ example })
 					: tooLongError(result, m.form_social_username_too_long)
 			}
 		/>
@@ -77,17 +77,17 @@ export function ServerField({ content, onChange, result }: ContentFormProps<"soc
 	return (
 		<TextField
 			id="social-server"
-			label="Zerbitzaria"
+			label={m.form_social_server_label()}
 			value={content.server}
 			onChange={changeServer}
 			onBlur={leave}
 			autoComplete="off"
 			inputMode="url"
 			placeholder="mastodon.eus"
-			hint="Zure kontua dagoen Mastodon zerbitzaria."
+			hint={m.form_social_server_hint()}
 			error={
 				left && problemOf(result, "server") !== undefined
-					? "Zerbitzari hori ez da baliozkoa. Adibidez: mastodon.eus"
+					? m.form_social_server_invalid()
 					: undefined
 			}
 		/>
