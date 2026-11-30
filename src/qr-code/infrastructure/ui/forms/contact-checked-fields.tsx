@@ -1,16 +1,17 @@
 import { useCallback, useState } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { TextField } from "@/shared/ui/text-field";
 
 import type { DesignQrCodeResult } from "../../../application/design-qr-code";
 import type { InvalidLinkReason } from "../../../domain/parse-link";
 import { problemOf } from "./problem-of";
 
-const WEBSITE_ERRORS: Record<InvalidLinkReason, string> = {
-	scheme: "Webguneak http:// edo https:// izan behar du. Adibidez: kafetegia.eus",
-	host: "Helbide hori ez da baliozkoa. Adibidez: kafetegia.eus",
-	spaces: "Webguneak ezin du hutsunerik izan. Adibidez: kafetegia.eus",
-	"too-long": "Webgune luzeegia: gehienez 1000 karaktere.",
+const WEBSITE_ERRORS: Record<InvalidLinkReason, () => string> = {
+	scheme: m.form_contact_website_error_scheme,
+	host: m.form_contact_website_error_host,
+	spaces: m.form_contact_website_error_spaces,
+	"too-long": m.form_contact_website_error_too_long,
 };
 
 /** Says a half-typed value is wrong only once its field is left. */
@@ -37,7 +38,7 @@ export function EmailField({
 	return (
 		<TextField
 			id="contact-email"
-			label="Posta"
+			label={m.form_contact_email_label()}
 			optional
 			type="email"
 			inputMode="email"
@@ -45,10 +46,8 @@ export function EmailField({
 			value={value}
 			onChange={onChange}
 			onBlur={leave}
-			placeholder="miren@kafetegia.eus"
-			error={
-				refused ? "Helbide hori ez da baliozkoa. Adibidez: izena@domeinua.eus" : undefined
-			}
+			placeholder={m.form_contact_email_placeholder()}
+			error={refused ? m.form_common_email_invalid() : undefined}
 		/>
 	);
 }
@@ -70,7 +69,7 @@ export function WebsiteField({
 	return (
 		<TextField
 			id="contact-website"
-			label="Webgunea"
+			label={m.form_contact_website_label()}
 			optional
 			inputMode="url"
 			autoComplete="url"
@@ -78,10 +77,10 @@ export function WebsiteField({
 			value={value}
 			onChange={onChange}
 			onBlur={leave}
-			placeholder="kafetegia.eus"
+			placeholder={m.form_contact_website_placeholder()}
 			{...(shown
-				? { error: WEBSITE_ERRORS[problem.reason] }
-				: { hint: "https:// gehituko diogu hasieran. Adibidez: kafetegia.eus" })}
+				? { error: WEBSITE_ERRORS[problem.reason]() }
+				: { hint: m.form_contact_website_hint() })}
 		/>
 	);
 }

@@ -31,16 +31,19 @@ function useContactField(content: Contact, onChange: (content: Contact) => void,
 }
 
 /** "Telefonoa (aukerakoa)": PhoneField has no `optional`, so the label carries it. */
-function OptionalLabel({ children }: { readonly children: string }) {
+function PhoneLabel() {
 	return (
 		<>
-			{children}
-			<span className="text-small font-medium text-ink-muted"> (aukerakoa)</span>
+			{m.form_contact_phone_label()}
+			<span className="text-small font-medium text-ink-muted">
+				{" "}
+				{m.shared_field_optional()}
+			</span>
 		</>
 	);
 }
 
-const PHONE_LABEL = <OptionalLabel>Telefonoa</OptionalLabel>;
+const PHONE_LABEL = <PhoneLabel />;
 
 /** The card's phone, with Telefonoa's country chip and rules. */
 function CardPhone({ content, onChange, result }: ContentFormProps<"contact">) {
@@ -77,21 +80,21 @@ function PersonFields(props: ContentFormProps<"contact">) {
 			<div className={GRID}>
 				<TextField
 					id="contact-first-name"
-					label="Izena"
+					label={m.form_contact_first_name_label()}
 					autoComplete="given-name"
 					value={content.firstName}
 					onChange={changeFirstName}
-					placeholder="Miren"
+					placeholder={m.form_contact_first_name_placeholder()}
 					error={tooLongError(result, m.form_contact_too_long)}
 				/>
 				<TextField
 					id="contact-last-name"
-					label="Abizenak"
+					label={m.form_contact_last_name_label()}
 					optional
 					autoComplete="family-name"
 					value={content.lastName}
 					onChange={changeLastName}
-					placeholder="Etxeberria Goñi"
+					placeholder={m.form_contact_last_name_placeholder()}
 				/>
 			</div>
 			<div className={GRID}>
@@ -107,25 +110,25 @@ function WorkSection({ content, onChange }: ContentFormProps<"contact">) {
 	const changeOrganisation = useContactField(content, onChange, "organisation");
 	const changeJobTitle = useContactField(content, onChange, "jobTitle");
 	return (
-		<Disclosure title="Lana" defaultOpen>
+		<Disclosure title={m.form_contact_work_section()} defaultOpen>
 			<div className={GRID}>
 				<TextField
 					id="contact-organisation"
-					label="Erakundea"
+					label={m.form_contact_organisation_label()}
 					optional
 					autoComplete="organization"
 					value={content.organisation}
 					onChange={changeOrganisation}
-					placeholder="Kafetegia Elkartea"
+					placeholder={m.form_contact_organisation_placeholder()}
 				/>
 				<TextField
 					id="contact-job-title"
-					label="Kargua"
+					label={m.form_contact_job_title_label()}
 					optional
 					autoComplete="organization-title"
 					value={content.jobTitle}
 					onChange={changeJobTitle}
-					placeholder="Arduraduna"
+					placeholder={m.form_contact_job_title_placeholder()}
 				/>
 			</div>
 		</Disclosure>
@@ -137,34 +140,34 @@ function AddressSection({ content, onChange }: ContentFormProps<"contact">) {
 	const changeTown = useContactField(content, onChange, "town");
 	const changePostcode = useContactField(content, onChange, "postcode");
 	return (
-		<Disclosure title="Helbidea">
+		<Disclosure title={m.form_contact_address_section()}>
 			<TextField
 				id="contact-street"
-				label="Kalea eta zenbakia"
+				label={m.form_contact_street_label()}
 				optional
 				autoComplete="street-address"
 				value={content.street}
 				onChange={changeStreet}
-				placeholder="Nagusia kalea 12"
+				placeholder={m.form_contact_street_placeholder()}
 			/>
 			<div className={GRID}>
 				<TextField
 					id="contact-town"
-					label="Herria"
+					label={m.form_contact_town_label()}
 					optional
 					autoComplete="address-level2"
 					value={content.town}
 					onChange={changeTown}
-					placeholder="Azpeitia"
+					placeholder={m.form_contact_town_placeholder()}
 				/>
 				<TextField
 					id="contact-postcode"
-					label="Posta-kodea"
+					label={m.form_contact_postcode_label()}
 					optional
 					autoComplete="postal-code"
 					value={content.postcode}
 					onChange={changePostcode}
-					placeholder="20730"
+					placeholder={m.form_contact_postcode_placeholder()}
 				/>
 			</div>
 		</Disclosure>
@@ -179,19 +182,19 @@ function OptionalSections(props: ContentFormProps<"contact">) {
 	return (
 		<div className="flex flex-col">
 			<WorkSection {...props} />
-			<Disclosure title="Webgunea">
+			<Disclosure title={m.form_contact_website_section()}>
 				<WebsiteField value={content.website} onChange={changeWebsite} result={result} />
 			</Disclosure>
 			<AddressSection {...props} />
-			<Disclosure title="Oharra">
+			<Disclosure title={m.form_contact_note_section()}>
 				<TextArea
 					id="contact-note"
-					label="Oharra"
+					label={m.form_contact_note_label()}
 					optional
 					value={content.note}
 					onChange={changeNote}
 					maxLength={MAX_NOTE_LENGTH}
-					hint="Lerro bat edo bi, kontaktuarekin gordetzeko."
+					hint={m.form_contact_note_hint()}
 				/>
 			</Disclosure>
 		</div>
@@ -208,9 +211,7 @@ export function ContactForm(props: ContentFormProps<"contact">) {
 		<>
 			<PersonFields {...props} />
 			<OptionalSections {...props} />
-			<p className="m-0 text-small text-ink-muted">
-				Zenbat eta datu gehiago, orduan eta QR trinkoagoa: begiratu dentsitatea ondoan.
-			</p>
+			<p className="m-0 text-small text-ink-muted">{m.form_contact_density_note()}</p>
 		</>
 	);
 }
