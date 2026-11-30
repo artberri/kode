@@ -8,6 +8,8 @@ Bio pages get the root, short links get a prefix, the dashboard gets its own hos
 PUBLIC SITE (Basque at the root, other languages under a prefix)
 kode.eus/                          /es/                       /en/
 kode.eus/prezioak                  /es/precios                /en/pricing
+kode.eus/ezaugarriak               /es/caracteristicas        /en/features
+kode.eus/nola-erabili              /es/como-funciona          /en/how-it-works
 kode.eus/adibideak                 /es/ejemplos               /en/examples
 kode.eus/adibideak/dj-kairo        /es/ejemplos/dj-kairo      /en/examples/dj-kairo
 kode.eus/norentzat/musikariak      /es/para/musicos           /en/for/musicians
@@ -57,7 +59,7 @@ The reserved list is **generated, not hand-kept**:
 - language codes: `eu es en fr`
 - system paths and prefixes: `k q p s u api app admin www static assets img media _next auth login logout sartu irten kontua account settings ezarpenak dashboard panela stats estatistikak pro help`
 - KODE itself: `kode kodeeus`
-- reserved for later: `blog berriak api-docs status egoera`
+- reserved for later: `blog berriak api-docs status egoera mcp`
 
 Names of other people, brands and organisations are not reserved. Impersonation is handled by the terms instead: a bio page that poses as someone, or as an entity its owner doesn't control, can be renamed and its account banned. Reports come in through `/salatu`, and the admin view can rename a bio page.
 
@@ -72,6 +74,8 @@ One config file maps each site page to its slug in every language. It drives the
 export const pages = [
 	{ id: "home", eu: "", es: "", en: "" },
 	{ id: "pricing", eu: "prezioak", es: "precios", en: "pricing" },
+	{ id: "features", eu: "ezaugarriak", es: "caracteristicas", en: "features" },
+	{ id: "how-to", eu: "nola-erabili", es: "como-funciona", en: "how-it-works" },
 	{ id: "examples", eu: "adibideak", es: "ejemplos", en: "examples" },
 	{ id: "for", eu: "norentzat", es: "para", en: "for" },
 	{ id: "qr", eu: "qr-sortzailea", es: "generador-qr", en: "qr-generator" },

@@ -52,7 +52,10 @@ Related: [ROADMAP.md](ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [URLS
 
 ### Site
 
-- Landing page at `kode.eus/` with the QR generator
+- Home at `kode.eus/`, led by bio pages and short links, with a section that links to the free QR generator
+- The QR generator moves, unchanged, to `kode.eus/qr-sortzailea`
+- Features (`/ezaugarriak`), how to use it (`/nola-erabili`, with the common questions) and examples (`/adibideak`, a static page of mock bio pages, one per theme)
+- Header: features, how to use it, examples, QR generator, "Hasi saioa" and "Eskuratu zure esteka"
 - Legal pages: privacy, terms, abuse policy. The terms say that a bio page impersonating a person or an entity its owner doesn't control can be renamed, and its account banned
 - Site content in Basque; the routing and the slug table already support `/es/` and `/en/` (see [URLS.md](URLS.md))
 - `sitemap.xml` and `hreflang` tags generated from the slug table
@@ -65,7 +68,7 @@ Related: [ROADMAP.md](ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [URLS
 
 ## Out of scope (later phases)
 
-Workspaces and teams, client reports, billing and paid plans, scheduled or expiring links, custom short links (`/izena/slug`), bio page translations (`/izena/es`), custom domains, posters, page blocks (email, bookings, payments), audience SEO pages (`/norentzat/…`) and demo bio pages (`/adibideak/…`), Spanish and English site content.
+Workspaces and teams, client reports, billing and paid plans, scheduled or expiring links, custom short links (`/izena/slug`), bio page translations (`/izena/es`), custom domains, posters, page blocks (email, bookings, payments), audience SEO pages (`/norentzat/…`), live demo bio pages (`/adibideak/…`), help (`/laguntza`), pricing (`/prezioak`), the MCP server (`/mcp`), Spanish and English site content.
 
 ## Done when
 
