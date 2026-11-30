@@ -36,10 +36,10 @@ jobs:
       - name: Lint, type check and test
         run: bun run qa
 
-      # Builds the Cloudflare Worker through OpenNext, which runs `next build` first.
-      - name: Build the Worker
-        if: github.event_name == 'pull_request'
-        run: node_modules/.bin/opennextjs-cloudflare build
+      # Builds the Cloudflare Worker through OpenNext, which runs `next build` first, serves it
+      # on workerd and checks what kode.eus and app.kode.eus each answer (docs/decisions/0008).
+      - name: Build the Worker and check both hosts
+        run: bun run check:hosts
 
   deploy:
     name: Deploy

@@ -109,6 +109,8 @@ Run `scripts/worktree-setup.sh` inside a new worktree, and again after a branch 
 
 Both servers move to a free port on their own when the default is taken.
 
+The dashboard is served on its own host (`app.kode.eus`, [0008](docs/decisions/0008-app-subdomain-same-app.md)): under `bun run dev` open it at `http://app.localhost:<port>/`, and the site stays on `localhost`. `bun run check:hosts` builds the Worker and checks both hosts on its preview, as CI does; to request the app host on a preview by hand, start it with `--infer-origin-from-routes=false`, or Wrangler answers every host as `kode.eus`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
