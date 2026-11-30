@@ -90,6 +90,26 @@ rewrites() {
 
 Check a `public/` file on `bun run dev` as well as on `preview`.
 
+## The Worker preview answers every host as `kode.eus`
+
+`opennextjs-cloudflare preview` runs `wrangler dev`, which by default rewrites each request's URL and `Host` header to the first route in `wrangler.jsonc`. A request for `app.kode.eus` reaches Next.js as `kode.eus`, so every host-matched rewrite, redirect and header ([0008](decisions/0008-app-subdomain-same-app.md)) behaves as on the site, and the app host can't be tested.
+
+**Wrong**
+
+```sh
+bun run preview
+curl --resolve app.kode.eus:8787:127.0.0.1 http://app.kode.eus:8787/   # the site's home page
+```
+
+**Right**
+
+```sh
+bun run preview -- --infer-origin-from-routes=false
+curl --resolve app.kode.eus:8787:127.0.0.1 http://app.kode.eus:8787/   # the dashboard
+```
+
+`bun run check:hosts` starts its preview with the flag. Production is unaffected: there each Custom Domain receives its own host.
+
 ## A payload that follows its format can still fail on a phone scanner
 
 Scanners don't always follow the formats they read. An event escaped as RFC 5545 asks shows `\,` and `\n` on screen, a UTC time lands an hour early, and a `VCALENDAR` wrapper turns the event into plain text on some phones. Unit tests can't see this. Before changing an encoder, read [SCANNER_COMPATIBILITY.md](./SCANNER_COMPATIBILITY.md); `src/qr-code/domain/scanner-compatibility.test.ts` fails on the traps it lists.
