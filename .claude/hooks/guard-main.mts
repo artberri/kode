@@ -14,9 +14,6 @@ export function blockReason(command: string): string | null {
 	if (/\bKODE_ALLOW_PUSH_TO_MAIN=/u.test(command)) {
 		return "KODE_ALLOW_PUSH_TO_MAIN is the maintainer's hotfix override; agents never set it.";
 	}
-	if (/core\.hooksPath(?![=\s]+\.githooks\b)/u.test(command)) {
-		return "core.hooksPath stays on .githooks, so the pre-push hook keeps guarding main.";
-	}
 	for (const segment of command.split(/&&|\|\||[;|\n]|\$\(|`/u)) {
 		const reason = checkSegment(segment.trim());
 		if (reason !== null) {
@@ -33,7 +30,7 @@ function checkSegment(segment: string): string | null {
 	const tool = words[program];
 	const args = words.slice(program + 1);
 	if (tool === "git") {
-		return checkGitPush(args);
+		return checkHooksPath(args) ?? checkGitPush(args);
 	}
 	if (tool === "gh") {
 		return checkGh(args);
@@ -41,16 +38,60 @@ function checkSegment(segment: string): string | null {
 	return null;
 }
 
-/** Checks the words after `git`. */
-function checkGitPush(args: readonly string[]): string | null {
-	const push = args.indexOf("push");
-	// Only `git [global options] push`: a message or path that says "push" further on is not a push.
+const HOOKS_PATH_BLOCKED =
+	"core.hooksPath stays on .githooks, so the pre-push hook keeps guarding main.";
+
+/**
+ * Where `git`'s subcommand `name` is in its words, or -1. Only `git [global options] <name>`
+ * counts: a message or path that says the name further on is not that subcommand.
+ */
+function subcommandIndex(args: readonly string[], name: string): number {
+	const index = args.indexOf(name);
+	const globalOptionsOnly = args
+		.slice(0, Math.max(index, 0))
+		.every((arg, i) => arg.startsWith("-") || args[i - 1] === "-C" || args[i - 1] === "-c");
+	return index !== -1 && globalOptionsOnly ? index : -1;
+}
+
+function isHooksPathKey(word: string | undefined): boolean {
+	return word?.toLowerCase() === "core.hookspath";
+}
+
+/** Blocks a write that points core.hooksPath away from .githooks; reading it is fine. */
+function checkHooksPath(args: readonly string[]): string | null {
+	const inlineOverride = args.some((arg, i) => {
+		const [key, value] = arg.split("=", 2);
+		return args[i - 1] === "-c" && isHooksPathKey(key) && value !== ".githooks";
+	});
+	if (inlineOverride) {
+		return HOOKS_PATH_BLOCKED;
+	}
+	const config = subcommandIndex(args, "config");
+	if (config === -1) {
+		return null;
+	}
+	const configArgs = args.slice(config + 1);
+	const key = configArgs.findIndex((word) => isHooksPathKey(word));
+	if (key === -1) {
+		return null;
+	}
+	if (configArgs.some((arg) => ["--unset", "--unset-all", "unset"].includes(arg))) {
+		return HOOKS_PATH_BLOCKED;
+	}
+	const value = configArgs[key + 1];
 	if (
-		push === -1 ||
-		!args
-			.slice(0, push)
-			.every((arg, i) => arg.startsWith("-") || args[i - 1] === "-C" || args[i - 1] === "-c")
+		configArgs.some((arg) => ["--get", "--get-all", "get"].includes(arg)) ||
+		value === undefined
 	) {
+		return null;
+	}
+	return value === ".githooks" ? null : HOOKS_PATH_BLOCKED;
+}
+
+/** Checks a `git push`. */
+function checkGitPush(args: readonly string[]): string | null {
+	const push = subcommandIndex(args, "push");
+	if (push === -1) {
 		return null;
 	}
 	const pushArgs = args.slice(push + 1);
