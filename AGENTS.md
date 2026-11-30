@@ -4,7 +4,7 @@ KODE (`kode` package, domain `kode.eus`) will host three products: a QR code gen
 
 The site is in **Basque only** for now: write all user-facing text in Basque, including metadata, error messages and `alt` text. The root layout declares `lang="eu"`.
 
-**Code is in English**, even where it names a Basque concept: file names, identifiers, union and enum values, HTML `id` and `name` attributes, and test fixtures (`LinkForm`, `type: "link"`, `id="step-content"`). Basque goes only where people see it: copy, download file names and URL fragments such as `#sortzailea`. When a value is both, keep the code value in English and map it to its Basque form in one table, as `DOWNLOAD_NAMES` does for the content types.
+**Code is in English**, even where it names a Basque concept: file names, identifiers, union and enum values, HTML `id` and `name` attributes, and test fixtures (`LinkForm`, `type: "link"`, `id="step-content"`). Basque goes only where people see it: copy, which lives in `messages/eu.json` (see [Copy](#copy)), download file names and URL fragments such as `#sortzailea`. When a value is both, keep the code value in English and map it to its Basque form in one table, as `DOWNLOAD_NAMES` does for the content types.
 
 [`docs/GLOSSARY.md`](docs/GLOSSARY.md) holds the domain's terms, each with its code identifier and its Basque name: use them exactly as written there.
 
@@ -16,6 +16,16 @@ The site is in **Basque only** for now: write all user-facing text in Basque, in
 - Claude Code's TypeScript language server is the project plugin in `.claude/marketplace/`, which runs TypeScript 7's built-in `tsc --lsp`. TypeScript 7 ships no `tsserver.js`, so `.claude/settings.json` turns off the official `typescript-lsp` plugin (built on `typescript-language-server`) for this project.
 - Copy compiles with Paraglide: `bun run paraglide` turns `messages/` into `src/shared/i18n/paraglide/`, which is gitignored, and every script that needs it (`dev`, `build`, `lint`, `typecheck`, `test`, `qa`…) runs it first; `dev` also watches `messages/`. The inlang project in `project.inlang/` is written by hand, so never run `paraglide-js init`, which rewrites it and loads plugins from a CDN.
 - Git hooks live in `.githooks/`; `bun install` points `core.hooksPath` at them. `pre-commit` formats staged files and `commit-msg` runs commitlint, so commit messages follow Conventional Commits with body lines of 100 characters or fewer.
+
+## Copy
+
+User-facing text lives in `messages/eu.json` and reaches the code as `m.<key>()` from `@/shared/i18n/paraglide/messages`: `bun run typecheck` fails on a missing key or parameter. Lint keeps messages out of `domain/` and `application/`, so only `src/app/`, `src/shared/ui/` and a slice's `infrastructure/ui/` call them. Brand and format names (`KODE`, `PNG`, `WhatsApp`), URLs and URL fragments stay in code.
+
+- **Keys** are `snake_case`, prefixed by where the text appears: `layout_…`, `home_…`, `shared_<component>_…`, `generator_<step>_…`, `form_<type>_…`, `form_common_…`, `download_name_<type>`.
+- **Call a message when rendering**, never when a module loads: a table of copy holds the function (`title: m.home_reason_basque_title`) and the component calls it, and metadata comes from `generateMetadata()`. The text can then follow the request's language later.
+- **One complete message per sentence**, with interpolated values as parameters (`{fileName}`), so another language can reorder its words and make them agree.
+- **Text with markup** splits into one message per styled run (`home_hero_title_line_1` to `_3`); the JSX keeps the markup.
+- **A parameter stands alone:** attach no Basque case ending to it (`{name}k`). Rewrite the sentence, or use a `select` variant.
 
 ## Linting and types
 

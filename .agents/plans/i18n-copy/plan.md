@@ -6,16 +6,16 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 ## Behaviour
 
-- **B1.** Every page shows exactly the same Basque text as before: the existing component and page tests pass with their Basque assertions unchanged. — _proved by:_
-- **B2.** The document keeps `<html lang="eu">`, and the home page keeps its title and description. — _proved by:_ `page.test.tsx` for the title and description; manual, view the page source on `preview` for `lang`, because the layout has no test
-- **B3.** Calling a message key that doesn't exist, or leaving out one of its parameters, fails `bun run typecheck`. — _proved by:_
+- **B1.** Every page shows exactly the same Basque text as before: the existing component and page tests pass with their Basque assertions unchanged. — _proved by:_ `src/app/page.test.tsx` (phase 2)
+- **B2.** The document keeps `<html lang="eu">`, and the home page keeps its title and description. — _proved by:_ `page.test.tsx` ("names KODE and the generator in the title", "describes the generator for every content type, not only links"); manual, view the page source on `preview` for `lang`, because the layout has no test
+- **B3.** Calling a message key that doesn't exist, or leaving out one of its parameters, fails `bun run typecheck`. — _proved by:_ `src/shared/i18n/messages.test.ts` ("are typed, so a missing key or a missing parameter fails the type check")
 - **B4.** Downloaded files keep their names: `kode-esteka.png`, `kode-sareak.svg`, `kode-e-maila.webp` and so on, one per content type. — _proved by:_
 - **B5.** Code in `src/*/domain/` or `src/*/application/` that imports messages fails `bun run lint`. — _proved by:_ manual: a deliberate import in phase 2, reverted, because oxlint has no fixture tests. Done: both `@/shared/i18n/…` and `../../shared/i18n/…` fail in `domain/` and `application/`
-- **B6.** A fresh clone passes `bun install && bun run qa`, and `bun run build` works, with none of Paraglide's generated output committed. — _proved by:_ CI on the phase 2 push
+- **B6.** A fresh clone passes `bun install && bun run qa`, and `bun run build` works, with none of Paraglide's generated output committed. — _proved by:_ CI on the phase 2 push; locally, `qa` and `build` from an empty output folder
 - **B7.** No Basque copy is left as a literal in `src/` outside the generated output. Test fixtures, which stand for what people type, are the exception. — _proved by:_ manual: a search in phase 5's Verify
 - **B8.** `bun run preview` serves the home page and the generator with no Content Security Policy errors in the console. — _proved by:_ manual, phases 2 and 5
-- **B9.** Compiling the messages makes no network requests: no plugin download, no telemetry. — _proved by:_ manual, phase 2: compile with the network off
-- **B10.** The home page stays prerendered: `bun run build` lists `/` as static. — _proved by:_ manual, phase 2's Verify
+- **B9.** Compiling the messages makes no network requests: no plugin download, no telemetry. — _proved by:_ manual, phase 2: compile with the network off. Done
+- **B10.** The home page stays prerendered: `bun run build` lists `/` as static. — _proved by:_ manual, phase 2's Verify. Done
 
 ## Context
 
@@ -74,7 +74,7 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 | #   | Question or risk                                                                                                                                     | Source                         | Affects         | Status                                                                                                                                                                                                |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Turbopack HMR picking up `--watch` output: clean reload, or stale modules?                                                                           | research                       | Phase 2         | Open                                                                                                                                                                                                  |
+| 1   | Turbopack HMR picking up `--watch` output: clean reload, or stale modules?                                                                           | research                       | Phase 2         | Resolved: clean; `next dev` recompiles each `messages/eu.json` edit and serves it in seconds                                                                                                          |
 | 2   | Does Paraglide's generated JavaScript (JSDoc plus `.d.ts`) pass TypeScript 7 strict with `allowJs: false`, and does Vitest resolve it with no alias? | research                       | Phase 2         | Resolved: `skipLibCheck: true` skips the generated `.d.ts`; imports of the `.js` resolve to the `.d.ts` beside it; Vitest resolves `@/` with `tsconfigPaths: true`. Phase 2's Verify still checks it. |
 | 3   | Does the proxy setup (Basque at `/`, the others prefixed) work with `cacheComponents` off on `workerd`?                                              | research                       | Phase 7         | Open                                                                                                                                                                                                  |
 | 4   | Do calls need `{ locale }` (and client components a locale prop) for correct RSC and hydration?                                                      | research, Paraglide issue #601 | Phase 7         | Open                                                                                                                                                                                                  |
@@ -102,14 +102,14 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 - [x] `bun run format:check` is clean, and every link in the changed docs resolves.
 - [x] The CSP in `next.config.ts` has no source the docs don't account for.
 
-## Phase 2: Set up Paraglide and move the layout and home page copy
+## Phase 2: Set up Paraglide and move the layout and home page copy ✅
 
 **Description:** Installs Paraglide, compiles it before every script, and moves the first real copy (the root layout's metadata and the home page). From here on the toolchain is in place, and the phases after it only move copy. Two commits: `build: compile Paraglide messages before every script`, then `refactor(app): move the layout and home page copy into messages`.
 
 **Outside-in TDD checklist:**
 
-- [ ] Page test (B1, B2): `src/app/page.test.tsx` passes unchanged against the page reading from messages, plus a new assertion on the title from `generateMetadata()`
-- [ ] Type test (B3): `src/shared/i18n/messages.test.ts` has `// @ts-expect-error` on a call to a missing key and on a call that leaves out a parameter, so `bun run typecheck` fails if either becomes valid. A runtime case checks that a known message returns its Basque text.
+- [x] Page test (B1, B2): `src/app/page.test.tsx` passes unchanged against the page reading from messages, plus a new assertion on the title from `generateMetadata()`
+- [x] Type test (B3): `src/shared/i18n/messages.test.ts` has `// @ts-expect-error` on a call to a missing key and on a call that leaves out a parameter, so `bun run typecheck` fails if either becomes valid. A runtime case checks that a known message returns its Basque text.
 - [x] Manual (B5): importing `@/shared/i18n/paraglide/messages` from a `domain/` file fails `bun run lint`; revert it
 
 **To-do:**
@@ -119,19 +119,19 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 - [x] Add a `paraglide` script (`paraglide-js compile --project ./project.inlang`). Run it before `next typegen` in `lint`, `lint:fix`, `typecheck` and `qa`, and first in `test`, `test:watch`, `build`, `preview` and `deploy`. Have `dev` run the compiler in `--watch` mode and `next dev` together with `bun run --parallel`.
 - [x] Gitignore `/src/shared/i18n/paraglide/`, and add it to `ignorePatterns` in `.oxlintrc.json` and `.oxfmtrc.json`.
 - [x] Add a `no-restricted-imports` pattern for `@/shared/i18n/**` (and the relative path) to the `domain/` and `application/` overrides in `.oxlintrc.json`, with a message saying copy belongs in the UI.
-- [ ] Move the copy of `src/app/layout.tsx` (`metadata.description`) and `src/app/page.tsx` (hero, `REASONS`, footer, `alt` text, the sticker's `label`) into `messages/eu.json`, following the Decisions: `REASONS` holds message functions, the hero title is three messages, and both `metadata` exports become `generateMetadata()`.
-- [ ] Add `src/shared/i18n/messages.test.ts` (B3).
-- [ ] AGENTS.md: a short **Copy** section with the source file, the key naming convention, and the rules from Decisions: call messages at render time, one message per sentence, split text with markup, and no case ending on a parameter. Under Toolchain, add the `paraglide` step, the fact that its output is gitignored, and the no-`init` rule.
-- [ ] Update the "Basque goes only where people see it" line in AGENTS.md: copy lives in `messages/eu.json`.
+- [x] Move the copy of `src/app/layout.tsx` (`metadata.description`) and `src/app/page.tsx` (hero, `REASONS`, footer, `alt` text, the sticker's `label`) into `messages/eu.json`, following the Decisions: `REASONS` holds message functions, the hero title is three messages, and both `metadata` exports become `generateMetadata()`.
+- [x] Add `src/shared/i18n/messages.test.ts` (B3).
+- [x] AGENTS.md: a short **Copy** section with the source file, the key naming convention, and the rules from Decisions: call messages at render time, one message per sentence, split text with markup, and no case ending on a parameter. Under Toolchain, add the `paraglide` step, the fact that its output is gitignored, and the no-`init` rule.
+- [x] Update the "Basque goes only where people see it" line in AGENTS.md: copy lives in `messages/eu.json`.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings, and `bun run format:check` is clean.
-- [ ] After `rm -rf src/shared/i18n/paraglide`, `bun run qa` and `bun run build` still pass (B6). The build lists `/` as static (B10).
-- [ ] With the network off, `bun run paraglide` succeeds and makes no requests (B9).
-- [ ] In `bun run dev`, editing a string in `messages/eu.json` shows up in the page; record what happens (risk 1).
-- [ ] On `bun run preview`, the home page looks unchanged, its source has `<html lang="eu">`, and the console shows no CSP errors (B2, B8).
-- [ ] Note the generator's client JavaScript size from `bun run build` as the baseline for phase 5.
+- [x] `bun run qa` passes with zero warnings, and `bun run format:check` is clean.
+- [x] After `rm -rf src/shared/i18n/paraglide`, `bun run qa` and `bun run build` still pass (B6). The build lists `/` as static (B10).
+- [x] With the network off, `bun run paraglide` succeeds and makes no requests (B9). Done under `sandbox-exec` with `(deny network*)`, which blocks `curl` in the same sandbox.
+- [x] In `bun run dev`, editing a string in `messages/eu.json` shows up in the page; record what happens (risk 1). Done: `next dev` recompiled in about 20 ms and served the new text within 4 s, and again on revert. Checked with `curl`; browser HMR not observed.
+- [x] On `bun run preview`, the home page looks unchanged, its source has `<html lang="eu">`, and the console shows no CSP errors (B2, B8). Done in headless Chrome, whose console log does report CSP violations: no errors, and the screenshot at 1280px matches production's byte for byte.
+- [x] Note the generator's client JavaScript size from `bun run build` as the baseline for phase 5. Done: Next 16 prints no sizes, so the baseline is all of `.next/static/chunks/*.js` (only `/` ships client JS): 9 files, 909,570 bytes raw, 269,347 bytes gzip -9.
 
 ## Phase 3: Move the shared UI copy into messages
 
@@ -243,4 +243,4 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 ## Next step
 
-Phase 2, to-do 6: move the layout and home page copy into `messages/eu.json`, with `generateMetadata()` and the type test in `src/shared/i18n/messages.test.ts`. Run `/execute-plan .agents/plans/i18n-copy`.
+Phase 3: move the shared UI copy (`src/shared/ui/`) into `shared_<component>_…` messages. Run `/execute-plan .agents/plans/i18n-copy`.

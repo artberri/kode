@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import Home, { metadata } from "./page";
+import Home, { generateMetadata } from "./page";
 
 describe("the home page", () => {
 	it("opens with the headline, the lead and a link to the generator", () => {
@@ -23,8 +23,14 @@ describe("the home page", () => {
 		);
 	});
 
+	it("names KODE and the generator in the title", () => {
+		expect(generateMetadata().title).toEqual({
+			absolute: "KODE · QR kode sortzailea, euskaraz eta doan",
+		});
+	});
+
 	it("describes the generator for every content type, not only links", () => {
-		expect(metadata.description).toBe(
+		expect(generateMetadata().description).toBe(
 			"Sortu QR kodeak doan eta konturik gabe esteka, testu, wifi, kontaktu, ekitaldi, kokapen edo " +
 				"sare sozialetarako. Aukeratu markoa, formak eta koloreak, eta deskargatu PNG, SVG edo WebP. " +
 				"Dena zure nabigatzailean.",
