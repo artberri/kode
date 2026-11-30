@@ -25,3 +25,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0004: Dashboard on `app.kode.eus`](0004-dashboard-on-subdomain.md)
 - [0005: Cookie-free stats, built in-house](0005-cookie-free-stats.md)
 - [0006: Serve short links from a dedicated Worker](0006-redirect-worker.md)
+- [0007: Record hits in Analytics Engine and roll them up into D1](0007-analytics-engine-stats.md)

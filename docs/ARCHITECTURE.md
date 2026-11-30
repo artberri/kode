@@ -72,20 +72,20 @@ Cloudflare **D1** (SQLite) for accounts, sessions, bio pages, links, QR designs,
 - `bio_pages` (user_id, username, display_name, bio, avatar_key, theme, published)
 - `links` (id, user_id, code, destination, title, utm_*, status, kind: `link` | `bio_page_button`, bio_page_id, position)
 - `qr_designs` (link_id, json settings)
-- `stats_daily` (link_id or bio_page_id, date, source: `click` | `qr` | `view`, country, device, referrer, count)
+- stats aggregates (link_id or bio_page_id, hour, kind: `click` | `qr` | `view`, the breakdowns [STATS_PRIVACY.md](STATS_PRIVACY.md) lists, hits, unique visitors); their shape is decided with the D1 schema
 - `abuse_reports`, `reserved_words` (generated, see [URLS.md](URLS.md))
 
 **R2** for avatars and exported QR images. **KV** for the redirect lookup only.
 
-### Stats pipeline _(open: Analytics Engine vs Queues + D1)_
+### Stats pipeline
 
-Proposed:
+Analytics Engine and a scheduled job: [decision 0007](decisions/0007-analytics-engine-stats.md).
 
-1. The redirect Worker and bio pages write one event per hit to **Workers Analytics Engine**: link or bio page id, kind, country (from Cloudflare), device class, referrer domain, bot flag. No IP, no full user agent, no cookie.
-2. A **Cron Worker** aggregates events into `stats_daily` in D1 (hourly or daily).
-3. The dashboard reads only from `stats_daily`.
+1. The redirect Worker and bio pages write one event per hit to **Workers Analytics Engine**, with the fields [STATS_PRIVACY.md](STATS_PRIVACY.md) lists, including the daily visitor hash. No IP, no full user agent, no cookie.
+2. A **scheduled job** every 5 minutes recomputes the recent hours from Analytics Engine into the aggregates in D1, replacing rows rather than incrementing them. It also writes the next day's salt to KV and deletes the past day's.
+3. The dashboard reads only the aggregates in D1.
 
-Analytics Engine keeps raw data for a limited time (verify the current retention), which fits the privacy model: raw events disappear, daily totals stay. Details in [STATS_PRIVACY.md](STATS_PRIVACY.md).
+Analytics Engine keeps raw data for three months, which fits the privacy model: raw events disappear, totals stay for 25 months. Details in [STATS_PRIVACY.md](STATS_PRIVACY.md).
 
 ### Auth _(open: email provider)_
 
@@ -104,8 +104,7 @@ Analytics Engine keeps raw data for a limited time (verify the current retention
 1. ~~Redirect: dedicated Worker vs a Next.js route~~: a dedicated Worker, [decision 0006](decisions/0006-redirect-worker.md)
 2. How bio page buttons are counted
 3. D1 schema and migrations tool
-4. Stats: Analytics Engine + cron vs Queues + D1
-5. Email provider for magic links
-6. Whether `app.kode.eus` is the same Next.js app (host-based routing) or a separate deployment
-7. Where accounts and stats live in the code: slices of their own, or `src/shared/`
-8. How bio pages, which serve user content, move to a nonce-based CSP (supersedes [0002](decisions/0002-unsafe-inline-scripts.md) for them)
+4. ~~Stats: Analytics Engine + cron vs Queues + D1~~: Analytics Engine and a scheduled job, [decision 0007](decisions/0007-analytics-engine-stats.md)5. Email provider for magic links
+5. Whether `app.kode.eus` is the same Next.js app (host-based routing) or a separate deployment
+6. Where accounts and stats live in the code: slices of their own, or `src/shared/`
+7. How bio pages, which serve user content, move to a nonce-based CSP (supersedes [0002](decisions/0002-unsafe-inline-scripts.md) for them)
