@@ -42,7 +42,7 @@ Before starting the phase:
 
 ## Step 3: Check the branch
 
-The project commits straight to `main`: no feature branches, no pull requests, no tickets. Check you're on `main` (`git branch --show-current`). If you're on another branch, stop and ask. Uncommitted changes that belong to this plan mean you're resuming (see Edge cases); any others, ask about before starting.
+The project commits straight to `main`: no feature branches, no pull requests. Work is tracked in GitHub issues, and a plan may name its issue in its **Issue:** line. Check you're on `main` (`git branch --show-current`). If you're on another branch, stop and ask. Uncommitted changes that belong to this plan mean you're resuming (see Edge cases); any others, ask about before starting.
 
 This skill only commits. Pushing is `deliver`'s job: it rebases onto `origin/main`, runs `bun run qa` and a local review, pushes, then watches CI.
 
@@ -63,6 +63,8 @@ Work through the phase's **TDD checklist** and **To-do** top to bottom, outside 
     - **New dependencies:** add them with `bun add` (or `bun add -d`) and commit `bun.lock` with them.
     - **Shared UI or tokens** (`src/shared/ui`, the `@theme` in `globals.css`): build to the design-system artifact, and update the artifact wherever the code ends up different, as `AGENTS.md`, Design, says.
     - **An encoder for a standard format:** write the failing tests for the format's edge-case rules first, before the feature's own happy path, and read [SCANNER_COMPATIBILITY.md](../../../docs/SCANNER_COMPATIBILITY.md) before choosing a payload shape.
+    - **An architectural decision:** write its record in [docs/decisions/](../../../docs/decisions/README.md), numbered after the last one, with the sections that README lists, and add it to its list. Mark it `Proposed`, never `Accepted`: only the project owner accepts a record, and a phase that depends on the decision stops until they have.
+    - **Anything that records a visit, click or scan:** record only the fields in [STATS_PRIVACY.md](../../../docs/STATS_PRIVACY.md) and set no cookie on any `kode.eus` response; check the response headers on `bun run preview`.
     - **A change to how the UI looks** (a component's style, a layout, what shows on the page): render it on `bun run dev` at a phone and a desktop width (the `run` skill), check that it fits the layout, and show the user a screenshot before committing it or publishing it to the design-system artifact. Tests can't see a wrap or a misleading icon, and a publish is the costliest step to redo.
 3. Commit **small, stable units**: one atomic change per commit, not one commit per phase.
 4. Don't silently expand scope. If you find something the phase doesn't cover, raise it with the user instead of tacking it on.
@@ -85,7 +87,7 @@ The `pre-commit` hook formats the staged files and `commit-msg` runs commitlint,
 
 Commit with the `commit` skill if it's available.
 
-Messages follow Conventional Commits, enforced by commitlint: `<type>(<scope>): <imperative summary>`, with body lines of 100 characters or fewer.
+Messages follow Conventional Commits, enforced by commitlint: `<type>(<scope>): <imperative summary>`, with body lines of 100 characters or fewer. No issue numbers in the subject. When the plan has an **Issue:** line, the commit that closes its last phase ends its body with `Closes #<number>`, so GitHub closes the issue once `deliver` pushes it; a board's epic stays open for the user to close.
 
 If a check or test fails, fix it before committing; don't mark anything done until the phase's **Verify** items pass.
 
