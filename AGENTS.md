@@ -85,6 +85,10 @@ The design lives in two Claude Design artifacts. Read them with the Artifact too
 
 [`ASSETS.md`](ASSETS.md) gives every font, image and drawing a row with its source and license: add the row in the same change that adds or replaces an asset, and read its font rules before touching a font. Fonts are self-hosted OFL files, committed and loaded with `next/font/local`.
 
+## MVP plan
+
+The MVP adds short links, dynamic QR codes, bio pages and cookie-free stats: [`docs/ROADMAP.md`](docs/ROADMAP.md) has the phases. Before working on links, bio pages or stats, read [`docs/MVP.md`](docs/MVP.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/URLS.md`](docs/URLS.md), and [`docs/STATS_PRIVACY.md`](docs/STATS_PRIVACY.md) before recording anything about a visit. Every architectural decision gets a record in [`docs/decisions/`](docs/decisions/README.md), including the open decisions listed in `ARCHITECTURE.md`.
+
 ## Review docs
 
 - [`docs/decisions/`](docs/decisions/README.md): accepted decision records. Read the ones covering an area before changing it, and write one when a change needs an exception.

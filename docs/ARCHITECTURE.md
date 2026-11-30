@@ -1,0 +1,111 @@
+# Architecture
+
+> Status: **proposed**. Decisions marked _(open)_ still need a decision record in [decisions/](decisions/README.md). [Where the code is today](#where-the-code-is-today) lists how far the current code and config are from it; check it again before building.
+
+KODE runs on Cloudflare. The existing site is Next.js (React, TypeScript, Tailwind) deployed to Cloudflare Workers through OpenNext, with Bun for scripts. The MVP keeps that and adds storage, a fast redirect path and a stats pipeline.
+
+## Where the code is today
+
+Checked against `wrangler.jsonc`, `open-next.config.ts`, `next.config.ts` and `src/` on 2026-11-30. Only the QR code generator exists; everything in the diagram below is still to build.
+
+- **One Worker.** `wrangler.jsonc` deploys a single Worker, `kode`, built by OpenNext from the Next.js app, on `kode.eus` as a custom domain only. `www.kode.eus` redirects through a zone rule ([DEPLOYMENT.md](DEPLOYMENT.md)). There is no `app.kode.eus` route and no separate redirect or cron Worker yet.
+- **No bindings but `ASSETS`.** No D1, KV, R2, Analytics Engine, Queues or cron triggers. Add them in `wrangler.jsonc` and run `bun run cf-typegen` with no `.open-next/` on disk ([FOOTGUNS.md](FOOTGUNS.md)); read them through `getCloudflareContext()`.
+- **No incremental cache.** `open-next.config.ts` configures none and every page is prerendered. Caching bio pages at the edge and purging them on change needs a cache first: OpenNext's R2 incremental cache or the Workers Cache API. Leave `cacheComponents` off ([FOOTGUNS.md](FOOTGUNS.md)).
+- **CSP.** `next.config.ts` allows `script-src 'self' 'unsafe-inline'` and only the site's own origin for everything else, with `img-src 'self' data: blob:`. [0002](decisions/0002-unsafe-inline-scripts.md) holds only while no page serves user content, so bio pages need a nonce-based CSP and a record that supersedes 0002 for them. Avatars must be served from `kode.eus` itself, not from an R2 public bucket on another host, or they need an exception to [0001](decisions/0001-self-host-everything.md). Update [SECURITY_HEADERS.md](SECURITY_HEADERS.md) with each change.
+- **Routing.** Next.js 16 calls middleware `proxy.ts`, and OpenNext calls the Node.js proxy experimental on Cloudflare ([i18n research](research/i18n-library-after-spike.md)). The locale-routing spike used static rewrites instead ([paraglide-js-for-copy.md](research/paraglide-js-for-copy.md#spike-results-locale-routing)); host-based routing for `app.kode.eus` faces the same choice.
+- **CPU budget.** The Workers free plan allows 10 ms of CPU per request ([0002](decisions/0002-unsafe-inline-scripts.md)). Server-rendered bio pages, the dashboard and the redirect path must fit it, or the plan changes.
+- **Code layout.** Ports and adapters in vertical slices ([AGENTS.md](../AGENTS.md#architecture)): `src/qr-code/` exists; short links and bio pages are the planned `short-links` and `bio-pages` slices. Code shared between them, such as the slug table, goes in `src/shared/`.
+
+## Hosts
+
+| Host           | Serves                                           | Cookies                   |
+| -------------- | ------------------------------------------------ | ------------------------- |
+| `kode.eus`     | site pages, bio pages, short links, QR redirects | none                      |
+| `app.kode.eus` | dashboard, sign-in, settings, API (`/api`)       | session cookie, host-only |
+
+Why the split: [decision 0004](decisions/0004-dashboard-on-subdomain.md).
+
+## Components
+
+```
+                 visitor                                   user (logged in)
+                    │                                            │
+        ┌───────────┴────────────┐                               │
+        ▼                        ▼                               ▼
+ kode.eus/k/* , /q/*      kode.eus/* (site, bio pages)     app.kode.eus/*
+ ┌──────────────────┐     ┌────────────────────────┐     ┌──────────────────────┐
+ │ Redirect Worker  │     │ Next.js (OpenNext)     │     │ Next.js (OpenNext)   │
+ │ - lookup in KV   │     │ - site pages (eu/es/en)│     │ - dashboard, API     │
+ │ - 302 redirect   │     │ - bio pages (SSR,      │     │ - auth (magic link)  │
+ │ - write event    │     │   cached)              │     │ - writes D1, syncs KV│
+ └───────┬──────────┘     └───────────┬────────────┘     └──────────┬───────────┘
+         │                            │                             │
+         ▼                            ▼                             ▼
+   Analytics Engine  ◄──── bio page view events         D1 (accounts, links, bio pages,
+   (raw events)                                          themes, daily stats)
+         │                                                 KV (code → destination)
+         └──── Cron Worker: aggregate daily ──────────►   R2 (avatars, QR exports)
+```
+
+### Redirect path _(open: separate Worker vs Next route)_
+
+Proposed: a small dedicated Worker bound to the `kode.eus/k/*` and `kode.eus/q/*` routes.
+
+- It looks up the code in **KV** (`code → { destination, status, linkId }`), returns a 302, and writes one event. Nothing else.
+- It must keep working when the Next.js app or D1 are down, and stay very fast (target p95 < 50 ms).
+- KV is written by the app whenever a link changes. D1 remains the source of truth.
+- Paused or blocked links show a small KODE page instead of redirecting.
+- Paths are lowercased before lookup (QR codes are encoded in uppercase, see [URLS.md](URLS.md)).
+
+### Bio pages
+
+- Rendered by Next.js on the server and cached at the edge; the cache is purged when the bio page changes.
+- Very little client JavaScript. Themes are CSS, not components with logic.
+- Each button links to its own short link (`/k/<code>`), so bio page clicks use the same pipeline as other links. _(open: whether buttons show the destination URL on hover and redirect through `/k/`, or are counted another way.)_
+
+### Data _(open: D1 schema)_
+
+Cloudflare **D1** (SQLite) for accounts, sessions, bio pages, links, QR designs, themes, abuse reports and daily aggregates. Main tables, roughly:
+
+- `users` (id, email, created_at, status)
+- `sessions`
+- `bio_pages` (user_id, username, display_name, bio, avatar_key, theme, published)
+- `links` (id, user_id, code, destination, title, utm_*, status, kind: `link` | `bio_page_button`, bio_page_id, position)
+- `qr_designs` (link_id, json settings)
+- `stats_daily` (link_id or bio_page_id, date, source: `click` | `qr` | `view`, country, device, referrer, count)
+- `abuse_reports`, `reserved_words` (generated, see [URLS.md](URLS.md))
+
+**R2** for avatars and exported QR images. **KV** for the redirect lookup only.
+
+### Stats pipeline _(open: Analytics Engine vs Queues + D1)_
+
+Proposed:
+
+1. The redirect Worker and bio pages write one event per hit to **Workers Analytics Engine**: link or bio page id, kind, country (from Cloudflare), device class, referrer domain, bot flag. No IP, no full user agent, no cookie.
+2. A **Cron Worker** aggregates events into `stats_daily` in D1 (hourly or daily).
+3. The dashboard reads only from `stats_daily`.
+
+Analytics Engine keeps raw data for a limited time (verify the current retention), which fits the privacy model: raw events disappear, daily totals stay. Details in [STATS_PRIVACY.md](STATS_PRIVACY.md).
+
+### Auth _(open: email provider)_
+
+- Magic links sent by email; short-lived single-use tokens stored hashed in D1.
+- Session cookie only on `app.kode.eus` (`HttpOnly`, `Secure`, `SameSite=Lax`, host-only).
+- Bot protection on sign-up with Cloudflare Turnstile.
+
+### Abuse protection
+
+- Account required to create short links; rate limits per account and per IP on sign-up.
+- Google Safe Browsing check on create and on edit; periodic re-check of active links.
+- `kode.eus/salatu` (report) page → `abuse_reports` → admin view, where a link or user can be disabled (KV updated at once).
+
+## Open decisions (each gets a decision record)
+
+1. Redirect: dedicated Worker vs a Next.js route
+2. How bio page buttons are counted
+3. D1 schema and migrations tool
+4. Stats: Analytics Engine + cron vs Queues + D1
+5. Email provider for magic links
+6. Whether `app.kode.eus` is the same Next.js app (host-based routing) or a separate deployment
+7. Where accounts and stats live in the code: slices of their own, or `src/shared/`
+8. How bio pages, which serve user content, move to a nonce-based CSP (supersedes [0002](decisions/0002-unsafe-inline-scripts.md) for them)
