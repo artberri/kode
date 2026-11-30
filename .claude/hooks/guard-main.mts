@@ -14,6 +14,9 @@ export function blockReason(command: string): string | null {
 	if (/\bKODE_ALLOW_PUSH_TO_MAIN=/u.test(command)) {
 		return "KODE_ALLOW_PUSH_TO_MAIN is the maintainer's hotfix override; agents never set it.";
 	}
+	if (/\bGIT_CONFIG_\w*=/u.test(command) && /core\.hookspath/iu.test(command)) {
+		return HOOKS_PATH_BLOCKED;
+	}
 	for (const segment of command.split(/&&|\|\||[;|\n]|\$\(|`/u)) {
 		const reason = checkSegment(segment.trim());
 		if (reason !== null) {
@@ -49,7 +52,10 @@ function subcommandIndex(args: readonly string[], name: string): number {
 	const index = args.indexOf(name);
 	const globalOptionsOnly = args
 		.slice(0, Math.max(index, 0))
-		.every((arg, i) => arg.startsWith("-") || args[i - 1] === "-C" || args[i - 1] === "-c");
+		.every(
+			(arg, i) =>
+				arg.startsWith("-") || ["-C", "-c", "--config-env"].includes(args[i - 1] ?? ""),
+		);
 	return index !== -1 && globalOptionsOnly ? index : -1;
 }
 
@@ -60,8 +66,22 @@ function isHooksPathKey(word: string | undefined): boolean {
 /** Blocks a write that points core.hooksPath away from .githooks; reading it is fine. */
 function checkHooksPath(args: readonly string[]): string | null {
 	const inlineOverride = args.some((arg, i) => {
-		const [key, value] = arg.split("=", 2);
-		return args[i - 1] === "-c" && isHooksPathKey(key) && value !== ".githooks";
+		const previous = args[i - 1];
+		// --config-env takes its value from an environment variable, so any use of the key is blocked.
+		const fromEnv = previous === "--config-env" || arg.startsWith("--config-env=");
+		let setting: string | undefined;
+		if (previous === "-c" || previous === "--config-env") {
+			setting = arg;
+		} else if (arg.startsWith("--config-env=")) {
+			setting = arg.slice("--config-env=".length);
+		} else if (/^-c./u.test(arg)) {
+			setting = arg.slice("-c".length);
+		}
+		if (setting === undefined) {
+			return false;
+		}
+		const [key, value] = setting.split("=", 2);
+		return isHooksPathKey(key) && (fromEnv || value !== ".githooks");
 	});
 	if (inlineOverride) {
 		return HOOKS_PATH_BLOCKED;
