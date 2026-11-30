@@ -73,18 +73,18 @@ On a conflict, stop: report the conflicting files and ask how to proceed. Never 
 
 ## Step 5: Push and open the pull request
 
-Push the branch with `git push -u origin HEAD`. When step 4 rewrote commits the remote branch already had, push with `git push --force-with-lease origin HEAD`: this is the pull request's own branch, so rewriting it is expected.
+Push the branch with `git push -u origin HEAD`. When step 4 rewrote commits the remote branch already had, push with `git push --force-with-lease origin HEAD`: this is the pull request's own branch, so rewriting it is expected. Never a bare `--force`. If the push is rejected, the remote has commits you don't: stop and ask.
 
 If the branch has no pull request yet, open one with `gh pr create --base main --title <title> --body-file <file>`:
 
 - **Title:** a Conventional Commits subject, `<type>(<scope>): <imperative summary>`, because the squash merge makes it the commit subject on `main` and the `PR title` check runs commitlint on it. With one commit, use its subject; with several, one subject that sums them up.
-- **Body:** what changed, why, and how it was checked, as `CONTRIBUTING.md` asks: the tests added, the checks step 4 ran, and for anything visible what was looked at in the browser. End with a `Closes #<number>` line for each issue the change closes.
+- **Body:** what changed, why, and how it was checked, as `CONTRIBUTING.md` asks: the tests added, the checks step 4 ran, and for anything visible what was looked at in the browser. Ground it in the full diff (`git diff origin/main...HEAD`), and mention anything deliberate a reviewer would otherwise flag: it pre-empts the finding. End with a `Closes #<number>` line for each issue the change closes.
 
-A pull request that already exists keeps its title and body; update them with `gh pr edit` only when the change has outgrown them.
+A pull request that already exists keeps its title and body; update them with `gh pr edit` only when the change has outgrown them. Never replace the body wholesale: the OCR review keeps its block in it, between `<!-- ocr_comment -->` and `<!-- /ocr_comment -->`. Read the current body, edit around that block, and write back the merged result.
 
 ## Step 6: Review the pull request
 
-- **OCR review.** If the `ocr-review` skill is available, run it on the pull request without asking, with `--incremental` when it already has an OCR review. Skip it for docs-only changes or a very small, obvious change, and say so.
+- **OCR review.** If the `ocr-review` skill is available, run it on the pull request without asking, with `--incremental` when it already has an OCR review. Skip it for docs-only changes or a very small, obvious change, and say so. When the OCR hook is on, it asks for the same review: run it once.
 - **Address the findings.** If the review left open findings and the `address-pr-comments` skill is available, run it on the pull request. It shows a verdict table and waits for the user's confirmation, then commits and pushes the fixes, replies and resolves the threads. Otherwise, list the findings and ask how to proceed. `main` requires every review thread resolved before a merge.
 - **When the review scored 1 or 2,** run `ocr-review --incremental` once on the fix commits; if it still scores below 3, stop and ask.
 
@@ -110,7 +110,8 @@ Give the user the result plainly: the pull request's link and title, and its com
 ## Edge cases
 
 - **Clean tree, an open pull request, nothing new:** report its state and its checks. Under auto-merge, review it with step 6 if it has no review yet, then go on from step 7.
-- **Clean tree, nothing ahead of `origin/main`, no pull request:** there's nothing to ship. Say so.
+- **Clean tree, commits ahead of `origin/main`, no pull request:** push the branch if it isn't, and go on from step 5.
+- **Clean tree, nothing ahead of `origin/main`, no pull request:** there's nothing to ship. Say so rather than creating an empty branch.
 - **The pull request is already merged:** report the merge and the deploy run on `main`.
-- **`gh` isn't authenticated:** push the branch, then stop: say so, suggest `gh auth login`, and report the pull request as not opened.
+- **`gh` isn't authenticated:** push the branch, then stop: say so, suggest `gh auth login`, and report the pull request as not opened. Never invent a pull request URL.
 - **A review or a check never arrived:** deliver the result with it noted as pending. Never imply a change is clean, merged or deployed because nothing came in.

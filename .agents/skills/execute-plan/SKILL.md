@@ -40,7 +40,7 @@ Before starting the phase:
 - **Open questions:** if **Open questions and risks** has `Open` items that affect this phase, list them and ask whether to resolve them now, defer them, or go ahead.
 - **Phase metadata:** a `> Skills:` line names skills to load first. A `> Design:` line links the design for this phase: read it with the tools available before building UI.
 
-## Step 3: Check the branch
+## Step 3: Set up the branch
 
 Changes reach `main` through pull requests, one per phase, squash-merged by the user ([0010](../../../docs/decisions/0010-deploy-through-pull-requests.md)). Work is tracked in GitHub issues, and a plan may name its issue in its **Issue:** line. Check the branch (`git branch --show-current`):
 
@@ -48,7 +48,7 @@ Changes reach `main` through pull requests, one per phase, squash-merged by the 
 - **This phase's branch:** you're resuming (see Edge cases).
 - **Any other branch,** such as an earlier phase's whose pull request hasn't merged yet: stop and ask. A phase that needs an unmerged one waits for its merge, or branches from it if the user agrees.
 
-Uncommitted changes that belong to this plan mean you're resuming; any others, ask about before starting.
+Uncommitted changes that belong to this plan mean you're resuming; any others, ask about before starting. Never switch branches mid-phase.
 
 This skill only commits. Pushing is `deliver`'s job: it rebases onto `origin/main`, runs `bun run qa`, pushes the branch, opens the pull request, reviews it and watches its checks.
 
@@ -115,7 +115,7 @@ When every phase of the plan is ✅:
     git mv .agents/plans/<name> .agents/plans/done/$(date +%Y-%m-%d)-<name>
     ```
 
-- **Board, other plans still open:** after the commit that closes the last phase, tick this plan on `board.md` in place, appending that commit's short sha, and commit the board on its own: `1. [x] ... | <short sha>`. Don't archive the folder yet. Show the updated board and suggest the next plan whose dependencies are done, ideally in a fresh session.
+- **Board, other plans still open:** in the same commit that closes the last phase, tick this plan on `board.md` in place, appending the last phase's branch: `1. [x] ... | <branch>`. A commit's sha won't do: the squash merge gives it a new one on `main`. Don't archive the folder yet. Show the updated board and suggest the next plan whose dependencies are done, ideally in a fresh session.
 - **Board, this was the last plan:** tick it the same way, then move the whole board folder into `done/`, prefixed with today's date, in that same commit.
 
 Use `git mv`, never `mv` or `rm`, so history records a rename. Then tell the user the plan is complete and where it was archived, and suggest `/deliver`.
