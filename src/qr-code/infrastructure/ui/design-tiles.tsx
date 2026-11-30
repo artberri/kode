@@ -1,7 +1,20 @@
+import { m } from "@/shared/i18n/paraglide/messages";
 import type { OptionTile } from "@/shared/ui/option-tiles";
 
 import type { CornerStyle, DotStyle, FrameStyle } from "../../domain/qr-design";
 import { dotsPath, finderCentrePath, finderRingPath } from "../../domain/qr-shapes";
+
+/** A tile whose label is a message, called when rendering so it follows the language. */
+export type LabelledTile<Value extends string> = Omit<OptionTile<Value>, "label"> & {
+	readonly label: () => string;
+};
+
+/** The tiles with their labels, for the page being rendered. */
+export function labelled<Value extends string>(
+	tiles: readonly LabelledTile<Value>[],
+): readonly OptionTile<Value>[] {
+	return tiles.map((tile) => ({ ...tile, label: tile.label() }));
+}
 
 // The drawings are in ink (`currentColor`) on the tile, with white for the frames' paper.
 const PAPER = "fill-surface-raised stroke-current";
@@ -15,10 +28,10 @@ function FrameIcon({ children }: { readonly children: React.ReactNode }) {
 }
 
 /** The five frames, drawn as the A2 tiles. */
-export const FRAME_TILES: readonly OptionTile<FrameStyle>[] = [
+export const FRAME_TILES: readonly LabelledTile<FrameStyle>[] = [
 	{
 		value: "none",
-		label: "Markorik ez",
+		label: m.generator_design_frame_none,
 		icon: (
 			<FrameIcon>
 				<g fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round">
@@ -30,7 +43,7 @@ export const FRAME_TILES: readonly OptionTile<FrameStyle>[] = [
 	},
 	{
 		value: "label",
-		label: "Etiketa",
+		label: m.generator_design_frame_label,
 		icon: (
 			<FrameIcon>
 				<rect x={6} y={3} width={28} height={38} rx={5} />
@@ -41,7 +54,7 @@ export const FRAME_TILES: readonly OptionTile<FrameStyle>[] = [
 	},
 	{
 		value: "stamp",
-		label: "Zigilua",
+		label: m.generator_design_frame_stamp,
 		icon: (
 			<FrameIcon>
 				<rect
@@ -60,7 +73,7 @@ export const FRAME_TILES: readonly OptionTile<FrameStyle>[] = [
 	},
 	{
 		value: "clipboard",
-		label: "Arbela",
+		label: m.generator_design_frame_clipboard,
 		icon: (
 			<FrameIcon>
 				<rect
@@ -79,7 +92,7 @@ export const FRAME_TILES: readonly OptionTile<FrameStyle>[] = [
 	},
 	{
 		value: "ticket",
-		label: "Tiketa",
+		label: m.generator_design_frame_ticket,
 		icon: (
 			<FrameIcon>
 				<path
@@ -111,17 +124,17 @@ function dotIcon(style: DotStyle) {
 	);
 }
 
-export const DOT_TILES: readonly OptionTile<DotStyle>[] = [
-	{ value: "square", label: "Karratuak", icon: dotIcon("square") },
-	{ value: "round", label: "Puntuak", icon: dotIcon("round") },
-	{ value: "smooth", label: "Leunak", icon: dotIcon("smooth") },
-	{ value: "diamond", label: "Diamanteak", icon: dotIcon("diamond") },
+export const DOT_TILES: readonly LabelledTile<DotStyle>[] = [
+	{ value: "square", label: m.generator_design_dots_square, icon: dotIcon("square") },
+	{ value: "round", label: m.generator_design_dots_round, icon: dotIcon("round") },
+	{ value: "smooth", label: m.generator_design_dots_smooth, icon: dotIcon("smooth") },
+	{ value: "diamond", label: m.generator_design_dots_diamond, icon: dotIcon("diamond") },
 ];
 
-const SHAPE_LABELS: Record<CornerStyle, string> = {
-	square: "Karratua",
-	rounded: "Borobildua",
-	circle: "Zirkulua",
+const SHAPE_LABELS: Record<CornerStyle, () => string> = {
+	square: m.generator_design_corner_square,
+	rounded: m.generator_design_corner_rounded,
+	circle: m.generator_design_corner_circle,
 };
 
 const SHAPES: readonly CornerStyle[] = ["square", "rounded", "circle"];
@@ -135,7 +148,7 @@ function FinderIcon({ children }: { readonly children: React.ReactNode }) {
 }
 
 /** Each corner frame shape, around a square centre. */
-export const CORNER_TILES: readonly OptionTile<CornerStyle>[] = SHAPES.map((shape) => ({
+export const CORNER_TILES: readonly LabelledTile<CornerStyle>[] = SHAPES.map((shape) => ({
 	value: shape,
 	label: SHAPE_LABELS[shape],
 	icon: (
@@ -146,7 +159,7 @@ export const CORNER_TILES: readonly OptionTile<CornerStyle>[] = SHAPES.map((shap
 }));
 
 /** Each corner centre shape, inside a faint square ring. */
-export const CENTRE_TILES: readonly OptionTile<CornerStyle>[] = SHAPES.map((shape) => ({
+export const CENTRE_TILES: readonly LabelledTile<CornerStyle>[] = SHAPES.map((shape) => ({
 	value: shape,
 	label: SHAPE_LABELS[shape],
 	icon: (

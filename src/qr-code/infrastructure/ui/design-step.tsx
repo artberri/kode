@@ -1,5 +1,6 @@
-import { type ComponentType, useCallback, useState } from "react";
+import { type ComponentType, useCallback, useMemo, useState } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { StepLabel } from "@/shared/ui/step-label";
 import { TabPanel, Tabs } from "@/shared/ui/tabs";
 
@@ -10,9 +11,9 @@ import { type DesignChange, FramePanel, type PanelProps, ShapePanel } from "./de
 type DesignTab = "frame" | "shape" | "colours";
 
 const DESIGN_TABS = [
-	{ id: "frame", label: "Markoa" },
-	{ id: "shape", label: "Forma" },
-	{ id: "colours", label: "Koloreak" },
+	{ id: "frame", label: m.generator_design_tab_frame },
+	{ id: "shape", label: m.generator_design_tab_shape },
+	{ id: "colours", label: m.generator_design_tab_colours },
 ] as const;
 
 const PANELS: Record<DesignTab, ComponentType<PanelProps>> = {
@@ -42,19 +43,20 @@ export function DesignStep({
 	readonly onChange: DesignChange;
 }) {
 	const [tab, setTab] = useState<DesignTab>("frame");
+	const tabs = useMemo(() => DESIGN_TABS.map(({ id, label }) => ({ id, label: label() })), []);
 	return (
 		<fieldset
 			aria-labelledby="step-design"
 			className="m-0 flex min-w-0 flex-col gap-space-4 border-0 p-0"
 		>
 			<StepLabel step={2} id="step-design">
-				Diseinua
+				{m.generator_design_step()}
 			</StepLabel>
 			<Tabs
-				items={DESIGN_TABS}
+				items={tabs}
 				value={tab}
 				onChange={setTab}
-				label="Diseinua"
+				label={m.generator_design_step()}
 				idPrefix="design"
 			/>
 			{DESIGN_TABS.map(({ id }) => {

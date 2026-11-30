@@ -6,27 +6,27 @@ import { DEFAULT_DESIGN } from "./qr-design";
 
 describe("PALETTE_PRESETS", () => {
 	it("offers the six design-system palettes, in order", () => {
-		expect(PALETTE_PRESETS.map((preset) => preset.name)).toEqual([
-			"Morea",
-			"Lila",
-			"Menda",
-			"Mertxikia",
-			"Gurina",
-			"Gaua",
+		expect(PALETTE_PRESETS.map((preset) => preset.id)).toEqual([
+			"violet",
+			"lilac",
+			"mint",
+			"peach",
+			"butter",
+			"night",
 		]);
 	});
 
-	it.each(PALETTE_PRESETS)("keeps the QR dark on a light background in $name", ({ colours }) => {
+	it.each(PALETTE_PRESETS)("keeps the QR dark on a light background in $id", ({ colours }) => {
 		expect(contrastOf(colours.qr, colours.background)).toBe("ok");
 	});
 });
 
 describe("presetMatching", () => {
-	it.each(PALETTE_PRESETS)("finds $name from its own four colours", ({ id, colours }) => {
+	it.each(PALETTE_PRESETS)("finds $id from its own four colours", ({ id, colours }) => {
 		expect(presetMatching(colours)).toBe(id);
 	});
 
-	it("matches the default design to Morea", () => {
+	it("matches the default design to violet", () => {
 		expect(presetMatching(DEFAULT_DESIGN.colours)).toBe("violet");
 	});
 

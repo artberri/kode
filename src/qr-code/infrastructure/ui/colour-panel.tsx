@@ -1,5 +1,6 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { ColorField } from "@/shared/ui/color-field";
 import { Notice } from "@/shared/ui/notice";
 import { SwatchPicker } from "@/shared/ui/swatch-picker";
@@ -14,29 +15,40 @@ import {
 import type { QrColours } from "../../domain/qr-design";
 import { type PanelProps, usePick } from "./design-panels";
 
-/** Each preset shows as its frame colour. */
-const SWATCHES = PALETTE_PRESETS.map((preset) => ({
-	value: preset.id,
-	label: preset.name,
-	color: preset.colours.frame,
-}));
+/** Each preset's colour name, as people see it. */
+const PRESET_NAMES: Record<PalettePresetId, () => string> = {
+	violet: m.generator_design_palette_violet,
+	lilac: m.generator_design_palette_lilac,
+	mint: m.generator_design_palette_mint,
+	peach: m.generator_design_palette_peach,
+	butter: m.generator_design_palette_butter,
+	night: m.generator_design_palette_night,
+};
+
+/** Each preset shows as its frame colour; called when rendering, so the names follow the language. */
+function swatches() {
+	return PALETTE_PRESETS.map((preset) => ({
+		value: preset.id,
+		label: PRESET_NAMES[preset.id](),
+		color: preset.colours.frame,
+	}));
+}
 
 const FIELDS: readonly {
 	readonly part: keyof QrColours;
-	readonly label: string;
+	readonly label: () => string;
 	/** Only drawn on a frame. */
 	readonly needsFrame: boolean;
 }[] = [
-	{ part: "qr", label: "QRaren kolorea", needsFrame: false },
-	{ part: "background", label: "Hondoaren kolorea", needsFrame: false },
-	{ part: "frame", label: "Markoaren kolorea", needsFrame: true },
-	{ part: "frameText", label: "Testuaren kolorea", needsFrame: true },
+	{ part: "qr", label: m.generator_design_colour_qr, needsFrame: false },
+	{ part: "background", label: m.generator_design_colour_background, needsFrame: false },
+	{ part: "frame", label: m.generator_design_colour_frame, needsFrame: true },
+	{ part: "frameText", label: m.generator_design_colour_frame_text, needsFrame: true },
 ];
 
-const WARNINGS: Record<Exclude<Contrast, "ok">, string> = {
-	low: "Kontraste txikia: baliteke mugikor batzuek QRa ez irakurtzea. Erabili kolore ilunagoa hondo argiaren gainean.",
-	inverted:
-		"Kolore argia hondo ilunaren gainean: kamera askok hobeto irakurtzen dute iluna argiaren gainean.",
+const WARNINGS: Record<Exclude<Contrast, "ok">, () => string> = {
+	low: m.generator_design_contrast_low,
+	inverted: m.generator_design_contrast_inverted,
 };
 
 function ColourInput({
@@ -81,7 +93,7 @@ function ContrastWarning({ colours }: { readonly colours: QrColours }) {
 			// Rendered even when empty, as display: none would drop it from the accessibility tree.
 			className="empty:-mt-space-6"
 		>
-			{contrast !== "ok" && <Notice live={false}>{WARNINGS[contrast]}</Notice>}
+			{contrast !== "ok" && <Notice live={false}>{WARNINGS[contrast]()}</Notice>}
 		</div>
 	);
 }
@@ -100,13 +112,14 @@ export function ColourPanel({ design, onChange }: PanelProps) {
 		[setColours],
 	);
 	const hasFrame = design.frame !== "none";
+	const items = useMemo(() => swatches(), []);
 	return (
 		<div className="flex flex-col gap-space-6">
 			<SwatchPicker
 				name="palette"
-				legend="Paleta"
+				legend={m.generator_design_palette_legend()}
 				showLegend
-				items={SWATCHES}
+				items={items}
 				value={presetMatching(colours)}
 				onChange={pickPreset}
 			/>
@@ -115,7 +128,7 @@ export function ColourPanel({ design, onChange }: PanelProps) {
 					<ColourInput
 						key={field.part}
 						part={field.part}
-						label={field.label}
+						label={field.label()}
 						colours={colours}
 						onChange={setColours}
 						disabled={field.needsFrame && !hasFrame}
@@ -124,7 +137,7 @@ export function ColourPanel({ design, onChange }: PanelProps) {
 			</div>
 			{!hasFrame && (
 				<p className="m-0 -mt-space-3 text-small text-ink-muted">
-					Markorik gabe, markoaren eta testuaren koloreak ez dira erabiltzen.
+					{m.generator_design_colours_no_frame()}
 				</p>
 			)}
 			<ContrastWarning colours={colours} />
