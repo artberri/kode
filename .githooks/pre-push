@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Refuses a push that updates or deletes main on artberri/kode: changes reach main through a
+# squash-merged pull request (docs/decisions/0010). A push to a fork, or to any other branch,
+# goes through. For a hotfix the maintainer overrides it with KODE_ALLOW_PUSH_TO_MAIN=1, which
+# agents never set (.claude/hooks/guard-main.mts blocks it for Claude Code).
+set -euo pipefail
+
+remote_url="${2:-}"
+case "$remote_url" in
+*[:/]artberri/kode | *[:/]artberri/kode.git) ;;
+*) exit 0 ;;
+esac
+
+if [[ "${KODE_ALLOW_PUSH_TO_MAIN:-}" == "1" ]]; then
+	exit 0
+fi
+
+# Git sends one line per ref: <local ref> <local sha> <remote ref> <remote sha>.
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+	if [[ "$remote_ref" == "refs/heads/main" ]]; then
+		echo "pre-push: main takes changes only through a pull request (docs/decisions/0010)." >&2
+		echo "Push a branch and open a pull request; the deliver skill does both." >&2
+		exit 1
+	fi
+done

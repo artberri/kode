@@ -1,0 +1,40 @@
+name: PR title
+
+# Pull requests are squash-merged, so the title becomes the commit subject on main
+# (docs/decisions/0010). This checks it with the same commitlint rules as every commit, and runs
+# again when the title is edited. It lives apart from ci.yml so a title edit doesn't re-run, or
+# cancel, the QA run of the same commit.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
+        with:
+          auto-install: true
+          cache-base: main
+
+      - run: bun install --frozen-lockfile
+
+      # The title arrives through an environment variable, never interpolated into the script,
+      # so a crafted title can't run commands.
+      - name: Lint the PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | node_modules/.bin/commitlint --verbose
