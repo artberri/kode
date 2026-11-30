@@ -30,7 +30,7 @@ The kind of content a code holds, which decides how it is encoded and what scann
 
 ### Dashboard
 
-The signed-in part of KODE, where a person will manage their short links, bio page and stats. It has its own host, `app.kode.eus` (`app.localhost` under `next dev`), which serves every path from the internal `dashboard` segment; `/dashboard/…` on the site redirects there. Not the _Arbela_ QR frame, `clipboard` in the code, which shares its Basque name. Code: the `src/app/dashboard/` segment, and `appHostFor` and `hostRouting` ([src/shared/routing/host-routing.ts](../src/shared/routing/host-routing.ts)). Basque: _Arbela_.
+The signed-in part of KODE, where a person will manage their short links, bio page and stats. It has its own host, `app.kode.eus` (`app.localhost` under `next dev`), which serves every path from the internal `dashboard` segment; `/dashboard/…` on the site redirects there. Code: the `src/app/dashboard/` segment, and `appHostFor` and `hostRouting` ([src/shared/routing/host-routing.ts](../src/shared/routing/host-routing.ts)). Basque: _Arbela_.
 
 ### Density
 

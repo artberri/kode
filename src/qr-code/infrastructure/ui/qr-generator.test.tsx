@@ -120,7 +120,7 @@ describe("QrGenerator", () => {
 	it.each([
 		{ tab: "Markoa", group: "Markoa", option: "Markorik ez" },
 		{ tab: "Markoa", group: "Markoa", option: "Etiketa" },
-		{ tab: "Markoa", group: "Markoa", option: "Arbela" },
+		{ tab: "Markoa", group: "Markoa", option: "Klip-taula" },
 		{ tab: "Markoa", group: "Markoa", option: "Tiketa" },
 		{ tab: "Forma", group: "Puntuen forma", option: "Karratuak" },
 		{ tab: "Forma", group: "Puntuen forma", option: "Leunak" },
