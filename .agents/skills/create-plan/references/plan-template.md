@@ -2,6 +2,8 @@
 
 # Plan: <Title>
 
+**Issue:** #<number> (epic #<number>), or drop this line
+
 ## Goal
 
 <1-3 sentences: what this plan delivers and why.>

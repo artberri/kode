@@ -8,8 +8,9 @@
 
 ## Sources
 
-<Links to every piece of external material the brief relies on: reference sites, docs, screenshots in this folder.>
+<Links to every piece of external material the brief relies on: the issue and its epic, docs, reference sites, screenshots in this folder.>
 
+- Issue: #<number> — <title> (epic #<number>)
 - ...
 
 ## Execution order

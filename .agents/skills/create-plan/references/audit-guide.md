@@ -42,12 +42,19 @@ Walk through the plan in the passes below, one dimension at a time. Within a pas
 ### Pass 4: Edge cases and states
 
 - UI states: loading, empty, error, and invalid input, such as text too long to fit in a QR code.
-- Client-only work: the QR generator never sends or stores user input. Anything that needs the server works on `workerd`, not just on Node under `next dev`.
+- Client-only work: the anonymous QR generator never sends or stores what people type. Server code works on `workerd`, not just on Node under `next dev`.
 - Scannable outputs: contrast, size, quiet zone, error correction and logos. What the user downloads actually scans.
 - Static and dynamic rendering: which pages stay static, and what changes with caching (see the `cacheComponents` entry in [docs/FOOTGUNS.md](../../../../docs/FOOTGUNS.md)).
 - Language: all user-facing text is in Basque, including metadata, error messages and `alt` text, and pages declare `lang="eu"`.
 - Accessibility: keyboard use, labels and colour contrast.
-- Existing data and compatibility, once there is any: short links and bio pages that already exist keep working.
+- Signed in or not: what each page shows to a visitor, to a signed-in user, and to someone editing a link or page that isn't theirs; expired or reused sign-in links.
+- Public pages: no response on `kode.eus` sets a cookie, including redirects and error pages.
+- User content: text, links and avatars people write are escaped, and the pages that show them have a nonce-based Content Security Policy.
+- Abuse: rate limits, blocked destinations (Safe Browsing), and paused or disabled links and bio pages.
+- Names and codes: usernames follow the rules in [URLS.md](../../../../docs/URLS.md), and page names and reserved words never collide with one; codes are case-insensitive, and an unknown code answers 404.
+- The redirect path keeps working when the app or D1 is down, and stays within the Worker's CPU budget per request.
+- Stats: bots aren't counted, a hit records only the fields [STATS_PRIVACY.md](../../../../docs/STATS_PRIVACY.md) lists, and totals stay right when an event is retried.
+- Existing data: links, QR codes and bio pages people already made keep working, a printed code above all.
 
 ### Pass 5: Tests
 

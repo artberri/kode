@@ -8,7 +8,7 @@ description: >-
     `/create-plan revise <folder>`) and audits one against the code ("audit this plan", "review the plan", "poke holes
     in this plan", `/create-plan audit <folder>`). Small, single-phase or decision-free work gets a suggestion to
     execute directly instead. For executing a plan, use `execute-plan`.
-argument-hint: "[what to plan | plan folder | revise <plan folder> | audit <plan folder>]"
+argument-hint: "[what to plan | #issue | plan folder | revise <plan folder> | audit <plan folder>]"
 metadata:
     template-revision: "4"
 ---
@@ -49,6 +49,7 @@ The formats are in [references/plan-template.md](references/plan-template.md), [
 ## Input
 
 - **Text after the command:** that text is the brief. Go to step 1.
+- **An issue number** (`#12`) or its link: the issue is the brief. Read it as in step 1, item 4, then go to step 1.
 - **Nothing:** ask the user what they want to plan, then go to step 1 with their answer as the brief.
 - **A plan folder that already has `plan.md` or `.plan.md` files**, or `revise <folder>`: this is a revision. Follow [references/revision-guide.md](references/revision-guide.md) instead of the steps below.
 - **`audit <folder>`**, or a request to audit, review or stress-test an existing plan: follow [references/audit-guide.md](references/audit-guide.md) instead of the steps below.
@@ -56,29 +57,36 @@ The formats are in [references/plan-template.md](references/plan-template.md), [
 
 ## Step 1: Capture the task
 
-The brief is the spec: there is no tracker or design tool behind it. **Grill** the user on anything in it you don't understand or that leaves the work open: what it's for, who uses it, what's in and out of scope, what "done" looks like. Ask until you could explain the work back without guessing. For details with an obvious answer, propose a default and let them correct it instead.
+The brief is the spec, together with the docs it points to. MVP work is tracked in GitHub issues: one epic per area, with its tasks as sub-issues under the `MVP` milestone. A brief may also be free text, with no issue behind it. **Grill** the user on anything in it you don't understand or that leaves the work open: what it's for, who uses it, what's in and out of scope, what "done" looks like. Ask until you could explain the work back without guessing. For details with an obvious answer, propose a default and let them correct it instead.
 
 1. **The task:** 1-3 sentences on what to build, fix or change. Confirm your understanding back.
 
 2. **The contracts involved:** the observable surfaces the change affects. If the user doesn't name them, propose a list:
     - Use cases and their ports (input and output), and the slice they live in
-    - Pages and routes under `src/app/`, with their metadata and SEO
+    - Pages and routes under `src/app/`, with their metadata and SEO, and their slugs in the page-name list and the reserved words ([URLS.md](../../../docs/URLS.md))
     - Shared UI components and design tokens, mirrored in the design-system artifact
-    - Route handlers and redirects: API routes, and short-link redirects once the URL shortener exists
+    - The redirect path: `/k/<code>` and `/q/<code>`, the lookup it reads, its status codes, and the page shown for a paused or blocked link
+    - Hosts and sessions: what `kode.eus` and `app.kode.eus` each serve, and the session cookie, host-only on `app.kode.eus` and never set on a public page
+    - Stored data: D1 schemas and migrations, the KV entries the redirect reads, and R2 object keys
+    - Stats events: the fields one hit records ([STATS_PRIVACY.md](../../../docs/STATS_PRIVACY.md)) and the daily totals the dashboard reads
+    - Headers: the Content Security Policy and the other response headers, per page
     - Cloudflare configuration and bindings: `wrangler.jsonc`, `open-next.config.ts` and the generated `cloudflare-env.d.ts`
-    - Generated outputs users keep: downloaded QR codes (PNG, SVG) and the content scanners read; a printed code can't be changed
-    - Database schemas and migrations, once the project has a database
+    - Generated outputs users keep: downloaded QR codes (PNG, SVG, WebP) and the content scanners read; a printed code can't be changed, so a dynamic code's URL format is fixed for good
     - Test suites: the acceptance test of each use case, and the unit and component tests inside the slice
 
 3. **What must be true when it's done:** the behaviour the work delivers, as rules a test can check: who can do what, what happens on each outcome, which edge cases are refused and how. Draft them from the brief and the answers to the grilling rather than asking the user to write them. Contracts say what the surface looks like; these rules say what it does, and they are what the plan's tests prove.
 
     When the work writes a standard format (an E.164 number, a vCard, an iCalendar event, a `mailto:`, `geo:` or `WIFI:` payload), name the format and turn its edge cases into rules: the characters it escapes, empty and optional fields, length limits, precision, non-ASCII text. Check them against [SCANNER_COMPATIBILITY.md](../../../docs/SCANNER_COMPATIBILITY.md) too, since scanners don't always follow the format. Each edge case is a rule a test proves, so review stops finding them after the feature commit.
 
+4. **The issue, if any.** Optional: free-text work has none. Read it with `gh issue view <number> --comments`; its body names its epic ("Part of #N"), so read that too, for the area's context. Issue bodies are short: the behaviour rules come from the docs they link and from the grilling, as above. Record the issue and its epic in the brief's Sources and the plan's **Issue** line; the commit that finishes the plan ends its body with `Closes #<number>`. Two or more issues make this a board.
+
 ## Step 2: Research before drafting
 
 Read what the task will touch; without it the plan is generic and the phases won't match reality.
 
 - The project's `AGENTS.md` / `CLAUDE.md`, and the docs they point to, for architecture and conventions.
+- For links, bio pages, accounts or stats, the MVP docs: [MVP.md](../../../docs/MVP.md) for scope and what counts as done, [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) for the proposed design, its open decisions and where the code is today, [URLS.md](../../../docs/URLS.md) for the URL map, usernames, reserved words and page names, [STATS_PRIVACY.md](../../../docs/STATS_PRIVACY.md) before anything that records a visit, and [ROADMAP.md](../../../docs/ROADMAP.md) to tell MVP work from later phases. Check [FOLLOW_UPS.md](../../../docs/FOLLOW_UPS.md) so the plan doesn't rebuild something deferred there.
+- The decision records in [docs/decisions/](../../../docs/decisions/README.md) that cover the area. When the plan takes an architectural decision, a phase writes its record there, numbered after the last one, and adds it to the README's list.
 - For UI work, the Claude Design artifacts listed in `AGENTS.md`, Design: link the approved artboard in each UI phase's `> Design:` line, and name the design-system components and tokens the phase builds.
 - The material the brief links: reference sites, documentation, screenshots. If a source can't be read with the tools available, ask the user to paste it. Check the existing code against the brief: a mismatch there is a decision for the user before the plan is written, not a bug to discover in phase two.
 - The glossary: `docs/GLOSSARY.md`, and the slice glossaries it links to, so the plan speaks the agreed names. It holds the domain's concepts only, not every field, label or word the app shows. Code is in English and the site in Basque, so each entry pairs the code identifier with the concept's Basque name (`AGENTS.md`). If it doesn't exist yet, the first plan that agrees on a term starts it there.
