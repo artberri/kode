@@ -28,6 +28,10 @@ What people filled in for one content type, as they typed it. Code: `QrContent` 
 
 The kind of content a code holds, which decides how it is encoded and what scanning it does. Its kinds are `QR_CONTENT_TYPES`: link (_Esteka_), text (_Testua_), phone (_Telefonoa_), whatsapp (_WhatsApp_), sms (_SMSa_), email (_E-maila_), wifi (_Wifi_), contact (_Kontaktua_), event (_Ekitaldia_, never _Gertaera_), location (_Kokapena_) and social (_Sare sozialak_). Each kind's download file name comes from its `download_name_<type>` message, which `TYPE_NAMES` ([src/qr-code/infrastructure/ui/download-step.tsx](../src/qr-code/infrastructure/ui/download-step.tsx)) maps it to. Code: `QrContentType` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)). Basque: none for the concept; each kind by its own name.
 
+### Dashboard
+
+The signed-in part of KODE, where a person will manage their short links, bio page and stats. It has its own host, `app.kode.eus` (`app.localhost` under `next dev`), which serves every path from the internal `dashboard` segment; `/dashboard/…` on the site redirects there. Not the _Arbela_ QR frame, `clipboard` in the code, which shares its Basque name. Code: the `src/app/dashboard/` segment, and `appHostFor` and `hostRouting` ([src/shared/routing/host-routing.ts](../src/shared/routing/host-routing.ts)). Basque: _Arbela_.
+
 ### Density
 
 How many modules a side a code has, and the level that says how easily it scans: light up to 45 modules, medium up to 69, dense above. Code: `DensityMeter` and its `LEVELS` ([src/shared/ui/density-meter.tsx](../src/shared/ui/density-meter.tsx)). Basque: _Dentsitatea_; a module is a _modulu_; the levels _Arina_, _Ertaina_ and _Trinkoa_.
