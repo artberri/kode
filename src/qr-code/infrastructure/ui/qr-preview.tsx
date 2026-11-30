@@ -7,7 +7,7 @@ import { encodeContent } from "../../domain/encode-content";
 import type { QrContent } from "../../domain/qr-content";
 import { DEFAULT_DESIGN, type QrDesign } from "../../domain/qr-design";
 import type { OutlineFrameText } from "../../domain/qr-frames";
-import { contentTypeUi, type OfferedType, previewNameOf } from "./content-types";
+import { type OfferedType, previewLabelOf } from "./content-types";
 import { ScanSummary } from "./scan-summary";
 
 /** What the preview shows until the content is valid. */
@@ -108,15 +108,10 @@ function previewState(
 	type: OfferedType,
 	result: DesignQrCodeResult,
 ): { label: string; dimmed: boolean } {
-	if (result.status === "ready") {
-		return { label: `QR kodearen aurrebista: ${previewNameOf(result.encoded)}`, dimmed: false };
-	}
-	// Nothing typed yet: the placeholder is a sample of the design, not a waiting state.
-	if (result.status === "empty") {
-		return { label: `QR kodearen aurrebista (adibidea): ${PLACEHOLDER_LINK}`, dimmed: false };
-	}
-	// Dimmed, so content that doesn't work never looks like a finished code.
-	return { label: contentTypeUi(type).waitingLabel, dimmed: true };
+	// Nothing typed yet: the placeholder is a sample of the design, not a waiting state. Content
+	// that doesn't work is dimmed, so it never looks like a finished code.
+	const dimmed = result.status !== "ready" && result.status !== "empty";
+	return { label: previewLabelOf(type, result, PLACEHOLDER_LINK), dimmed };
 }
 
 /**

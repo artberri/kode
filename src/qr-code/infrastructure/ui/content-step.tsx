@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { ChoiceChips } from "@/shared/ui/choice-chips";
 import { StepLabel } from "@/shared/ui/step-label";
 
@@ -16,17 +17,13 @@ import {
 /** The types most people want, shown first; the rest wait behind "Gehiago". */
 const MAIN_TYPES: readonly OfferedType[] = ["link", "contact", "whatsapp", "social"];
 
+const OTHER_TYPES = OFFERED_TYPES.filter((type) => !MAIN_TYPES.includes(type));
+
+/** Called when rendering, so the labels follow the language. */
 function typeChip(type: OfferedType) {
 	const { label, icon } = contentTypeUi(type);
-	return { value: type, label, icon };
+	return { value: type, label: label(), icon };
 }
-
-const TYPE_CHIPS = MAIN_TYPES.map((type) => typeChip(type));
-
-const MORE_TYPES = {
-	label: "Gehiago",
-	items: OFFERED_TYPES.filter((type) => !MAIN_TYPES.includes(type)).map((type) => typeChip(type)),
-};
 
 /**
  * The selected type's content, keeping what was typed in every type for the visit, in memory
@@ -67,19 +64,27 @@ export interface ContentStepProps {
 
 /** Step 1, "Edukia": what to share, as type pills, then that type's fields. */
 export function ContentStep({ content, onTypeChange, onChange, result }: ContentStepProps) {
+	const chips = useMemo(() => MAIN_TYPES.map((type) => typeChip(type)), []);
+	const more = useMemo(
+		() => ({
+			label: m.generator_content_type_more(),
+			items: OTHER_TYPES.map((type) => typeChip(type)),
+		}),
+		[],
+	);
 	return (
 		<fieldset
 			aria-labelledby="step-content"
 			className="m-0 flex min-w-0 flex-col gap-space-5 border-0 p-0"
 		>
 			<StepLabel step={1} id="step-content">
-				Edukia
+				{m.generator_content_step()}
 			</StepLabel>
 			<ChoiceChips
 				name="content-type"
-				legend="Zer partekatu nahi duzu?"
-				items={TYPE_CHIPS}
-				more={MORE_TYPES}
+				legend={m.generator_content_type_legend()}
+				items={chips}
+				more={more}
 				value={content.type}
 				onChange={onTypeChange}
 			/>

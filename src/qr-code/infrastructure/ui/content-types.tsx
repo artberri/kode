@@ -1,8 +1,10 @@
 // oxlint-disable import/max-dependencies -- the registry imports one form per content type, so it grows with every type
 import type { ComponentType } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import type { IconName } from "@/shared/ui/icon";
 
+import type { DesignQrCodeResult } from "../../application/design-qr-code";
 import {
 	type ContentOf,
 	type EncodedContent,
@@ -31,89 +33,97 @@ type EncodedOf<Type extends OfferedType> = Extract<EncodedContent, { type: Type 
 /** Everything the page says about one type, so a new type is one entry here. */
 interface ContentTypeUi<Type extends OfferedType> {
 	/** The pill's label. */
-	readonly label: string;
+	readonly label: () => string;
 	readonly icon: IconName;
 	readonly Form: ComponentType<ContentFormProps<Type>>;
 	/** The content before anything is typed. */
 	readonly empty: ContentOf<Type>;
-	/** What the preview is named after, once the content is valid. */
-	readonly previewName: (encoded: EncodedOf<Type>) => string;
+	/** The preview's name once the content is valid, after what it holds. */
+	readonly previewLabel: (encoded: EncodedOf<Type>) => string;
 	/** The preview's name while the content is invalid. */
-	readonly waitingLabel: string;
-	/** What scanning the code does, after "Eskaneatzean:". */
+	readonly waitingLabel: () => string;
+	/** What scanning the code does, after the "Eskaneatzean:" lead. */
 	readonly scanSentence: (encoded: EncodedOf<Type>) => string;
 }
 
 const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 	link: {
-		label: "Esteka",
+		label: m.generator_content_type_link,
 		icon: "link",
 		Form: LinkForm,
 		empty: { type: "link", link: "" },
-		previewName: ({ link }) => link,
-		waitingLabel: "QR kodearen aurrebista, esteka baliozko baten zain",
-		scanSentence: ({ link }) => `${link} irekiko du nabigatzailean.`,
+		previewLabel: ({ link }) => m.generator_preview_link({ link }),
+		waitingLabel: m.generator_preview_waiting_link,
+		scanSentence: ({ link }) => m.generator_scan_link({ link }),
 	},
 	text: {
-		label: "Testua",
+		label: m.generator_content_type_text,
 		icon: "text",
 		Form: TextForm,
 		empty: { type: "text", text: "" },
-		previewName: () => "testua",
-		waitingLabel: "QR kodearen aurrebista, testu laburrago baten zain",
-		scanSentence: () => "testua pantailan erakutsiko du, kopiatzeko prest.",
+		previewLabel: () => m.generator_preview_text(),
+		waitingLabel: m.generator_preview_waiting_text,
+		scanSentence: () => m.generator_scan_text(),
 	},
 	phone: {
-		label: "Telefonoa",
+		label: m.generator_content_type_phone,
 		icon: "phone",
 		Form: PhoneForm,
 		empty: { type: "phone", country: "", number: "" },
-		previewName: ({ number }) => `${number} zenbakira deitzeko`,
-		waitingLabel: "QR kodearen aurrebista, telefono-zenbaki baten zain",
-		scanSentence: ({ number }) => `${number} zenbakira deitzea proposatuko du.`,
+		previewLabel: ({ number }) => m.generator_preview_phone({ number }),
+		waitingLabel: m.generator_preview_waiting_phone,
+		scanSentence: ({ number }) => m.generator_scan_phone({ number }),
 	},
 	whatsapp: {
-		label: "WhatsApp",
+		label: () => "WhatsApp",
 		icon: "chat",
 		Form: WhatsAppForm,
 		empty: { type: "whatsapp", country: "", number: "", message: "" },
-		previewName: ({ number }) => `${number} zenbakiari WhatsApp bidez idazteko`,
-		waitingLabel: "QR kodearen aurrebista, WhatsApp zenbaki baten zain",
+		previewLabel: ({ number }) => m.generator_preview_whatsapp({ number }),
+		waitingLabel: m.generator_preview_waiting_whatsapp,
 		scanSentence: ({ number, hasMessage }) =>
-			`WhatsApp-en txata irekiko du ${number} zenbakiarekin${hasMessage ? ", mezua idatzita" : ""}.`,
+			hasMessage
+				? m.generator_scan_whatsapp_with_message({ number })
+				: m.generator_scan_whatsapp({ number }),
 	},
 	sms: {
-		label: "SMSa",
+		label: m.generator_content_type_sms,
 		icon: "sms",
 		Form: SmsForm,
 		empty: { type: "sms", country: "", number: "", message: "" },
-		previewName: ({ number }) => `${number} zenbakira SMSa bidaltzeko`,
-		waitingLabel: "QR kodearen aurrebista, telefono-zenbaki baten zain",
+		previewLabel: ({ number }) => m.generator_preview_sms({ number }),
+		waitingLabel: m.generator_preview_waiting_sms,
 		scanSentence: ({ number, hasMessage }) =>
-			`SMS bat prestatuko du ${number} zenbakira${hasMessage ? ", mezua idatzita" : ""}.`,
+			hasMessage
+				? m.generator_scan_sms_with_message({ number })
+				: m.generator_scan_sms({ number }),
 	},
 	email: {
-		label: "E-maila",
+		label: m.generator_content_type_email,
 		icon: "mail",
 		Form: EmailForm,
 		empty: { type: "email", to: "", subject: "", message: "" },
-		previewName: ({ to }) => `mezua ${to} helbidera`,
-		waitingLabel: "QR kodearen aurrebista, helbide elektroniko baten zain",
+		previewLabel: ({ to }) => m.generator_preview_email({ to }),
+		waitingLabel: m.generator_preview_waiting_email,
 		scanSentence: ({ to, hasMessage }) =>
-			`posta-aplikazioa irekiko du ${to} helbidera idazteko${hasMessage ? ", mezua idatzita" : ""}.`,
+			hasMessage
+				? m.generator_scan_email_with_message({ to })
+				: m.generator_scan_email({ to }),
 	},
 	wifi: {
-		label: "Wifi",
+		label: m.generator_content_type_wifi,
 		icon: "wifi",
 		Form: WifiForm,
 		empty: { type: "wifi", ssid: "", security: "wpa", password: "", hidden: false },
-		previewName: ({ ssid }) => `${ssid} sarea`,
-		waitingLabel: "QR kodearen aurrebista, wifi sare baten zain",
+		previewLabel: ({ ssid }) => m.generator_preview_wifi({ ssid }),
+		waitingLabel: m.generator_preview_waiting_wifi,
 		scanSentence: ({ ssid, hasPassword }) =>
-			`${ssid} sarera konektatzea proposatuko du${hasPassword ? ", pasahitza idatzi gabe" : ""}.`,
+			hasPassword
+				? m.generator_scan_wifi_with_password({ ssid })
+				: m.generator_scan_wifi({ ssid }),
 	},
 	contact: {
-		label: "Kontaktua",
+		label: m.generator_content_type_contact,
 		icon: "contact",
 		Form: ContactForm,
 		empty: {
@@ -131,12 +141,12 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 			postcode: "",
 			note: "",
 		},
-		previewName: ({ name }) => `${name} kontaktua`,
-		waitingLabel: "QR kodearen aurrebista, kontaktu baten zain",
-		scanSentence: ({ name }) => `${name} kontaktuetan gordetzea proposatuko du.`,
+		previewLabel: ({ name }) => m.generator_preview_contact({ name }),
+		waitingLabel: m.generator_preview_waiting_contact,
+		scanSentence: ({ name }) => m.generator_scan_contact({ name }),
 	},
 	event: {
-		label: "Ekitaldia",
+		label: m.generator_content_type_event,
 		icon: "calendar",
 		Form: EventForm,
 		empty: {
@@ -149,12 +159,12 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 			description: "",
 			url: "",
 		},
-		previewName: ({ title }) => `${title} ekitaldia`,
-		waitingLabel: "QR kodearen aurrebista, ekitaldi baten zain",
-		scanSentence: ({ title }) => `${title} egutegian gehitzea proposatuko du.`,
+		previewLabel: ({ title }) => m.generator_preview_event({ title }),
+		waitingLabel: m.generator_preview_waiting_event,
+		scanSentence: ({ title }) => m.generator_scan_event({ title }),
 	},
 	location: {
-		label: "Kokapena",
+		label: m.generator_content_type_location,
 		icon: "pin",
 		Form: LocationForm,
 		empty: {
@@ -165,23 +175,23 @@ const CONTENT_TYPES: { readonly [Type in OfferedType]: ContentTypeUi<Type> } = {
 			longitude: "",
 			map: "google-maps",
 		},
-		previewName: ({ label }) => `mapa, ${label}`,
-		waitingLabel: "QR kodearen aurrebista, leku baten zain",
+		previewLabel: ({ label }) => m.generator_preview_location({ place: label }),
+		waitingLabel: m.generator_preview_waiting_location,
 		scanSentence: ({ mode, label }) =>
 			mode === "address"
-				? `mapa irekiko du helbide honetan: ${label}.`
-				: `mapa irekiko du koordenatu hauetan: ${label}.`,
+				? m.generator_scan_location_address({ place: label })
+				: m.generator_scan_location_coordinates({ place: label }),
 	},
 	social: {
-		label: "Sare sozialak",
+		label: m.generator_content_type_social,
 		icon: "share",
 		Form: SocialForm,
 		empty: { type: "social", network: "instagram", username: "", server: "" },
-		previewName: ({ network, username }) =>
-			`${username} ${SOCIAL_NETWORK_UI[network].label} profila`,
-		waitingLabel: "QR kodearen aurrebista, erabiltzaile-izen baten zain",
+		previewLabel: ({ network, username }) =>
+			m.generator_preview_social({ username, network: SOCIAL_NETWORK_UI[network].label }),
+		waitingLabel: m.generator_preview_waiting_social,
 		scanSentence: ({ network }) =>
-			`zure ${SOCIAL_NETWORK_UI[network].label} profila irekiko du.`,
+			m.generator_scan_social({ network: SOCIAL_NETWORK_UI[network].label }),
 	},
 };
 
@@ -211,13 +221,25 @@ export const EMPTY_DRAFTS: ContentDrafts = {
 	social: CONTENT_TYPES.social.empty,
 };
 
-function previewNameAs<Type extends OfferedType>(type: Type, encoded: EncodedOf<Type>): string {
-	return contentTypeUi(type).previewName(encoded);
+function previewLabelAs<Type extends OfferedType>(type: Type, encoded: EncodedOf<Type>): string {
+	return contentTypeUi(type).previewLabel(encoded);
 }
 
-/** What the preview of valid content is named after: the link, or the type. */
-export function previewNameOf(encoded: EncodedContent): string {
-	return previewNameAs(encoded.type, encoded);
+/**
+ * How the preview names itself: after the content once it is valid, as the sample while nothing is
+ * typed, or by what it waits for.
+ */
+export function previewLabelOf(
+	type: OfferedType,
+	result: DesignQrCodeResult,
+	sampleLink: string,
+): string {
+	if (result.status === "ready") {
+		return previewLabelAs(result.encoded.type, result.encoded);
+	}
+	return result.status === "empty"
+		? m.generator_preview_sample({ link: sampleLink })
+		: contentTypeUi(type).waitingLabel();
 }
 
 function scanSentenceAs<Type extends OfferedType>(type: Type, encoded: EncodedOf<Type>): string {

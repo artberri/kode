@@ -1,9 +1,9 @@
-import { type ComponentType, useState } from "react";
+import { type ComponentType, useCallback, useState } from "react";
 
 import { StepLabel } from "@/shared/ui/step-label";
 import { TabPanel, Tabs } from "@/shared/ui/tabs";
 
-import type { QrDesign } from "../../domain/qr-design";
+import { DEFAULT_DESIGN, type QrDesign } from "../../domain/qr-design";
 import { ColourPanel } from "./colour-panel";
 import { type DesignChange, FramePanel, type PanelProps, ShapePanel } from "./design-panels";
 
@@ -20,6 +20,15 @@ const PANELS: Record<DesignTab, ComponentType<PanelProps>> = {
 	shape: ShapePanel,
 	colours: ColourPanel,
 };
+
+/** The design, starting from the default, and a stable handler that sets one part of it. */
+export function useDesign() {
+	const [design, setDesign] = useState<QrDesign>(DEFAULT_DESIGN);
+	const changeDesign = useCallback<DesignChange>((key, value) => {
+		setDesign((current) => ({ ...current, [key]: value }));
+	}, []);
+	return { design, changeDesign };
+}
 
 /** Step 2, "Diseinua": the frame, shape and colour tabs. */
 export function DesignStep({

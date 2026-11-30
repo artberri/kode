@@ -1,3 +1,4 @@
+import { m } from "@/shared/i18n/paraglide/messages";
 import { DensityMeter } from "@/shared/ui/density-meter";
 import { Icon } from "@/shared/ui/icon";
 
@@ -18,7 +19,7 @@ export function ScanSummary({ result }: { readonly result: DesignQrCodeResult })
 				<Icon name="scan" className="text-violet" />
 				{/* A link has no spaces to break at: let it wrap anywhere, or the card clips it. */}
 				<span className="min-w-0 wrap-anywhere">
-					<b>Eskaneatzean:</b> {scanSentenceOf(result.encoded)}
+					<b>{m.generator_scan_lead()}</b> {scanSentenceOf(result.encoded)}
 				</span>
 			</p>
 			<DensityMeter modules={result.modules} />

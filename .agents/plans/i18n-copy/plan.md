@@ -162,7 +162,7 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 **To-do:**
 
-- [ ] `content-types.tsx`, `content-step.tsx` (`MORE_TYPES`), `qr-generator.tsx` (`TicketCard`'s `label`): move to `generator_…` messages.
+- [x] `content-types.tsx`, `content-step.tsx` (`MORE_TYPES`), `qr-generator.tsx` (`TicketCard`'s `label`): move to `generator_…` messages. Done, with `qr-preview.tsx` and `scan-summary.tsx`, whose labels come from `content-types.tsx`: each preview label is one complete message per type, and the "…, mezua idatzita" endings are separate messages. `useDesign()` moved into `design-step.tsx` to keep `qr-generator.tsx` under 10 imports.
 - [ ] `design-step.tsx` (`DESIGN_TABS`), `design-tiles.tsx`, `design-panels.tsx`, `colour-panel.tsx` (`WARNINGS`), `qr-preview.tsx`: move. Their tables hold message functions.
 - [ ] `download-step.tsx`: move, using parameters for interpolated values (`Deskargatuta: {fileName}`). `FAILED` holds a message function.
 - [ ] `scan-summary.tsx`, `social-networks.ts`, `country-options.ts`: move. Brand names (`Instagram`, `WhatsApp`) stay in code. The `"eu"` passed to `Intl.DisplayNames` and `Intl.Collator` comes from the runtime's `baseLocale` instead of a literal.

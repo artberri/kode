@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { TicketCard } from "@/shared/ui/ticket-card";
 
 import type { ExportQrCodeDependencies } from "../../application/export-qr-code";
-import { DEFAULT_DESIGN, type QrDesign } from "../../domain/qr-design";
 import { BROWSER_ADAPTERS } from "./browser-adapters";
 import { ContentStep, useContent } from "./content-step";
-import type { DesignChange } from "./design-panels";
-import { DesignStep } from "./design-step";
+import { DesignStep, useDesign } from "./design-step";
 import { DownloadStep } from "./download-step";
 import { QrPreview, usePreview } from "./qr-preview";
 
@@ -28,15 +27,12 @@ export function QrGenerator({
 	outliner = BROWSER_ADAPTERS.outliner,
 }: QrGeneratorProps) {
 	const { content, setType, changeContent } = useContent();
-	const [design, setDesign] = useState<QrDesign>(DEFAULT_DESIGN);
+	const { design, changeDesign } = useDesign();
 	const dependencies = useMemo(
 		() => ({ encoder: BROWSER_ADAPTERS.encoder, rasterizer, saver, outliner }),
 		[rasterizer, saver, outliner],
 	);
 	const { result, svg, undrawable } = usePreview({ content, design }, dependencies);
-	const changeDesign = useCallback<DesignChange>((key, value) => {
-		setDesign((current) => ({ ...current, [key]: value }));
-	}, []);
 	const preview = useMemo(
 		() => <QrPreview type={content.type} result={result} svg={svg} />,
 		[content.type, result, svg],
@@ -55,7 +51,7 @@ export function QrGenerator({
 	);
 
 	return (
-		<TicketCard label="QR sortzailea" side={side}>
+		<TicketCard label={m.generator_title()} side={side}>
 			<ContentStep
 				content={content}
 				onTypeChange={setType}
