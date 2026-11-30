@@ -58,6 +58,38 @@ rm -rf .open-next && bun run cf-typegen
 
 Then check that the diff of `cloudflare-env.d.ts` doesn't mention `.open-next`.
 
+## A catch-all `beforeFiles` rewrite swallows `public/` files under `next dev` only
+
+Serving Basque at `/` from a `[locale]` segment means rewriting every unprefixed path to `/eu/…`.
+
+**Wrong**
+
+```ts
+rewrites() {
+	return Promise.resolve({
+		beforeFiles: [{ source: "/:path((?!es|en|eu|_next/).*)", destination: "/eu/:path" }],
+		afterFiles: [],
+		fallback: [],
+	});
+},
+```
+
+`beforeFiles` runs before Next checks `public/`, so under `next dev` `/manifest.webmanifest` was rewritten to `/eu/manifest.webmanifest` and returned 404. `bun run preview` hid it: there Cloudflare serves static assets before the Worker runs.
+
+**Right**
+
+```ts
+rewrites() {
+	return Promise.resolve({
+		beforeFiles: [],
+		afterFiles: [{ source: "/:path((?!es|en|eu|_next/).*)", destination: "/eu/:path" }],
+		fallback: [],
+	});
+},
+```
+
+Check a `public/` file on `bun run dev` as well as on `preview`.
+
 ## A payload that follows its format can still fail on a phone scanner
 
 Scanners don't always follow the formats they read. An event escaped as RFC 5545 asks shows `\,` and `\n` on screen, a UTC time lands an hour early, and a `VCALENDAR` wrapper turns the event into plain text on some phones. Unit tests can't see this. Before changing an encoder, read [SCANNER_COMPATIBILITY.md](./SCANNER_COMPATIBILITY.md); `src/qr-code/domain/scanner-compatibility.test.ts` fails on the traps it lists.

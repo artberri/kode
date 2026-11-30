@@ -76,9 +76,9 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Turbopack HMR picking up `--watch` output: clean reload, or stale modules?                                                                           | research                       | Phase 2         | Resolved: clean; `next dev` recompiles each `messages/eu.json` edit and serves it in seconds                                                                                                          |
 | 2   | Does Paraglide's generated JavaScript (JSDoc plus `.d.ts`) pass TypeScript 7 strict with `allowJs: false`, and does Vitest resolve it with no alias? | research                       | Phase 2         | Resolved: `skipLibCheck: true` skips the generated `.d.ts`; imports of the `.js` resolve to the `.d.ts` beside it; Vitest resolves `@/` with `tsconfigPaths: true`. Phase 2's Verify still checks it. |
-| 3   | Does the proxy setup (Basque at `/`, the others prefixed) work with `cacheComponents` off on `workerd`?                                              | research                       | Phase 7         | Open                                                                                                                                                                                                  |
-| 4   | Do calls need `{ locale }` (and client components a locale prop) for correct RSC and hydration?                                                      | research, Paraglide issue #601 | Phase 7         | Open                                                                                                                                                                                                  |
-| 5   | Should URL fragments (`#sortzailea`) and download names change per language?                                                                         | conversation                   | Phase 7         | Open                                                                                                                                                                                                  |
+| 3   | Does the proxy setup (Basque at `/`, the others prefixed) work with `cacheComponents` off on `workerd`?                                              | research                       | Phase 7         | Resolved: yes, on `preview` with every page still SSG, but the proxy isn't needed: `[locale]` plus `afterFiles` rewrites and `/eu` redirects in `next.config.ts` do it with nothing per request       |
+| 4   | Do calls need `{ locale }` (and client components a locale prop) for correct RSC and hydration?                                                      | research, Paraglide issue #601 | Phase 7         | Resolved: yes, every call. Without it the server renders Basque on `/es` (silently in server components, a hydration error in client ones), with or without the proxy                                 |
+| 5   | Should URL fragments (`#sortzailea`) and download names change per language?                                                                         | conversation                   | Phase 7         | Resolved with the user: both follow the language. Download names already are messages; `#sortzailea` becomes a message per language, kept URL-safe                                                    |
 | 6   | Who writes the Spanish and English translations                                                                                                      | conversation                   | after this plan | Deferred: not decided; the spike uses invented copy                                                                                                                                                   |
 | 7   | Language switcher design in the design system                                                                                                        | —                              | after this plan | Deferred: the spike uses an unstyled one; the real one goes through the design artifact                                                                                                               |
 | 8   | Does inlang accept a local `node_modules` path in `settings.json` `modules`?                                                                         | audit                          | Phase 2         | Resolved: yes. The SDK reads non-`http` modules from disk, resolved against the folder holding `project.inlang/`. Phase 2's network-off compile confirms it.                                          |
@@ -215,7 +215,7 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 - [x] `bun run qa` passes with zero warnings.
 - [x] `rg DOWNLOAD_NAMES` finds nothing outside `.agents/plans/done/`. Done, except this plan and `docs/research/paraglide-js-for-copy.md`, whose "Current state" and "Integration path" describe the code as it was on the research date; phase 7 rewrites that doc.
 
-## Phase 7: Spike Basque at `/` with `/es/…` and `/en/…`, and record the conclusions
+## Phase 7: Spike Basque at `/` with `/es/…` and `/en/…`, and record the conclusions ✅
 
 > Skills: `artberri-skills:worktree`
 
@@ -223,10 +223,10 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 **To-do:**
 
-- [ ] Create a worktree on a local branch `spike/locale-routing`. **Never push it**, because `main` deploys on push.
-- [ ] Add `es` and `en` to `locales`, with invented copy in `messages/es.json` and `messages/en.json` (a prefix such as `[es] …` is fine).
-- [ ] Follow Paraglide's SSR example: the root layout under `src/app/[locale]/` and a `src/proxy.ts` that rewrites `/` to `/eu` and keeps `/es/…` and `/en/…`, with `strategy: ["url", "baseLocale"]` and `urlPatterns` that leave Basque unprefixed. Keep `cacheComponents` **off**. Anything that loads from another origin or CDN (such as the URLPattern polyfill) is checked against decision record `0001`.
-- [ ] Check on `bun run preview` (`workerd`) and in `bun run dev`:
+- [x] Create a worktree on a local branch `spike/locale-routing`. **Never push it**, because `main` deploys on push.
+- [x] Add `es` and `en` to `locales`, with invented copy in `messages/es.json` and `messages/en.json` (a prefix such as `[es] …` is fine).
+- [x] Follow Paraglide's SSR example: the root layout under `src/app/[locale]/` and a `src/proxy.ts` that rewrites `/` to `/eu` and keeps `/es/…` and `/en/…`, with `strategy: ["url", "baseLocale"]` and `urlPatterns` that leave Basque unprefixed. Keep `cacheComponents` **off**. Anything that loads from another origin or CDN (such as the URLPattern polyfill) is checked against decision record `0001`. Done, as variant B, beside a variant A with no proxy (`[locale]` plus rewrites and redirects in `next.config.ts`). Paraglide's default URL patterns already leave Basque unprefixed, so no `urlPatterns` and no polyfill: `0001` isn't touched.
+- [x] Check on `bun run preview` (`workerd`) and in `bun run dev`:
     - `/`, `/es/` and `/en/` each render their own language, and `/eu/` redirects to `/`.
     - `<html lang>` matches the language, and `hreflang` alternates and `canonical` are correct.
     - A browser asking for `Accept-Language: es` still gets Basque at `/`.
@@ -234,14 +234,15 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
     - An unstyled language switcher moves between languages and keeps the page.
     - Download names and `#sortzailea` per language (risk 5).
     - Pages stay static where they are today, the CSP stays clean, and the response headers and caching are unchanged.
-- [ ] Write the conclusions into `docs/research/paraglide-js-for-copy.md`: a new **Spike results** section, the updated **Status**, the answers to risks 3–5 and the recommended setup for the real work. Add an entry to `docs/FOOTGUNS.md` if the spike hits a trap.
-- [ ] Remove the worktree and delete the `spike/locale-routing` branch (ask before deleting).
+    - Done in headless Chrome over the DevTools protocol and with curl, on both. Everything holds once every call passes `{ locale }`; `trailingSlash: "never"` keeps canonical and `hreflang` off a redirect. The trap found (a `beforeFiles` catch-all swallowing `public/` under `next dev`) went to `docs/FOOTGUNS.md`.
+- [x] Write the conclusions into `docs/research/paraglide-js-for-copy.md`: a new **Spike results** section, the updated **Status**, the answers to risks 3–5 and the recommended setup for the real work. Add an entry to `docs/FOOTGUNS.md` if the spike hits a trap.
+- [x] Remove the worktree and delete the `spike/locale-routing` branch (ask before deleting). Done, with the user's go-ahead: the spike was never committed, so nothing of it outlives the research doc.
 
 **Verify:**
 
-- [ ] Only `docs/` changes reach `main`, and `bun run qa` passes there.
-- [ ] `git branch --list 'spike/*'` and `git worktree list` show no leftovers.
+- [x] Only `docs/` changes reach `main`, and `bun run qa` passes there. Done, plus this plan.
+- [x] `git branch --list 'spike/*'` and `git worktree list` show no leftovers.
 
 ## Next step
 
-Phase 7: spike Basque at `/` with `/es/…` and `/en/…` in a worktree on a local, never-pushed `spike/locale-routing` branch, and record the conclusions in `docs/research/paraglide-js-for-copy.md`. Run `/execute-plan .agents/plans/i18n-copy`.
+None: every phase is done and the plan is archived. Adding a second language starts from the recommended setup in `docs/research/paraglide-js-for-copy.md`.
