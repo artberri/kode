@@ -10,7 +10,7 @@ A glossary holds the agreed names for a product's domain concepts: what each one
 - **One `###` heading per term, in alphabetical order**, so `grep '^### '` lists them.
 - **Define a term once, in the narrowest glossary that owns it.** A word that means something else in another area says so in its entry, in each area's glossary.
 - **A kind, state or other member of a set belongs to its concept's entry**, not an entry of its own.
-- **Name the concept in Basque, confirmed by the user.** Code is in English and the site is in Basque (`AGENTS.md`), so the entry gives both: the identifier for code, file names and `id`s, and the Basque name for copy, download names and URL fragments. When the code maps one to the other in a table, such as `DOWNLOAD_NAMES`, the entry points at it. Ask the user to confirm the Basque name before writing the entry.
+- **Name the concept in Basque, confirmed by the user, when people see it.** Code is in English and the site is in Basque (`AGENTS.md`), so the entry gives the identifier for code, file names and `id`s, and the Basque name for copy, download names and URL fragments. A concept that never reaches them gets `Basque: none`, and nothing to confirm. When the code maps one to the other in a table, such as `DOWNLOAD_NAMES`, the entry points at it. Ask the user to confirm the Basque name before writing the entry.
 
 ```markdown
 ### Content type

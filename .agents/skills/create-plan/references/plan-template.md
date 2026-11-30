@@ -30,7 +30,7 @@
 
 ### Terms
 
-<The glossary changes agreed while planning, each with its definition, its code identifier, its proposed Basque name (confirmed with the user when the phase writes it), the glossary it goes in and the phase that writes it. Drop the section if there are none.>
+<The glossary changes agreed while planning, each with its definition, its code identifier, its proposed Basque name if people see it, or `none` (confirmed with the user when the phase writes it), the glossary it goes in and the phase that writes it. Drop the section if there are none.>
 
 - **<Term>** (new): <definition>. Code: `<Identifier>`. Basque: _<name>_. Glossary: `docs/GLOSSARY.md`. Phase N.
 - **<Term>** (backfill): <definition>. Code: `<Identifier>`. Basque: _<name>_. Glossary: `docs/GLOSSARY.md`. Phase 1.

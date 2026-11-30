@@ -1,15 +1,15 @@
 # Glossary
 
-The agreed names for KODE's domain concepts: what each one means, and the identifier the code uses for it. Plans, pull requests and code use each term exactly as written here. Code is in English and the site in Basque, so each entry gives both names.
+The agreed names for KODE's domain concepts: what each one means, and the identifier the code uses for it. Plans, pull requests and code use each term exactly as written here. Code is in English and the site in Basque, so each entry gives the identifier, and a Basque name when the concept is shown to people.
 
 ## Adding or changing a term
 
 - **Domain concepts only.** This is not a dictionary of the app's words: form fields, labels and UI state stay out. A concept's fields are named in its entry only where a name could be mistaken for another concept.
-- **An entry is a definition, the code identifier with its file, the Basque name and any names to avoid.** Point at the file, not a line: lines move.
+- **An entry is a definition, the code identifier with its file, the Basque name and any names to avoid.** A concept the site never shows (in copy, download names or URL fragments) gets `Basque: none`, as Payload does. Point at the file, not a line: lines move.
 - **One `###` heading per term, in alphabetical order**, so `grep '^### '` lists them.
 - **Define a term once, in the narrowest glossary that owns it.** When another slice gets its own glossary, link it from here; a word that means something else there says so in both.
 - **A kind, state or other member of a set belongs to its concept's entry**, not an entry of its own.
-- **The Basque name is confirmed by the user** before the entry is written. Where the code maps one name to the other in a table, such as `TYPE_NAMES` in `download-step.tsx`, the entry points at it.
+- **The Basque name is confirmed by the user** before the entry is written, and only asked for when the concept is shown to people: never translate a concept that stays in the code. Where the code maps one name to the other in a table, such as `TYPE_NAMES` in `download-step.tsx`, the entry points at it.
 - **Rename pending:** a rename agreed before the code follows. The entry takes the agreed name and a `**Rename pending:**` line naming the identifiers still on the old name and the plan that renames them; the rename removes the line. Code and glossary disagreeing without that line is a bug in the glossary.
 - **Planned terms** go under `## Planned terms`, with a definition and no identifier, until the phase that builds them moves them up. **Open naming decisions** go under `## Open naming decisions`, with a proposal, until a plan settles them.
 - **When entries are written:** the phase that introduces a concept's code writes its entry, in the same commit, so the glossary only describes code that exists.
