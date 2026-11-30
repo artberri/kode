@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ContentOf, SocialNetwork } from "../domain/qr-content";
-import { DEFAULT_DESIGN } from "../domain/qr-design";
+import { defaultDesign } from "../domain/qr-design";
 import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
 import { designQrCode } from "./design-qr-code";
 
@@ -11,7 +11,10 @@ function social(network: SocialNetwork, username: string, server = ""): ContentO
 
 function design(content: ContentOf<"social">) {
 	const encoder = new FixedMatrixEncoder();
-	return { result: designQrCode({ content, design: DEFAULT_DESIGN }, { encoder }), encoder };
+	return {
+		result: designQrCode({ content, design: defaultDesign("Eskaneatu") }, { encoder }),
+		encoder,
+	};
 }
 
 describe("designQrCode's Sare sozialak", () => {

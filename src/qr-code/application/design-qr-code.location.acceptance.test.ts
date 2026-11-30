@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ContentOf } from "../domain/qr-content";
-import { DEFAULT_DESIGN } from "../domain/qr-design";
+import { defaultDesign } from "../domain/qr-design";
 import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
 import { designQrCode } from "./design-qr-code";
 
@@ -40,7 +40,7 @@ describe("designQrCode's Kokapena", () => {
 		},
 	])("encodes a place as a map link: $payload", ({ content, payload }) => {
 		const encoder = new FixedMatrixEncoder();
-		const result = designQrCode({ content, design: DEFAULT_DESIGN }, { encoder });
+		const result = designQrCode({ content, design: defaultDesign("Eskaneatu") }, { encoder });
 		expect(result).toMatchObject({ status: "ready", encoded: { type: "location", payload } });
 		expect(encoder.encoded).toEqual([payload]);
 	});
@@ -51,7 +51,7 @@ describe("designQrCode's Kokapena", () => {
 	])("refuses a $field out of range, without encoding anything", ({ field, ...typed }) => {
 		const encoder = new FixedMatrixEncoder();
 		const content = location({ mode: "coordinates", ...typed });
-		expect(designQrCode({ content, design: DEFAULT_DESIGN }, { encoder })).toEqual({
+		expect(designQrCode({ content, design: defaultDesign("Eskaneatu") }, { encoder })).toEqual({
 			status: "invalid",
 			problems: [{ field, reason: "range" }],
 		});
@@ -62,7 +62,7 @@ describe("designQrCode's Kokapena", () => {
 		const encoder = new FixedMatrixEncoder();
 		expect(
 			designQrCode(
-				{ content: location({ address: " " }), design: DEFAULT_DESIGN },
+				{ content: location({ address: " " }), design: defaultDesign("Eskaneatu") },
 				{ encoder },
 			),
 		).toEqual({ status: "empty" });

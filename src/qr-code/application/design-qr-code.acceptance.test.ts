@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { QrContent } from "../domain/qr-content";
-import { DEFAULT_DESIGN, type FrameStyle, type QrDesign } from "../domain/qr-design";
+import { defaultDesign, type FrameStyle, type QrDesign } from "../domain/qr-design";
 import { BoxFrameTextOutliner } from "../infrastructure/box-frame-text-outliner";
 import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
 import { type DesignQrCodeResult, designQrCode } from "./design-qr-code";
@@ -9,7 +9,7 @@ import { type DesignQrCodeResult, designQrCode } from "./design-qr-code";
 const FRAMES: readonly FrameStyle[] = ["none", "label", "stamp", "clipboard", "ticket"];
 
 function design(overrides: Partial<QrDesign> = {}): QrDesign {
-	return { ...DEFAULT_DESIGN, ...overrides };
+	return { ...defaultDesign("Eskaneatu"), ...overrides };
 }
 
 function linkContent(link: string): QrContent {
@@ -196,7 +196,7 @@ describe("designQrCode", () => {
 		{ qr: "#CDB8FF", background: "#FFFFFF", contrast: "low" },
 		{ qr: "#FFFFFF", background: "#2A1740", contrast: "inverted" },
 	] as const)("rates $qr on $background as $contrast", ({ qr, background, contrast }) => {
-		const colours = { ...DEFAULT_DESIGN.colours, qr, background };
+		const colours = { ...defaultDesign("Eskaneatu").colours, qr, background };
 		const result = designQrCode(
 			{ content: linkContent("kode.eus"), design: design({ colours }) },
 			{ encoder: new FixedMatrixEncoder() },

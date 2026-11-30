@@ -4,7 +4,7 @@ import { m } from "@/shared/i18n/paraglide/messages";
 import { StepLabel } from "@/shared/ui/step-label";
 import { TabPanel, Tabs } from "@/shared/ui/tabs";
 
-import { DEFAULT_DESIGN, type QrDesign } from "../../domain/qr-design";
+import { defaultDesign, type QrDesign } from "../../domain/qr-design";
 import { ColourPanel } from "./colour-panel";
 import { type DesignChange, FramePanel, type PanelProps, ShapePanel } from "./design-panels";
 
@@ -22,13 +22,17 @@ const PANELS: Record<DesignTab, ComponentType<PanelProps>> = {
 	colours: ColourPanel,
 };
 
-/** The design, starting from the default, and a stable handler that sets one part of it. */
+/**
+ * The design, starting from the default with its frame text in the page's language, a stable
+ * handler that sets one part of it, and whether it has changed since the page opened.
+ */
 export function useDesign() {
-	const [design, setDesign] = useState<QrDesign>(DEFAULT_DESIGN);
+	const [opening] = useState(() => defaultDesign(m.generator_design_frame_text_default()));
+	const [design, setDesign] = useState<QrDesign>(opening);
 	const changeDesign = useCallback<DesignChange>((key, value) => {
 		setDesign((current) => ({ ...current, [key]: value }));
 	}, []);
-	return { design, changeDesign };
+	return { design, changeDesign, changed: design !== opening };
 }
 
 /** Step 2, "Diseinua": the frame, shape and colour tabs. */

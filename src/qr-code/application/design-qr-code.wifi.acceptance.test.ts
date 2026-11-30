@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ContentOf } from "../domain/qr-content";
-import { DEFAULT_DESIGN } from "../domain/qr-design";
+import { defaultDesign } from "../domain/qr-design";
 import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
 import { designQrCode } from "./design-qr-code";
 
@@ -34,7 +34,7 @@ describe("designQrCode's WiFi", () => {
 		},
 	])("encodes a network as WIFI: $payload", ({ content, payload }) => {
 		const encoder = new FixedMatrixEncoder();
-		const result = designQrCode({ content, design: DEFAULT_DESIGN }, { encoder });
+		const result = designQrCode({ content, design: defaultDesign("Eskaneatu") }, { encoder });
 		expect(result).toMatchObject({ status: "ready", encoded: { type: "wifi", payload } });
 		expect(encoder.encoded).toEqual([payload]);
 	});
@@ -49,7 +49,7 @@ describe("designQrCode's WiFi", () => {
 		{ content: wifi({ ssid: "ñ".repeat(17) }), field: "ssid", reason: "too-long" },
 	])("refuses $field as $reason, without encoding anything", ({ content, field, reason }) => {
 		const encoder = new FixedMatrixEncoder();
-		expect(designQrCode({ content, design: DEFAULT_DESIGN }, { encoder })).toEqual({
+		expect(designQrCode({ content, design: defaultDesign("Eskaneatu") }, { encoder })).toEqual({
 			status: "invalid",
 			problems: [{ field, reason }],
 		});
@@ -59,7 +59,10 @@ describe("designQrCode's WiFi", () => {
 	it("waits for a network name, even with a password", () => {
 		const encoder = new FixedMatrixEncoder();
 		expect(
-			designQrCode({ content: wifi({ ssid: " " }), design: DEFAULT_DESIGN }, { encoder }),
+			designQrCode(
+				{ content: wifi({ ssid: " " }), design: defaultDesign("Eskaneatu") },
+				{ encoder },
+			),
 		).toEqual({ status: "empty" });
 	});
 });

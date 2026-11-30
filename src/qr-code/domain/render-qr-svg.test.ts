@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_DESIGN, type FrameStyle, type QrDesign } from "./qr-design";
+import { defaultDesign, type FrameStyle, type QrDesign } from "./qr-design";
 import { FRAME_LAYOUTS, type LabelSlot, type OutlineFrameText } from "./qr-frames";
 import type { QrMatrix } from "./qr-matrix";
 import { renderQrSvg } from "./render-qr-svg";
@@ -16,7 +16,7 @@ function matrixWith(size: number, dark: readonly (readonly [number, number])[] =
 }
 
 function design(overrides: Partial<QrDesign>): QrDesign {
-	return { ...DEFAULT_DESIGN, ...overrides };
+	return { ...defaultDesign("Eskaneatu"), ...overrides };
 }
 
 function attribute(svg: string, selector: RegExp, name: string): string {
@@ -73,7 +73,7 @@ function outliner(): {
 
 describe("renderQrSvg", () => {
 	it("returns a standalone SVG document", () => {
-		const svg = renderQrSvg(matrixWith(21), DEFAULT_DESIGN);
+		const svg = renderQrSvg(matrixWith(21), defaultDesign("Eskaneatu"));
 		expect(svg).toMatch(
 			/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 \d+ \d+"/u,
 		);

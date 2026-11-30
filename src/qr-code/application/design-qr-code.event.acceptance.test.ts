@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ContentOf } from "../domain/qr-content";
-import { DEFAULT_DESIGN } from "../domain/qr-design";
+import { defaultDesign } from "../domain/qr-design";
 import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
 import { designQrCode } from "./design-qr-code";
 
@@ -68,7 +68,7 @@ describe("designQrCode's Ekitaldia", () => {
 		},
 	])("encodes $name", ({ content, payload }) => {
 		const encoder = new FixedMatrixEncoder();
-		const result = designQrCode({ content, design: DEFAULT_DESIGN }, { encoder });
+		const result = designQrCode({ content, design: defaultDesign("Eskaneatu") }, { encoder });
 		expect(result).toMatchObject({ status: "ready", encoded: { type: "event", payload } });
 		expect(encoder.encoded).toEqual([payload]);
 	});
@@ -83,7 +83,7 @@ describe("designQrCode's Ekitaldia", () => {
 		{ content: event({ url: "ftp://kode.eus" }), field: "url", reason: "scheme" },
 	])("refuses $field as $reason, without encoding anything", ({ content, field, reason }) => {
 		const encoder = new FixedMatrixEncoder();
-		expect(designQrCode({ content, design: DEFAULT_DESIGN }, { encoder })).toEqual({
+		expect(designQrCode({ content, design: defaultDesign("Eskaneatu") }, { encoder })).toEqual({
 			status: "invalid",
 			problems: [{ field, reason }],
 		});
@@ -95,7 +95,7 @@ describe("designQrCode's Ekitaldia", () => {
 		{ name: "a start", content: event({ start: "" }) },
 	])("waits for $name", ({ content }) => {
 		const encoder = new FixedMatrixEncoder();
-		expect(designQrCode({ content, design: DEFAULT_DESIGN }, { encoder })).toEqual({
+		expect(designQrCode({ content, design: defaultDesign("Eskaneatu") }, { encoder })).toEqual({
 			status: "empty",
 		});
 	});

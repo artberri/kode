@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { QrContent } from "../domain/qr-content";
-import { DEFAULT_DESIGN, type QrDesign } from "../domain/qr-design";
+import { defaultDesign, type QrDesign } from "../domain/qr-design";
 import { BoxFrameTextOutliner } from "../infrastructure/box-frame-text-outliner";
 import { FakeImageRasterizer } from "../infrastructure/fake-image-rasterizer";
 import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
@@ -28,7 +28,7 @@ function setup({ webp = true }: { readonly webp?: boolean } = {}) {
 		saver,
 		outliner: new BoxFrameTextOutliner(),
 	};
-	const exportAs = async (format: ExportFormat, design: QrDesign = DEFAULT_DESIGN) =>
+	const exportAs = async (format: ExportFormat, design: QrDesign = defaultDesign("Eskaneatu")) =>
 		await exportQrCode({ content: CONTENT, design, format }, dependencies);
 	return { rasterizer, saver, dependencies, exportAs };
 }
@@ -103,7 +103,11 @@ describe("exportQrCode", () => {
 
 		expect(
 			await exportQrCode(
-				{ content: { type: "link", link }, design: DEFAULT_DESIGN, format: "png" },
+				{
+					content: { type: "link", link },
+					design: defaultDesign("Eskaneatu"),
+					format: "png",
+				},
 				dependencies,
 			),
 		).toEqual({ status: "invalid-content" });
@@ -114,7 +118,7 @@ describe("exportQrCode", () => {
 	it("draws no label without a frame", async () => {
 		const { saver, exportAs } = setup();
 
-		await exportAs("svg", { ...DEFAULT_DESIGN, frame: "none" });
+		await exportAs("svg", { ...defaultDesign("Eskaneatu"), frame: "none" });
 
 		expect(await savedText(saver)).not.toContain("qr-label");
 	});

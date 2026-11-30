@@ -27,12 +27,15 @@ export function QrGenerator({
 	outliner = BROWSER_ADAPTERS.outliner,
 }: QrGeneratorProps) {
 	const { content, setType, changeContent } = useContent();
-	const { design, changeDesign } = useDesign();
+	const { design, changeDesign, changed: designChanged } = useDesign();
 	const dependencies = useMemo(
 		() => ({ encoder: BROWSER_ADAPTERS.encoder, rasterizer, saver, outliner }),
 		[rasterizer, saver, outliner],
 	);
-	const { result, svg, undrawable } = usePreview({ content, design }, dependencies);
+	const { result, svg, undrawable } = usePreview(
+		{ content, design, designChanged },
+		dependencies,
+	);
 	const preview = useMemo(
 		() => <QrPreview type={content.type} result={result} svg={svg} />,
 		[content.type, result, svg],

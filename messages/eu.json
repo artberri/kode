@@ -266,5 +266,6 @@
 	"form_contact_note_section": "Oharra",
 	"form_contact_note_label": "Oharra",
 	"form_contact_note_hint": "Lerro bat edo bi, kontaktuarekin gordetzeko.",
-	"form_contact_density_note": "Zenbat eta datu gehiago, orduan eta QR trinkoagoa: begiratu dentsitatea ondoan."
+	"form_contact_density_note": "Zenbat eta datu gehiago, orduan eta QR trinkoagoa: begiratu dentsitatea ondoan.",
+	"generator_design_frame_text_default": "Eskaneatu"
 }

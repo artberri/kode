@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { contrastOf } from "./contrast";
 import { PALETTE_PRESETS, presetMatching } from "./palette-presets";
-import { DEFAULT_DESIGN } from "./qr-design";
+import { defaultDesign } from "./qr-design";
 
 describe("PALETTE_PRESETS", () => {
 	it("offers the six design-system palettes, in order", () => {
@@ -27,7 +27,7 @@ describe("presetMatching", () => {
 	});
 
 	it("matches the default design to violet", () => {
-		expect(presetMatching(DEFAULT_DESIGN.colours)).toBe("violet");
+		expect(presetMatching(defaultDesign("Eskaneatu").colours)).toBe("violet");
 	});
 
 	it("ignores the case of the hex digits, as colour inputs give lowercase", () => {
@@ -42,6 +42,8 @@ describe("presetMatching", () => {
 	});
 
 	it("matches none once any one colour differs", () => {
-		expect(presetMatching({ ...DEFAULT_DESIGN.colours, frameText: "#FFFFFE" })).toBeUndefined();
+		expect(
+			presetMatching({ ...defaultDesign("Eskaneatu").colours, frameText: "#FFFFFE" }),
+		).toBeUndefined();
 	});
 });

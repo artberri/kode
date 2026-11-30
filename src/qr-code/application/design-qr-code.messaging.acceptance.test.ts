@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_DESIGN } from "../domain/qr-design";
+import { defaultDesign } from "../domain/qr-design";
 import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
 import { designQrCode } from "./design-qr-code";
 
@@ -18,7 +18,7 @@ describe("designQrCode's messaging types", () => {
 		const result = designQrCode(
 			{
 				content: { type: "whatsapp", country: "ES", number: "600 112 233", message },
-				design: DEFAULT_DESIGN,
+				design: defaultDesign("Eskaneatu"),
 			},
 			{ encoder },
 		);
@@ -37,7 +37,7 @@ describe("designQrCode's messaging types", () => {
 			designQrCode(
 				{
 					content: { type: "whatsapp", country: "ES", number: "600 112 233", message },
-					design: DEFAULT_DESIGN,
+					design: defaultDesign("Eskaneatu"),
 				},
 				{ encoder },
 			),
@@ -59,7 +59,7 @@ describe("designQrCode's messaging types", () => {
 		const result = designQrCode(
 			{
 				content: { type: "sms", country: "ES", number: "600 112 233", message },
-				design: DEFAULT_DESIGN,
+				design: defaultDesign("Eskaneatu"),
 			},
 			{ encoder },
 		);
@@ -83,7 +83,7 @@ describe("designQrCode's messaging types", () => {
 		const result = designQrCode(
 			{
 				content: { type: "email", to: " kaixo@kode.eus ", subject, message },
-				design: DEFAULT_DESIGN,
+				design: defaultDesign("Eskaneatu"),
 			},
 			{ encoder },
 		);
@@ -100,7 +100,7 @@ describe("designQrCode's messaging types", () => {
 			designQrCode(
 				{
 					content: { type: "email", to: "kaixo@kode", subject: "Gaia", message: "" },
-					design: DEFAULT_DESIGN,
+					design: defaultDesign("Eskaneatu"),
 				},
 				{ encoder },
 			),

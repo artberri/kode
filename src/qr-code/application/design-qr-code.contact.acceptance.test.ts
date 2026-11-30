@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ContentOf } from "../domain/qr-content";
-import { DEFAULT_DESIGN } from "../domain/qr-design";
+import { defaultDesign } from "../domain/qr-design";
 import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
 import { designQrCode } from "./design-qr-code";
 
@@ -59,7 +59,7 @@ describe("designQrCode's Kontaktua", () => {
 		},
 	])("encodes $name as a vCard", ({ content, payload }) => {
 		const encoder = new FixedMatrixEncoder();
-		const result = designQrCode({ content, design: DEFAULT_DESIGN }, { encoder });
+		const result = designQrCode({ content, design: defaultDesign("Eskaneatu") }, { encoder });
 		expect(result).toMatchObject({ status: "ready", encoded: { type: "contact", payload } });
 		expect(encoder.encoded).toEqual([payload]);
 	});
@@ -77,7 +77,9 @@ describe("designQrCode's Kontaktua", () => {
 		"refuses a card whose $field is wrong, as $reason, without encoding anything",
 		({ content, field, reason }) => {
 			const encoder = new FixedMatrixEncoder();
-			expect(designQrCode({ content, design: DEFAULT_DESIGN }, { encoder })).toEqual({
+			expect(
+				designQrCode({ content, design: defaultDesign("Eskaneatu") }, { encoder }),
+			).toEqual({
 				status: "invalid",
 				problems: [{ field, reason }],
 			});
@@ -91,7 +93,7 @@ describe("designQrCode's Kontaktua", () => {
 			designQrCode(
 				{
 					content: contact({ firstName: "", lastName: "Etxeberria" }),
-					design: DEFAULT_DESIGN,
+					design: defaultDesign("Eskaneatu"),
 				},
 				{ encoder },
 			),

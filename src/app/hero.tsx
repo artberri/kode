@@ -1,5 +1,5 @@
 import { designQrCode } from "@/qr-code/application/design-qr-code";
-import { DEFAULT_DESIGN } from "@/qr-code/domain/qr-design";
+import { defaultDesign } from "@/qr-code/domain/qr-design";
 import { QrcodeGeneratorEncoder } from "@/qr-code/infrastructure/qrcode-generator-encoder";
 import { m } from "@/shared/i18n/paraglide/messages";
 import { Button } from "@/shared/ui/button";
@@ -15,7 +15,8 @@ const SAMPLE_LINK = "https://kode.eus/";
 const sample = designQrCode(
 	{
 		content: { type: "link", link: SAMPLE_LINK },
-		design: { ...DEFAULT_DESIGN, frame: "none" },
+		// No frame, so no frame text: the sample is drawn when the module loads, before any message.
+		design: { ...defaultDesign(""), frame: "none" },
 	},
 	{ encoder: new QrcodeGeneratorEncoder() },
 );

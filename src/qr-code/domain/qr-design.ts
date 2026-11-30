@@ -25,12 +25,17 @@ export interface QrDesign {
 
 export const MAX_FRAME_TEXT_LENGTH = 16;
 
-/** The design the generator opens with: the A2 sticker in the KODE colours. */
-export const DEFAULT_DESIGN: QrDesign = {
-	frame: "stamp",
-	dots: "round",
-	corner: "circle",
-	centre: "circle",
-	colours: { qr: "#2A1740", background: "#FFFFFF", frame: "#6B3FA8", frameText: "#FFFFFF" },
-	frameText: "Eskaneatu",
-};
+/**
+ * The design the generator opens with: the A2 sticker in the KODE colours, with the frame text the
+ * UI gives it, so the words follow the page's language.
+ */
+export function defaultDesign(frameText: string): QrDesign {
+	return {
+		frame: "stamp",
+		dots: "round",
+		corner: "circle",
+		centre: "circle",
+		colours: { qr: "#2A1740", background: "#FFFFFF", frame: "#6B3FA8", frameText: "#FFFFFF" },
+		frameText,
+	};
+}

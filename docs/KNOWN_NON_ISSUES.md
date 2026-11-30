@@ -31,7 +31,7 @@ Add an entry when a finding is rejected with a reason that will hold next time. 
 
 **`open-next.config.ts` configures no incremental cache.** Every page is static for now, so there is nothing to cache or revalidate. Add the R2 cache with the first page that needs ISR or revalidation.
 
-**The OpenNext build warns `Duplicate key "frame" in object literal`.** `src/app/hero.tsx` overrides one field with `{ ...DEFAULT_DESIGN, frame: "none" }`; the bundler inlines the constant, sees `frame` twice, and warns. The later value wins, as intended.
+**The OpenNext build warns `Duplicate key "frame" in object literal`.** `src/app/hero.tsx` overrides one field with `{ ...defaultDesign(""), frame: "none" }`; the bundler inlines the function's object, sees `frame` twice, and warns. The later value wins, as intended.
 
 **The Content Security Policy allows `'unsafe-inline'` scripts.** Next.js hydrates with inline scripts, and a nonce would make every page render on each request, losing the prerendered HTML for little gain while no page shows user content. Everything else is locked to the site's own origin. This holds only until a page serves user content: then that page moves to a nonce. Settled in [decision 0002](./decisions/0002-unsafe-inline-scripts.md).
 

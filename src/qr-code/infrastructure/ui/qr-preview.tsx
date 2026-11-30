@@ -5,7 +5,7 @@ import type { FrameTextOutliner, FrameTextOutlines } from "../../application/fra
 import type { QrMatrixEncoder } from "../../application/qr-matrix-encoder";
 import { encodeContent } from "../../domain/encode-content";
 import type { QrContent } from "../../domain/qr-content";
-import { DEFAULT_DESIGN, type QrDesign } from "../../domain/qr-design";
+import type { QrDesign } from "../../domain/qr-design";
 import type { OutlineFrameText } from "../../domain/qr-frames";
 import { type OfferedType, previewLabelOf } from "./content-types";
 import { ScanSummary } from "./scan-summary";
@@ -76,14 +76,23 @@ export interface Preview {
  * frame text is drawn with the same outlines as the files.
  */
 export function usePreview(
-	{ content, design }: { readonly content: QrContent; readonly design: QrDesign },
+	{
+		content,
+		design,
+		designChanged,
+	}: {
+		readonly content: QrContent;
+		readonly design: QrDesign;
+		/** Whether the design has changed since the page opened. */
+		readonly designChanged: boolean;
+	},
 	{
 		encoder,
 		outliner,
 	}: { readonly encoder: QrMatrixEncoder; readonly outliner: FrameTextOutliner },
 ): Preview {
 	const started = useMemo(() => encodeContent(content).status !== "empty", [content]);
-	const outlines = useFrameTextOutlines(outliner, started || design !== DEFAULT_DESIGN);
+	const outlines = useFrameTextOutlines(outliner, started || designChanged);
 	const outlineFrameText = outlines?.outline;
 	const result = useMemo(
 		() => designQrCode({ content, design }, { encoder, outlineFrameText }),
