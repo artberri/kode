@@ -17,8 +17,8 @@ Serve `app.kode.eus` from the same Next.js app as `kode.eus`, routed by host in 
 - **B5.** Build assets (`/_next/…`) and `public/` files (`/favicon.ico`, `/icon.svg`, `/manifest.webmanifest`, `/fonts/…`) load on both hosts, under `bun run dev` and `bun run preview`. — _proved by:_ `src/shared/routing/host-routing.test.ts` ("leaves %s on the app host to the build assets and public files"); `scripts/check-hosts.sh` (`check_assets`); manual check under `bun run dev`
 - **B6.** Requests that alternate hosts, in either order (app → site → app, site → app → site), each get their own host's rewrites, redirects, headers and page metadata: nothing one host answers leaks into the next request on the other. — _proved by:_ `scripts/check-hosts.sh` (app → site → app → site)
 - **B7.** The placeholder dashboard is in Basque, titled with _Arbela_, and asks not to be indexed (`noindex` in its metadata as well as the header). — _proved by:_ `src/app/dashboard/page.test.tsx` ("the placeholder dashboard")
-- **B8.** `https://app.kode.eus/` answers the placeholder on the real zone, and `https://kode.eus/` keeps serving the QR generator. — _proved by:_ manual check after the deploy (needs the real zone and certificate).
-- **B9.** No response on either host sets a cookie: pages, redirects, 404s and assets. — _proved by:_ `scripts/check-hosts.sh` (every `request`)
+- **B8.** `https://app.kode.eus/` answers the placeholder on the real zone, and `https://kode.eus/` keeps serving the QR generator. — _proved by:_ manual check after the deploy on 2026-11-30: `https://app.kode.eus/` answers `200` with the placeholder (`<title>Arbela · KODE`, robots `noindex`), and `https://kode.eus/` answers `200` with the site's headers.
+- **B9.** No response on either host sets a cookie: pages, redirects, 404s and assets. — _proved by:_ `scripts/check-hosts.sh` (every `request`); manual check after the deploy on 2026-11-30: no `Set-Cookie` on `https://app.kode.eus/`, `https://kode.eus/` or the `308` from `https://kode.eus/dashboard`
 
 ## Context
 
@@ -96,7 +96,7 @@ Serve `app.kode.eus` from the same Next.js app as `kode.eus`, routed by host in 
 - [x] `bun run qa` and `bun run check:hosts` pass with zero warnings; the CI QA job runs the smoke test and passes.
 - [x] Under `bun run dev`, `app.localhost:3000` shows the placeholder and `localhost:3000` the QR generator, with their own headers.
 
-## Phase 2: Serve app.kode.eus
+## Phase 2: Serve app.kode.eus ✅
 
 > Skills: none
 
@@ -104,7 +104,7 @@ Serve `app.kode.eus` from the same Next.js app as `kode.eus`, routed by host in 
 
 **Outside-in TDD checklist:**
 
-- [ ] Manual (B8, B9): after the deploy, `curl -sI https://app.kode.eus/`, `https://kode.eus/` and `https://kode.eus/dashboard`: right status, headers, no `Set-Cookie`
+- [x] Manual (B8, B9): after the deploy, `curl -sI https://app.kode.eus/`, `https://kode.eus/` and `https://kode.eus/dashboard`: right status, headers, no `Set-Cookie`
 
 **To-do:**
 
@@ -112,13 +112,13 @@ Serve `app.kode.eus` from the same Next.js app as `kode.eus`, routed by host in 
 - [x] `docs/SECURITY_HEADERS.md`: the policy per host, and the dashboard's own headers (done with phase 1, after the local review)
 - [x] `docs/DEPLOYMENT.md`: the second Custom Domain, and that its DNS record belongs to Wrangler
 - [x] `docs/ARCHITECTURE.md` "Where the code is today": `app.kode.eus` exists and is routed by host
-- [ ] After the deploy, run the B8 check and record the result in the plan
+- [x] After the deploy, run the B8 check and record the result in the plan
 
 **Verify:**
 
-- [ ] `bun run qa` and `bun run check:hosts` pass.
-- [ ] B8 and B9 hold on the real zone.
+- [x] `bun run qa` and `bun run check:hosts` pass.
+- [x] B8 and B9 hold on the real zone: on 2026-11-30, `app.kode.eus/` answered `200` with `cache-control: private, no-store`, `x-robots-tag: noindex` and the dashboard CSP; `kode.eus/` answered `200` with the site's headers; `kode.eus/dashboard` answered `308` to `https://app.kode.eus/`; none set a cookie.
 
 ## Next step
 
-Phase 2: the Custom Domain and docs are committed; push them with `/deliver`, then check B8 and B9 on the real zone (`curl -sI https://app.kode.eus/`, `https://kode.eus/`, `https://kode.eus/dashboard`), record the result and close the phase. Run `/execute-plan .agents/plans/foundations`.
+None: every phase is done. The board picks the next plan.
