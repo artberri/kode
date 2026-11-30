@@ -1,6 +1,6 @@
 # KODE
 
-KODE (`kode` package, domain `kode.eus`) will host three products: a QR code generator, a URL shortener and a bio page builder. Only the **QR code generator** is in scope now: it runs entirely in the browser, with no login, database or stored data. Keep the code ready for the other two (routes, shared UI) without building them yet.
+KODE (`kode` package, domain `kode.eus`) hosts three products: a QR code generator, a URL shortener and a bio page builder. The **QR code generator** is live: it runs entirely in the browser, with no login, database or stored data, and it stays that way. The **URL shortener** and **bio pages** are being built as the MVP, with accounts, storage on Cloudflare and cookie-free stats: see [MVP plan](#mvp-plan).
 
 The site is in **Basque only** for now: write all user-facing text in Basque, including metadata, error messages and `alt` text. The root layout declares `lang="eu"`.
 
@@ -96,7 +96,7 @@ The MVP adds short links, dynamic QR codes, bio pages and cookie-free stats: [`d
 - [`docs/PRE_PR_REVIEW.md`](docs/PRE_PR_REVIEW.md): check your diff against it before opening a pull request.
 - [`docs/FOOTGUNS.md`](docs/FOOTGUNS.md): runtime traps that pass review and type checks. Scan its headings when a change touches the same areas.
 - [`docs/SCANNER_COMPATIBILITY.md`](docs/SCANNER_COMPATIBILITY.md): what real phone scanners do with each kind of code. Read it before changing an encoder or adding a content type, and add what a real-phone check finds; `scanner-compatibility.test.ts` guards the known traps.
-- [`docs/FOLLOW_UPS.md`](docs/FOLLOW_UPS.md): work deferred until a backend exists. Add to it rather than building what it lists, and check it when starting the URL shortener or bio pages.
+- [`docs/FOLLOW_UPS.md`](docs/FOLLOW_UPS.md): work deferred until a backend exists and not in the MVP. Add to it rather than building what it lists, and check it when planning work on the URL shortener or bio pages.
 
 ## Worktrees
 

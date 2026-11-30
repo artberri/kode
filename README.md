@@ -1,12 +1,12 @@
 # KODE
 
-KODE is the code behind [kode.eus](https://kode.eus), a set of small web tools in Basque. It will offer three products:
+KODE is the code behind [kode.eus](https://kode.eus), a set of small web tools in Basque. It offers three products:
 
 - **QR code generator** (available): it runs entirely in your browser, with no sign-up, no database and no stored data.
-- **URL shortener** (planned).
-- **Bio page builder** (planned).
+- **URL shortener** (in progress): short links with cookie-free stats, and dynamic QR codes whose destination can change after printing.
+- **Bio page builder** (in progress): a page at `kode.eus/<name>` with your links.
 
-The site is in Basque only for now.
+The site is in Basque only for now. [docs/ROADMAP.md](docs/ROADMAP.md) has the plan.
 
 ## Tech stack
 

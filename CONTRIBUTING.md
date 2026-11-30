@@ -2,7 +2,7 @@
 
 Help is welcome and much appreciated, whether you are an experienced developer or about to send your first pull request. Have a look at the [open issues](https://github.com/artberri/kode/issues), and please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
-KODE is the code behind [kode.eus](https://kode.eus): a QR code generator that runs entirely in the browser, with a URL shortener and a bio page builder planned. This file covers how to set it up, run it while you change it, and send a change.
+KODE is the code behind [kode.eus](https://kode.eus): a QR code generator that runs entirely in the browser, with a URL shortener and a bio page builder in progress ([docs/MVP.md](docs/MVP.md)). This file covers how to set it up, run it while you change it, and send a change.
 
 For anything bigger than a small fix, open an issue first and say what you'd like to change, so we can agree on the shape before you spend time on it.
 
@@ -57,7 +57,7 @@ src/qr-code/              the QR code generator slice
   application/            use cases, and the ports (interfaces) they need
   infrastructure/         adapters: UI components (ui/), browser APIs, libraries, and in-memory fakes
 public/                   static files: icons, the font the QR frames are drawn with
-docs/                     review notes and runtime traps
+docs/                     the plan, decision records, review notes and runtime traps
 .agents/plans/            implementation plans; finished ones in done/
 ```
 
