@@ -36,7 +36,7 @@ export function ColorField({
 	disabled = false,
 	className,
 }: ColorFieldProps) {
-	const nameId = `${id}-izena`;
+	const nameId = `${id}-name`;
 	const hexId = `${id}-hex`;
 	const handleChange = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
