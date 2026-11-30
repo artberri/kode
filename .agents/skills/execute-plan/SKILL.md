@@ -42,9 +42,15 @@ Before starting the phase:
 
 ## Step 3: Check the branch
 
-The project commits straight to `main`: no feature branches, no pull requests. Work is tracked in GitHub issues, and a plan may name its issue in its **Issue:** line. Check you're on `main` (`git branch --show-current`). If you're on another branch, stop and ask. Uncommitted changes that belong to this plan mean you're resuming (see Edge cases); any others, ask about before starting.
+Changes reach `main` through pull requests, one per phase, squash-merged by the user ([0010](../../../docs/decisions/0010-deploy-through-pull-requests.md)). Work is tracked in GitHub issues, and a plan may name its issue in its **Issue:** line. Check the branch (`git branch --show-current`):
 
-This skill only commits. Pushing is `deliver`'s job: it rebases onto `origin/main`, runs `bun run qa` and a local review, pushes, then watches CI.
+- **`main`:** run `git fetch origin` and start the phase's branch from `origin/main`: `git switch -c <type>/<plan-name>-phase-<n> origin/main`, with `<type>` the Conventional Commits type most of the phase is (`feat`, `fix`, `refactor`…).
+- **This phase's branch:** you're resuming (see Edge cases).
+- **Any other branch,** such as an earlier phase's whose pull request hasn't merged yet: stop and ask. A phase that needs an unmerged one waits for its merge, or branches from it if the user agrees.
+
+Uncommitted changes that belong to this plan mean you're resuming; any others, ask about before starting.
+
+This skill only commits. Pushing is `deliver`'s job: it rebases onto `origin/main`, runs `bun run qa`, pushes the branch, opens the pull request, reviews it and watches its checks.
 
 ## Step 4: Execute the phase
 
@@ -87,7 +93,7 @@ The `pre-commit` hook formats the staged files and `commit-msg` runs commitlint,
 
 Commit with the `commit` skill if it's available.
 
-Messages follow Conventional Commits, enforced by commitlint: `<type>(<scope>): <imperative summary>`, with body lines of 100 characters or fewer. No issue numbers in the subject. When the plan has an **Issue:** line, the commit that closes its last phase ends its body with `Closes #<number>`, so GitHub closes the issue once `deliver` pushes it; a board's epic stays open for the user to close.
+Messages follow Conventional Commits, enforced by commitlint: `<type>(<scope>): <imperative summary>`, with body lines of 100 characters or fewer. No issue numbers in the subject. When the plan has an **Issue:** line, the commit that closes its last phase ends its body with `Closes #<number>`, so GitHub closes the issue once the phase's pull request merges; a board's epic stays open for the user to close.
 
 If a check or test fails, fix it before committing; don't mark anything done until the phase's **Verify** items pass.
 
@@ -97,7 +103,7 @@ When the phase title has its ✅:
 
 1. Summarise the phase: the commits, the files touched, and any deviation from the plan.
 2. Raise anything surprising: tests you had to rework, scope the plan didn't foresee, follow-ups for later phases. A follow-up the user agrees to defer goes in the plan's **Open questions and risks** as `Deferred`.
-3. If this was the plan's last phase, go to step 7. Otherwise suggest `/deliver` to push the phase, and **ask whether to start the next phase**; don't continue on your own. If the user agrees, go back to step 2.
+3. If this was the plan's last phase, go to step 7. Otherwise suggest `/deliver` to open the phase's pull request, and **ask whether to start the next phase**; don't continue on your own. If the user agrees, go back to step 2.
 
 ## Step 7: End of the plan: archive
 
@@ -119,6 +125,6 @@ A completed plan found unarchived (every phase ✅, or every board item ticked) 
 ## Edge cases
 
 - **Plan not found:** list what's in the plans folder and ask.
-- **Resuming mid-phase:** you're on `main` with uncommitted changes that belong to the current phase. Don't stash or discard anything: read the plan, work out which to-do you were on, and continue. Ask if unsure.
+- **Resuming mid-phase:** you're on the phase's branch, or on `main`, with uncommitted changes that belong to the current phase. On `main`, start the phase's branch as step 3 says, carrying them along. Don't stash or discard anything: read the plan, work out which to-do you were on, and continue. Ask if unsure.
 - **Several phases in one go:** confirm explicitly first. Even then, commit and ✅ each phase on its own.
 - **The plan no longer matches the code** (someone already made a change): don't redo the work blindly. Raise the mismatch and ask how to reconcile it before editing anything.
