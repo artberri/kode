@@ -6,13 +6,13 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 ## Behaviour
 
-- **B1.** Every page shows exactly the same Basque text as before: the existing component and page tests pass with their Basque assertions unchanged. — _proved by:_ `src/app/page.test.tsx` (phase 2); `qr-generator.test.tsx`, `qr-generator.content.test.tsx`, `qr-generator.download.test.tsx` (phase 4)
+- **B1.** Every page shows exactly the same Basque text as before: the existing component and page tests pass with their Basque assertions unchanged. — _proved by:_ `src/app/page.test.tsx` (phase 2); `qr-generator.test.tsx`, `qr-generator.content.test.tsx`, `qr-generator.download.test.tsx` (phase 4); every `qr-generator.<type>.test.tsx` and `text-area.test.tsx` (phase 5)
 - **B2.** The document keeps `<html lang="eu">`, and the home page keeps its title and description. — _proved by:_ `page.test.tsx` ("names KODE and the generator in the title", "describes the generator for every content type, not only links"); manual, view the page source on `preview` for `lang`, because the layout has no test
 - **B3.** Calling a message key that doesn't exist, or leaving out one of its parameters, fails `bun run typecheck`. — _proved by:_ `src/shared/i18n/messages.test.ts` ("are typed, so a missing key or a missing parameter fails the type check")
 - **B4.** Downloaded files keep their names: `kode-esteka.png`, `kode-sareak.svg`, `kode-e-maila.webp` and so on, one per content type. — _proved by:_
 - **B5.** Code in `src/*/domain/` or `src/*/application/` that imports messages fails `bun run lint`. — _proved by:_ manual: a deliberate import in phase 2, reverted, because oxlint has no fixture tests. Done: both `@/shared/i18n/…` and `../../shared/i18n/…` fail in `domain/` and `application/`
 - **B6.** A fresh clone passes `bun install && bun run qa`, and `bun run build` works, with none of Paraglide's generated output committed. — _proved by:_ CI on the phase 2 push; locally, `qa` and `build` from an empty output folder
-- **B7.** No Basque copy is left as a literal in `src/` outside the generated output. Test fixtures, which stand for what people type, are the exception. — _proved by:_ manual: a search in phase 5's Verify
+- **B7.** No Basque copy is left as a literal in `src/` outside the generated output. Test fixtures, which stand for what people type, are the exception. — _proved by:_ manual: a search in phase 5's Verify. Done: only doc comments quote Basque
 - **B8.** `bun run preview` serves the home page and the generator with no Content Security Policy errors in the console. — _proved by:_ manual, phases 2 and 5
 - **B9.** Compiling the messages makes no network requests: no plugin download, no telemetry. — _proved by:_ manual, phase 2: compile with the network off. Done
 - **B10.** The home page stays prerendered: `bun run build` lists `/` as static. — _proved by:_ manual, phase 2's Verify. Done
@@ -171,13 +171,13 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 - [x] `bun run qa` passes with zero warnings.
 
-## Phase 5: Move the content forms' copy into messages
+## Phase 5: Move the content forms' copy into messages ✅
 
 **Description:** Moves the labels, hints and error messages of every content form, including the shared error helpers `problem-of.ts` and `too-long-error.ts`. After this phase no Basque copy is left in `src/`.
 
 **Outside-in TDD checklist:**
 
-- [ ] Component tests (B1): every `qr-generator.<type>.test.tsx` and `text-area.test.tsx` pass unchanged, including their "…luzeegia QR baterako" assertions
+- [x] Component tests (B1): every `qr-generator.<type>.test.tsx` and `text-area.test.tsx` pass unchanged, including their "…luzeegia QR baterako" assertions
 
 **To-do:**
 
@@ -188,10 +188,10 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
-- [ ] Search `src/` (excluding tests, fixtures and `src/shared/i18n/paraglide/`) for Basque in string literals and JSX text, for example with `rg` over common Basque words and letters. Nothing turns up (B7).
-- [ ] On `bun run preview`, go through every content type: the text is unchanged and there are no CSP errors (B8).
-- [ ] Compare the generator's client JavaScript size with phase 2's baseline and record the difference in the commit body. A large jump means the whole catalogue was bundled: investigate before going on.
+- [x] `bun run qa` passes with zero warnings.
+- [x] Search `src/` (excluding tests, fixtures and `src/shared/i18n/paraglide/`) for Basque in string literals and JSX text, for example with `rg` over common Basque words and letters. Nothing turns up (B7). Done: only doc comments quote Basque. The search found two things the plan had missed, fixed in this phase as agreed with the user: `DEFAULT_DESIGN`'s `frameText: "Eskaneatu"` in `domain/` became `defaultDesign(frameText)`, fed by `generator_design_frame_text_default`, and the preview's frame-font check by object identity became `useDesign()`'s `changed`. `ColorField`'s `${id}-izena` id became `${id}-name`.
+- [x] On `bun run preview`, go through every content type: the text is unchanged and there are no CSP errors (B8). Done in headless Chrome over the DevTools protocol, with every disclosure open: each type's visible text and `placeholder`/`aria-label`/`title` attributes match production (8f0a985) exactly, and neither logged a CSP violation, console error or exception. Error states are left to the component tests.
+- [x] Compare the generator's client JavaScript size with phase 2's baseline and record the difference in the commit body. A large jump means the whole catalogue was bundled: investigate before going on. Done: 9 files, 955,230 bytes raw (+45,660, +5.0%), 282,149 bytes gzip -9 (+12,802, +4.8%). Only the client's messages ship: the home page's server-only copy is in no chunk.
 
 ## Phase 6: Take the download names out of the domain
 
@@ -244,4 +244,4 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 ## Next step
 
-Phase 5: move the content forms' copy (`src/qr-code/infrastructure/ui/forms/`, with `problem-of.ts` and `too-long-error.ts`) into `form_…` messages. Run `/execute-plan .agents/plans/i18n-copy`.
+Phase 6: take `DOWNLOAD_NAMES` out of the domain; `exportQrCode` gets `typeName` and the UI reads the `download_name_<type>` messages. Run `/execute-plan .agents/plans/i18n-copy`.
