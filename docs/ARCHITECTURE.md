@@ -47,9 +47,9 @@ Why the split: [decision 0004](decisions/0004-dashboard-on-subdomain.md).
          └──── Cron Worker: aggregate daily ──────────►   R2 (avatars, QR exports)
 ```
 
-### Redirect path _(open: separate Worker vs Next route)_
+### Redirect path
 
-Proposed: a small dedicated Worker bound to the `kode.eus/k/*` and `kode.eus/q/*` routes.
+A small dedicated Worker bound to the `kode.eus/k/*` and `kode.eus/q/*` routes, in front of the app's Custom Domain: [decision 0006](decisions/0006-redirect-worker.md). Before any link exists, check that these routes win over the Custom Domain on `kode.eus`.
 
 - It looks up the code in **KV** (`code → { destination, status, linkId }`), returns a 302, and writes one event. Nothing else.
 - It must keep working when the Next.js app or D1 are down, and stay very fast (target p95 < 50 ms).
@@ -101,7 +101,7 @@ Analytics Engine keeps raw data for a limited time (verify the current retention
 
 ## Open decisions (each gets a decision record)
 
-1. Redirect: dedicated Worker vs a Next.js route
+1. ~~Redirect: dedicated Worker vs a Next.js route~~: a dedicated Worker, [decision 0006](decisions/0006-redirect-worker.md)
 2. How bio page buttons are counted
 3. D1 schema and migrations tool
 4. Stats: Analytics Engine + cron vs Queues + D1

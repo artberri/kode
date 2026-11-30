@@ -24,3 +24,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0003: Profiles at the root, short links under `/k/`](0003-url-structure.md)
 - [0004: Dashboard on `app.kode.eus`](0004-dashboard-on-subdomain.md)
 - [0005: Cookie-free stats, built in-house](0005-cookie-free-stats.md)
+- [0006: Serve short links from a dedicated Worker](0006-redirect-worker.md)
