@@ -15,7 +15,7 @@ The site is in **Basque only** for now: write all user-facing text in Basque, in
 - Format with `bun run format` rather than by hand. Indentation comes from `.editorconfig` (tabs; spaces only for YAML), which oxfmt reads.
 - Claude Code's TypeScript language server is the project plugin in `.claude/marketplace/`, which runs TypeScript 7's built-in `tsc --lsp`. TypeScript 7 ships no `tsserver.js`, so `.claude/settings.json` turns off the official `typescript-lsp` plugin (built on `typescript-language-server`) for this project.
 - Copy compiles with Paraglide: `bun run paraglide` turns `messages/` into `src/shared/i18n/paraglide/`, which is gitignored, and every script that needs it (`dev`, `build`, `lint`, `typecheck`, `test`, `qa`…) runs it first; `dev` also watches `messages/`. The inlang project in `project.inlang/` is written by hand, so never run `paraglide-js init`, which rewrites it and loads plugins from a CDN.
-- Git hooks live in `.githooks/`; `bun install` points `core.hooksPath` at them. `pre-commit` formats staged files and `commit-msg` runs commitlint, so commit messages follow Conventional Commits with body lines of 100 characters or fewer.
+- Git hooks live in `.githooks/`; `bun install` points `core.hooksPath` at them. `pre-commit` formats staged files, `commit-msg` runs commitlint, so commit messages follow Conventional Commits with body lines of 100 characters or fewer, and `pre-push` refuses a push to `main`.
 
 ## Copy
 
@@ -70,7 +70,8 @@ The app deploys to Cloudflare Workers through OpenNext (`@opennextjs/cloudflare`
 - No incremental cache is configured (`open-next.config.ts`). Add the R2 cache when a page needs ISR or revalidation.
 - `next.config.ts` sends a Content Security Policy that allows only what the pages load today. Read [SECURITY_HEADERS.md](docs/SECURITY_HEADERS.md) and update the policy in the same change whenever a page loads something new (script, style, font, image, connection, another origin) or serves user content.
 - **Third parties:** self-host everything. Pages load only from their own origin, and the build downloads nothing from a CDN: packages come from npm through `bun.lock`, and fonts and assets are committed. An exception needs an accepted record in [`docs/decisions/`](docs/decisions/README.md) ([0001](docs/decisions/0001-self-host-everything.md)).
-- Every push to `main` deploys to production once QA passes, so `main` is always live. Infrastructure is `wrangler.jsonc` only; the dashboard-side setup (token, secrets, `www` redirect) is in [DEPLOYMENT.md](docs/DEPLOYMENT.md): read it before touching the domain, the deploy job or the zone. To commit and push, use the `deliver` skill, so QA and the local review run before a push goes live.
+- `main` is always live: every merge into it deploys to production once QA passes. Infrastructure is `wrangler.jsonc` only; the dashboard-side setup (token, secrets, `www` redirect, the rules on `main`) is in [DEPLOYMENT.md](docs/DEPLOYMENT.md): read it before touching the domain, the deploy job or the zone.
+- **Pull requests:** changes reach `main` only through a pull request, squash-merged, so its title is a Conventional Commits subject ([0010](docs/decisions/0010-deploy-through-pull-requests.md)). Agents push branches and open pull requests; the user merges, and an agent turns on auto-merge (`gh pr merge --auto --squash`) only when the user asks for it. A push to `main`, `--admin` and a merge by hand are the user's alone, and `.claude/hooks/guard-main.mts` blocks them for Claude Code. To ship a change, use the `deliver` skill: it opens the pull request, reviews it and watches its checks.
 
 ## Design
 

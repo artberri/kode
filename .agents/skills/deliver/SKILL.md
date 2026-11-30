@@ -1,36 +1,45 @@
 ---
 name: deliver
 description: >-
-    Take finished work from the working tree to shipped in one move: commit it, rebase onto origin/main, run the QA
-    checks and a local review, push to main, then watch the CI run that deploys it. Use whenever the user wants to
-    "ship", "ship it", "deliver", "commit and push this", "push this", "get this reviewed", "it's ready", or invokes
-    `/deliver`. Reach for it the moment the user says a chunk of work is finished, before looking at the changes
-    yourself: it reads the state itself.
+    Take finished work from the working tree to a reviewed pull request in one move: branch, commit, rebase onto
+    origin/main, run the QA checks, push the branch, open the pull request, review it and watch its checks. With
+    `--automerge`, also set it to merge itself and watch the deploy. Use whenever the user wants to "ship", "ship it",
+    "deliver", "commit and push this", "push this", "open a PR", "get this reviewed", "it's ready", "automerge", or
+    invokes `/deliver`. Reach for it the moment the user says a chunk of work is finished, before looking at the
+    changes yourself: it reads the state itself.
 metadata:
     template-revision: "8"
 ---
 
 # Deliver
 
-Gets finished work shipped with as little ceremony as possible: the safe, conventional choices (what to commit, commit message) are made automatically, so the user goes from a dirty working tree to a shipped change in one invocation.
+Gets finished work to a reviewed pull request with as little ceremony as possible: the safe, conventional choices (branch name, what to commit, messages, PR title) are made automatically, so the user goes from a dirty working tree to a pull request ready to merge in one invocation.
 
 **Operating principle:** decide and act, don't interrogate. Stop and ask only for the judgment calls the user must own: a secret inside the change, files that look unrelated to the change, a rebase conflict, a check that fails for a reason the change didn't cause or that you couldn't fix, or a review finding that needs a product decision.
 
-This project ships **by committing straight to `main`**: no feature branches, no pull requests. A push to `main` is the release: CI runs QA on it and deploys it to production, so the checks and the review happen before the push.
+This project ships **through pull requests, squash-merged into `main`** ([0010](../../../docs/decisions/0010-deploy-through-pull-requests.md)). A merge is the release: CI runs QA on `main` and deploys it to production. **The user merges.** The one exception is **auto-merge**, when the user passes `--automerge` or asks for it in this run: then GitHub merges the pull request itself once its checks pass and its review threads are resolved.
+
+**Guardrail:** you push branches and open pull requests; merging belongs to the user or to GitHub's auto-merge. So: no push to `main`, no `--admin`, and `gh pr merge` only as `gh pr merge --auto --squash` under auto-merge. The `pre-push` hook and `.claude/hooks/guard-main.mts` block the rest.
 
 ## Step 1: Read the current state
 
 ```sh
+git fetch origin
 git branch --show-current
 git status --short --branch
-git log --oneline -5
+git log --oneline origin/main..HEAD
+gh pr view --json number,state,url,title,autoMergeRequest
 ```
 
-If the tree is clean and nothing is unpushed, the work is already shipped, or there is none: go to the edge cases at the end instead of the steps below.
+`gh pr view` fails when the branch has no pull request; that is an answer, not an error. If there is nothing to commit, nothing ahead of `origin/main` and no open pull request, go to the edge cases at the end instead of the steps below.
 
 ## Step 2: Branch
 
-Stay on `main`. If you are on another branch, ask the user: don't merge or rebase it into `main` on their behalf. Detached HEAD: stop and ask them to check out a branch.
+- **On `main`:** create the branch where the work is: `git switch -c <type>/<slug>`, with `<type>` the Conventional Commits type of the change and `<slug>` a few kebab-case words for it (`fix/clipboard-frame-name`). Uncommitted changes come along. If local `main` had commits ahead of `origin/main`, they are on the branch now: point `main` back with `git branch -f main origin/main`, and say so in the report.
+- **On a branch with an open pull request:** continue it; the push updates the pull request.
+- **On a branch whose pull request is merged or closed:** stop and ask. New work belongs on a fresh branch from `origin/main`.
+- **On another branch with no pull request:** use it.
+- **Detached HEAD:** stop and ask the user to check out a branch.
 
 ## Step 3: Commit
 
@@ -42,54 +51,66 @@ Stay on `main`. If you are on another branch, ask the user: don't merge or rebas
 
 **Self-review** what you are about to commit against [docs/PRE_PR_REVIEW.md](../../../docs/PRE_PR_REVIEW.md): the "Always" list plus the sections matching what you touched. Do it before committing, so a fix is just another edit rather than an amend. If something you find is a settled convention rather than a defect, it belongs in [docs/KNOWN_NON_ISSUES.md](../../../docs/KNOWN_NON_ISSUES.md).
 
-**Commit** with the `commit` skill if it is available: it checks the identity, scans for secrets, and splits the work into focused commits. Tell it the message convention below. If nothing is pending and `main` already has unpushed commits, skip committing.
+**Commit** with the `commit` skill if it is available: it checks the identity, scans for secrets, and splits the work into focused commits. Tell it the message convention below. If nothing is pending and the branch already has commits ahead of `origin/main`, skip committing.
 
 Without the `commit` skill: stage by explicit path, never `git add -A`, keeping secrets out as above. Then commit with the convention below.
 
 **Message convention:** Conventional Commits, `<type>(<scope>): <imperative summary>`, enforced by commitlint's conventional preset. `type` is `feat`, `fix`, `chore`, `build`, `refactor`, `docs`, `test` and so on, inferred from the diff; `scope` is the dominant area, and can be left out when there isn't one. Body lines stay at 100 characters or fewer. No ticket IDs.
 
-## Step 4: Bring main up to date and check it
+## Step 4: Rebase and check
 
-`git pull --rebase origin main`.
+`git rebase origin/main` (step 1 fetched it).
 
 On a conflict, stop: report the conflicting files and ask how to proceed. Never guess a resolution.
 
-**Check** what is about to ship with the checks below, after the rebase so they see the commits as they will land:
+**Check** what is about to go out with the checks below, after the rebase so they see the commits as they will merge:
 
 - **A failure the change caused:** fix it, commit the fix with step 3's rules, and run the checks again. If they still fail after two fixes, stop and ask.
-- **A failure the change didn't cause** (a flaky test, something already broken on `main`): say why you think so, and ask whether to push anyway.
+- **A failure the change didn't cause** (a flaky test, something already broken on `main`): say why you think so, and ask whether to open the pull request anyway.
 - Never skip, delete or loosen a test or a check to make it pass.
 
-**Checks before pushing:** `bun run qa` (route types, lint, type check and tests). CI runs the same QA after the push and deploys only if it passes, so this catches a failure before it blocks the deploy.
+**Checks before pushing:** `bun run qa` (route types, lint, type check and tests). CI runs the same QA on the pull request, and the pull request can't merge until it passes.
 
-## Step 5: Review before pushing
+## Step 5: Push and open the pull request
 
-Once pushed, a commit is shipped, so the review happens here, on the commits about to go out. It comes after step 4 so it sees them exactly as they will land.
+Push the branch with `git push -u origin HEAD`. When step 4 rewrote commits the remote branch already had, push with `git push --force-with-lease origin HEAD`: this is the pull request's own branch, so rewriting it is expected.
 
-- **OCR review.** If the `ocr-review` skill is available, run it in local mode (`--local`) without asking. Skip it for docs-only commits or a very small, obvious change, and say so.
-- **Address the findings.** If the review left open findings and the `address-pr-comments` skill is available, run it with `--local`. It shows a verdict table and waits for the user's confirmation, then commits the fixes without pushing. Otherwise, list the findings and ask whether to push anyway.
-- **When the review scored 1 or 2,** don't push on the strength of the fixes alone: run `ocr-review --local --incremental` once on the fix commits, and if it still scores below 3, stop and ask.
+If the branch has no pull request yet, open one with `gh pr create --base main --title <title> --body-file <file>`:
 
-One bounded pass: at most that one re-review, then go on to step 6.
+- **Title:** a Conventional Commits subject, `<type>(<scope>): <imperative summary>`, because the squash merge makes it the commit subject on `main` and the `PR title` check runs commitlint on it. With one commit, use its subject; with several, one subject that sums them up.
+- **Body:** what changed, why, and how it was checked, as `CONTRIBUTING.md` asks: the tests added, the checks step 4 ran, and for anything visible what was looked at in the browser. End with a `Closes #<number>` line for each issue the change closes.
 
-## Step 6: Push
+A pull request that already exists keeps its title and body; update them with `gh pr edit` only when the change has outgrown them.
 
-`git push origin main`, never forced. If it is rejected, run step 4 once more and retry, without reviewing again: the rebase only replayed commits step 5 already reviewed; if it is rejected again, stop and ask.
+## Step 6: Review the pull request
 
-## Step 7: Watch CI
+- **OCR review.** If the `ocr-review` skill is available, run it on the pull request without asking, with `--incremental` when it already has an OCR review. Skip it for docs-only changes or a very small, obvious change, and say so.
+- **Address the findings.** If the review left open findings and the `address-pr-comments` skill is available, run it on the pull request. It shows a verdict table and waits for the user's confirmation, then commits and pushes the fixes, replies and resolves the threads. Otherwise, list the findings and ask how to proceed. `main` requires every review thread resolved before a merge.
+- **When the review scored 1 or 2,** run `ocr-review --incremental` once on the fix commits; if it still scores below 3, stop and ask.
 
-The push starts the `CI` workflow (`.github/workflows/ci.yml`): the `QA` job, then `Deploy` to production at https://kode.eus. A run takes about two minutes.
+One bounded pass: at most that one re-review, then go on to step 7.
 
-Find the run for the pushed commit with `gh run list --branch main --commit "$(git rev-parse HEAD)" --json databaseId,status,conclusion,url`, and poll it about every 30 seconds for at most 10 minutes. If it hasn't finished by then, report it as pending; never hang the run on a slow job.
+## Step 7: Watch the checks
 
-A failed run is a finding: say which job failed and link the run. A failed `QA` means nothing was deployed; a failed `Deploy` means production didn't update. Read the failing job's log (`gh run view <id> --log-failed`) and report the cause; don't re-run the deploy or push a fix without asking. If `gh` isn't authenticated, say so, suggest `gh auth login`, and report CI as unchecked.
+`gh pr checks <number> --watch --interval 30`, for at most 10 minutes; past that, report the checks as pending. The required checks are `QA`, `Commit messages` and `PR title`.
 
-## Step 8: Report
+A failed check is a finding: name it and link its run, read its log (`gh run view <id> --log-failed`) and report the cause. If the change caused it, fix it with step 3's rules and push again; otherwise ask. Never re-run a job without asking.
 
-Give the user the result plainly: the pushed commits, as a one-line recap of their subjects. Say which checks ran in step 4 and how they ended, and how the CI run in step 7 ended, with its link. Note what the review in step 5 found and what happened to each finding, any file left out of the commits and why, and anything left for the user to decide.
+## Step 8: Merge
+
+- **By default, stop here.** The pull request waits for the user to review and squash-merge it.
+- **Under auto-merge,** turn it on only when step 6 left no open finding and no score below 3, and no check failed in step 7: `gh pr merge <number> --auto --squash`. GitHub merges once the required checks pass and every thread is resolved. When a condition isn't met, leave auto-merge off and say which one.
+
+After turning it on, follow the change to production. Poll `gh pr view <number> --json state,mergeCommit` about every 30 seconds for at most 10 minutes until it merges. Then find the run on `main` with `gh run list --branch main --commit <merge commit sha> --json databaseId,status,conclusion,url` and poll it the same way. A failed `QA` on `main` means nothing was deployed; a failed `Deploy` means production didn't update. Read the failing job's log and report the cause; never re-run the deploy or push a fix without asking.
+
+## Step 9: Report
+
+Give the user the result plainly: the pull request's link and title, and its commits as a one-line recap of their subjects. Say which checks ran in step 4 and how they ended, what the review in step 6 found and what happened to each finding, and how the checks in step 7 ended. Then where the pull request stands: waiting for the user to merge, auto-merge on and waiting for GitHub, or merged and deployed, with the deploy run's link. Note any file left out of the commits and why, and anything left for the user to decide.
 
 ## Edge cases
 
-- **Clean tree, already pushed.** Nothing to do but confirm: return the last pushed commit. Don't rebase, check or push it again.
-- **Clean tree, nothing unpushed.** There's nothing to ship. Say so.
-- **A review or the CI run never arrived.** Deliver the result with it noted as pending. Never imply a change is clean or deployed because nothing came in.
+- **Clean tree, an open pull request, nothing new:** report its state and its checks. Under auto-merge, review it with step 6 if it has no review yet, then go on from step 7.
+- **Clean tree, nothing ahead of `origin/main`, no pull request:** there's nothing to ship. Say so.
+- **The pull request is already merged:** report the merge and the deploy run on `main`.
+- **`gh` isn't authenticated:** push the branch, then stop: say so, suggest `gh auth login`, and report the pull request as not opened.
+- **A review or a check never arrived:** deliver the result with it noted as pending. Never imply a change is clean, merged or deployed because nothing came in.

@@ -28,3 +28,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0007: Record hits in Analytics Engine and roll them up into D1](0007-analytics-engine-stats.md)
 - [0008: Serve `app.kode.eus` from the same Next.js app, routed by host](0008-app-subdomain-same-app.md)
 - [0009: Send sign-in emails with Cloudflare Email Sending](0009-cloudflare-email-sending.md)
+- [0010: Ship through squash-merged pull requests](0010-deploy-through-pull-requests.md)

@@ -101,6 +101,8 @@ Every font, image and drawing has a row in [ASSETS.md](ASSETS.md) with its sourc
 ## Commits and pull requests
 
 - Small commits, one topic each, with [Conventional Commits](https://www.conventionalcommits.org) subjects: `feat(qr-code): …`, `fix: …`, `docs: …`, `test: …`, `build: …`. Body lines are 100 characters or fewer; the `commit-msg` hook checks both.
+- Pull requests are squash-merged, so the pull request's title becomes the commit on `main`: write it as a Conventional Commits subject too. The `PR title` check runs commitlint on it.
+- Merging a pull request deploys it to [kode.eus](https://kode.eus): nothing reaches `main` any other way.
 - A pull request says what changed, why, and how you checked it: the tests you added and, for anything visible, what you looked at in the browser (a screenshot helps).
 - Keep `bun run qa` green in every commit.
 - Never commit secrets, tokens, local paths or anything personal; check the diff before you push.
@@ -114,7 +116,7 @@ Changes of more than one step are planned in `.agents/plans/` before they are bu
 You don't need an AI agent to contribute. If you use one (Claude Code, Codex, GitHub Copilot CLI and others), the repository is set up for it:
 
 - [AGENTS.md](AGENTS.md) is what the agent reads first: the architecture, the toolchain and the conventions. `CLAUDE.md` links to it.
-- The project's skills live in [`.agents/skills/`](.agents/skills) (`.claude/skills` links to it): `create-plan` and `execute-plan` for plans, and `deliver` to commit, check, review and push a finished change. They come from [artberri/skills](https://github.com/artberri/skills) as templates, adapted to this project with its `adapt-skill` skill; the maintainer refreshes them the same way when the template improves or the project's conventions change, so propose changes to them in an issue rather than editing them by hand.
+- The project's skills live in [`.agents/skills/`](.agents/skills) (`.claude/skills` links to it): `create-plan` and `execute-plan` for plans, and `deliver` to commit, check and push a finished change, and open and review its pull request. They come from [artberri/skills](https://github.com/artberri/skills) as templates, adapted to this project with its `adapt-skill` skill; the maintainer refreshes them the same way when the template improves or the project's conventions change, so propose changes to them in an issue rather than editing them by hand.
 - Install the rest of [artberri/skills](https://github.com/artberri/skills#installation) too: its portable skills commit, review and capture learnings the way this project expects, and `deliver` relies on one of them (`ocr-review`). In Claude Code:
 
     ```sh
