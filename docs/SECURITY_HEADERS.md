@@ -1,10 +1,10 @@
 # Security headers
 
-`next.config.ts` sends three headers with every page: a Content Security Policy (CSP), `Referrer-Policy` and `Permissions-Policy`. HTTPS, HSTS and the minimum TLS version are zone settings in Cloudflare, recorded in [DEPLOYMENT.md](DEPLOYMENT.md).
+`next.config.ts` sends three headers with every page: a Content Security Policy (CSP), `Referrer-Policy` and `Permissions-Policy`. They are split by host ([decision 0008](decisions/0008-app-subdomain-same-app.md)): pages on `kode.eus` get the site's policy, and pages on `app.kode.eus`, the dashboard, get the dashboard's, with two more headers (see [The dashboard's headers](#the-dashboards-headers)). The rules that match each host are in `src/shared/routing/host-routing.ts`. HTTPS, HSTS and the minimum TLS version are zone settings in Cloudflare, recorded in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 The CSP is an allow-list of what the pages load today, and nothing more. Everything is self-hosted ([decision 0001](decisions/0001-self-host-everything.md)), so every source is the site's own origin, a URL scheme the page creates itself (`data:`, `blob:`), or an exception with its own accepted decision record, linked in the table's last column. It goes stale the moment a page loads something it doesn't list, so it is reviewed as part of the change that does that (see [When to review it](#when-to-review-it)).
 
-## The policy
+## The site's policy
 
 | Directive         | Value                    | Why                                                                                                                                                     | Exception                                       |
 | ----------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
@@ -19,7 +19,18 @@ The CSP is an allow-list of what the pages load today, and nothing more. Everyth
 | `form-action`     | `'self'`                 | No form posts elsewhere.                                                                                                                                | —                                               |
 | `frame-ancestors` | `'none'`                 | No page may be framed, which prevents clickjacking.                                                                                                     | —                                               |
 
-`Referrer-Policy: strict-origin-when-cross-origin` sends only the origin to other sites. `Permissions-Policy` turns off the camera, microphone, geolocation and the Topics API, which no page uses.
+`Referrer-Policy: strict-origin-when-cross-origin` sends only the origin to other sites. `Permissions-Policy` turns off the camera, microphone, geolocation and the Topics API, which no page uses. Both hosts send these two.
+
+## The dashboard's headers
+
+The dashboard's policy, `dashboardContentSecurityPolicy` in `next.config.ts`, has the same directives as the site's today. It is a separate list so that what the dashboard needs later never loosens the site: review each one on its own, and add a table here when the dashboard's starts to differ.
+
+The app host's pages also send:
+
+- `Cache-Control: private, no-store`: a signed-in page is never stored by a browser or a shared cache. Next.js sends its own `private, no-cache, no-store, …` on a 404 instead, which is as strict.
+- `X-Robots-Tag: noindex`: no dashboard page belongs in a search engine. The pages also say so in their `robots` metadata.
+
+Build assets (`/_next/…`) and `public/` files on the app host get none of the dashboard's headers, so they keep their normal caching.
 
 ## When to review it
 
@@ -35,6 +46,6 @@ Never fix a violation by adding `*`, `https:` or `'unsafe-eval'` to production.
 
 `next dev` adds `'unsafe-eval'`, so check on the real Worker:
 
-1. Run `bun run preview` and open the page with the browser console showing.
+1. Run `bun run preview` and open the page with the browser console showing. For a dashboard page, start the preview with `bun run preview -- --infer-origin-from-routes=false` and open `app.kode.eus` on its port (resolve it to `127.0.0.1`, as `curl --resolve` does): without the flag, Wrangler answers every host as `kode.eus`. `bun run check:hosts` checks both hosts' headers on the Worker.
 2. Go through every flow the change touches. A blocked resource logs "Refused to … because it violates the following Content Security Policy directive".
-3. After the deploy, `curl -sI https://kode.eus/` shows the headers production sends.
+3. After the deploy, `curl -sI https://kode.eus/` and `curl -sI https://app.kode.eus/` show the headers production sends.

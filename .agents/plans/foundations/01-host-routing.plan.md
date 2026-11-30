@@ -109,7 +109,7 @@ Serve `app.kode.eus` from the same Next.js app as `kode.eus`, routed by host in 
 **To-do:**
 
 - [ ] Add `{ "pattern": "app.kode.eus", "custom_domain": true }` to `routes` in `wrangler.jsonc`, with a comment pointing at 0008
-- [ ] `docs/SECURITY_HEADERS.md`: the policy per host, and the dashboard's own headers
+- [x] `docs/SECURITY_HEADERS.md`: the policy per host, and the dashboard's own headers (done with phase 1, after the local review)
 - [ ] `docs/DEPLOYMENT.md`: the second Custom Domain, and that its DNS record belongs to Wrangler
 - [ ] `docs/ARCHITECTURE.md` "Where the code is today": `app.kode.eus` exists and is routed by host
 - [ ] After the deploy, run the B8 check and record the result in the plan
