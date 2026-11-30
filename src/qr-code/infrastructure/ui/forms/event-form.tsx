@@ -19,22 +19,22 @@ export function EventForm(props: ContentFormProps<"event">) {
 		<>
 			<TextField
 				id="event-title"
-				label="Izenburua"
+				label={m.form_event_title_label()}
 				value={content.title}
 				onChange={changeTitle}
-				placeholder="Bertso saioa"
+				placeholder={m.form_event_title_placeholder()}
 				error={tooLongError(result, m.form_event_too_long)}
 			/>
 			<EventTimes {...props} />
 			<AllDaySwitch {...props} />
 			<TextField
 				id="event-place"
-				label="Lekua"
+				label={m.form_event_place_label()}
 				optional
 				value={content.place}
 				onChange={changePlace}
-				placeholder="Kultur Etxea, Azpeitia"
-				hint="Helbidea edo lekuaren izena, egutegian agertzeko."
+				placeholder={m.form_event_place_placeholder()}
+				hint={m.form_event_place_hint()}
 			/>
 			<OptionalSections {...props} />
 		</>

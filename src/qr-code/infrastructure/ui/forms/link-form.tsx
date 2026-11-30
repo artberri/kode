@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { UrlField } from "@/shared/ui/url-field";
 
 import type { DesignQrCodeResult } from "../../../application/design-qr-code";
@@ -8,11 +9,11 @@ import type { ContentProblem } from "../../../domain/qr-content";
 import type { ContentFormProps } from "./content-form";
 
 /** What is wrong with a link, for every field that takes one by Esteka's rule. */
-export const LINK_ERRORS: Record<InvalidLinkReason, string> = {
-	scheme: "Estekak http:// edo https:// izan behar du. Adibidez: kode.eus",
-	host: "Helbide hori ez da baliozkoa. Adibidez: kode.eus",
-	spaces: "Estekak ezin du hutsunerik izan. Adibidez: kode.eus/nire-menua",
-	"too-long": "Esteka luzeegia da: gehienez 1000 karaktere.",
+export const LINK_ERRORS: Record<InvalidLinkReason, () => string> = {
+	scheme: m.form_common_link_error_scheme,
+	host: m.form_common_link_error_host,
+	spaces: m.form_common_link_error_spaces,
+	"too-long": m.form_common_link_error_too_long,
 };
 
 /** The link's own reason; a payload over the byte limit reads as a link that is too long. */
@@ -28,19 +29,19 @@ type FieldMessages =
 
 function fieldMessages(result: DesignQrCodeResult, left: boolean): FieldMessages {
 	if (result.status === "empty") {
-		return { hint: "Itsatsi esteka bat zure QRa sortzeko." };
+		return { hint: m.form_link_hint_empty() };
 	}
 	if (result.status === "ready" && result.encoded.type === "link") {
 		const { link, schemeAdded } = result.encoded;
 		return schemeAdded
-			? { success: `https:// gehitu diogu hasieran: ${link}` }
-			: { success: `Zure QRak esteka hau irekiko du: ${link}` };
+			? { success: m.form_link_success_scheme_added({ link }) }
+			: { success: m.form_link_success({ link }) };
 	}
 	const reason = linkReason(result.status === "invalid" ? result.problems : []);
 	// "kode" is a host without a dot until ".eus" is typed: only call it wrong once the field is left.
 	return reason === "host" && !left
-		? { hint: "Adibidez: kode.eus/menua" }
-		: { error: LINK_ERRORS[reason] };
+		? { hint: m.form_link_hint_example() }
+		: { error: LINK_ERRORS[reason]() };
 }
 
 /** Esteka: the link field, with what the code will open or why it can't. */
@@ -58,7 +59,7 @@ export function LinkForm({ content, onChange, result }: ContentFormProps<"link">
 	return (
 		<UrlField
 			id="link"
-			label="Nora eraman behar du zure QRak?"
+			label={m.form_link_label()}
 			value={content.link}
 			onChange={changeLink}
 			onBlur={leaveField}

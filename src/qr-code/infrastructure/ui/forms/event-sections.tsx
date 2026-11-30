@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { Disclosure } from "@/shared/ui/disclosure";
 import { TextArea } from "@/shared/ui/text-area";
 import { TextField } from "@/shared/ui/text-field";
@@ -38,17 +39,17 @@ function EventLink({ content, onChange, result }: ContentFormProps<"event">) {
 	return (
 		<TextField
 			id="event-url"
-			label="Esteka"
+			label={m.form_event_url_label()}
 			optional
 			inputMode="url"
 			prefix="https://"
 			value={content.url}
 			onChange={changeUrl}
 			onBlur={leave}
-			placeholder="kode.eus/sarrerak"
+			placeholder={m.form_event_url_placeholder()}
 			{...(refused
-				? { error: LINK_ERRORS[problem.reason] }
-				: { hint: "https:// gehituko diogu hasieran." })}
+				? { error: LINK_ERRORS[problem.reason]() }
+				: { hint: m.form_event_url_hint() })}
 		/>
 	);
 }
@@ -59,18 +60,18 @@ export function OptionalSections(props: ContentFormProps<"event">) {
 	const changeDescription = useEventField(content, onChange, "description");
 	return (
 		<div className="flex flex-col">
-			<Disclosure title="Azalpena">
+			<Disclosure title={m.form_event_description_section()}>
 				<TextArea
 					id="event-description"
-					label="Azalpena"
+					label={m.form_event_description_label()}
 					optional
 					value={content.description}
 					onChange={changeDescription}
 					maxLength={MAX_DESCRIPTION_LENGTH}
-					hint="Laburra: QRa trinkoagoa da testu luzearekin."
+					hint={m.form_event_description_hint()}
 				/>
 			</Disclosure>
-			<Disclosure title="Esteka (sarrerak, izen-ematea)">
+			<Disclosure title={m.form_event_url_section()}>
 				<EventLink {...props} />
 			</Disclosure>
 		</div>

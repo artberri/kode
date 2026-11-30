@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { DateTimeField } from "@/shared/ui/date-time-field";
 import { Switch } from "@/shared/ui/switch";
 
@@ -44,14 +45,14 @@ export function EventTimes({ content, onChange, result }: ContentFormProps<"even
 		<div className="grid gap-space-5 min-[480px]:grid-cols-2">
 			<DateTimeField
 				id="event-start"
-				label="Hasiera"
+				label={m.form_event_start_label()}
 				value={start}
 				onChange={changeStart}
 				allDay={allDay}
 			/>
 			<DateTimeField
 				id="event-end"
-				label="Amaiera"
+				label={m.form_event_end_label()}
 				optional
 				value={shown(content.end, allDay)}
 				onChange={changeEnd}
@@ -60,7 +61,7 @@ export function EventTimes({ content, onChange, result }: ContentFormProps<"even
 				error={
 					problemOf(result, "end") === undefined
 						? undefined
-						: "Amaiera ezin da hasiera baino lehenago izan."
+						: m.form_event_end_before_start()
 				}
 			/>
 		</div>
@@ -79,14 +80,10 @@ export function AllDaySwitch({ content, onChange }: ContentFormProps<"event">) {
 	return (
 		<Switch
 			id="event-all-day"
-			label="Egun osoa"
+			label={m.form_event_all_day_label()}
 			checked={content.allDay}
 			onChange={changeAllDay}
-			hint={
-				timeZone === ""
-					? undefined
-					: `Orduak zure ordu-eremukoak dira (${timeZone}), eta egutegian ordu berean agertuko dira.`
-			}
+			hint={timeZone === "" ? undefined : m.form_event_all_day_hint({ timeZone })}
 		/>
 	);
 }
