@@ -9,7 +9,7 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 - **B1.** Every page shows exactly the same Basque text as before: the existing component and page tests pass with their Basque assertions unchanged. — _proved by:_ `src/app/page.test.tsx` (phase 2); `qr-generator.test.tsx`, `qr-generator.content.test.tsx`, `qr-generator.download.test.tsx` (phase 4); every `qr-generator.<type>.test.tsx` and `text-area.test.tsx` (phase 5)
 - **B2.** The document keeps `<html lang="eu">`, and the home page keeps its title and description. — _proved by:_ `page.test.tsx` ("names KODE and the generator in the title", "describes the generator for every content type, not only links"); manual, view the page source on `preview` for `lang`, because the layout has no test
 - **B3.** Calling a message key that doesn't exist, or leaving out one of its parameters, fails `bun run typecheck`. — _proved by:_ `src/shared/i18n/messages.test.ts` ("are typed, so a missing key or a missing parameter fails the type check")
-- **B4.** Downloaded files keep their names: `kode-esteka.png`, `kode-sareak.svg`, `kode-e-maila.webp` and so on, one per content type. — _proved by:_
+- **B4.** Downloaded files keep their names: `kode-esteka.png`, `kode-sareak.svg`, `kode-e-maila.webp` and so on, one per content type. — _proved by:_ `export-qr-code.acceptance.test.ts` ("names the file after the type's name it is given, so the name can follow the language"); `qr-generator.download.test.tsx` ("downloads kode-esteka.png…", "names a text's file kode-testua", "names an email's file kode-e-maila", "names a social profile's file kode-sareak, not after its code value")
 - **B5.** Code in `src/*/domain/` or `src/*/application/` that imports messages fails `bun run lint`. — _proved by:_ manual: a deliberate import in phase 2, reverted, because oxlint has no fixture tests. Done: both `@/shared/i18n/…` and `../../shared/i18n/…` fail in `domain/` and `application/`
 - **B6.** A fresh clone passes `bun install && bun run qa`, and `bun run build` works, with none of Paraglide's generated output committed. — _proved by:_ CI on the phase 2 push; locally, `qa` and `build` from an empty output folder
 - **B7.** No Basque copy is left as a literal in `src/` outside the generated output. Test fixtures, which stand for what people type, are the exception. — _proved by:_ manual: a search in phase 5's Verify. Done: only doc comments quote Basque
@@ -193,27 +193,27 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 - [x] On `bun run preview`, go through every content type: the text is unchanged and there are no CSP errors (B8). Done in headless Chrome over the DevTools protocol, with every disclosure open: each type's visible text and `placeholder`/`aria-label`/`title` attributes match production (8f0a985) exactly, and neither logged a CSP violation, console error or exception. Error states are left to the component tests.
 - [x] Compare the generator's client JavaScript size with phase 2's baseline and record the difference in the commit body. A large jump means the whole catalogue was bundled: investigate before going on. Done: 9 files, 955,230 bytes raw (+45,660, +5.0%), 282,149 bytes gzip -9 (+12,802, +4.8%). Only the client's messages ship: the home page's server-only copy is in no chunk.
 
-## Phase 6: Take the download names out of the domain
+## Phase 6: Take the download names out of the domain ✅
 
 **Description:** `DOWNLOAD_NAMES` is the last Basque in `domain/`. The use case receives the type's name as input, and the UI reads it from messages, so file names can follow the language later.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B4): `export-qr-code.acceptance.test.ts` passes `typeName: "esteka"` and still expects `kode-esteka.<format>`
-- [ ] Component test (B4): `qr-generator.download.test.tsx` still downloads `kode-esteka.png`. Add a case for a type whose name differs from its code value, such as `social` giving `kode-sareak.png`.
+- [x] Acceptance test (B4): `export-qr-code.acceptance.test.ts` passes `typeName: "esteka"` and still expects `kode-esteka.<format>`
+- [x] Component test (B4): `qr-generator.download.test.tsx` still downloads `kode-esteka.png`. Add a case for a type whose name differs from its code value, such as `social` giving `kode-sareak.png`. Done, plus an acceptance case where `typeName: "enlace"` gives `kode-enlace.svg`, which failed before the change.
 
 **To-do:**
 
-- [ ] Add `readonly typeName: string` to `ExportQrCodeInput` and build `kode-${typeName}.${format}` from it.
-- [ ] Add `download_name_<type>` messages for all 11 types in `QR_CONTENT_TYPES`, with the current values. `download-step.tsx` maps `content.type` to them with an exhaustive `Record<QrContentType, () => string>`.
-- [ ] Remove `DOWNLOAD_NAMES` from `src/qr-code/domain/qr-content.ts`.
-- [ ] AGENTS.md: the "map it to its Basque form in one table, as `DOWNLOAD_NAMES` does" example now points at the `download_name_<type>` messages.
-- [ ] Write this phase's **Terms** to `docs/GLOSSARY.md`: the Content type entry, and the example in its rule that points at `DOWNLOAD_NAMES`.
+- [x] Add `readonly typeName: string` to `ExportQrCodeInput` and build `kode-${typeName}.${format}` from it.
+- [x] Add `download_name_<type>` messages for all 11 types in `QR_CONTENT_TYPES`, with the current values. `download-step.tsx` maps `content.type` to them with an exhaustive `Record<QrContentType, () => string>`. Done: `TYPE_NAMES`, called when rendering.
+- [x] Remove `DOWNLOAD_NAMES` from `src/qr-code/domain/qr-content.ts`.
+- [x] AGENTS.md: the "map it to its Basque form in one table, as `DOWNLOAD_NAMES` does" example now points at the `download_name_<type>` messages.
+- [x] Write this phase's **Terms** to `docs/GLOSSARY.md`: the Content type entry, and the example in its rule that points at `DOWNLOAD_NAMES`.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
-- [ ] `rg DOWNLOAD_NAMES` finds nothing outside `.agents/plans/done/`.
+- [x] `bun run qa` passes with zero warnings.
+- [x] `rg DOWNLOAD_NAMES` finds nothing outside `.agents/plans/done/`. Done, except this plan and `docs/research/paraglide-js-for-copy.md`, whose "Current state" and "Integration path" describe the code as it was on the research date; phase 7 rewrites that doc.
 
 ## Phase 7: Spike Basque at `/` with `/es/…` and `/en/…`, and record the conclusions
 
@@ -244,4 +244,4 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 ## Next step
 
-Phase 6: take `DOWNLOAD_NAMES` out of the domain; `exportQrCode` gets `typeName` and the UI reads the `download_name_<type>` messages. Run `/execute-plan .agents/plans/i18n-copy`.
+Phase 7: spike Basque at `/` with `/es/…` and `/en/…` in a worktree on a local, never-pushed `spike/locale-routing` branch, and record the conclusions in `docs/research/paraglide-js-for-copy.md`. Run `/execute-plan .agents/plans/i18n-copy`.

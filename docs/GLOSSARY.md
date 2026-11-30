@@ -9,7 +9,7 @@ The agreed names for KODE's domain concepts: what each one means, and the identi
 - **One `###` heading per term, in alphabetical order**, so `grep '^### '` lists them.
 - **Define a term once, in the narrowest glossary that owns it.** When another slice gets its own glossary, link it from here; a word that means something else there says so in both.
 - **A kind, state or other member of a set belongs to its concept's entry**, not an entry of its own.
-- **The Basque name is confirmed by the user** before the entry is written. Where the code maps one name to the other in a table, such as `DOWNLOAD_NAMES`, the entry points at it.
+- **The Basque name is confirmed by the user** before the entry is written. Where the code maps one name to the other in a table, such as `TYPE_NAMES` in `download-step.tsx`, the entry points at it.
 - **Rename pending:** a rename agreed before the code follows. The entry takes the agreed name and a `**Rename pending:**` line naming the identifiers still on the old name and the plan that renames them; the rename removes the line. Code and glossary disagreeing without that line is a bug in the glossary.
 - **Planned terms** go under `## Planned terms`, with a definition and no identifier, until the phase that builds them moves them up. **Open naming decisions** go under `## Open naming decisions`, with a proposal, until a plan settles them.
 - **When entries are written:** the phase that introduces a concept's code writes its entry, in the same commit, so the glossary only describes code that exists.
@@ -26,7 +26,7 @@ What people filled in for one content type, as they typed it. Code: `QrContent` 
 
 ### Content type
 
-The kind of content a code holds, which decides how it is encoded and what scanning it does. Its kinds are `QR_CONTENT_TYPES`: link (_Esteka_), text (_Testua_), phone (_Telefonoa_), whatsapp (_WhatsApp_), sms (_SMSa_), email (_E-maila_), wifi (_Wifi_), contact (_Kontaktua_), event (_Ekitaldia_, never _Gertaera_), location (_Kokapena_) and social (_Sare sozialak_). `DOWNLOAD_NAMES` gives each kind's download file name. Code: `QrContentType` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)). Basque: none for the concept; each kind by its own name.
+The kind of content a code holds, which decides how it is encoded and what scanning it does. Its kinds are `QR_CONTENT_TYPES`: link (_Esteka_), text (_Testua_), phone (_Telefonoa_), whatsapp (_WhatsApp_), sms (_SMSa_), email (_E-maila_), wifi (_Wifi_), contact (_Kontaktua_), event (_Ekitaldia_, never _Gertaera_), location (_Kokapena_) and social (_Sare sozialak_). Each kind's download file name comes from its `download_name_<type>` message, which `TYPE_NAMES` ([src/qr-code/infrastructure/ui/download-step.tsx](../src/qr-code/infrastructure/ui/download-step.tsx)) maps it to. Code: `QrContentType` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)). Basque: none for the concept; each kind by its own name.
 
 ### Density
 

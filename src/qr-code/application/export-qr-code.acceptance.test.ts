@@ -29,7 +29,7 @@ function setup({ webp = true }: { readonly webp?: boolean } = {}) {
 		outliner: new BoxFrameTextOutliner(),
 	};
 	const exportAs = async (format: ExportFormat, design: QrDesign = defaultDesign("Eskaneatu")) =>
-		await exportQrCode({ content: CONTENT, design, format }, dependencies);
+		await exportQrCode({ content: CONTENT, typeName: "esteka", design, format }, dependencies);
 	return { rasterizer, saver, dependencies, exportAs };
 }
 
@@ -89,6 +89,24 @@ describe("exportQrCode", () => {
 		},
 	);
 
+	it("names the file after the type's name it is given, so the name can follow the language", async () => {
+		const { saver, dependencies } = setup();
+
+		expect(
+			await exportQrCode(
+				{
+					content: CONTENT,
+					typeName: "enlace",
+					design: defaultDesign("Escanear"),
+					format: "svg",
+				},
+				dependencies,
+			),
+		).toEqual({ status: "saved", fileName: "kode-enlace.svg" });
+
+		expect(saver.saved.map((file) => file.name)).toEqual(["kode-enlace.svg"]);
+	});
+
 	it("saves no WebP where the browser can't encode it", async () => {
 		const { saver, rasterizer, exportAs } = setup({ webp: false });
 
@@ -105,6 +123,7 @@ describe("exportQrCode", () => {
 			await exportQrCode(
 				{
 					content: { type: "link", link },
+					typeName: "esteka",
 					design: defaultDesign("Eskaneatu"),
 					format: "png",
 				},

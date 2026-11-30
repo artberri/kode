@@ -14,7 +14,7 @@ import {
 	exportQrCode,
 } from "../../application/export-qr-code";
 import type { ImageRasterizer } from "../../application/image-rasterizer";
-import type { QrContent } from "../../domain/qr-content";
+import type { QrContent, QrContentType } from "../../domain/qr-content";
 import type { QrDesign } from "../../domain/qr-design";
 
 const FORMATS = [
@@ -24,6 +24,21 @@ const FORMATS = [
 ] as const satisfies readonly { readonly value: ExportFormat; readonly label: string }[];
 
 const FORMAT_NAMES: Record<ExportFormat, string> = { png: "PNG", svg: "SVG", webp: "WebP" };
+/** Each type as people see it in the downloaded file's name: `kode-esteka.png`. */
+const TYPE_NAMES: Readonly<Record<QrContentType, () => string>> = {
+	link: m.download_name_link,
+	text: m.download_name_text,
+	phone: m.download_name_phone,
+	whatsapp: m.download_name_whatsapp,
+	sms: m.download_name_sms,
+	email: m.download_name_email,
+	wifi: m.download_name_wifi,
+	contact: m.download_name_contact,
+	event: m.download_name_event,
+	location: m.download_name_location,
+	social: m.download_name_social,
+};
+
 const ALL_FORMATS: readonly ExportFormat[] = [];
 const WEBP_OFF: readonly ExportFormat[] = ["webp"];
 
@@ -93,7 +108,11 @@ export function DownloadStep({ content, design, ready, preview, dependencies }: 
 	const webp = useWebpSupport(dependencies.rasterizer);
 	const [picked, setPicked] = useState<ExportFormat>("png");
 	const format = picked === "webp" && !webp ? "png" : picked;
-	const input = useMemo(() => ({ content, design, format }), [content, design, format]);
+	const typeName = TYPE_NAMES[content.type]();
+	const input = useMemo(
+		() => ({ content, typeName, design, format }),
+		[content, typeName, design, format],
+	);
 	const { download, outcome } = useDownload(input, dependencies);
 	return (
 		<fieldset

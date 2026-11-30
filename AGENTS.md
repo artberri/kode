@@ -4,7 +4,7 @@ KODE (`kode` package, domain `kode.eus`) will host three products: a QR code gen
 
 The site is in **Basque only** for now: write all user-facing text in Basque, including metadata, error messages and `alt` text. The root layout declares `lang="eu"`.
 
-**Code is in English**, even where it names a Basque concept: file names, identifiers, union and enum values, HTML `id` and `name` attributes, and test fixtures (`LinkForm`, `type: "link"`, `id="step-content"`). Basque goes only where people see it: copy, which lives in `messages/eu.json` (see [Copy](#copy)), download file names and URL fragments such as `#sortzailea`. When a value is both, keep the code value in English and map it to its Basque form in one table, as `DOWNLOAD_NAMES` does for the content types.
+**Code is in English**, even where it names a Basque concept: file names, identifiers, union and enum values, HTML `id` and `name` attributes, and test fixtures (`LinkForm`, `type: "link"`, `id="step-content"`). Basque goes only where people see it: copy, which lives in `messages/eu.json` (see [Copy](#copy)), download file names and URL fragments such as `#sortzailea`. When a value is both, keep the code value in English and map it to its Basque form in one table, as `TYPE_NAMES` in `download-step.tsx` does for the content types with the `download_name_<type>` messages.
 
 [`docs/GLOSSARY.md`](docs/GLOSSARY.md) holds the domain's terms, each with its code identifier and its Basque name: use them exactly as written there.
 

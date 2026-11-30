@@ -18,21 +18,6 @@ export const QR_CONTENT_TYPES = [
 
 export type QrContentType = (typeof QR_CONTENT_TYPES)[number];
 
-/** Each type as people see it in the downloaded file's name: `kode-esteka.png`. */
-export const DOWNLOAD_NAMES: Readonly<Record<QrContentType, string>> = {
-	link: "esteka",
-	text: "testua",
-	phone: "telefonoa",
-	whatsapp: "whatsapp",
-	sms: "sms",
-	email: "e-maila",
-	wifi: "wifi",
-	contact: "kontaktua",
-	event: "ekitaldia",
-	location: "kokapena",
-	social: "sareak",
-};
-
 /** How a WiFi network is secured, in the order the page offers them; WPA covers WPA2 and WPA3. */
 export const WIFI_SECURITIES = ["wpa", "wep", "open"] as const;
 

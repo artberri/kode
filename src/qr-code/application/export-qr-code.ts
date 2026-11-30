@@ -1,5 +1,5 @@
 import { encodeContent } from "../domain/encode-content";
-import { DOWNLOAD_NAMES, type QrContent } from "../domain/qr-content";
+import type { QrContent } from "../domain/qr-content";
 import type { QrDesign } from "../domain/qr-design";
 import { renderQrSvg } from "../domain/render-qr-svg";
 import type { FileSaver } from "./file-saver";
@@ -15,6 +15,8 @@ export const EXPORT_LONG_SIDE = 1024;
 export interface ExportQrCodeInput {
 	/** What people filled in, as they typed it. */
 	readonly content: QrContent;
+	/** The content's type as people see it in the file's name: "esteka" gives `kode-esteka.png`. */
+	readonly typeName: string;
 	readonly design: QrDesign;
 	readonly format: ExportFormat;
 }
@@ -36,7 +38,7 @@ export type ExportQrCodeResult =
  * looks the same in any viewer. Nothing leaves the browser.
  */
 export async function exportQrCode(
-	{ content, design, format }: ExportQrCodeInput,
+	{ content, typeName, design, format }: ExportQrCodeInput,
 	{ encoder, rasterizer, saver, outliner }: ExportQrCodeDependencies,
 ): Promise<ExportQrCodeResult> {
 	const encoding = encodeContent(content);
@@ -55,7 +57,7 @@ export async function exportQrCode(
 			? new Blob([svg], { type: "image/svg+xml" })
 			: await rasterizer.rasterize(svg, { format, longSide: EXPORT_LONG_SIDE });
 	// Named after the type, so a folder of codes says what each one holds.
-	const fileName = `kode-${DOWNLOAD_NAMES[content.type]}.${format}`;
+	const fileName = `kode-${typeName}.${format}`;
 	saver.save({ name: fileName, blob });
 	return { status: "saved", fileName };
 }
