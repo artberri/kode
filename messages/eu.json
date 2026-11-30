@@ -130,5 +130,13 @@
 	"generator_design_colour_frame_text": "Testuaren kolorea",
 	"generator_design_colours_no_frame": "Markorik gabe, markoaren eta testuaren koloreak ez dira erabiltzen.",
 	"generator_design_contrast_low": "Kontraste txikia: baliteke mugikor batzuek QRa ez irakurtzea. Erabili kolore ilunagoa hondo argiaren gainean.",
-	"generator_design_contrast_inverted": "Kolore argia hondo ilunaren gainean: kamera askok hobeto irakurtzen dute iluna argiaren gainean."
+	"generator_design_contrast_inverted": "Kolore argia hondo ilunaren gainean: kamera askok hobeto irakurtzen dute iluna argiaren gainean.",
+	"generator_download_step": "Deskarga",
+	"generator_download_format_legend": "Formatua",
+	"generator_download_button": "Deskargatu {format}",
+	"generator_download_saved": "Deskargatuta: {fileName}",
+	"generator_download_no_webp": "Nabigatzaile honek ezin du WebP sortu. Aukeratu PNG edo SVG.",
+	"generator_download_failed": "Ezin izan dugu QRa deskargatu. Saiatu berriro.",
+	"generator_download_incomplete": "Osatu edukia lehenago.",
+	"generator_download_privacy": "Zure gailuan sortua. Ez dugu ezer gordetzen."
 }

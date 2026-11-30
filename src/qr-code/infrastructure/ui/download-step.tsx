@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
+import { m } from "@/shared/i18n/paraglide/messages";
 import { Button } from "@/shared/ui/button";
 import { Notice, type NoticeTone } from "@/shared/ui/notice";
 import { SegmentedControl } from "@/shared/ui/segmented-control";
@@ -25,27 +26,25 @@ const FORMATS = [
 const FORMAT_NAMES: Record<ExportFormat, string> = { png: "PNG", svg: "SVG", webp: "WebP" };
 const ALL_FORMATS: readonly ExportFormat[] = [];
 const WEBP_OFF: readonly ExportFormat[] = ["webp"];
-const NO_WEBP = "Nabigatzaile honek ezin du WebP sortu. Aukeratu PNG edo SVG.";
 
 interface Outcome {
 	readonly tone: NoticeTone;
-	readonly text: string;
+	/** Called when rendering, so the text follows the language. */
+	readonly text: () => string;
 }
 
-const FAILED: Outcome = {
-	tone: "error",
-	text: "Ezin izan dugu QRa deskargatu. Saiatu berriro.",
-};
+const FAILED: Outcome = { tone: "error", text: m.generator_download_failed };
 
 function outcomeOf(result: ExportQrCodeResult): Outcome {
 	if (result.status === "saved") {
-		return { tone: "success", text: `Deskargatuta: ${result.fileName}` };
+		const { fileName } = result;
+		return { tone: "success", text: () => m.generator_download_saved({ fileName }) };
 	}
 	if (result.status === "webp-unsupported") {
-		return { tone: "warning", text: NO_WEBP };
+		return { tone: "warning", text: m.generator_download_no_webp };
 	}
 	// The button is disabled without valid content, so only a race gets here.
-	return { tone: "error", text: "Osatu edukia lehenago." };
+	return { tone: "error", text: m.generator_download_incomplete };
 }
 
 /** Whether the browser can encode WebP; assumed until its canvas says otherwise. */
@@ -102,33 +101,33 @@ export function DownloadStep({ content, design, ready, preview, dependencies }: 
 			className="m-0 flex min-w-0 flex-col gap-space-5 border-0 p-0"
 		>
 			<StepLabel step={3} id="step-download">
-				Deskarga
+				{m.generator_download_step()}
 			</StepLabel>
 			{preview}
 			<SegmentedControl
 				name="format"
-				legend="Formatua"
+				legend={m.generator_download_format_legend()}
 				items={FORMATS}
 				value={format}
 				onChange={setPicked}
 				disabled={webp ? ALL_FORMATS : WEBP_OFF}
-				hint={webp ? undefined : NO_WEBP}
+				hint={webp ? undefined : m.generator_download_no_webp()}
 				centred
 			/>
 			<Button size="lg" icon="download" block disabled={!ready} onClick={download}>
-				{`Deskargatu ${FORMAT_NAMES[format]}`}
+				{m.generator_download_button({ format: FORMAT_NAMES[format] })}
 			</Button>
 			{/* Always on the page, so screen readers announce the message when it arrives. */}
 			{/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <output> may only hold phrasing content, and Notice is a <p> */}
 			<div role="status" className="empty:-mt-space-5">
 				{outcome !== undefined && (
 					<Notice tone={outcome.tone} live={false}>
-						{outcome.text}
+						{outcome.text()}
 					</Notice>
 				)}
 			</div>
 			<p className="m-0 text-center text-small text-ink-muted">
-				Zure gailuan sortua. Ez dugu ezer gordetzen.
+				{m.generator_download_privacy()}
 			</p>
 		</fieldset>
 	);
