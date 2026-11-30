@@ -65,7 +65,7 @@ function ReasonsIntro({ id }: { readonly id: string }) {
 				{/* ".eus" as in the wordmark: smaller and violet. */}
 				KODE<span className="text-[0.62em] text-violet">.eus</span>{" "}
 				{m.home_reasons_title_lead()}{" "}
-				<span className="whitespace-nowrap text-violet underline decoration-wave decoration-wavy decoration-[4px] underline-offset-[10px]">
+				<span className="whitespace-nowrap text-violet underline decoration-wave decoration-wavy decoration-[3px] underline-offset-[7px]">
 					{m.home_reasons_title_highlight()}
 				</span>
 			</h2>
