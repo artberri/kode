@@ -1,8 +1,10 @@
+import { m } from "../i18n/paraglide/messages";
+
 interface DensityLevel {
 	/** The most modules a side this level covers. */
 	readonly max: number;
-	readonly label: string;
-	readonly advice: string;
+	/** The level and its advice, one sentence: "Arina: …". */
+	readonly summary: () => string;
 	/** The fill of the segments this level lights. */
 	readonly fill: string;
 }
@@ -10,19 +12,9 @@ interface DensityLevel {
 // Module counts at error correction Q: up to version 7 (45) reads anywhere, up to version 13 (69)
 // wants a bigger print.
 const LEVELS = [
-	{ max: 45, label: "Arina", advice: "edozein mugikorrek erraz irakurriko du.", fill: "bg-mint" },
-	{
-		max: 69,
-		label: "Ertaina",
-		advice: "inprimatu gutxienez 3 cm-ko zabaleran.",
-		fill: "bg-butter",
-	},
-	{
-		max: Infinity,
-		label: "Trinkoa",
-		advice: "laburtu edukia edo inprimatu handiago.",
-		fill: "bg-peach",
-	},
+	{ max: 45, summary: m.shared_density_meter_light, fill: "bg-mint" },
+	{ max: 69, summary: m.shared_density_meter_medium, fill: "bg-butter" },
+	{ max: Infinity, summary: m.shared_density_meter_dense, fill: "bg-peach" },
 ] as const satisfies readonly DensityLevel[];
 
 const SEGMENTS = [0, 1, 2] as const;
@@ -48,8 +40,10 @@ export function DensityMeter({ modules, className }: DensityMeterProps) {
 	return (
 		<div className={["flex flex-col gap-space-2", className].filter(Boolean).join(" ")}>
 			<div className="flex justify-between gap-space-2 text-small">
-				<span className="font-bold">Dentsitatea</span>
-				<span className="text-ink-muted tabular-nums">{`${modules}×${modules} modulu`}</span>
+				<span className="font-bold">{m.shared_density_meter_title()}</span>
+				<span className="text-ink-muted tabular-nums">
+					{m.shared_density_meter_size({ size: modules })}
+				</span>
 			</div>
 			<div className="flex gap-space-1" aria-hidden="true">
 				{SEGMENTS.map((segment) => (
@@ -60,7 +54,7 @@ export function DensityMeter({ modules, className }: DensityMeterProps) {
 					/>
 				))}
 			</div>
-			<p className="m-0 text-small text-ink-muted">{`${level.label}: ${level.advice}`}</p>
+			<p className="m-0 text-small text-ink-muted">{level.summary()}</p>
 		</div>
 	);
 }

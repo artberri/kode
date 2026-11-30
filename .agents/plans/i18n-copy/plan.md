@@ -133,23 +133,24 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 - [x] On `bun run preview`, the home page looks unchanged, its source has `<html lang="eu">`, and the console shows no CSP errors (B2, B8). Done in headless Chrome, whose console log does report CSP violations: no errors, and the screenshot at 1280px matches production's byte for byte.
 - [x] Note the generator's client JavaScript size from `bun run build` as the baseline for phase 5. Done: Next 16 prints no sizes, so the baseline is all of `.next/static/chunks/*.js` (only `/` ships client JS): 9 files, 909,570 bytes raw, 269,347 bytes gzip -9.
 
-## Phase 3: Move the shared UI copy into messages
+## Phase 3: Move the shared UI copy into messages ✅
 
 **Description:** Moves the Basque defaults and labels in `src/shared/ui/` (for example "Erakutsi" and "Ezkutatu" in `password-field`, and "Herrialdea eta aurrezenbakia" in `phone-field`). This phase touches about 18 files, over the usual 15, because the changes are identical and only a few lines each, and splitting them would only add commits.
 
 **Outside-in TDD checklist:**
 
-- [ ] Component tests (B1): every `src/shared/ui/*.test.tsx` passes unchanged
+- [x] Component tests (B1): every `src/shared/ui/*.test.tsx` passes unchanged
 
 **To-do:**
 
-- [ ] Replace each user-facing literal in `src/shared/ui/*.tsx` with a `shared_<component>_…` message. Leave the props' shape as it is. Module-level tables of copy (`LEVELS` in `density-meter.tsx`) hold message functions.
-- [ ] Doc comments that quote Basque copy may stay as examples. Code may not hold it as a literal.
+- [x] Replace each user-facing literal in `src/shared/ui/*.tsx` with a `shared_<component>_…` message. Leave the props' shape as it is. Module-level tables of copy (`LEVELS` in `density-meter.tsx`) hold message functions.
+- [x] Doc comments that quote Basque copy may stay as examples. Code may not hold it as a literal.
+- [x] Done: the four fields' " (aukerakoa)" spans became one internal `OptionalMark` (`optional-mark.tsx`), which keeps `TextArea` and `DateTimeField` under the 50-line limit. `DensityMeter`'s level and advice, which were joined into one sentence, are one message per level.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
-- [ ] `git diff --stat` shows no prop or type changes in `src/shared/ui/`, so the design-system artifact needs no update.
+- [x] `bun run qa` passes with zero warnings.
+- [x] `git diff --stat` shows no prop or type changes in `src/shared/ui/`, so the design-system artifact needs no update.
 
 ## Phase 4: Move the generator steps' copy into messages
 
@@ -243,4 +244,4 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 ## Next step
 
-Phase 3: move the shared UI copy (`src/shared/ui/`) into `shared_<component>_…` messages. Run `/execute-plan .agents/plans/i18n-copy`.
+Phase 4: move the generator steps' copy (`src/qr-code/infrastructure/ui/` outside `forms/`) into `generator_…` messages. Run `/execute-plan .agents/plans/i18n-copy`.

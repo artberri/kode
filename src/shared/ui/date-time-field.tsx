@@ -1,6 +1,7 @@
 import { type ChangeEvent, type ReactNode, useCallback } from "react";
 
 import { FieldMessage, pickMessage } from "./field-message";
+import { OptionalMark } from "./optional-mark";
 
 export interface DateTimeFieldProps {
 	readonly id: string;
@@ -59,9 +60,7 @@ export function DateTimeField({
 		<div className={["flex flex-col gap-space-3", className].filter(Boolean).join(" ")}>
 			<label htmlFor={id} className="text-label">
 				{label}
-				{optional && (
-					<span className="text-small font-medium text-ink-muted"> (aukerakoa)</span>
-				)}
+				{optional && <OptionalMark />}
 			</label>
 			<div className={`${BOX} ${invalid ? "border-danger" : "border-ink"}`}>
 				<input

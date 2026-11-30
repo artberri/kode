@@ -1,5 +1,6 @@
 import { type ChangeEvent, type ReactNode, useCallback } from "react";
 
+import { m } from "../i18n/paraglide/messages";
 import { FieldMessage, pickMessage } from "./field-message";
 
 export interface UrlFieldProps {
@@ -42,7 +43,7 @@ export function UrlField({
 	value,
 	onChange,
 	onBlur,
-	placeholder = "zure-webgunea.eus",
+	placeholder = m.shared_url_field_placeholder(),
 	hint,
 	success,
 	error,

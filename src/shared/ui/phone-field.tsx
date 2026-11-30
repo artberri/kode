@@ -1,5 +1,6 @@
 import { type ChangeEvent, type ReactNode, useCallback } from "react";
 
+import { m } from "../i18n/paraglide/messages";
 import { FieldMessage, pickMessage } from "./field-message";
 import { Icon } from "./icon";
 
@@ -64,7 +65,7 @@ function CountryChip({
 			</span>
 			<Icon name="chevron-down" size={14} strokeWidth={2.6} />
 			<select
-				aria-label="Herrialdea eta aurrezenbakia"
+				aria-label={m.shared_phone_field_country_label()}
 				value={country}
 				onChange={handleChange}
 				className="absolute inset-0 m-0 size-full cursor-pointer opacity-0"

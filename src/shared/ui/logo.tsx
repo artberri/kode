@@ -1,3 +1,5 @@
+import { m } from "../i18n/paraglide/messages";
+
 const CELLS = [
 	{ x: 2, y: 2, fill: "fill-lilac", inner: "fill-ink" },
 	{ x: 21, y: 2, fill: "fill-butter", inner: "fill-ink" },
@@ -62,7 +64,7 @@ export function Logo({ variant = "full", size = 42, href, className }: LogoProps
 	return href === undefined ? (
 		<span className={classes}>{content}</span>
 	) : (
-		<a href={href} aria-label="kode.eus, hasiera" className={classes}>
+		<a href={href} aria-label={m.shared_logo_home_label()} className={classes}>
 			{content}
 		</a>
 	);

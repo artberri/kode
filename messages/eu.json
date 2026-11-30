@@ -26,5 +26,16 @@
 	"home_footer_free_software_link": "Software librea",
 	"home_footer_free_software_rest": "maitatu, faxismoa gorrotatu",
 	"home_footer_author_link": "Alberto Varela",
-	"home_footer_author_rest": "k desorduetan egina"
+	"home_footer_author_rest": "k desorduetan egina",
+	"shared_field_optional": "(aukerakoa)",
+	"shared_password_field_show": "Erakutsi",
+	"shared_password_field_hide": "Ezkutatu",
+	"shared_phone_field_country_label": "Herrialdea eta aurrezenbakia",
+	"shared_url_field_placeholder": "zure-webgunea.eus",
+	"shared_logo_home_label": "kode.eus, hasiera",
+	"shared_density_meter_title": "Dentsitatea",
+	"shared_density_meter_size": "{size}×{size} modulu",
+	"shared_density_meter_light": "Arina: edozein mugikorrek erraz irakurriko du.",
+	"shared_density_meter_medium": "Ertaina: inprimatu gutxienez 3 cm-ko zabaleran.",
+	"shared_density_meter_dense": "Trinkoa: laburtu edukia edo inprimatu handiago."
 }

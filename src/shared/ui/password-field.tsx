@@ -1,6 +1,8 @@
 import { type ChangeEvent, type ReactNode, useCallback, useState } from "react";
 
+import { m } from "../i18n/paraglide/messages";
 import { FieldMessage, pickMessage } from "./field-message";
+import { OptionalMark } from "./optional-mark";
 
 export interface PasswordFieldProps {
 	readonly id: string;
@@ -83,7 +85,7 @@ function PasswordBox({
 				onClick={toggle}
 				className={TOGGLE}
 			>
-				{shown ? "Ezkutatu" : "Erakutsi"}
+				{shown ? m.shared_password_field_hide() : m.shared_password_field_show()}
 			</button>
 		</div>
 	);
@@ -109,9 +111,7 @@ export function PasswordField({
 		<div className={["flex flex-col gap-space-3", className].filter(Boolean).join(" ")}>
 			<label htmlFor={id} className="text-label">
 				{label}
-				{optional && (
-					<span className="text-small font-medium text-ink-muted"> (aukerakoa)</span>
-				)}
+				{optional && <OptionalMark />}
 			</label>
 			<PasswordBox
 				id={id}
