@@ -6,7 +6,7 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 ## Behaviour
 
-- **B1.** Every page shows exactly the same Basque text as before: the existing component and page tests pass with their Basque assertions unchanged. — _proved by:_ `src/app/page.test.tsx` (phase 2)
+- **B1.** Every page shows exactly the same Basque text as before: the existing component and page tests pass with their Basque assertions unchanged. — _proved by:_ `src/app/page.test.tsx` (phase 2); `qr-generator.test.tsx`, `qr-generator.content.test.tsx`, `qr-generator.download.test.tsx` (phase 4)
 - **B2.** The document keeps `<html lang="eu">`, and the home page keeps its title and description. — _proved by:_ `page.test.tsx` ("names KODE and the generator in the title", "describes the generator for every content type, not only links"); manual, view the page source on `preview` for `lang`, because the layout has no test
 - **B3.** Calling a message key that doesn't exist, or leaving out one of its parameters, fails `bun run typecheck`. — _proved by:_ `src/shared/i18n/messages.test.ts` ("are typed, so a missing key or a missing parameter fails the type check")
 - **B4.** Downloaded files keep their names: `kode-esteka.png`, `kode-sareak.svg`, `kode-e-maila.webp` and so on, one per content type. — _proved by:_
@@ -152,24 +152,24 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 - [x] `bun run qa` passes with zero warnings.
 - [x] `git diff --stat` shows no prop or type changes in `src/shared/ui/`, so the design-system artifact needs no update.
 
-## Phase 4: Move the generator steps' copy into messages
+## Phase 4: Move the generator steps' copy into messages ✅
 
 **Description:** Moves the copy of the generator's frame and steps, everything in `src/qr-code/infrastructure/ui/` outside `forms/`: the content type names and descriptions, design tiles and panels, colours, preview, download step, scan summary, social network names and the country picker's text.
 
 **Outside-in TDD checklist:**
 
-- [ ] Component tests (B1): `qr-generator.test.tsx`, `qr-generator.content.test.tsx` and `qr-generator.download.test.tsx` pass unchanged
+- [x] Component tests (B1): `qr-generator.test.tsx`, `qr-generator.content.test.tsx` and `qr-generator.download.test.tsx` pass unchanged
 
 **To-do:**
 
 - [x] `content-types.tsx`, `content-step.tsx` (`MORE_TYPES`), `qr-generator.tsx` (`TicketCard`'s `label`): move to `generator_…` messages. Done, with `qr-preview.tsx` and `scan-summary.tsx`, whose labels come from `content-types.tsx`: each preview label is one complete message per type, and the "…, mezua idatzita" endings are separate messages. `useDesign()` moved into `design-step.tsx` to keep `qr-generator.tsx` under 10 imports.
 - [x] `design-step.tsx` (`DESIGN_TABS`), `design-tiles.tsx`, `design-panels.tsx`, `colour-panel.tsx` (`WARNINGS`), `qr-preview.tsx`: move. Their tables hold message functions. Done: tile tables hold `LabelledTile`s, turned into `OptionTile`s when rendering. Also, agreed with the user: the palette presets' Basque `name` left the domain (`palette-presets.ts`), and `colour-panel.tsx` names each preset by id from `generator_design_palette_<id>` messages.
 - [x] `download-step.tsx`: move, using parameters for interpolated values (`Deskargatuta: {fileName}`). `FAILED` holds a message function.
-- [ ] `scan-summary.tsx`, `social-networks.ts`, `country-options.ts`: move. Brand names (`Instagram`, `WhatsApp`) stay in code. The `"eu"` passed to `Intl.DisplayNames` and `Intl.Collator` comes from the runtime's `baseLocale` instead of a literal.
+- [x] `scan-summary.tsx`, `social-networks.ts`, `country-options.ts`: move. Brand names (`Instagram`, `WhatsApp`) stay in code. The `"eu"` passed to `Intl.DisplayNames` and `Intl.Collator` comes from the runtime's `baseLocale` instead of a literal. Done: `scan-summary.tsx` moved with the content types; `social-networks.ts` holds only brand names, URLs and sample usernames, so nothing moved.
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 
 ## Phase 5: Move the content forms' copy into messages
 
@@ -244,4 +244,4 @@ Every user-facing Basque string moves from inline literals into Paraglide messag
 
 ## Next step
 
-Phase 4: move the generator steps' copy (`src/qr-code/infrastructure/ui/` outside `forms/`) into `generator_…` messages. Run `/execute-plan .agents/plans/i18n-copy`.
+Phase 5: move the content forms' copy (`src/qr-code/infrastructure/ui/forms/`, with `problem-of.ts` and `too-long-error.ts`) into `form_…` messages. Run `/execute-plan .agents/plans/i18n-copy`.

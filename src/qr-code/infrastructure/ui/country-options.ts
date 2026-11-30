@@ -1,9 +1,10 @@
+import { baseLocale } from "@/shared/i18n/paraglide/runtime";
 import type { Country } from "@/shared/ui/phone-field";
 
 import { callingCodeOf, COUNTRIES } from "../../domain/countries";
 
-const NAMES = new Intl.DisplayNames(["eu"], { type: "region" });
-const COLLATOR = new Intl.Collator("eu");
+const NAMES = new Intl.DisplayNames([baseLocale], { type: "region" });
+const COLLATOR = new Intl.Collator(baseLocale);
 
 function optionOf(code: string): Country {
 	return { code, name: NAMES.of(code) ?? code, dial: `+${callingCodeOf(code) ?? ""}` };
