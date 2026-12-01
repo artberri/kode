@@ -21,4 +21,27 @@
 	"observability": {
 		"enabled": true,
 	},
+	// The data stores, created by OpenTofu in infra/storage.tf (docs/decisions/0012). Their ids come
+	// from `tofu output`, and the deploy job fails when they differ (scripts/check-binding-ids.mts).
+	// `bun run dev` and `bun run preview` bind local copies in .wrangler/state instead.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "kode",
+			"database_id": "5e3d839f-bfb2-44c7-912e-d24dccc6494b",
+		},
+	],
+	"kv_namespaces": [
+		{
+			"binding": "LINKS",
+			"id": "88e85ef309384012a81e02286a9bf6ca",
+		},
+	],
+	"r2_buckets": [
+		{
+			"binding": "UPLOADS",
+			"bucket_name": "kode-uploads",
+			"jurisdiction": "eu",
+		},
+	],
 }
