@@ -26,7 +26,7 @@ These live outside the repository, in the Cloudflare dashboard and the GitHub re
 
 ## Infrastructure
 
-OpenTofu, in [`infra/`](../infra/), manages the D1 database `kode`, the KV namespace `kode-links` and the R2 bucket `kode-uploads`, all in the EU jurisdiction and protected by `prevent_destroy` ([decision 0012](decisions/0012-opentofu-infrastructure.md)), and the zone setup in [`infra/zone.tf`](../infra/zone.tf). The DNS records of the Custom Domains stay with Wrangler. The deploy job applies it before the Worker deploys; the QA job checks it is formatted and valid. proto installs OpenTofu from [`.prototools`](../.prototools); in your own checkout, run `proto trust .prototools` once first (worktrees and CI trust it themselves).
+OpenTofu, in [`infra/`](../infra/), manages the D1 database `kode`, the KV namespace `kode-links` and the R2 bucket `kode-uploads`, all in the EU jurisdiction and protected by `prevent_destroy` ([decision 0012](decisions/0012-opentofu-infrastructure.md)), and the zone setup in [`infra/zone.tf`](../infra/zone.tf). The DNS records of the Custom Domains stay with Wrangler. The deploy job applies it before the Worker deploys, and stops before the apply if the plan would delete or replace anything ([`scripts/check-tofu-plan.mts`](../scripts/check-tofu-plan.mts)): `prevent_destroy` can't catch a resource whose block was removed. A deliberate delete relaxes that check in its own pull request. The QA job checks the code is formatted and valid. proto installs OpenTofu from [`.prototools`](../.prototools); in your own checkout, run `proto trust .prototools` once first (worktrees and CI trust it themselves).
 
 ### Bootstrap
 
