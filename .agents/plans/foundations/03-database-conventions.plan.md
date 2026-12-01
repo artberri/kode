@@ -90,11 +90,11 @@ Give every later table the same conventions and a real local D1 to test against,
 
 **To-do:**
 
-- [ ] Write the stats shape record: `stats_hourly` (target, hour, hit kind, `hits`, breakdowns as JSON maps of hit counts), `stats_daily` (target, day, hit kind, `visitors`); targets `short_link_id` or `bio_page_id`, exactly one set, deleted with their owner; rows replaced, never incremented; small numbers hidden on read; finer buckets for the live view left to #40; alternative (one narrow row per dimension and value). Add it to `docs/decisions/README.md` as `Proposed` and ask the user to accept it
-- [ ] `docs/ARCHITECTURE.md` Data: `short_links` (no `kind`; a button is a short link with `bio_page_id`, `position` set exactly then), stats as in the record, no `reserved_words` table, each table with its issue; open decision 3 resolved
-- [ ] `docs/STATS_PRIVACY.md`: point at the record where it describes aggregates
-- [ ] `docs/GLOSSARY.md`: add a `## Planned terms` section with **Short link**, **Hit** and **Daily visitor**
-- [ ] `messages/eu.json`: `layout_description` says "esteka laburdurak" instead of "esteka laburrak"
+- [x] Write the stats shape record: `stats_hourly` (target, hour, hit kind, `hits`, breakdowns as JSON maps of hit counts), `stats_daily` (target, day, hit kind, `visitors`); targets `short_link_id` or `bio_page_id`, exactly one set, deleted with their owner; rows replaced, never incremented; small numbers hidden on read; finer buckets for the live view left to #40; alternative (one narrow row per dimension and value). Add it to `docs/decisions/README.md` as `Proposed` and ask the user to accept it
+- [x] `docs/ARCHITECTURE.md` Data: `short_links` (no `kind`; a button is a short link with `bio_page_id`, `position` set exactly then), stats as in the record, no `reserved_words` table, each table with its issue; open decision 3 resolved
+- [x] `docs/STATS_PRIVACY.md`: point at the record where it describes aggregates
+- [x] `docs/GLOSSARY.md`: add a `## Planned terms` section with **Short link**, **Hit** and **Daily visitor**
+- [x] `messages/eu.json`: `layout_description` says "esteka laburdurak" instead of "esteka laburrak"
 
 **Verify:**
 
@@ -102,4 +102,4 @@ Give every later table the same conventions and a real local D1 to test against,
 
 ## Next step
 
-Phase 2: record the stats shape and write the agreed names into the docs. Run `/execute-plan .agents/plans/foundations`.
+Phase 2: every to-do is done; the stats shape record (0013) waits for the owner to accept it, which closes the phase. Run `/execute-plan .agents/plans/foundations`.
