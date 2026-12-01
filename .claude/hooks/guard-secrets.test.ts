@@ -37,6 +37,10 @@ const ALLOWED = [
 	event("Bash", { command: "git status --short" }),
 	event("Bash", { command: "echo $HOME/.environment" }),
 	event("Grep", { pattern: "dotenv", path: "src" }),
+	event("Grep", { pattern: "infra/.env", path: "docs" }),
+	event("Write", { file_path: "docs/DEPLOYMENT.md", content: "Fill in infra/.env and plan." }),
+	event("Edit", { file_path: "AGENTS.md", old_string: "a", new_string: "never read .env" }),
+	event("MultiEdit", { file_path: "plan.md", edits: [{ old_string: "a", new_string: ".env" }] }),
 ];
 
 describe("guard-secrets", () => {
