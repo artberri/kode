@@ -31,11 +31,14 @@ INSTALL_INPUTS="bun.lock package.json .prototools"
 # folder was deleted gets a new install.
 deps_present() { [ -d node_modules ]; }
 
-# Installs the Node and Bun versions pinned in .prototools, as CI's
-# moonrepo/setup-toolchain step does.
+# Installs the Node, Bun and OpenTofu versions pinned in .prototools, as CI's
+# moonrepo/setup-toolchain step does. OpenTofu comes from a third-party plugin,
+# which proto loads only from a trusted file, and every worktree is a new path:
+# trust this worktree's .prototools (the file only, not the folder), as CI does.
 install_toolchain() {
 	command -v proto >/dev/null 2>&1 ||
 		die "proto not found: install it (https://moonrepo.dev/proto), then run this again"
+	proto trust .prototools
 	proto install
 }
 
