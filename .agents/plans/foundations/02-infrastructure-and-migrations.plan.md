@@ -109,7 +109,7 @@ Things only the user can do, and the phase each blocks:
 - [ ] Ask the user to create `kode-tofu-state` (EU) with one documented `wrangler r2 bucket create` command, its R2 S3 credentials, the passphrase, and the token permissions; add the secrets to the `production` environment
 - [x] `infra/`: `versions.tf` (OpenTofu and provider pins), `backend.tf` (S3 backend on R2, encryption enforced), `variables.tf` (account id, zone name), `storage.tf` (D1, KV, R2 with `prevent_destroy`), `outputs.tf` (ids); commit `.terraform.lock.hcl`; ignore `.terraform/`
 - [x] CI: QA job runs `tofu fmt -check` and `tofu validate` (no backend, no secrets); deploy job runs `tofu init` and `tofu apply -auto-approve` before the Worker deploy
-- [ ] `docs/DEPLOYMENT.md`: the bootstrap (state bucket, credentials, passphrase, token permissions), running OpenTofu locally, and recovering from a lost state (risk 9)
+- [x] `docs/DEPLOYMENT.md`: the bootstrap (state bucket, credentials, passphrase, token permissions), running OpenTofu locally, and recovering from a lost state (risk 9)
 
 **Verify:**
 
