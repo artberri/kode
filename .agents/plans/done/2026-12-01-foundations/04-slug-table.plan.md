@@ -44,7 +44,7 @@ If plan 01 has landed, `src/shared/routing/hosts.ts` already exists next to thes
 - **`pages`:** the table from the `URLS.md` sketch (`id`, `eu`, `es`, `en`), `as const`, with the alternates for `for` reserved but not served.
 - **Reserved words:** a read-only set built when the module loads, and `isReservedWord(name)`. Usernames are `a-z`, `0-9` and `-`, stored lowercase (`URLS.md`); #28 adds the username rules and the deploy check.
 
-## Phase 1: Add the slug table and the reserved words
+## Phase 1: Add the slug table and the reserved words ✅
 
 > Skills: none
 
@@ -60,14 +60,14 @@ If plan 01 has landed, `src/shared/routing/hosts.ts` already exists next to thes
 
 - [x] `src/shared/routing/pages.ts` with the pages and slugs from `URLS.md`
 - [x] `src/shared/routing/reserved-words.ts`: the fixed lists from `URLS.md`, plus `arbela` and `fonts`; the set computed from them and `pages`; `isReservedWord`
-- [ ] `docs/URLS.md`: the reserved list includes `arbela` and `fonts`, says top-level `public/` and `src/app/` names must be reserved (the integration test enforces it), and is computed in `src/shared/routing/reserved-words.ts`; the check that stops a deploy on a collision with an existing username comes with #28
-- [ ] `docs/ARCHITECTURE.md`: no `reserved_words` table, if plan 03 hasn't already removed it
-- [ ] Write **Site page** and **Reserved word** to `docs/GLOSSARY.md` (confirm _Hitz erreserbatua_ first)
+- [x] `docs/URLS.md`: the reserved list includes `arbela` and `fonts`, says top-level `public/` and `src/app/` names must be reserved (the integration test enforces it), and is computed in `src/shared/routing/reserved-words.ts`; the check that stops a deploy on a collision with an existing username comes with #28
+- [x] `docs/ARCHITECTURE.md`: no `reserved_words` table, if plan 03 hasn't already removed it (plan 03 had)
+- [x] Write **Site page** and **Reserved word** to `docs/GLOSSARY.md` (confirm _Hitz erreserbatua_ first)
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 
 ## Next step
 
-Phase 1: write the reserved words and the slug table into `docs/URLS.md` and `docs/GLOSSARY.md`, then run `bun run qa`. Run `/execute-plan .agents/plans/foundations`.
+None: the plan is complete.

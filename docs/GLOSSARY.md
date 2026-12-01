@@ -52,6 +52,14 @@ The text a code holds once its content is encoded, at most 1,000 UTF-8 bytes. En
 
 A number in international format: a country (ISO 3166-1 alpha-2), whose calling code goes in front, and the national number, without a trunk 0. The country starts on the browser's default. Code: `parsePhoneNumber` ([src/qr-code/domain/phone-number.ts](../src/qr-code/domain/phone-number.ts)), the calling codes in [src/qr-code/domain/countries.ts](../src/qr-code/domain/countries.ts) and `defaultCountry` ([src/qr-code/domain/default-country.ts](../src/qr-code/domain/default-country.ts)). Basque: _Telefono-zenbakia_; the country _Herrialdea_, the calling code _aurrezenbakia_.
 
+### Reserved word
+
+A name no username can take, because a site page, a language, a system path, a top-level file or folder of the site, or a planned path uses it. It is computed from the slug table and fixed lists, never kept by hand, and checked ignoring case and surrounding spaces. Code: `reservedWords` and `isReservedWord` ([src/shared/routing/reserved-words.ts](../src/shared/routing/reserved-words.ts)). Basque: _Hitz erreserbatua_.
+
+### Site page
+
+A page of KODE's own website (home, features, how to use it, legal pages, the QR generator), as opposed to a bio page. Each has an `id` and a slug per language, its path segment there (`prezioak`, `precios`, `pricing`); a page can also reserve alternate slugs it doesn't serve. Code: `pages` and `slugsOf` ([src/shared/routing/pages.ts](../src/shared/routing/pages.ts)). Basque: none.
+
 ### Social profile
 
 A person's profile on one social network, given by its username, which the code turns into the profile's link over https. The networks are `SocialNetwork`, one of `SOCIAL_NETWORKS`: instagram, tiktok, youtube, x, facebook, linkedin, mastodon, bluesky, telegram and twitch, each named by its brand. A leading "@" is dropped and a pasted profile link of the chosen network is reduced to its username. On Mastodon the link's host is the person's `server` ("mastodon.eus"), and "@izena@mastodon.eus" typed whole gives both. Code: the `social` member of `QrContent`, with `network`, `username` and `server` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeSocial` and `splitMastodonAddress` ([src/qr-code/domain/content/social.ts](../src/qr-code/domain/content/social.ts)). Basque: _Sare sozialak_ for the type, _Sare soziala_ for one network; the username _Erabiltzaile-izena_, the server _Zerbitzaria_.
