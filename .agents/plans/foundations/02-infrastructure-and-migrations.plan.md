@@ -154,9 +154,9 @@ Things only the user can do, and the phase each blocks:
 
 **To-do:**
 
-- [ ] `wrangler.jsonc`: `d1_databases` (`DB`, `kode`), `kv_namespaces` (`LINKS`), `r2_buckets` (`UPLOADS`, `kode-uploads`, `jurisdiction: "eu"`), ids from `tofu output`
-- [ ] `rm -rf .open-next && bun run cf-typegen`, and check the diff of `cloudflare-env.d.ts` doesn't mention `.open-next`
-- [ ] `scripts/check-binding-ids.ts`, run with Node in the deploy job after `tofu apply`: reads `tofu output -json` and `wrangler.jsonc` and fails on a mismatch, through the tested comparison
+- [x] `wrangler.jsonc`: `d1_databases` (`DB`, `kode`), `kv_namespaces` (`LINKS`), `r2_buckets` (`UPLOADS`, `kode-uploads`, `jurisdiction: "eu"`), ids from `tofu output`
+- [x] `rm -rf .open-next && bun run cf-typegen`, and check the diff of `cloudflare-env.d.ts` doesn't mention `.open-next`
+- [x] `scripts/check-binding-ids.mts` (`.mts` like `check-tofu-plan.mts`), run with Node in the deploy job after `tofu apply`: reads `tofu output -json` and `wrangler.jsonc` and fails on a mismatch, through the tested comparison
 - [ ] `docs/ARCHITECTURE.md` "Where the code is today": the bindings exist
 
 **Verify:**

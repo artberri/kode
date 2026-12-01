@@ -71,7 +71,9 @@ jobs:
       # Applies infra/ before the Worker deploys, so a resource exists before the code binds it,
       # and a failed apply stops the deploy (docs/decisions/0012). prevent_destroy fails a plan
       # that would delete D1, KV or R2, but only while their blocks are in the code, so the saved
-      # plan is also checked: any delete or replace stops the job before the apply.
+      # plan is also checked: any delete or replace stops the job before the apply. After it, the
+      # binding ids in wrangler.jsonc must match tofu output, or the Worker would deploy bound to
+      # the wrong stores.
       - name: Apply the infrastructure
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -85,6 +87,7 @@ jobs:
           tofu -chdir=infra plan -input=false -out=tfplan
           tofu -chdir=infra show -json tfplan | node scripts/check-tofu-plan.mts
           tofu -chdir=infra apply -input=false tfplan
+          tofu -chdir=infra output -json | node scripts/check-binding-ids.mts
 
       - name: Build and deploy the Worker
         env:
