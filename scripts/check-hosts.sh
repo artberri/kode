@@ -173,6 +173,7 @@ check_assets() {
 
 log "building the Worker"
 bun run paraglide
+bun run db:migrate
 node_modules/.bin/opennextjs-cloudflare build
 
 PORT="$(free_port "${CHECK_HOSTS_PORT:-8790}")"
