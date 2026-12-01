@@ -99,7 +99,7 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 - [x] `deliver`, Unattended: never wait for the user; run `ocr-review` and `address-pr-comments`, telling it the run is unattended so it applies its own verdicts, and turn a finding that needs a product decision into a `needs-input` question (B6, risk 9); never turn on auto-merge; add the `factory` label; keep the pull request body's "Decisions taken" and questions.
 - [x] `create-plan`, Unattended: when the user asks for autopilot or unattended execution, raise every open question with its recommendation before writing, record each answer as `Resolved`, mark each phase that will need the user to look, and write `**Autopilot:** on` (B11).
 - [x] Add the `**Autopilot:**` line to `references/plan-template.md` and `references/board-template.md`.
-- [ ] Fix the comment in `references/board-template.md`: a done plan is ticked with its last phase's branch (`| <branch>`), not a short sha, as `execute-plan` step 7 says.
+- [x] Fix the comment in `references/board-template.md`: a done plan is ticked with its last phase's branch (`| <branch>`), not a short sha, as `execute-plan` step 7 says.
 - [ ] `CLAUDE.md`: a short section on the factory (autopilot marker, labels, how to resume with `@claude`, the user merges).
 
 **Verify:**
