@@ -141,7 +141,7 @@ Things only the user can do, and the phase each blocks:
 
 - [x] `bun run qa` passes; the deploy's apply changes nothing; B5 holds.
 
-## Phase 4: Bind D1, KV and R2 to the app
+## Phase 4: Bind D1, KV and R2 to the app ✅
 
 > Skills: none
 
@@ -161,7 +161,7 @@ Things only the user can do, and the phase each blocks:
 
 **Verify:**
 
-- [ ] `bun run qa` passes; the deploy runs the check and passes; B7 holds.
+- [x] `bun run qa` passes; the deploy runs the check and passes; B7 holds (run 46664670851: the apply changed nothing, then `check-binding-ids.mts` passed and the Worker deployed).
 
 ## Phase 5: Set up the Drizzle migrations pipeline
 
@@ -190,4 +190,4 @@ Things only the user can do, and the phase each blocks:
 
 ## Next step
 
-Phase 4's code is done; its Verify waits for the deploy after the pull request merges: tick it, and mark the phase ✅, once the deploy job's `Apply the infrastructure` step runs `check-binding-ids.mts` and passes. Then phase 5: set up the Drizzle migrations pipeline, starting with risks 6 and 8 (`bun run dev` and `bun run preview` already share `.wrangler/state/v3`, see B7). Run `/execute-plan .agents/plans/foundations`.
+Phase 5: set up the Drizzle migrations pipeline. Start by resolving risks 6 and 8 (`bun run dev` and `bun run preview` already share `.wrangler/state/v3`, see B7; check that `getPlatformProxy()` in a Node script writes there too). Run `/execute-plan .agents/plans/foundations`.
