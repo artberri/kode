@@ -110,6 +110,27 @@ curl --resolve app.kode.eus:8787:127.0.0.1 http://app.kode.eus:8787/   # the das
 
 `bun run check:hosts` starts its preview with the flag. Production is unaffected: there each Custom Domain receives its own host.
 
+## Wrangler's `d1 migrations` commands rerun every migration
+
+Wrangler's D1 commands look for migrations in `migrations/` by default, the folder drizzle-kit writes to, so they find the files and look like the right tool ([decision 0011](decisions/0011-drizzle-d1.md)).
+
+**Wrong**
+
+```sh
+bunx wrangler d1 migrations apply kode --local     # or --remote
+```
+
+Wrangler records what it applied in its own table, `d1_migrations`, and never reads Drizzle's `__drizzle_migrations`. On a database Drizzle has migrated, it sees nothing applied and runs every file again: the first `CREATE TABLE` fails, or, worse, a statement that can run twice does. Drizzle, in turn, doesn't see what Wrangler applied.
+
+**Right**
+
+```sh
+bun run db:generate   # writes the migration from the schema
+bun run db:migrate    # applies it to the local D1
+```
+
+The remote D1 is migrated only by the deploy job, with `drizzle-kit migrate`. Never run Wrangler's `d1 migrations` commands on this database, locally or remotely.
+
 ## A payload that follows its format can still fail on a phone scanner
 
 Scanners don't always follow the formats they read. An event escaped as RFC 5545 asks shows `\,` and `\n` on screen, a UTC time lands an hour early, and a `VCALENDAR` wrapper turns the event into plain text on some phones. Unit tests can't see this. Before changing an encoder, read [SCANNER_COMPATIBILITY.md](./SCANNER_COMPATIBILITY.md); `src/qr-code/domain/scanner-compatibility.test.ts` fails on the traps it lists.
