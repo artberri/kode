@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+
+import { bindingMismatches } from "./check-binding-ids.mjs";
+
+/** The outputs as `tofu output -json` prints them. */
+function outputs(values: Record<string, string>): unknown {
+	return Object.fromEntries(
+		Object.entries(values).map(([name, value]) => [
+			name,
+			{ sensitive: false, type: "string", value },
+		]),
+	);
+}
+
+const TOFU = outputs({
+	d1_database_id: "d1-id",
+	kv_namespace_id: "kv-id",
+	r2_bucket_name: "kode-uploads",
+});
+
+/** The bindings as Wrangler reads them from wrangler.jsonc. */
+const CONFIG = {
+	d1_databases: [{ binding: "DB", database_name: "kode", database_id: "d1-id" }],
+	kv_namespaces: [{ binding: "LINKS", id: "kv-id" }],
+	r2_buckets: [{ binding: "UPLOADS", bucket_name: "kode-uploads", jurisdiction: "eu" }],
+};
+
+describe("bindingMismatches passes", () => {
+	it("bindings whose ids match the outputs", () => {
+		expect(bindingMismatches(TOFU, CONFIG)).toStrictEqual([]);
+	});
+
+	it("other bindings next to them", () => {
+		expect(
+			bindingMismatches(TOFU, {
+				...CONFIG,
+				kv_namespaces: [{ binding: "CACHE", id: "other-id" }, ...CONFIG.kv_namespaces],
+			}),
+		).toStrictEqual([]);
+	});
+});
+
+describe("bindingMismatches fails", () => {
+	it("a binding with a different id, naming it and both ids", () => {
+		expect(
+			bindingMismatches(TOFU, {
+				...CONFIG,
+				d1_databases: [{ binding: "DB", database_name: "kode", database_id: "old-id" }],
+			}),
+		).toStrictEqual([
+			'DB: wrangler.jsonc has "old-id", tofu output d1_database_id has "d1-id"',
+		]);
+	});
+
+	it("a missing binding", () => {
+		expect(bindingMismatches(TOFU, { ...CONFIG, r2_buckets: [] })).toStrictEqual([
+			"UPLOADS: missing from wrangler.jsonc",
+		]);
+	});
+
+	it("a config with no bindings at all", () => {
+		expect(bindingMismatches(TOFU, {})).toStrictEqual([
+			"DB: missing from wrangler.jsonc",
+			"LINKS: missing from wrangler.jsonc",
+			"UPLOADS: missing from wrangler.jsonc",
+		]);
+	});
+
+	it("an output missing from tofu output", () => {
+		expect(
+			bindingMismatches(
+				outputs({ d1_database_id: "d1-id", r2_bucket_name: "kode-uploads" }),
+				CONFIG,
+			),
+		).toStrictEqual(["LINKS: tofu output has no kv_namespace_id"]);
+	});
+
+	it.each([null, "No outputs.", [], { d1_database_id: "d1-id" }])(
+		"on input that isn't from `tofu output -json`: %j",
+		(input) => {
+			expect(() => bindingMismatches(input, CONFIG)).toThrow(/not the outputs/u);
+		},
+	);
+});

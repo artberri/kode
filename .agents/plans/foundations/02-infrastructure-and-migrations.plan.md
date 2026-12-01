@@ -15,7 +15,7 @@ Manage KODE's Cloudflare resources and zone setup as code with OpenTofu, bind D1
 - **B3.** The state in `kode-tofu-state` is encrypted: the object in R2 isn't readable JSON, and a run without the passphrase fails. — _proved by:_ manual, 2026-12-01: `wrangler r2 object get kode-tofu-state/kode.tfstate --jurisdiction eu` returns only the PBKDF2 salt in clear and the state as `encrypted_data`. A plan with a wrong `TF_VAR_state_passphrase` fails with "decryption failed for all provided methods" (manual, 2026-12-01, phase 3).
 - **B4.** The D1 database `kode`, the KV namespace `kode-links` and the R2 bucket `kode-uploads` are in the EU jurisdiction. — _proved by:_ manual, 2026-12-01: `wrangler d1 info kode` and `wrangler kv namespace list` report `"jurisdiction": "eu"`, and `wrangler r2 bucket info kode-uploads --jurisdiction eu` finds the bucket (EEUR).
 - **B5.** After the zone import, `tofu plan` shows no changes, and the live behaviour holds: `http://` redirects to `https://`, `www.kode.eus/x?y=1` answers 301 to `https://kode.eus/x?y=1`, TLS below 1.2 is refused, and HSTS has a 1-month max-age without subdomains or preload. — _proved by:_ manual, 2026-12-01, before the import: `bun run infra:plan` shows "5 to import, 0 to add, 0 to change, 0 to destroy"; `curl` gets `http://kode.eus/` 301 to `https://kode.eus/`, `https://www.kode.eus/x?y=1` 301 to `https://kode.eus/x?y=1`, a protocol-version alert with `--tls-max 1.1`, and `strict-transport-security: max-age=2592000` with `x-content-type-options: nosniff`. After the deploy of #61 (run 46643532356): the apply reports "5 imported, 0 added, 0 changed, 0 destroyed" after the guard passed, a local plan then reports "No changes", and the same four `curl` checks give the same answers.
-- **B6.** CI fails when the ids in `wrangler.jsonc` differ from `tofu output`: a different id or a missing binding fails, matching ids pass. — _proved by:_
+- **B6.** CI fails when the ids in `wrangler.jsonc` differ from `tofu output`: a different id or a missing binding fails, matching ids pass. — _proved by:_ `scripts/check-binding-ids.test.ts` ("bindingMismatches passes bindings whose ids match the outputs", "… fails a binding with a different id, naming it and both ids" and "… fails a missing binding")
 - **B7.** Under `bun run dev` and `bun run preview`, `getCloudflareContext().env` has `DB`, `LINKS` and `UPLOADS`, backed by local storage in `.wrangler/state`. — _proved by:_
 - **B8.** `bun run db:migrate` applies pending migrations to the local D1 and records them; running it again applies nothing. `bun run dev` and `bun run preview` run it first. — _proved by:_
 - **B9.** The deploy job runs `tofu apply`, then the remote migrations, then the Worker deploy; a failure in one step stops the later ones. — _proved by:_
@@ -149,7 +149,7 @@ Things only the user can do, and the phase each blocks:
 
 **Outside-in TDD checklist:**
 
-- [ ] Unit test (B6): the pure comparison of `tofu output` and the bindings in `wrangler.jsonc`: matching ids pass, a different id or a missing binding fails, with the binding named
+- [x] Unit test (B6): the pure comparison of `tofu output` and the bindings in `wrangler.jsonc`: matching ids pass, a different id or a missing binding fails, with the binding named
 - [ ] Manual (B7): under `bun run dev` and `bun run preview`, a throwaway route handler or script reads and writes each binding (removed before committing)
 
 **To-do:**
