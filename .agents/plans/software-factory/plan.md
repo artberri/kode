@@ -88,7 +88,7 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 - [x] `bun run qa` passes.
 - [x] The record is `Proposed`; phases 2 to 5 wait for the user to accept it.
 
-## Phase 2: Teach the skills to run unattended
+## Phase 2: Teach the skills to run unattended ✅
 
 **Description:** Add an Unattended section to `execute-plan`, `deliver` and `create-plan`, and the autopilot marker to the templates. Local behaviour stays as it is. Docs and skills only.
 
@@ -100,12 +100,12 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 - [x] `create-plan`, Unattended: when the user asks for autopilot or unattended execution, raise every open question with its recommendation before writing, record each answer as `Resolved`, mark each phase that will need the user to look, and write `**Autopilot:** on` (B11).
 - [x] Add the `**Autopilot:**` line to `references/plan-template.md` and `references/board-template.md`.
 - [x] Fix the comment in `references/board-template.md`: a done plan is ticked with its last phase's branch (`| <branch>`), not a short sha, as `execute-plan` step 7 says.
-- [ ] `CLAUDE.md`: a short section on the factory (autopilot marker, labels, how to resume with `@claude`, the user merges).
+- [x] `CLAUDE.md`: a short section on the factory (autopilot marker, labels, how to resume with `@claude`, the user merges).
 
 **Verify:**
 
-- [ ] `bun run qa` passes.
-- [ ] Each skill's local steps read as before; the Unattended sections only add.
+- [x] `bun run qa` passes.
+- [x] Each skill's local steps read as before; the Unattended sections only add.
 
 ## Phase 3: Pick the next job with a script
 
@@ -182,4 +182,4 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 
 ## Next step
 
-Phase 2: teach the skills to run unattended. Run `/execute-plan .agents/plans/software-factory`.
+Phase 3: pick the next job with a script, outside-in from its unit tests. Run `/execute-plan .agents/plans/software-factory`.

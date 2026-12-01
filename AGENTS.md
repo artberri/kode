@@ -105,6 +105,14 @@ The MVP adds short links, dynamic QR codes, bio pages and cookie-free stats: [`d
 - [`docs/SCANNER_COMPATIBILITY.md`](docs/SCANNER_COMPATIBILITY.md): what real phone scanners do with each kind of code. Read it before changing an encoder or adding a content type, and add what a real-phone check finds; `scanner-compatibility.test.ts` guards the known traps.
 - [`docs/FOLLOW_UPS.md`](docs/FOLLOW_UPS.md): work deferred until a backend exists and not in the MVP. Add to it rather than building what it lists, and check it when planning work on the URL shortener or bio pages.
 
+## Software factory
+
+Plans and boards marked `**Autopilot:** on` run unattended in GitHub Actions, one phase per run ([0014](docs/decisions/0014-unattended-plan-execution.md)). `create-plan` writes them on request, and the Unattended runs sections of `execute-plan` and `deliver` say how a run behaves.
+
+- Every pull request a run opens is labelled `factory`. A draft labelled `needs-input` waits for the user: numbered questions or what to check, in its body.
+- A comment mentioning `@claude` on a factory pull request resumes the run on its branch; only users with write access can start one.
+- The user merges every factory pull request, and a merge starts the next ready phase. Runs never merge or turn on auto-merge.
+
 ## Worktrees
 
 Run `scripts/worktree-setup.sh` inside a new worktree, and again after a branch changes a lockfile. It copies the files `.worktreeinclude` lists from the main checkout and installs what CI installs.
