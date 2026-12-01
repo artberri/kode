@@ -53,31 +53,31 @@ app.kode.eus/api/…
 
 ## Reserved words
 
-The reserved list is **generated, not hand-kept**:
+The reserved list is **generated, not hand-kept**: `isReservedWord` in [src/shared/routing/reserved-words.ts](../src/shared/routing/reserved-words.ts) computes it from the slug table and these fixed lists, ignoring case and surrounding spaces:
 
-- every slug in the slug table, in every language
+- every slug in the slug table, in every language, and the alternates it reserves without serving them
 - language codes: `eu es en fr`
-- system paths and prefixes: `k q p s u api app admin www static assets img media _next auth login logout sartu irten kontua account settings ezarpenak dashboard panela stats estatistikak pro help`
+- system paths and prefixes: `k q p s u api app admin www static assets img media _next auth login logout sartu irten kontua account settings ezarpenak dashboard panela arbela stats estatistikak pro help`
+- top-level names in `public/` and route folders in `src/app/`: today `fonts` and `dashboard`. A new one must be added to the list; `reserved-words.integration.test.ts` fails until it is. A route group `(x)` adds no segment, so the folders inside it count as top-level. Names a username can't take are exempt: private folders `_x`, dynamic segments `[x]`, slots `@x` and names with a dot
 - KODE itself: `kode kodeeus`
 - reserved for later: `blog berriak api-docs status egoera mcp`
 
 Names of other people, brands and organisations are not reserved. Impersonation is handled by the terms instead: a bio page that poses as someone, or as an entity its owner doesn't control, can be renamed and its account banned. Reports come in through `/salatu`, and the admin view can rename a bio page.
 
-The build fails if a new slug in the slug table collides with an existing username, so a new site page can never take over a bio page.
+A deploy will stop if a new reserved word collides with an existing username, so a new site page can never take over a bio page. That check comes with the usernames (#28).
 
 ## Slug table
 
-One config file maps each site page to its slug in every language. It drives the routes, the language switcher, `sitemap.xml`, `hreflang` tags and the reserved list.
+One config file, [src/shared/routing/pages.ts](../src/shared/routing/pages.ts), maps each site page to its slug in every language. It drives the routes, the language switcher, `sitemap.xml`, `hreflang` tags and the reserved list. No two pages share a slug in a language, and every slug but the home page's uses only `a-z`, `0-9` and single inner hyphens (`pages.test.ts`). Its shape:
 
 ```ts
-// src/shared/routing/pages.ts (sketch: slices import only from @/shared)
 export const pages = [
 	{ id: "home", eu: "", es: "", en: "" },
 	{ id: "pricing", eu: "prezioak", es: "precios", en: "pricing" },
 	{ id: "features", eu: "ezaugarriak", es: "caracteristicas", en: "features" },
 	{ id: "how-to", eu: "nola-erabili", es: "como-funciona", en: "how-it-works" },
 	{ id: "examples", eu: "adibideak", es: "ejemplos", en: "examples" },
-	{ id: "for", eu: "norentzat", es: "para", en: "for" },
+	{ id: "for", eu: "norentzat", es: "para", en: "for", alternates: ["zuretzat", "erabilerak"] },
 	{ id: "qr", eu: "qr-sortzailea", es: "generador-qr", en: "qr-generator" },
 	{ id: "help", eu: "laguntza", es: "ayuda", en: "help" },
 	{ id: "privacy", eu: "pribatutasuna", es: "privacidad", en: "privacy" },
