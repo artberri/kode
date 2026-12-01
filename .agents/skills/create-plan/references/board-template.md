@@ -1,5 +1,7 @@
 # Board: <Epic name>
 
+**Autopilot:** on, for a board whose plans run unattended (`create-plan`, Autopilot plans), or drop this line
+
 ## Plans
 
 1. [ ] `01-<desc>.plan.md` — <what it delivers> (depends on: —)

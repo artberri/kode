@@ -4,6 +4,8 @@
 
 **Issue:** #<number> (epic #<number>), or drop this line
 
+**Autopilot:** on, for a plan that runs unattended (`create-plan`, Autopilot plans), or drop this line
+
 ## Goal
 
 <1-3 sentences: what this plan delivers and why.>
@@ -61,6 +63,7 @@
 
 > Skills: <skills to load before this phase, or drop this line>
 > Design: <link to the design for this phase, or drop this line>
+> Sign-off: <what the user checks before this phase merges, on an autopilot plan, or drop this line>
 
 **Description:** <1-2 sentences on what this phase delivers, and why it comes now.>
 
