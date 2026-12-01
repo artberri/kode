@@ -182,4 +182,4 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 
 ## Next step
 
-Phase 2, once the user accepts decision 0014: teach the skills to run unattended. Run `/execute-plan .agents/plans/software-factory`.
+Phase 2: teach the skills to run unattended. Run `/execute-plan .agents/plans/software-factory`.

@@ -1,6 +1,6 @@
 # 0014: Run autopilot plans unattended in GitHub Actions
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
