@@ -1,0 +1,146 @@
+import { dirname, join } from "node:path";
+
+// Reads plans and boards written by create-plan, to decide which phase the factory runs next
+// (docs/decisions/0014). Pure: the caller reads the files.
+
+/** What the factory does next, printed as JSON by next-job.mts. */
+export type Job =
+	| { status: "ready"; plan: string; phase: number; title: string }
+	| { status: "blocked"; plan: string; reason: string }
+	| { status: "none"; reason: string };
+
+/** One row of a plan's Open questions and risks table. */
+export interface Question {
+	number: string;
+	/** The phases its Affects column names; empty for `—`. */
+	phases: number[];
+	status: string;
+}
+
+/** One numbered item of a board. */
+export interface BoardItem {
+	number: number;
+	file: string;
+	done: boolean;
+	dependsOn: number[];
+}
+
+const MARKER = /^\*\*Autopilot:\*\*\s+on\s*$/mu;
+const PHASE = /^## Phase (\d+): (.+)$/gmu;
+const DONE = "✅";
+const BOARD_ITEM = /^(\d+)\.\s+\[([ x])\]\s+`([^`]+)`.*\(depends on: ([^)]*)\)/u;
+
+/** Whether a plan or board is on autopilot: the marker sits above its first section. */
+export function hasAutopilot(text: string): boolean {
+	const firstSection = text.search(/^## /mu);
+	return MARKER.test(firstSection === -1 ? text : text.slice(0, firstSection));
+}
+
+/** The rows of the Open questions and risks table. Cells are read from the row's end, so a pipe in the question text doesn't shift them. */
+export function openQuestions(text: string): Question[] {
+	const start = text.search(/^## Open questions and risks$/mu);
+	if (start === -1) {
+		return [];
+	}
+	const section = text.slice(start).split(/^## (?!Open questions)/mu)[0] ?? "";
+	return section
+		.split("\n")
+		.filter((line) => line.startsWith("|"))
+		.map((line) => line.split("|").map((cell) => cell.trim()))
+		.filter((cells) => /^\d+$/u.test(cells[1] ?? ""))
+		.map((cells) => ({
+			number: cells[1] ?? "",
+			phases: phaseNumbers(cells.at(-3) ?? ""),
+			status: cells.at(-2) ?? "",
+		}));
+}
+
+/** The phase numbers in an Affects cell: `Phase 2` or `Phases 2, 3`. */
+function phaseNumbers(affects: string): number[] {
+	if (!/^Phases?\b/u.test(affects)) {
+		return [];
+	}
+	return [...affects.matchAll(/\d+/gu)].map((match) => Number(match[0]));
+}
+
+/** The next job of one plan: its first phase without ✅, unless an Open question affects it. */
+export function planJob(path: string, text: string): Job {
+	const phases = [...text.matchAll(PHASE)].map((match) => {
+		const title = (match[2] ?? "").trim();
+		const done = title.endsWith(DONE);
+		return {
+			number: Number(match[1]),
+			title: done ? title.slice(0, -DONE.length).trim() : title,
+			done,
+		};
+	});
+	if (phases.length === 0) {
+		throw new Error(`${path} has no phases`);
+	}
+	const next = phases.find((phase) => !phase.done);
+	if (next === undefined) {
+		return { status: "none", reason: `${path}: every phase is done` };
+	}
+	const blocking = openQuestions(text).filter(
+		(question) => question.status === "Open" && question.phases.includes(next.number),
+	);
+	if (blocking.length > 0) {
+		const numbers = blocking.map((question) => `#${question.number}`).join(", ");
+		return {
+			status: "blocked",
+			plan: path,
+			reason: `${path}: phase ${String(next.number)} has open questions ${numbers}`,
+		};
+	}
+	return { status: "ready", plan: path, phase: next.number, title: next.title };
+}
+
+/** The numbered items of a board. */
+export function boardItems(text: string): BoardItem[] {
+	return text.split("\n").flatMap((line) => {
+		const match = BOARD_ITEM.exec(line);
+		if (match === null) {
+			return [];
+		}
+		return [
+			{
+				number: Number(match[1]),
+				file: match[3] ?? "",
+				done: match[2] === "x",
+				dependsOn: [...(match[4] ?? "").matchAll(/#(\d+)/gu)].map((dep) => Number(dep[1])),
+			},
+		];
+	});
+}
+
+/**
+ * The next job of a board: the next phase of the first unticked plan whose dependencies are all
+ * ticked. `read` returns a plan's text from its file name on the board.
+ */
+export function boardJob(path: string, text: string, read: (file: string) => string): Job {
+	const items = boardItems(text);
+	if (items.length === 0) {
+		throw new Error(`${path} has no plans`);
+	}
+	const ticked = new Set(items.filter((item) => item.done).map((item) => item.number));
+	const pending = items.filter((item) => !item.done);
+	if (pending.length === 0) {
+		return { status: "none", reason: `${path}: every plan is done` };
+	}
+	const waiting: string[] = [];
+	for (const item of pending) {
+		const missing = item.dependsOn.filter((dependency) => !ticked.has(dependency));
+		if (missing.length > 0) {
+			waiting.push(
+				`#${String(item.number)} waits for ${missing.map((dependency) => `#${String(dependency)}`).join(", ")}`,
+			);
+			continue;
+		}
+		const job = planJob(join(dirname(path), item.file), read(item.file));
+		if (job.status !== "none") {
+			return job;
+		}
+		waiting.push(`#${String(item.number)} has every phase done but isn't ticked`);
+	}
+	return { status: "blocked", plan: path, reason: `${path}: ${waiting.join("; ")}` };
+}

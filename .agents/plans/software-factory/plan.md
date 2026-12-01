@@ -6,14 +6,14 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 
 ## Behaviour
 
-- **B1.** Only a plan or board with `**Autopilot:** on` ever runs unattended; any other plan is never picked, by hand or on a merge. — _proved by:_ unit tests in `scripts/factory/` (phase 3)
+- **B1.** Only a plan or board with `**Autopilot:** on` ever runs unattended; any other plan is never picked, by hand or on a merge. — _proved by:_ `scripts/factory/plans.test.ts` (`hasAutopilot`) and `scripts/factory/next-job.test.ts` ("is none for a plan without the marker, even named explicitly", "covers a board's plans with the board's marker")
 - **B2.** A run carries out exactly one phase, on the branch `execute-plan` names, and ends in a pull request labelled `factory`, reviewed by OCR as `deliver` does. — _proved by:_ manual, on the smoke plan after phase 4 merges (no test harness for Actions)
 - **B3.** A run that gets stuck pushes what it has and opens a draft pull request labelled `needs-input`, with its questions numbered, then stops. A comment with `@claude` by someone with write access continues on the same branch and removes `needs-input`; anyone else's comment starts nothing. A run that finishes the phase marks the draft ready for review (`gh pr ready`); one that gets stuck again puts the label back with its new questions. — _proved by:_ manual, on the smoke plan's phase 1 after phase 4 merges
 - **B4.** A phase that needs the user to look (a change to how the UI looks, a `Proposed` decision record, the design-system artifact) still runs, and ends in a draft pull request labelled `needs-input` that lists what to check. — _proved by:_ manual, on the smoke plan's phase 2 after phase 5 merges
 - **B5.** Choices the agent makes on its own are listed under "Decisions taken" in the pull request body. — _proved by:_ manual, on the smoke plan after phase 4 merges
 - **B6.** OCR findings are fixed or answered without waiting for confirmation; a finding that needs a product decision becomes a `needs-input` question. — _proved by:_ manual, on the first real autopilot plan (an OCR finding can't be provoked reliably)
-- **B7.** Merging a pull request labelled `factory` starts the first ready job among the autopilot plans and boards: the next phase of its plan, or, when that plan is done, the next plan whose dependencies are done. When nothing is ready, the run log says why. Merging any other pull request starts nothing. — _proved by:_ unit tests in `scripts/factory/` (phase 3); manual, on the smoke plan after phase 5 merges
-- **B8.** A job whose next phase has an `Open` question that affects it, or whose plan depends on one not done, is reported as blocked and doesn't run. Plans under `done/` are never picked. A phase whose branch already has an open pull request doesn't start again: the run points to that pull request. — _proved by:_ unit tests in `scripts/factory/` (phase 3); manual for the open pull request, after phase 4 merges
+- **B7.** Merging a pull request labelled `factory` starts the first ready job among the autopilot plans and boards: the next phase of its plan, or, when that plan is done, the next plan whose dependencies are done. When nothing is ready, the run log says why. Merging any other pull request starts nothing. — _proved by:_ `scripts/factory/plans.test.ts` (`planJob`, `boardJob`) and `scripts/factory/next-job.test.ts` ("picks the first ready job among the autopilot plans, skipping done/ and manual plans"); manual, on the smoke plan after phase 5 merges
+- **B8.** A job whose next phase has an `Open` question that affects it, or whose plan depends on one not done, is reported as blocked and doesn't run. Plans under `done/` are never picked. A phase whose branch already has an open pull request doesn't start again: the run points to that pull request. — _proved by:_ `scripts/factory/plans.test.ts` ("planJob with open questions", "skips a plan whose dependencies aren't ticked") and `scripts/factory/next-job.test.ts` ("never reads a plan under done/"); manual for the open pull request, after phase 4 merges
 - **B9.** One factory run at a time. A run that arrives while another runs waits; a newer one arriving while one already waits replaces it, and the replaced run comments on its pull request to ask for `@claude` again. Each run stops at 60 minutes or its turn cap. — _proved by:_ manual, on the smoke plan after phase 4 merges
 - **B10.** The agent never merges and never pushes to `main`. — _proved by:_ the ruleset, the `pre-push` hook and `.claude/hooks/guard-main.test.ts`; manual, nothing reaches `main` from the smoke runs
 - **B11.** `create-plan` asked for autopilot writes no plan with an `Open` question left, and marks it `**Autopilot:** on`. — _proved by:_ manual, a small autopilot plan asked for in a session after phase 2 merges (skills have no automated tests)
@@ -107,29 +107,29 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 - [x] `bun run qa` passes.
 - [x] Each skill's local steps read as before; the Unattended sections only add.
 
-## Phase 3: Pick the next job with a script
+## Phase 3: Pick the next job with a script ✅
 
 **Description:** A small TypeScript script, run by Node like `guard-main.mts`, decides which phase runs next, so the choice is predictable and tested. The tests run the CLI's JSON output against fixtures; the parser underneath is a plain module.
 
 **Outside-in TDD checklist:**
 
-- [ ] Unit test (B1): a plan without `**Autopilot:** on` gives `none`, also when named explicitly; a board's marker covers its plans; the marker is found after a `<!-- Board: ./board.md -->` first line.
-- [ ] Unit test (B7): the first phase without ✅ is `ready`; a plan with every phase ✅ moves to the next unticked board plan whose dependencies are ticked; nothing left gives `none` with a reason.
-- [ ] Unit test (B7): with no path, the script picks the first ready job across every autopilot plan and board in folder order, so a plan just moved to `done/` is skipped and an independent plan comes next.
-- [ ] Unit test (B8): an `Open` question whose `Affects` names the next phase (`Phase 2`, `Phases 2, 3`) gives `blocked`; `—`, `Resolved` and `Deferred` don't; an unticked dependency gives `blocked`; `done/` is never read.
-- [ ] Unit test: board items with issue references before `depends on:` (`(#9) (depends on: —)`) and ticked items ending in `| <branch>` parse as board items.
-- [ ] Unit test: a copy of the `foundations` board without a marker gives `none` (real formatting as a fixture).
+- [x] Unit test (B1): a plan without `**Autopilot:** on` gives `none`, also when named explicitly; a board's marker covers its plans; the marker is found after a `<!-- Board: ./board.md -->` first line.
+- [x] Unit test (B7): the first phase without ✅ is `ready`; a plan with every phase ✅ moves to the next unticked board plan whose dependencies are ticked; nothing left gives `none` with a reason.
+- [x] Unit test (B7): with no path, the script picks the first ready job across every autopilot plan and board in folder order, so a plan just moved to `done/` is skipped and an independent plan comes next.
+- [x] Unit test (B8): an `Open` question whose `Affects` names the next phase (`Phase 2`, `Phases 2, 3`) gives `blocked`; `—`, `Resolved` and `Deferred` don't; an unticked dependency gives `blocked`; `done/` is never read.
+- [x] Unit test: board items with issue references before `depends on:` (`(#9) (depends on: —)`) and ticked items ending in `| <branch>` parse as board items.
+- [x] Unit test: a copy of the `foundations` board without a marker gives `none` (real formatting as a fixture).
 
 **To-do:**
 
-- [ ] Write `scripts/factory/next-job.mts` and its parsing module, importing siblings as `./<name>.mjs` as `guard-main.test.ts` does, with fixtures under `scripts/factory/fixtures/`.
-- [ ] Add `scripts/**/*.test.ts` to the `node` project's `include` in `vitest.config.mts`.
-- [ ] Print the JSON contract above; exit non-zero only on an unreadable plan.
+- [x] Write `scripts/factory/next-job.mts` and its parsing module, importing siblings as `./<name>.mjs` as `guard-main.test.ts` does, with fixtures under `scripts/factory/fixtures/`.
+- [x] Add `scripts/**/*.test.ts` to the `node` project's `include` in `vitest.config.mts`.
+- [x] Print the JSON contract above; exit non-zero only on an unreadable plan.
 
 **Verify:**
 
-- [ ] `bun run qa` passes.
-- [ ] `node scripts/factory/next-job.mts .agents/plans/foundations` prints `none` (no marker).
+- [x] `bun run qa` passes.
+- [x] `node scripts/factory/next-job.mts .agents/plans/foundations` prints `none` (no marker).
 
 ## Phase 4: Run a phase on demand
 
@@ -182,4 +182,4 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 
 ## Next step
 
-Phase 3: pick the next job with a script, outside-in from its unit tests. Run `/execute-plan .agents/plans/software-factory`.
+Phase 4: run a phase on demand. First, outside this repository: bump OCR to 1.14.5, install the Claude GitHub App and add the `CLAUDE_CODE_OAUTH_TOKEN` secret (**Dependencies**). Run `/execute-plan .agents/plans/software-factory`.
