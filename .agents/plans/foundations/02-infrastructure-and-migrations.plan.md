@@ -107,7 +107,7 @@ Things only the user can do, and the phase each blocks:
 - [x] Resolve risks 2–4 and record the answers in the plan
 - [x] Pin OpenTofu in `.prototools` through the appthrust plugin, its locator pinned to a commit (risk 1); proto 0.63 applies a third-party plugin only from a trusted `.prototools`, so `scripts/worktree-setup.sh` trusts the file (CI always does); `proto install` then brings it to CI and to `scripts/worktree-setup.sh` with no other change, so keep that script installing what CI installs
 - [ ] Ask the user to create `kode-tofu-state` (EU) with one documented `wrangler r2 bucket create` command, its R2 S3 credentials, the passphrase, and the token permissions; add the secrets to the `production` environment
-- [ ] `infra/`: `versions.tf` (OpenTofu and provider pins), `backend.tf` (S3 backend on R2, encryption enforced), `variables.tf` (account id, zone name), `storage.tf` (D1, KV, R2 with `prevent_destroy`), `outputs.tf` (ids); commit `.terraform.lock.hcl`; ignore `.terraform/`
+- [x] `infra/`: `versions.tf` (OpenTofu and provider pins), `backend.tf` (S3 backend on R2, encryption enforced), `variables.tf` (account id, zone name), `storage.tf` (D1, KV, R2 with `prevent_destroy`), `outputs.tf` (ids); commit `.terraform.lock.hcl`; ignore `.terraform/`
 - [ ] CI: QA job runs `tofu fmt -check` and `tofu validate` (no backend, no secrets); deploy job runs `tofu init` and `tofu apply -auto-approve` before the Worker deploy
 - [ ] `docs/DEPLOYMENT.md`: the bootstrap (state bucket, credentials, passphrase, token permissions), running OpenTofu locally, and recovering from a lost state (risk 9)
 
