@@ -58,7 +58,7 @@ The reserved list is **generated, not hand-kept**: `isReservedWord` in [src/shar
 - every slug in the slug table, in every language, and the alternates it reserves without serving them
 - language codes: `eu es en fr`
 - system paths and prefixes: `k q p s u api app admin www static assets img media _next auth login logout sartu irten kontua account settings ezarpenak dashboard panela arbela stats estatistikak pro help`
-- top-level names in `public/` and route folders in `src/app/`: today `fonts` and `dashboard`. A new one must be added to the list; `reserved-words.integration.test.ts` fails until it is. Names a username can't take are exempt: route groups `(x)`, private folders `_x`, dynamic segments `[x]` and names with a dot
+- top-level names in `public/` and route folders in `src/app/`: today `fonts` and `dashboard`. A new one must be added to the list; `reserved-words.integration.test.ts` fails until it is. A route group `(x)` adds no segment, so the folders inside it count as top-level. Names a username can't take are exempt: private folders `_x`, dynamic segments `[x]`, slots `@x` and names with a dot
 - KODE itself: `kode kodeeus`
 - reserved for later: `blog berriak api-docs status egoera mcp`
 
