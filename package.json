@@ -10,6 +10,7 @@
 		"deploy": "bun run paraglide && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
 		"check:hosts": "scripts/check-hosts.sh",
 		"cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+		"infra:plan": "test -f infra/.env || { echo 'infra/.env is missing: copy infra/.env.example and fill it in' >&2; exit 1; }; set -a && . ./infra/.env && set +a && tofu -chdir=infra init -input=false && tofu -chdir=infra plan -input=false",
 		"lint": "bun run paraglide && next typegen && oxlint",
 		"lint:fix": "bun run paraglide && next typegen && oxlint --fix",
 		"format": "oxfmt",

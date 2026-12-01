@@ -45,14 +45,7 @@ Done once, before the first deploy that runs OpenTofu, or the deploy fails at `t
 
 Only CI applies. Locally, plan, to see what a change will do or to check an `import` before pushing it:
 
-```sh
-export CLOUDFLARE_API_TOKEN=… TF_VAR_account_id=… TF_VAR_state_passphrase=…
-export AWS_ACCESS_KEY_ID=… AWS_SECRET_ACCESS_KEY=…   # the state bucket's credentials
-tofu -chdir=infra init
-tofu -chdir=infra plan
-```
-
-Take the values from the password manager, not from a file in the repository. `tofu fmt -recursive infra` formats the code. After changing a provider version, refresh the lock file for CI's platform as well as yours: `tofu -chdir=infra providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64 -platform=darwin_amd64`.
+Copy [`infra/.env.example`](../infra/.env.example) to `infra/.env`, which is gitignored, fill it in from the password manager, and run `bun run infra:plan`: it loads the file and runs `tofu init` and `tofu plan`. Keep the file in `infra/`: Bun loads a `.env` at the repository root into every script, the app's included. `tofu fmt -recursive infra` formats the code. After changing a provider version, refresh the lock file for CI's platform as well as yours: `tofu -chdir=infra providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64 -platform=darwin_amd64`.
 
 ### Losing the state
 
