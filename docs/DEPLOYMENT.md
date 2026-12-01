@@ -11,7 +11,7 @@ These live outside the repository, in the Cloudflare dashboard and the GitHub re
 1. **API token.** Use an account-owned token, so the deploy doesn't depend on any one user: _Manage Account → Account API Tokens → Create Token_. It needs exactly these policies:
     - _Entire account_: **Workers → Admin** (creating the Worker needs Admin; Editor on the `kode` Worker is enough once it exists) and **Account Settings → Read**.
     - _Specified domains → `kode.eus`_: **Workers Routes → Write**, to attach the custom domain.
-    - For OpenTofu ([Infrastructure](#infrastructure)): _Entire account_: **D1 → Edit**, **Workers KV Storage → Edit** and **Workers R2 Storage → Edit**; _Specified domains → `kode.eus`_: **DNS → Edit**, **Zone Settings → Edit**, **Single Redirect → Edit** and **SSL and Certificates → Edit**.
+    - For OpenTofu ([Infrastructure](#infrastructure)): _Entire account_: **D1 → Edit**, **Workers KV Storage → Edit** and **Workers R2 Storage → Edit**; _Specified domains → `kode.eus`_: **DNS → Edit**, **Zone Settings → Edit**, **Dynamic URL Redirects → Edit** (Cloudflare's docs also call it Single Redirect) and **SSL and Certificates → Edit**.
 
     Workers are account resources: a Workers permission in a policy scoped to the `kode.eus` zone grants nothing, and the deploy then fails with "No access to the specified resource". The **Edit Cloudflare Workers** template can produce exactly that policy, so check each policy's scope before saving. Leave the IP filter empty, since GitHub's runners have no fixed addresses.
 
