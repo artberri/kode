@@ -17,6 +17,8 @@ Carries out a plan from `create-plan`, phase by phase. Each phase is an end-to-e
 
 **The critical rule:** execute only the **current phase** per invocation. When it's done, stop and ask before starting the next. Each phase stays atomic and reviewable.
 
+**Unattended runs:** when the system prompt says the run is unattended, follow [Unattended runs](#unattended-runs) wherever the steps below ask, pause or wait for the user.
+
 Plans live in **`.agents/plans/`**, the plans folder. Completed plans are archived under its `done/` folder, which is never searched for an active plan.
 
 ## Step 1: Find the plan
@@ -129,3 +131,25 @@ A completed plan found unarchived (every phase ✅, or every board item ticked) 
 - **Resuming mid-phase:** you're on the phase's branch, or on `main`, with uncommitted changes that belong to the current phase. On `main`, start the phase's branch as step 3 says, carrying them along. Don't stash or discard anything: read the plan, work out which to-do you were on, and continue. Ask if unsure.
 - **Several phases in one go:** confirm explicitly first. Even then, commit and ✅ each phase on its own.
 - **The plan no longer matches the code** (someone already made a change): don't redo the work blindly. Raise the mismatch and ask how to reconcile it before editing anything.
+
+## Unattended runs
+
+The `factory` workflow runs a plan marked `**Autopilot:** on` with nobody in the session ([0014](../../../docs/decisions/0014-unattended-plan-execution.md)), and its system prompt says the run is unattended. The steps above still apply; these rules replace each point where they ask, pause or wait for the user. The pull request is where the user answers: [deliver](../deliver/SKILL.md), Unattended runs, sets its draft state, labels and body sections.
+
+- **One phase, then stop.** Take the current phase of the plan the prompt names, without proposing or confirming it. Skip the check-ins of large phases. The end of the phase is the end of the run: finish with `deliver`, and leave the next phase to the next run.
+- **Branch:** a fresh run starts on `main` and branches as step 3 says. A run resumed by `@claude` starts on the pull request's branch: see Resuming below. On any other branch, stop with a question.
+- **Small choices:** decide them yourself (a name, a file's place, a test's shape, a default the plan leaves open) and list each under **Decisions taken**, with its reason in one line.
+- **Questions:** stop with a **question pull request** for a call the plan doesn't settle and a wrong guess would be costly to undo: scope, a contract, the plan no longer matching the code, a dependency not done, a check you can't make pass. An `Open` question in the plan that affects the phase is asked the same way, before any code. Commit what's stable, plan file included, then run `deliver` with the questions, numbered, each with your recommendation.
+- **Sign-off:** a phase that needs the user to look still runs to the end, then ends in a draft listing what to check under **What to check**. That covers a phase with a `> Sign-off:` line, a change to how the UI looks (the pages and widths to look at, in place of the screenshot), a `Proposed` decision record (accepting it; the phases that depend on it wait), and design-system artifact changes (what changes in each file; the run publishes them only after the user signs off, on resuming).
+- **Out of scope:** a gap the phase doesn't cover becomes a question when it blocks the phase, and a line under **Follow-ups** otherwise. Leave the plan's **Open questions and risks** to the user.
+- **The last phase** archives the plan or ticks the board as step 7 says, in the same commit.
+
+### Resuming on a pull request
+
+An `@claude` comment on a factory pull request resumes the run on its branch.
+
+1. Read the pull request's body and every comment after the last run's (`gh pr view <number> --comments`): they hold the answers, or new instructions to follow.
+2. Remove the `needs-input` label: `gh pr edit <number> --remove-label needs-input`.
+3. Record each answer to an `Open` question in the plan as `Resolved`, with the answer.
+4. Carry on from the first unticked item of the plan file, under the rules above. When the user signs off on design-system artifact changes, publish them as `AGENTS.md`, Design, says; when the Artifact tool isn't available in the run, say so under **What to check**, so the user publishes from a local session.
+5. Finish with `deliver`: it marks the pull request ready when nothing is left to ask or check, or puts `needs-input` back with the new questions.

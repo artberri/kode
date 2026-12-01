@@ -164,6 +164,14 @@ Tips for good phases:
 2. **Offer an audit:** a pass over the plan that checks its scope, ordering, names, edge cases and tests against the code, before anyone executes it. Recommend it for multi-phase plans and boards. If the user accepts, follow [references/audit-guide.md](references/audit-guide.md), then come back here.
 3. **Don't start executing.** Suggest `/execute-plan <plan folder>` when they're ready, ideally in a fresh session or after compacting the context.
 
+## Autopilot plans
+
+When the user asks for a plan to run on autopilot (unattended, in the `factory` workflow: [0014](../../../docs/decisions/0014-unattended-plan-execution.md)), nobody will be there to answer while it runs, so settle everything now. On top of the steps above:
+
+- **Before writing,** raise every open question with your recommendation, and record each answer in **Open questions and risks** as `Resolved`. A plan on autopilot is written with no `Open` question left; `Deferred` stays for work left out on purpose.
+- **Mark each phase that needs the user to look** with a `> Sign-off:` line saying what to check: a change to how the UI looks, a decision record to accept, the design-system artifact. That phase still runs, and its pull request waits for the check.
+- **Write `**Autopilot:** on`** under the plan's title, or the board's, where it covers every plan on the board.
+
 ## Edge cases
 
 - **A one-liner** (a typo, a trivial rename): say a plan is overkill and suggest just making the change, without steps 1-3.

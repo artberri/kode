@@ -88,24 +88,24 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 - [x] `bun run qa` passes.
 - [x] The record is `Proposed`; phases 2 to 5 wait for the user to accept it.
 
-## Phase 2: Teach the skills to run unattended
+## Phase 2: Teach the skills to run unattended ✅
 
 **Description:** Add an Unattended section to `execute-plan`, `deliver` and `create-plan`, and the autopilot marker to the templates. Local behaviour stays as it is. Docs and skills only.
 
 **To-do:**
 
-- [ ] `execute-plan`, Unattended: applies when the system prompt says the run is unattended. Never ask in the middle of a step: a blocking question ends the run with a draft pull request labelled `needs-input` and numbered questions (B3); small choices are made and listed under "Decisions taken" (B5); a phase that needs the user to look ends in a draft pull request listing what to check (B4); `Open` questions affecting the phase are asked the same way, before any code; the end of the phase is the end of the run, with no second phase (B2); always finish with `deliver` in its Unattended mode and the `factory` label.
-- [ ] `execute-plan`, Unattended, resuming on a pull request: read the answers in the comments, remove `needs-input`, carry on from the plan file; mark the draft ready (`gh pr ready`) when the phase is done, or put `needs-input` back with new questions (B3).
-- [ ] `deliver`, Unattended: never wait for the user; run `ocr-review` and `address-pr-comments`, telling it the run is unattended so it applies its own verdicts, and turn a finding that needs a product decision into a `needs-input` question (B6, risk 9); never turn on auto-merge; add the `factory` label; keep the pull request body's "Decisions taken" and questions.
-- [ ] `create-plan`, Unattended: when the user asks for autopilot or unattended execution, raise every open question with its recommendation before writing, record each answer as `Resolved`, mark each phase that will need the user to look, and write `**Autopilot:** on` (B11).
-- [ ] Add the `**Autopilot:**` line to `references/plan-template.md` and `references/board-template.md`.
-- [ ] Fix the comment in `references/board-template.md`: a done plan is ticked with its last phase's branch (`| <branch>`), not a short sha, as `execute-plan` step 7 says.
-- [ ] `CLAUDE.md`: a short section on the factory (autopilot marker, labels, how to resume with `@claude`, the user merges).
+- [x] `execute-plan`, Unattended: applies when the system prompt says the run is unattended. Never ask in the middle of a step: a blocking question ends the run with a draft pull request labelled `needs-input` and numbered questions (B3); small choices are made and listed under "Decisions taken" (B5); a phase that needs the user to look ends in a draft pull request listing what to check (B4); `Open` questions affecting the phase are asked the same way, before any code; the end of the phase is the end of the run, with no second phase (B2); always finish with `deliver` in its Unattended mode and the `factory` label.
+- [x] `execute-plan`, Unattended, resuming on a pull request: read the answers in the comments, remove `needs-input`, carry on from the plan file; mark the draft ready (`gh pr ready`) when the phase is done, or put `needs-input` back with new questions (B3).
+- [x] `deliver`, Unattended: never wait for the user; run `ocr-review` and `address-pr-comments`, telling it the run is unattended so it applies its own verdicts, and turn a finding that needs a product decision into a `needs-input` question (B6, risk 9); never turn on auto-merge; add the `factory` label; keep the pull request body's "Decisions taken" and questions.
+- [x] `create-plan`, Unattended: when the user asks for autopilot or unattended execution, raise every open question with its recommendation before writing, record each answer as `Resolved`, mark each phase that will need the user to look, and write `**Autopilot:** on` (B11).
+- [x] Add the `**Autopilot:**` line to `references/plan-template.md` and `references/board-template.md`.
+- [x] Fix the comment in `references/board-template.md`: a done plan is ticked with its last phase's branch (`| <branch>`), not a short sha, as `execute-plan` step 7 says.
+- [x] `CLAUDE.md`: a short section on the factory (autopilot marker, labels, how to resume with `@claude`, the user merges).
 
 **Verify:**
 
-- [ ] `bun run qa` passes.
-- [ ] Each skill's local steps read as before; the Unattended sections only add.
+- [x] `bun run qa` passes.
+- [x] Each skill's local steps read as before; the Unattended sections only add.
 
 ## Phase 3: Pick the next job with a script
 
@@ -182,4 +182,4 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 
 ## Next step
 
-Phase 2: teach the skills to run unattended. Run `/execute-plan .agents/plans/software-factory`.
+Phase 3: pick the next job with a script, outside-in from its unit tests. Run `/execute-plan .agents/plans/software-factory`.
