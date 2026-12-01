@@ -17,6 +17,10 @@ The site is in **Basque only** for now: write all user-facing text in Basque, in
 - Copy compiles with Paraglide: `bun run paraglide` turns `messages/` into `src/shared/i18n/paraglide/`, which is gitignored, and every script that needs it (`dev`, `build`, `lint`, `typecheck`, `test`, `qa`…) runs it first; `dev` also watches `messages/`. The inlang project in `project.inlang/` is written by hand, so never run `paraglide-js init`, which rewrites it and loads plugins from a CDN.
 - Git hooks live in `.githooks/`; `bun install` points `core.hooksPath` at them. `pre-commit` formats staged files, `commit-msg` runs commitlint, so commit messages follow Conventional Commits with body lines of 100 characters or fewer, and `pre-push` refuses a push to `main`.
 
+## Secrets
+
+Never read, print, copy or edit a file that holds secrets: `.env`, `.env.*` and `.dev.vars*`, wherever they are (`infra/.env`), except their `.example` templates. Checking which keys are set counts as reading. The user fills these files in; when a value or a check is needed, ask them. `.claude/hooks/guard-secrets.mts` blocks it for Claude Code.
+
 ## Copy
 
 User-facing text lives in `messages/eu.json` and reaches the code as `m.<key>()` from `@/shared/i18n/paraglide/messages`: `bun run typecheck` fails on a missing key or parameter. Lint keeps messages out of `domain/` and `application/`, so only `src/app/`, `src/shared/ui/` and a slice's `infrastructure/ui/` call them. Brand and format names (`KODE`, `PNG`, `WhatsApp`), URLs and URL fragments stay in code.

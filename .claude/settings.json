@@ -9,6 +9,15 @@
 						"command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-main.mts"
 					}
 				]
+			},
+			{
+				"matcher": "Bash|Read|Edit|MultiEdit|Write|NotebookEdit|Grep|Glob",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-secrets.mts"
+					}
+				]
 			}
 		]
 	},
