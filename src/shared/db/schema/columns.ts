@@ -13,6 +13,23 @@ export function primaryId() {
 		.$defaultFn(() => uuidv7());
 }
 
+let pendingInstant: Date | undefined;
+
+/**
+ * The instant of the insert or update being built. Drizzle calls each column's default on its own,
+ * in one synchronous pass, so a fresh `new Date()` each could put a new row's `updated_at` a
+ * millisecond after its `created_at`. They share one instant, forgotten on the next microtask.
+ */
+function writeInstant(): Date {
+	if (pendingInstant === undefined) {
+		pendingInstant = new Date();
+		queueMicrotask(() => {
+			pendingInstant = undefined;
+		});
+	}
+	return new Date(pendingInstant);
+}
+
 /**
  * `created_at`, set on insert, and `updated_at`, set on insert and on every update: Unix
  * milliseconds in an INTEGER column, read as `Date`. Spread into a table's columns.
@@ -21,11 +38,11 @@ export function timestamps() {
 	return {
 		createdAt: integer("created_at", { mode: "timestamp_ms" })
 			.notNull()
-			.$defaultFn(() => new Date()),
+			.$defaultFn(writeInstant),
 		updatedAt: integer("updated_at", { mode: "timestamp_ms" })
 			.notNull()
-			.$defaultFn(() => new Date())
-			.$onUpdateFn(() => new Date()),
+			.$defaultFn(writeInstant)
+			.$onUpdateFn(writeInstant),
 	};
 }
 
