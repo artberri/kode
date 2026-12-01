@@ -6,6 +6,12 @@ resource "cloudflare_d1_database" "kode" {
   name         = "kode"
   jurisdiction = "eu"
 
+  # The API reports read replication as disabled when it isn't set, and the provider then plans an
+  # update on every run; stating it keeps the plan clean.
+  read_replication = {
+    mode = "disabled"
+  }
+
   lifecycle {
     prevent_destroy = true
   }
