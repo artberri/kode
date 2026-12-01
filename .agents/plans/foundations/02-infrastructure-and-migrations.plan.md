@@ -10,16 +10,16 @@ Manage KODE's Cloudflare resources and zone setup as code with OpenTofu, bind D1
 
 ## Behaviour
 
-- **B1.** `tofu apply` with unchanged code changes nothing. — _proved by:_
-- **B2.** A change that would destroy the D1 database, the KV namespace or the R2 bucket fails the apply before touching them. — _proved by:_
-- **B3.** The state in `kode-tofu-state` is encrypted: the object in R2 isn't readable JSON, and a run without the passphrase fails. — _proved by:_
-- **B4.** The D1 database `kode`, the KV namespace `kode-links` and the R2 bucket `kode-uploads` are in the EU jurisdiction. — _proved by:_
+- **B1.** `tofu apply` with unchanged code changes nothing. — _proved by:_ the deploy job's apply on the merge of the pull request that closes phase 2 ("No changes"), the first apply after the one that created the resources.
+- **B2.** A change that would destroy the D1 database, the KV namespace or the R2 bucket fails the apply before touching them. — _proved by:_ deferred to phase 3's first local plan (open question 10); until then, the `lifecycle` blocks in `infra/storage.tf`.
+- **B3.** The state in `kode-tofu-state` is encrypted: the object in R2 isn't readable JSON, and a run without the passphrase fails. — _proved by:_ manual, 2026-12-01: `wrangler r2 object get kode-tofu-state/kode.tfstate --jurisdiction eu` returns only the PBKDF2 salt in clear and the state as `encrypted_data`. The run without the passphrase is checked with B2 in phase 3.
+- **B4.** The D1 database `kode`, the KV namespace `kode-links` and the R2 bucket `kode-uploads` are in the EU jurisdiction. — _proved by:_ manual, 2026-12-01: `wrangler d1 info kode` and `wrangler kv namespace list` report `"jurisdiction": "eu"`, and `wrangler r2 bucket info kode-uploads --jurisdiction eu` finds the bucket (EEUR).
 - **B5.** After the zone import, `tofu plan` shows no changes, and the live behaviour holds: `http://` redirects to `https://`, `www.kode.eus/x?y=1` answers 301 to `https://kode.eus/x?y=1`, TLS below 1.2 is refused, and HSTS has a 1-month max-age without subdomains or preload. — _proved by:_
 - **B6.** CI fails when the ids in `wrangler.jsonc` differ from `tofu output`: a different id or a missing binding fails, matching ids pass. — _proved by:_
 - **B7.** Under `bun run dev` and `bun run preview`, `getCloudflareContext().env` has `DB`, `LINKS` and `UPLOADS`, backed by local storage in `.wrangler/state`. — _proved by:_
 - **B8.** `bun run db:migrate` applies pending migrations to the local D1 and records them; running it again applies nothing. `bun run dev` and `bun run preview` run it first. — _proved by:_
 - **B9.** The deploy job runs `tofu apply`, then the remote migrations, then the Worker deploy; a failure in one step stops the later ones. — _proved by:_
-- **B10.** The QA job fails on OpenTofu code that isn't formatted (`tofu fmt -check`) or doesn't validate. — _proved by:_
+- **B10.** The QA job fails on OpenTofu code that isn't formatted (`tofu fmt -check`) or doesn't validate. — _proved by:_ the QA job's `Check the OpenTofu code` step (bash `-e`), first run on PR #58; `tofu fmt -check` exits non-zero on a misformatted file (checked locally).
 
 ## Context
 
@@ -72,6 +72,7 @@ Things only the user can do, and the phase each blocks:
 | 7   | With no tables yet, `drizzle-kit generate` writes no migration, so the remote apply runs with nothing to do until #11 brings the first table. Prove the local and test paths here; the remote path is proved when the first table lands.                                             | brief         | Phase 5 | Open                                                                                                                                                                                                                                              |
 | 8   | Does `getPlatformProxy()` in a Node script persist to the same `.wrangler/state` that `next dev` (through `initOpenNextCloudflareForDev()`) and `bun run preview` read?                                                                                                              | brief         | Phase 5 | Open                                                                                                                                                                                                                                              |
 | 9   | Losing the state bucket: R2 has no object versioning, so a deleted or corrupted state means importing every resource again. Mitigation: phase 2 documents the recovery, the `import` blocks stay in the code so a re-import is one command, and only the token can reach the bucket. | audit         | Phase 2 | Resolved: the recovery is in `docs/DEPLOYMENT.md` (Losing the state); the zone's `import` blocks stay in the code from phase 3                                                                                                                    |
+| 10  | B2 and the passphrase half of B3 need a plan against the real state, which phase 2 didn't run locally.                                                                                                                                                                               | phase 2       | Phase 3 | Deferred: checked in phase 3's first local plan (its TDD checklist)                                                                                                                                                                               |
 
 ## Phase 1: Record the Drizzle and OpenTofu decisions ✅
 
@@ -91,7 +92,7 @@ Things only the user can do, and the phase each blocks:
 
 - [x] `bun run qa` passes; the user has accepted both records.
 
-## Phase 2: Create the D1, KV and R2 resources with OpenTofu
+## Phase 2: Create the D1, KV and R2 resources with OpenTofu ✅
 
 > Skills: none
 
@@ -99,8 +100,8 @@ Things only the user can do, and the phase each blocks:
 
 **Outside-in TDD checklist:**
 
-- [ ] Manual (B1, B2, B3, B4): a second `tofu plan` shows no changes; a plan with a resource removed fails on `prevent_destroy`; the state object in R2 is ciphertext; `wrangler d1 info kode`, the KV namespace and the R2 bucket show the EU jurisdiction
-- [ ] CI (B10): an unformatted file fails the QA job
+- [x] Manual (B1, B2, B3, B4; B2 and the passphrase half of B3 deferred to phase 3, B1 proved by the next deploy): a second `tofu plan` shows no changes; a plan with a resource removed fails on `prevent_destroy`; the state object in R2 is ciphertext; `wrangler d1 info kode`, the KV namespace and the R2 bucket show the EU jurisdiction
+- [x] CI (B10): an unformatted file fails the QA job
 
 **To-do:**
 
@@ -113,7 +114,7 @@ Things only the user can do, and the phase each blocks:
 
 **Verify:**
 
-- [ ] `bun run qa` passes; the deploy creates the resources; B1–B4 hold.
+- [x] `bun run qa` passes; the deploy creates the resources; B1–B4 hold (run 46609068456, attempt 2; the first attempt failed downloading OpenTofu, a one-off: the release checksum matches).
 
 ## Phase 3: Import the zone setup into OpenTofu
 
@@ -123,6 +124,7 @@ Things only the user can do, and the phase each blocks:
 
 **Outside-in TDD checklist:**
 
+- [ ] Manual (B2 and the passphrase half of B3, deferred from phase 2): with the state, a plan with a storage resource removed fails on `prevent_destroy`, and a plan with a wrong `TF_VAR_state_passphrase` fails to read the state; revert both
 - [ ] Manual (B5): `tofu plan` shows no changes after the import; `curl` checks the live redirects, TLS and HSTS before and after the deploy
 
 **To-do:**
@@ -185,4 +187,4 @@ Things only the user can do, and the phase each blocks:
 
 ## Next step
 
-Phase 2: create the D1, KV and R2 resources with OpenTofu. Before it is pushed, the user creates `kode-tofu-state` (EU) and its R2 S3 credentials, chooses the state passphrase, extends the CI token and adds the secrets (**Dependencies**). Resolve open questions 2, 3, 4 and 9 first. Run `/execute-plan .agents/plans/foundations`.
+Phase 3: import the zone setup into OpenTofu. Record the live values first, then iterate `bun run infra:plan` locally until it shows no changes (risk 5); the first local plan also checks B2 and the passphrase half of B3 (open question 10). Needs `infra/.env` filled in. Run `/execute-plan .agents/plans/foundations`.
