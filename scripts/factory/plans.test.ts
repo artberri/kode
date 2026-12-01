@@ -135,6 +135,31 @@ describe("planJob with open questions", () => {
 	});
 });
 
+describe("planJob with a range of phases", () => {
+	it.each(["Phases 2–4", "Phases 2-4", "Phases 1, 2–4"])(
+		"is blocked on a phase inside %s",
+		(affects) => {
+			expect(
+				planJob(
+					"shed/plan.md",
+					plan({
+						questions: [[affects, "Open"]],
+						phases: [
+							["Lay the floor", true],
+							["Frame the walls", true],
+							["Clad the walls", false],
+						],
+					}),
+				),
+			).toStrictEqual({
+				status: "blocked",
+				plan: "shed/plan.md",
+				reason: "shed/plan.md: phase 3 has open questions #1",
+			});
+		},
+	);
+});
+
 describe("openQuestions", () => {
 	it("reads the Affects and Status columns even with a pipe in the question", () => {
 		expect(

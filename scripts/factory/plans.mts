@@ -55,12 +55,16 @@ export function openQuestions(text: string): Question[] {
 		}));
 }
 
-/** The phase numbers in an Affects cell: `Phase 2` or `Phases 2, 3`. */
+/** The phase numbers in an Affects cell: `Phase 2`, `Phases 2, 3` or a range, `Phases 2–7`. */
 function phaseNumbers(affects: string): number[] {
 	if (!/^Phases?\b/u.test(affects)) {
 		return [];
 	}
-	return [...affects.matchAll(/\d+/gu)].map((match) => Number(match[0]));
+	return [...affects.matchAll(/(\d+)(?:\s*[–-]\s*(\d+))?/gu)].flatMap((match) => {
+		const first = Number(match[1]);
+		const last = match[2] === undefined ? first : Number(match[2]);
+		return Array.from({ length: Math.max(last - first + 1, 1) }, (_, index) => first + index);
+	});
 }
 
 /** The next job of one plan: its first phase without ✅, unless an Open question affects it. */
