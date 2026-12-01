@@ -73,7 +73,7 @@ Things only the user can do, and the phase each blocks:
 | 8   | Does `getPlatformProxy()` in a Node script persist to the same `.wrangler/state` that `next dev` (through `initOpenNextCloudflareForDev()`) and `bun run preview` read?                                                                                                              | brief         | Phase 5 | Open                                                                                                                                                                                                                       |
 | 9   | Losing the state bucket: R2 has no object versioning, so a deleted or corrupted state means importing every resource again. Mitigation: phase 2 documents the recovery, the `import` blocks stay in the code so a re-import is one command, and only the token can reach the bucket. | audit         | Phase 2 | Open                                                                                                                                                                                                                       |
 
-## Phase 1: Record the Drizzle and OpenTofu decisions
+## Phase 1: Record the Drizzle and OpenTofu decisions ✅
 
 > Skills: none
 
@@ -81,15 +81,15 @@ Things only the user can do, and the phase each blocks:
 
 **To-do:**
 
-- [ ] Write the Drizzle record: drizzle-kit and `drizzle-orm/d1`; schema in `src/shared/db/schema/`, queries in each slice's adapters; the conventions (id type, timestamps, `snake_case` names, deletes cascading from the owner) as plan 03 will build them; local apply with `migrate()` through `getPlatformProxy()`, tests the same, remote with `drizzle-kit migrate` (`d1-http`); never Wrangler's `d1 migrations` commands; every migration works with the code already running; alternatives (plain SQL with Wrangler, Kysely)
-- [ ] Write the OpenTofu record: OpenTofu over Terraform (licence, state encryption), state in `kode-tofu-state` (R2, EU) through the S3 backend, encrypted; what it manages and what Wrangler keeps; `prevent_destroy`; CI applies on every deploy, and an `import` is planned locally until it shows no changes before it is pushed; the downloads it adds to CI (the proto plugin from its pinned GitHub URL, OpenTofu itself, and the providers `tofu init` fetches, pinned by `.terraform.lock.hcl`) as an exception to [0001](../../../docs/decisions/0001-self-host-everything.md), which `PRE_PR_REVIEW.md` requires; alternatives (Wrangler's automatic provisioning, Terraform, Pulumi, Alchemy)
-- [ ] Add both to `docs/decisions/README.md` as `Proposed`, and ask the user to accept them
-- [ ] `AGENTS.md` Cloudflare section: replace "Infrastructure is `wrangler.jsonc` only" with the split between `infra/` and `wrangler.jsonc`
-- [ ] `docs/ARCHITECTURE.md`: open decision 3 points at the Drizzle record (the stats shape follows in plan 03)
+- [x] Write the Drizzle record: drizzle-kit and `drizzle-orm/d1`; schema in `src/shared/db/schema/`, queries in each slice's adapters; the conventions (id type, timestamps, `snake_case` names, deletes cascading from the owner) as plan 03 will build them; local apply with `migrate()` through `getPlatformProxy()`, tests the same, remote with `drizzle-kit migrate` (`d1-http`); never Wrangler's `d1 migrations` commands; every migration works with the code already running; alternatives (plain SQL with Wrangler, Kysely)
+- [x] Write the OpenTofu record: OpenTofu over Terraform (licence, state encryption), state in `kode-tofu-state` (R2, EU) through the S3 backend, encrypted; what it manages and what Wrangler keeps; `prevent_destroy`; CI applies on every deploy, and an `import` is planned locally until it shows no changes before it is pushed; the downloads it adds to CI (the proto plugin from its pinned GitHub URL, OpenTofu itself, and the providers `tofu init` fetches, pinned by `.terraform.lock.hcl`) as an exception to [0001](../../../docs/decisions/0001-self-host-everything.md), which `PRE_PR_REVIEW.md` requires; alternatives (Wrangler's automatic provisioning, Terraform, Pulumi, Alchemy)
+- [x] Add both to `docs/decisions/README.md` as `Proposed`, and ask the user to accept them
+- [x] `AGENTS.md` Cloudflare section: replace "Infrastructure is `wrangler.jsonc` only" with the split between `infra/` and `wrangler.jsonc`
+- [x] `docs/ARCHITECTURE.md`: open decision 3 points at the Drizzle record (the stats shape follows in plan 03)
 
 **Verify:**
 
-- [ ] `bun run qa` passes; the user has accepted both records.
+- [x] `bun run qa` passes; the user has accepted both records.
 
 ## Phase 2: Create the D1, KV and R2 resources with OpenTofu
 
@@ -185,4 +185,4 @@ Things only the user can do, and the phase each blocks:
 
 ## Next step
 
-Phase 1: write the two decision records for the user to accept. Run `/execute-plan .agents/plans/foundations`.
+Phase 2: create the D1, KV and R2 resources with OpenTofu. Before it is pushed, the user creates `kode-tofu-state` (EU) and its R2 S3 credentials, chooses the state passphrase, extends the CI token and adds the secrets (**Dependencies**). Resolve open questions 2, 3, 4 and 9 first. Run `/execute-plan .agents/plans/foundations`.

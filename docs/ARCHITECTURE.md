@@ -104,7 +104,7 @@ Analytics Engine keeps raw data for three months, which fits the privacy model: 
 
 1. ~~Redirect: dedicated Worker vs a Next.js route~~: a dedicated Worker, [decision 0006](decisions/0006-redirect-worker.md)
 2. How bio page buttons are counted
-3. D1 schema and migrations tool
+3. ~~D1 schema and migrations tool~~: Drizzle, [decision 0011](decisions/0011-drizzle-d1.md); the stats shape gets its own record
 4. ~~Stats: Analytics Engine + cron vs Queues + D1~~: Analytics Engine and a scheduled job, [decision 0007](decisions/0007-analytics-engine-stats.md)
 5. ~~Email provider for magic links~~: Cloudflare Email Sending, [decision 0009](decisions/0009-cloudflare-email-sending.md)
 6. ~~Whether `app.kode.eus` is the same Next.js app (host-based routing) or a separate deployment~~: the same app, [decision 0008](decisions/0008-app-subdomain-same-app.md)

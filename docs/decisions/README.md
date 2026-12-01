@@ -29,3 +29,5 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0008: Serve `app.kode.eus` from the same Next.js app, routed by host](0008-app-subdomain-same-app.md)
 - [0009: Send sign-in emails with Cloudflare Email Sending](0009-cloudflare-email-sending.md)
 - [0010: Ship through squash-merged pull requests](0010-deploy-through-pull-requests.md)
+- [0011: Drizzle for the D1 schema, migrations and queries](0011-drizzle-d1.md)
+- [0012: Manage Cloudflare resources and zone setup with OpenTofu](0012-opentofu-infrastructure.md)
