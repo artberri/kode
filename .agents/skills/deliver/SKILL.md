@@ -19,6 +19,8 @@ Gets finished work to a reviewed pull request with as little ceremony as possibl
 
 This project ships **through pull requests, squash-merged into `main`** ([0010](../../../docs/decisions/0010-deploy-through-pull-requests.md)). A merge is the release: CI runs QA on `main` and deploys it to production. **The user merges.** The one exception is **auto-merge**, when the user passes `--automerge` or asks for it in this run: then GitHub merges the pull request itself once its checks pass and its review threads are resolved.
 
+**Unattended runs:** when the system prompt says the run is unattended, follow [Unattended runs](#unattended-runs) wherever the steps below ask, stop or wait for the user.
+
 **Guardrail:** you push branches and open pull requests; merging belongs to the user or to GitHub's auto-merge. So: no push to `main`, no `--admin`, and `gh pr merge` only as `gh pr merge --auto --squash` under auto-merge. The `pre-push` hook and `.claude/hooks/guard-main.mts` block the rest.
 
 ## Step 1: Read the current state
@@ -115,3 +117,15 @@ Give the user the result plainly: the pull request's link and title, and its com
 - **The pull request is already merged:** report the merge and the deploy run on `main`.
 - **`gh` isn't authenticated:** push the branch, then stop: say so, suggest `gh auth login`, and report the pull request as not opened. Never invent a pull request URL.
 - **A review or a check never arrived:** deliver the result with it noted as pending. Never imply a change is clean, merged or deployed because nothing came in.
+
+## Unattended runs
+
+The `factory` workflow runs `execute-plan` and then this skill with nobody in the session ([0014](../../../docs/decisions/0014-unattended-plan-execution.md)), and its system prompt says the run is unattended. The steps above still apply; these rules replace each point where they ask, stop or wait for the user.
+
+- **Every stop becomes a question.** Where a step says stop or ask (a secret inside the change, a rebase conflict, checks still failing after two fixes or failing for a reason the change didn't cause, a review below 3 after the re-review, a finding that needs a product decision), push what is safe and end with a **draft** pull request labelled `needs-input`, with the question numbered under **Questions**. Leave a file holding a secret out of the commits and describe it without quoting it. After a rebase conflict, `git rebase --abort` and push the branch as it was, naming the conflicting files.
+- **Files that look unrelated** go in the commits and in the body, under **Decisions taken**.
+- **Labels:** `gh pr create --label factory`, with `--draft` when the run ends with questions or things to check.
+- **The body** keeps step 5's content and adds the sections the run needs, after it and around the OCR block: **Decisions taken** (each choice the agent made on its own, with its reason), **Questions** (numbered, each with a recommendation), **What to check** (what needs the user's eyes before merging) and **Follow-ups**. On a resumed pull request, keep the earlier sections, mark each answered question with its answer, and add the new ones.
+- **Review:** run `ocr-review` as step 6 says, then `address-pr-comments`, telling it the run is unattended so it applies its own verdicts without waiting for confirmation. A finding that needs a product decision becomes a question, and its thread stays open.
+- **Merge:** none. Stop at step 8 without auto-merge, even when a comment asks for it; the user merges every factory pull request.
+- **End state:** with no question open and nothing to check, mark the pull request ready (`gh pr ready <number>`) and make sure it has no `needs-input`. Otherwise keep it a draft, add `needs-input` (`gh pr edit <number> --add-label needs-input`), and comment the new questions or what to check, so the user is notified.
