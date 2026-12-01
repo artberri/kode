@@ -18,7 +18,7 @@ Manage KODE's Cloudflare resources and zone setup as code with OpenTofu, bind D1
 - **B6.** CI fails when the ids in `wrangler.jsonc` differ from `tofu output`: a different id or a missing binding fails, matching ids pass. — _proved by:_ `scripts/check-binding-ids.test.ts` ("bindingMismatches passes bindings whose ids match the outputs", "… fails a binding with a different id, naming it and both ids" and "… fails a missing binding")
 - **B7.** Under `bun run dev` and `bun run preview`, `getCloudflareContext().env` has `DB`, `LINKS` and `UPLOADS`, backed by local storage in `.wrangler/state`. — _proved by:_ manual, 2026-12-01: a throwaway route handler (removed) wrote and read a D1 row, a KV key and an R2 object under `bun run dev` and again under `bun run preview`, which saw the rows and values `dev` wrote, so both use `.wrangler/state/v3`
 - **B8.** `bun run db:migrate` applies pending migrations to the local D1 and records them; running it again applies nothing. `bun run dev` and `bun run preview` run it first. — _proved by:_ manual, 2026-12-01: with a throwaway table (removed, never committed), `bun run db:generate` wrote `0000_throwaway.sql`, `bun run db:migrate` created the table and recorded it in `__drizzle_migrations`, a second run left that one row, and a throwaway route under `bun run dev` listed the table
-- **B9.** The deploy job runs `tofu apply`, then the remote migrations, then the Worker deploy; a failure in one step stops the later ones. — _proved by:_
+- **B9.** The deploy job runs `tofu apply`, then the remote migrations, then the Worker deploy; a failure in one step stops the later ones. — _proved by:_ the deploy after #65 (run 46678710780): "Apply the infrastructure", "Migrate the database" and "Build and deploy the Worker" ran in that order as separate steps of one job, so a failed step skips the rest; `drizzle-kit migrate` reached D1 `5e3d839f-…` through `d1-http` and reported "migrations applied successfully" (risk 6)
 - **B10.** The QA job fails on OpenTofu code that isn't formatted (`tofu fmt -check`) or doesn't validate. — _proved by:_ the QA job's `Check the OpenTofu code` step (bash `-e`), first run on PR #58; `tofu fmt -check` exits non-zero on a misformatted file (checked locally).
 - **B11.** The deploy stops before the apply when the plan would delete or replace any resource, even one whose block (and so its `prevent_destroy`) was removed from the code. — _proved by:_ `scripts/check-tofu-plan.test.ts` ("destructiveChanges fails a resource whose block was removed, which plans a delete" and "… a replace in either order"), run by the deploy job's `Apply the infrastructure` step between `tofu plan -out` and `tofu apply`.
 
@@ -163,7 +163,7 @@ Things only the user can do, and the phase each blocks:
 
 - [x] `bun run qa` passes; the deploy runs the check and passes; B7 holds (run 46664670851: the apply changed nothing, then `check-binding-ids.mts` passed and the Worker deployed).
 
-## Phase 5: Set up the Drizzle migrations pipeline
+## Phase 5: Set up the Drizzle migrations pipeline ✅
 
 > Skills: none
 
@@ -172,7 +172,7 @@ Things only the user can do, and the phase each blocks:
 **Outside-in TDD checklist:**
 
 - [x] Manual (B8): with a throwaway table, `db:generate` writes a migration, `db:migrate` applies it to the local D1, a second run applies nothing, and `bun run dev` sees the table; then drop the throwaway (never commit it)
-- [ ] CI (B9): the deploy job runs apply, migrations, deploy in that order (risk 7: nothing to migrate yet)
+- [x] CI (B9): the deploy job runs apply, migrations, deploy in that order (risk 7: nothing to migrate yet)
 
 **To-do:**
 
@@ -186,8 +186,8 @@ Things only the user can do, and the phase each blocks:
 
 **Verify:**
 
-- [ ] `bun run qa` and `bun run check:hosts` pass; B8 holds; the deploy job runs the three steps in order.
+- [x] `bun run qa` and `bun run check:hosts` pass; B8 holds; the deploy job runs the three steps in order (run 46678710780).
 
 ## Next step
 
-Phase 5: set up the Drizzle migrations pipeline. Every to-do is done and `bun run qa` and `bun run check:hosts` pass; what's left is proved by the deploy after the phase's pull request merges: B9 and the Verify item (the job runs apply, migrations and deploy in that order, and the migrate step creates `__drizzle_migrations` in the remote D1, which also confirms risk 6). Then tick them, mark the phase ✅, tick the plan on `board.md` and suggest plan 03.
+None: every phase is done. Plan 03 (database conventions) builds on it.
