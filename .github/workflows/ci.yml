@@ -23,10 +23,7 @@ jobs:
           persist-credentials: false
 
       # Installs proto and the Node, Bun and OpenTofu versions pinned in .prototools.
-      - uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
-        with:
-          auto-install: true
-          cache-base: main
+      - uses: ./.github/actions/toolchain
 
       - run: bun install --frozen-lockfile
 
@@ -67,10 +64,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
-        with:
-          auto-install: true
-          cache-base: main
+      - uses: ./.github/actions/toolchain
 
       - run: bun install --frozen-lockfile
 
@@ -105,10 +99,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
-        with:
-          auto-install: true
-          cache-base: main
+      - uses: ./.github/actions/toolchain
 
       - run: bun install --frozen-lockfile
 
