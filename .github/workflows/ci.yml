@@ -22,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Installs proto and the Node and Bun versions pinned in .prototools.
+      # Installs proto and the Node, Bun and OpenTofu versions pinned in .prototools.
       - uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
         with:
           auto-install: true
@@ -32,6 +32,14 @@ jobs:
 
       - name: Check formatting
         run: bun run format:check
+
+      # OpenTofu code is formatted and valid (docs/decisions/0012). No backend and no secrets:
+      # init only fetches the providers pinned in infra/.terraform.lock.hcl.
+      - name: Check the OpenTofu code
+        run: |
+          tofu fmt -check -recursive infra
+          tofu -chdir=infra init -backend=false -input=false -lockfile=readonly
+          tofu -chdir=infra validate
 
       - name: Lint, type check and test
         run: bun run qa
@@ -65,6 +73,20 @@ jobs:
           cache-base: main
 
       - run: bun install --frozen-lockfile
+
+      # Applies infra/ before the Worker deploys, so a resource exists before the code binds it,
+      # and a failed apply stops the deploy (docs/decisions/0012). prevent_destroy fails the
+      # apply on any change that would delete D1, KV or R2.
+      - name: Apply the infrastructure
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TF_VAR_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TF_VAR_state_passphrase: ${{ secrets.TOFU_STATE_PASSPHRASE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
+        run: |
+          tofu -chdir=infra init -input=false -lockfile=readonly
+          tofu -chdir=infra apply -input=false -auto-approve
 
       - name: Build and deploy the Worker
         env:

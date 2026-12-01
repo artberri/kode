@@ -2,7 +2,7 @@
 
 KODE runs as one Cloudflare Worker, built with OpenNext, on the Workers free plan. The `deploy` job in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) deploys every push to `main` once the QA job passes. Changes reach `main` only by squash-merging a pull request ([decision 0010](decisions/0010-deploy-through-pull-requests.md)), so a merge is a deploy. Pull requests are checked but never deployed.
 
-What the Worker needs lives in [`wrangler.jsonc`](../wrangler.jsonc): two custom domains, `kode.eus` for the site and `app.kode.eus` for the dashboard ([decision 0008](decisions/0008-app-subdomain-same-app.md)), and later its bindings (D1, KV, R2). Deploying creates each domain's proxied DNS record and attaches it to the Worker. Those records belong to Wrangler: don't edit them in the dashboard or manage them with OpenTofu, which would fight Wrangler over them. The `workers.dev` and preview URLs are off, so each host has a single address.
+What the Worker needs lives in [`wrangler.jsonc`](../wrangler.jsonc): two custom domains, `kode.eus` for the site and `app.kode.eus` for the dashboard ([decision 0008](decisions/0008-app-subdomain-same-app.md)), and later its bindings. The resources it binds (D1, KV, R2) live in [`infra/`](../infra/), managed with OpenTofu ([decision 0012](decisions/0012-opentofu-infrastructure.md)): see [Infrastructure](#infrastructure). Deploying creates each domain's proxied DNS record and attaches it to the Worker. Those records belong to Wrangler: don't edit them in the dashboard or manage them with OpenTofu, which would fight Wrangler over them. The `workers.dev` and preview URLs are off, so each host has a single address.
 
 ## One-time setup
 
@@ -11,10 +11,11 @@ These live outside the repository, in the Cloudflare dashboard and the GitHub re
 1. **API token.** Use an account-owned token, so the deploy doesn't depend on any one user: _Manage Account → Account API Tokens → Create Token_. It needs exactly these policies:
     - _Entire account_: **Workers → Admin** (creating the Worker needs Admin; Editor on the `kode` Worker is enough once it exists) and **Account Settings → Read**.
     - _Specified domains → `kode.eus`_: **Workers Routes → Write**, to attach the custom domain.
+    - For OpenTofu ([Infrastructure](#infrastructure)): _Entire account_: **D1 → Edit**, **Workers KV Storage → Edit** and **Workers R2 Storage → Edit**; _Specified domains → `kode.eus`_: **DNS → Edit**, **Zone Settings → Edit**, **Dynamic URL Redirects → Edit** (Cloudflare's docs also call it Single Redirect) and **SSL and Certificates → Edit**.
 
     Workers are account resources: a Workers permission in a policy scoped to the `kode.eus` zone grants nothing, and the deploy then fails with "No access to the specified resource". The **Edit Cloudflare Workers** template can produce exactly that policy, so check each policy's scope before saving. Leave the IP filter empty, since GitHub's runners have no fixed addresses.
 
-2. **GitHub secrets.** In the repository, go to _Settings → Environments_ and create a `production` environment. Add two secrets to it: `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (shown on the account's _Workers & Pages_ overview). To deploy only from `main`, set the environment's deployment branches to `main`.
+2. **GitHub secrets.** In the repository, go to _Settings → Environments_ and create a `production` environment. Add two secrets to it: `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (shown on the account's _Workers & Pages_ overview), and the three OpenTofu secrets from [Infrastructure](#infrastructure). To deploy only from `main`, set the environment's deployment branches to `main`.
 3. **Custom domain records.** A deploy that adds a custom domain fails if the zone already has a record for that hostname, such as a CNAME at the apex. Before the first deploy with a new custom domain (`kode.eus`, `app.kode.eus`), delete any existing record for it in _DNS → Records_.
 4. **`www` redirect.** A custom domain answers only its exact hostname, so `www.kode.eus` needs two things in the `kode.eus` zone:
     - a proxied DNS record for `www`: type `AAAA`, content `100::`. Requests never reach that address.
@@ -25,6 +26,34 @@ These live outside the repository, in the Cloudflare dashboard and the GitHub re
     - Restrict deletions, block force pushes, require linear history and require signed commits. GitHub signs the squash merges itself.
     - Require a pull request before merging, with 0 required approvals (the maintainer can't approve their own pull requests), conversation resolution required, and squash as the only allowed merge method.
     - Require status checks to pass: `QA`, `Commit messages` and `PR title`, from GitHub Actions. Leave "Require branches to be up to date" off: the deploy job runs QA again on `main` before it deploys.
+
+## Infrastructure
+
+OpenTofu, in [`infra/`](../infra/), manages the D1 database `kode`, the KV namespace `kode-links` and the R2 bucket `kode-uploads`, all in the EU jurisdiction and protected by `prevent_destroy` ([decision 0012](decisions/0012-opentofu-infrastructure.md)). The deploy job applies it before the Worker deploys; the QA job checks it is formatted and valid. proto installs OpenTofu from [`.prototools`](../.prototools); in your own checkout, run `proto trust .prototools` once first (worktrees and CI trust it themselves).
+
+### Bootstrap
+
+Done once, before the first deploy that runs OpenTofu, or the deploy fails at `tofu init`:
+
+1. **State bucket.** `wrangler login`, then `node_modules/.bin/wrangler r2 bucket create kode-tofu-state --jurisdiction eu`. OpenTofu never manages this bucket: it needs it before it can run.
+2. **State credentials.** _R2 → Manage API tokens → Create Account API token_, permission **Object Read & Write**, applied to `kode-tofu-state` only. Keep the Access Key ID and the Secret Access Key it shows once.
+3. **Passphrase.** Generate one of at least 16 characters (`openssl rand -base64 32`) and keep it in the password manager: the state can't be read without it.
+4. **Token.** Give `CLOUDFLARE_API_TOKEN` the OpenTofu permissions listed in [One-time setup](#one-time-setup).
+5. **Secrets.** Add to the `production` environment: `TOFU_STATE_ACCESS_KEY_ID`, `TOFU_STATE_SECRET_ACCESS_KEY` and `TOFU_STATE_PASSPHRASE`, for example with `gh secret set TOFU_STATE_PASSPHRASE --env production`.
+
+### Running OpenTofu locally
+
+Only CI applies. Locally, plan, to see what a change will do or to check an `import` before pushing it:
+
+Copy [`infra/.env.example`](../infra/.env.example) to `infra/.env`, which is gitignored, fill it in from the password manager, and run `bun run infra:plan`: it loads the file and runs `tofu init` and `tofu plan`. Keep the file in `infra/`: Bun loads a `.env` at the repository root into every script, the app's included. `tofu fmt -recursive infra` formats the code. After changing a provider version, refresh the lock file for CI's platform as well as yours: `tofu -chdir=infra providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64 -platform=darwin_amd64`.
+
+### Losing the state
+
+R2 has no object versioning, so a deleted or corrupted state object, or a lost passphrase, means rebuilding the state; the resources themselves are untouched. An apply on an empty state fails rather than duplicating anything, since the names are taken. To rebuild:
+
+1. If the passphrase is lost, choose a new one and update `TOFU_STATE_PASSPHRASE`; delete the unreadable state object.
+2. Add an `import` block for each resource to `infra/` (the D1 id from `wrangler d1 list`, the KV id from `wrangler kv namespace list`, the bucket as `<account_id>/kode-uploads/eu`, and the zone's own import blocks, which stay in the code).
+3. Plan locally until it shows only imports and no changes, then ship it through a pull request.
 
 ## Pushing to `main` by hand
 

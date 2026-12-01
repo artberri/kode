@@ -41,10 +41,12 @@ yarn-error.log*
 next-env.d.ts
 
 # cloudflare
+/infra/.terraform/
 /.open-next/
 /.wrangler/
 .dev.vars*
 !.dev.vars.example
+!/infra/.env.example
 
 # paraglide (compiled from messages/ by `bun run paraglide`)
 /src/shared/i18n/paraglide/

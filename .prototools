@@ -1,3 +1,10 @@
 node = "26.13.1"
 bun = "1.4.4"
 npm = "bundled"
+tofu = "1.13.11"
+
+# OpenTofu has no built-in proto plugin. This community TOML plugin is pinned to
+# a commit, not a branch: an exception to 0001 granted by 0012. proto applies it
+# only once this file is trusted (`proto trust .prototools`); CI always trusts it.
+[plugins.tools]
+tofu = "https://raw.githubusercontent.com/appthrust/proto-toml-plugins/1a9ca18d0a24152cb92947b100fbca98e5adf67b/tofu/plugin.toml"
