@@ -82,7 +82,7 @@ Give every later table the same conventions and a real local D1 to test against,
 
 - [x] `bun run qa` passes with zero warnings.
 
-## Phase 2: Record the stats shape and write the agreed names into the docs
+## Phase 2: Record the stats shape and write the agreed names into the docs ✅
 
 > Skills: none
 
@@ -98,8 +98,8 @@ Give every later table the same conventions and a real local D1 to test against,
 
 **Verify:**
 
-- [ ] `bun run qa` passes; the user has accepted the record.
+- [x] `bun run qa` passes; the user has accepted the record (0013, 2026-12-01).
 
 ## Next step
 
-Phase 2: every to-do is done; the stats shape record (0013) waits for the owner to accept it, which closes the phase. Run `/execute-plan .agents/plans/foundations`.
+None: every phase is done.

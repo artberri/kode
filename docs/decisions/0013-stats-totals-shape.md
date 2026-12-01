@@ -1,6 +1,6 @@
 # 0013: Keep stats totals as hourly hits and daily visitors in D1
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
