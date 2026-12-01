@@ -14,7 +14,7 @@ Manage KODE's Cloudflare resources and zone setup as code with OpenTofu, bind D1
 - **B2.** A change that would destroy the D1 database, the KV namespace or the R2 bucket fails the apply before touching them. — _proved by:_ the `lifecycle` blocks in `infra/storage.tf` while a block is in the code, and B11's guard once it isn't: manual, 2026-12-01, a plan with the KV block removed exits 0 with "1 to destroy" (open question 11).
 - **B3.** The state in `kode-tofu-state` is encrypted: the object in R2 isn't readable JSON, and a run without the passphrase fails. — _proved by:_ manual, 2026-12-01: `wrangler r2 object get kode-tofu-state/kode.tfstate --jurisdiction eu` returns only the PBKDF2 salt in clear and the state as `encrypted_data`. A plan with a wrong `TF_VAR_state_passphrase` fails with "decryption failed for all provided methods" (manual, 2026-12-01, phase 3).
 - **B4.** The D1 database `kode`, the KV namespace `kode-links` and the R2 bucket `kode-uploads` are in the EU jurisdiction. — _proved by:_ manual, 2026-12-01: `wrangler d1 info kode` and `wrangler kv namespace list` report `"jurisdiction": "eu"`, and `wrangler r2 bucket info kode-uploads --jurisdiction eu` finds the bucket (EEUR).
-- **B5.** After the zone import, `tofu plan` shows no changes, and the live behaviour holds: `http://` redirects to `https://`, `www.kode.eus/x?y=1` answers 301 to `https://kode.eus/x?y=1`, TLS below 1.2 is refused, and HSTS has a 1-month max-age without subdomains or preload. — _proved by:_ manual, 2026-12-01, before the import: `bun run infra:plan` shows "5 to import, 0 to add, 0 to change, 0 to destroy"; `curl` gets `http://kode.eus/` 301 to `https://kode.eus/`, `https://www.kode.eus/x?y=1` 301 to `https://kode.eus/x?y=1`, a protocol-version alert with `--tls-max 1.1`, and `strict-transport-security: max-age=2592000` with `x-content-type-options: nosniff`. After the deploy: pending.
+- **B5.** After the zone import, `tofu plan` shows no changes, and the live behaviour holds: `http://` redirects to `https://`, `www.kode.eus/x?y=1` answers 301 to `https://kode.eus/x?y=1`, TLS below 1.2 is refused, and HSTS has a 1-month max-age without subdomains or preload. — _proved by:_ manual, 2026-12-01, before the import: `bun run infra:plan` shows "5 to import, 0 to add, 0 to change, 0 to destroy"; `curl` gets `http://kode.eus/` 301 to `https://kode.eus/`, `https://www.kode.eus/x?y=1` 301 to `https://kode.eus/x?y=1`, a protocol-version alert with `--tls-max 1.1`, and `strict-transport-security: max-age=2592000` with `x-content-type-options: nosniff`. After the deploy of #61 (run 46643532356): the apply reports "5 imported, 0 added, 0 changed, 0 destroyed" after the guard passed, a local plan then reports "No changes", and the same four `curl` checks give the same answers.
 - **B6.** CI fails when the ids in `wrangler.jsonc` differ from `tofu output`: a different id or a missing binding fails, matching ids pass. — _proved by:_
 - **B7.** Under `bun run dev` and `bun run preview`, `getCloudflareContext().env` has `DB`, `LINKS` and `UPLOADS`, backed by local storage in `.wrangler/state`. — _proved by:_
 - **B8.** `bun run db:migrate` applies pending migrations to the local D1 and records them; running it again applies nothing. `bun run dev` and `bun run preview` run it first. — _proved by:_
@@ -118,7 +118,7 @@ Things only the user can do, and the phase each blocks:
 
 - [x] `bun run qa` passes; the deploy creates the resources; B1–B4 hold (run 46609068456, attempt 2; the first attempt failed downloading OpenTofu, a one-off: the release checksum matches).
 
-## Phase 3: Import the zone setup into OpenTofu
+## Phase 3: Import the zone setup into OpenTofu ✅
 
 > Skills: none
 
@@ -127,7 +127,7 @@ Things only the user can do, and the phase each blocks:
 **Outside-in TDD checklist:**
 
 - [x] Manual (B2 and the passphrase half of B3, deferred from phase 2): with the state, a plan with a storage resource removed fails on `prevent_destroy`, and a plan with a wrong `TF_VAR_state_passphrase` fails to read the state; revert both
-- [ ] Manual (B5): `tofu plan` shows no changes after the import; `curl` checks the live redirects, TLS and HSTS before and after the deploy
+- [x] Manual (B5): `tofu plan` shows no changes after the import; `curl` checks the live redirects, TLS and HSTS before and after the deploy
 
 **To-do:**
 
@@ -139,7 +139,7 @@ Things only the user can do, and the phase each blocks:
 
 **Verify:**
 
-- [ ] `bun run qa` passes; the deploy's apply changes nothing; B5 holds.
+- [x] `bun run qa` passes; the deploy's apply changes nothing; B5 holds.
 
 ## Phase 4: Bind D1, KV and R2 to the app
 
@@ -190,4 +190,4 @@ Things only the user can do, and the phase each blocks:
 
 ## Next step
 
-Phase 3's code is done: open its pull request with `/deliver`. After it merges, check that the deploy's `Apply the infrastructure` step imports the five zone resources with no changes and that the guard passes, then run the B5 `curl` checks again and close the phase in its own commit, as #59 closed phase 2. The deploy token needs the zone permissions `docs/DEPLOYMENT.md` lists (One-time setup, step 1), or the import fails with a 403.
+Phase 4: bind D1, KV and R2 to the app. Start with the unit test for the pure comparison of `tofu output` and the bindings in `wrangler.jsonc` (B6); `scripts/check-tofu-plan.mts` and its test show the pattern for a script the deploy job runs. Run `/execute-plan .agents/plans/foundations`.
