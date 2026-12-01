@@ -10,7 +10,7 @@ Manage KODE's Cloudflare resources and zone setup as code with OpenTofu, bind D1
 
 ## Behaviour
 
-- **B1.** `tofu apply` with unchanged code changes nothing. — _proved by:_ the deploy job's apply on the merge of the pull request that closes phase 2 ("No changes"), the first apply after the one that created the resources.
+- **B1.** `tofu apply` with unchanged code changes nothing. — _proved by:_ manual, 2026-12-01: `bun run infra:plan` reports "No changes" once `infra/storage.tf` states D1's `read_replication` (before that, every plan updated D1 in place). The deploy after #59 never reached its apply: QA failed installing OpenTofu, which `.github/actions/toolchain` now retries.
 - **B2.** A change that would destroy the D1 database, the KV namespace or the R2 bucket fails the apply before touching them. — _proved by:_ deferred to phase 3's first local plan (open question 10); until then, the `lifecycle` blocks in `infra/storage.tf`.
 - **B3.** The state in `kode-tofu-state` is encrypted: the object in R2 isn't readable JSON, and a run without the passphrase fails. — _proved by:_ manual, 2026-12-01: `wrangler r2 object get kode-tofu-state/kode.tfstate --jurisdiction eu` returns only the PBKDF2 salt in clear and the state as `encrypted_data`. The run without the passphrase is checked with B2 in phase 3.
 - **B4.** The D1 database `kode`, the KV namespace `kode-links` and the R2 bucket `kode-uploads` are in the EU jurisdiction. — _proved by:_ manual, 2026-12-01: `wrangler d1 info kode` and `wrangler kv namespace list` report `"jurisdiction": "eu"`, and `wrangler r2 bucket info kode-uploads --jurisdiction eu` finds the bucket (EEUR).

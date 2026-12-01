@@ -1,0 +1,29 @@
+name: Toolchain
+description: >-
+  Installs proto and the Node, Bun and OpenTofu versions pinned in .prototools, and caches them.
+  proto sometimes fails to verify OpenTofu's checksum on CI while the release itself is fine
+  (runs 46609068456 and 46610978309), so a failed install keeps proto's log as an artifact, to
+  find out why, and is retried once.
+
+runs:
+  using: composite
+  steps:
+    - id: install
+      uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
+      continue-on-error: true
+      with:
+        auto-install: true
+        cache-base: main
+
+    - name: Keep proto's log
+      if: steps.install.outcome == 'failure'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: proto-log-${{ github.job }}-${{ github.run_attempt }}
+        path: "*.log"
+        if-no-files-found: warn
+
+    - name: Retry installing the toolchain
+      if: steps.install.outcome == 'failure'
+      shell: bash
+      run: proto install
