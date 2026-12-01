@@ -180,7 +180,7 @@ Things only the user can do, and the phase each blocks:
 - [x] `bun add drizzle-orm` and `bun add -d drizzle-kit`, versions pinned together
 - [x] `drizzle.config.ts` (dialect `sqlite`, driver `d1-http` for the remote, schema `src/shared/db/schema/index.ts`, out `migrations/`) and an empty `src/shared/db/schema/index.ts`
 - [x] `db:generate` and `db:migrate` scripts, run with Node (`node scripts/db-migrate.mts`, `.mts` like the other scripts); `db:migrate` opens the local D1 with `getPlatformProxy()` and runs `migrate()`; `dev`, `preview` and `scripts/check-hosts.sh` run it first
-- [ ] Deploy job: `drizzle-kit migrate` between `tofu apply` and the Worker deploy, with the account id, database id and token from secrets
+- [x] Deploy job: `drizzle-kit migrate` between `tofu apply` and the Worker deploy, with the account id, database id and token from secrets
 - [ ] `docs/FOOTGUNS.md`: never run `wrangler d1 migrations` on this database (it keeps its own table and would rerun everything)
 - [ ] `docs/PRE_PR_REVIEW.md`: a migration must work with the code already running, and an applied migration is never edited
 
@@ -190,4 +190,4 @@ Things only the user can do, and the phase each blocks:
 
 ## Next step
 
-Phase 5: set up the Drizzle migrations pipeline. Drizzle, the config, the empty schema and the local `db:migrate` are in; next, the deploy job's `drizzle-kit migrate` step between the apply and the Worker deploy, then the `FOOTGUNS.md` and `PRE_PR_REVIEW.md` notes. Run `/execute-plan .agents/plans/foundations`.
+Phase 5: set up the Drizzle migrations pipeline. Drizzle, the local `db:migrate` and the deploy job's `drizzle-kit migrate` step are in; next, the `FOOTGUNS.md` and `PRE_PR_REVIEW.md` notes. Run `/execute-plan .agents/plans/foundations`.
