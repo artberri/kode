@@ -59,3 +59,17 @@ A person's profile on one social network, given by its username, which the code 
 ### WiFi network
 
 The network a Wifi code joins: its name, how it is secured, its password and whether it hides its name. The name keeps its spaces and holds at most 32 UTF-8 bytes. The security is `WifiSecurity`, one of `WIFI_SECURITIES`: wpa (_WPA/WPA2/WPA3_), wep (_WEP_) and open (_Irekia_), which holds no password. Code: the `wifi` member of `QrContent`, with `ssid`, `security`, `password` and `hidden` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeWifi` ([src/qr-code/domain/content/wifi.ts](../src/qr-code/domain/content/wifi.ts)). Basque: _Wifi sarea_; its name _Sarearen izena_, the security _Segurtasuna_, a hidden network _sare ezkutua_.
+
+## Planned terms
+
+### Daily visitor
+
+One person counted once per day on one short link or bio page, through the daily visitor hash ([STATS_PRIVACY.md](STATS_PRIVACY.md)). Never summed over days: there is no weekly or monthly visitor. Basque: none for now.
+
+### Hit
+
+One visit to a short link or bio page, recorded once. Its kinds are `click` (a short link reached at `/k/`), `qr` (a short link reached at `/q/`, through a QR code) and `view` (a bio page). Basque: none for now; #40 names it when the dashboard shows it.
+
+### Short link
+
+A short address on `kode.eus` (`/k/<code>`, or `/q/<code>` when reached through a QR code) that redirects to a destination its owner can change. A bio page button is a short link with a bio page. Never `link`, which is the Esteka content type. Basque: _Esteka laburdura_, or _Laburdura_; the product is the _Esteka laburtzailea_.

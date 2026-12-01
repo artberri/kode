@@ -59,10 +59,12 @@ src/
 Outside-in TDD with Vitest (`bun run test`, `bun run test:watch`):
 
 1. **Acceptance test per use case**, first: `<use-case>.acceptance.test.ts` next to the use case. It drives the use case through its input and replaces expensive or unrunnable adapters (database, network) with hand-written in-memory fakes from the slice's `infrastructure/`. Prefer a fake to a mock.
-2. **Unit tests** where an inner piece deserves its own: `<name>.test.ts` next to it, pure where possible; `vi.fn()` only when a collaborator can't be faked.
-3. **Component tests** for UI with real logic: `<component>.test.tsx`, with Testing Library in `happy-dom` (`vitest.setup.dom.ts` adds the jest-dom matchers). Query by role and label, as a user would.
+2. **Unit tests** where an inner piece deserves its own: `<name>.test.ts` next to it, for pure code only, with no I/O or infrastructure; `vi.fn()` only when a collaborator can't be faked.
+3. **Integration tests** for code against real infrastructure run locally, such as a local D1 or the file system: `<name>.integration.test.ts`. `startLocalD1()` from `@/shared/db/testing` gives a suite its own in-memory D1 with the migrations applied.
+4. **Contract tests** when a port gets a real adapter: one suite, `<name>.contract.test.ts`, run against both the fake and the real adapter, so the fake can't drift. Its real half is an integration test.
+5. **Component tests** for UI with real logic: `<component>.test.tsx`, with Testing Library in `happy-dom` (`vitest.setup.dom.ts` adds the jest-dom matchers). Query by role and label, as a user would.
 
-Vitest runs `.test.ts` files in Node and `.test.tsx` files in `happy-dom` (`vitest.config.mts`). Test files may import `infrastructure/` to wire fakes; the layer rules don't apply to them, but the slice rule does. When a port gets a real adapter, give the fake and the real adapter one shared contract test suite, so the fake can't drift.
+Vitest runs `.test.ts` files in Node and `.test.tsx` files in `happy-dom` (`vitest.config.mts`). Test files may import `infrastructure/` to wire fakes; the layer rules don't apply to them, but the slice rule does.
 
 ## Cloudflare
 

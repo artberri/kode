@@ -41,8 +41,8 @@ Why the split: [decision 0004](decisions/0004-dashboard-on-subdomain.md).
  └───────┬──────────┘     └───────────┬────────────┘     └──────────┬───────────┘
          │                            │                             │
          ▼                            ▼                             ▼
-   Analytics Engine  ◄──── bio page view events         D1 (accounts, links, bio pages,
-   (raw events)                                          themes, daily stats)
+   Analytics Engine  ◄──── bio page view events         D1 (accounts, short links,
+   (raw events)                                          bio pages, stats totals)
          │                                                 KV (code → destination)
          └──── Cron Worker: aggregate daily ──────────►   R2 (avatars, QR exports)
 ```
@@ -51,7 +51,7 @@ Why the split: [decision 0004](decisions/0004-dashboard-on-subdomain.md).
 
 A small dedicated Worker bound to the `kode.eus/k/*` and `kode.eus/q/*` routes, in front of the app's Custom Domain: [decision 0006](decisions/0006-redirect-worker.md). Before any link exists, check that these routes win over the Custom Domain on `kode.eus`.
 
-- It looks up the code in **KV** (`code → { destination, status, linkId }`), returns a 302, and writes one event. Nothing else.
+- It looks up the code in **KV** (`code → { destination, status, shortLinkId }`), returns a 302, and writes one event. Nothing else.
 - It must keep working when the Next.js app or D1 are down, and stay very fast (target p95 < 50 ms).
 - KV is written by the app whenever a link changes. D1 remains the source of truth.
 - Paused or blocked links show a small KODE page instead of redirecting.
@@ -63,17 +63,18 @@ A small dedicated Worker bound to the `kode.eus/k/*` and `kode.eus/q/*` routes, 
 - Very little client JavaScript. Themes are CSS, not components with logic.
 - Each button links to its own short link (`/k/<code>`), so bio page clicks use the same pipeline as other links. _(open: whether buttons show the destination URL on hover and redirect through `/k/`, or are counted another way.)_
 
-### Data _(open: D1 schema)_
+### Data
 
-Cloudflare **D1** (SQLite) for accounts, sessions, bio pages, links, QR designs, themes, abuse reports and daily aggregates. Main tables, roughly:
+Cloudflare **D1** (SQLite) for accounts, sessions, bio pages, short links, QR designs, abuse reports and stats totals, with Drizzle ([decision 0011](decisions/0011-drizzle-d1.md)): every table has a UUIDv7 `id`, `created_at` and `updated_at`, and rows that belong to another are deleted with it. **Tables arrive with the code that uses them:** each issue below adds its own table in its own migration, and none exists before. Main tables, roughly:
 
-- `users` (id, email, created_at, status)
-- `sessions`
-- `bio_pages` (user_id, username, display_name, bio, avatar_key, theme, published)
-- `links` (id, user_id, code, destination, title, utm_*, status, kind: `link` | `bio_page_button`, bio_page_id, position)
-- `qr_designs` (link_id, json settings)
-- stats aggregates (link_id or bio_page_id, hour, kind: `click` | `qr` | `view`, the breakdowns [STATS_PRIVACY.md](STATS_PRIVACY.md) lists, hits, unique visitors); their shape is decided with the D1 schema
-- `abuse_reports`, `reserved_words` (generated, see [URLS.md](URLS.md))
+- `users` (email, status), `sessions` and the sign-in tokens: #11
+- `bio_pages` (user_id, username, display_name, bio, avatar_key, theme, published): #28
+- `short_links` (user_id, code, destination, title, utm_*, status, bio_page_id, position): #17. A bio page button is a short link with `bio_page_id` set, and `position` is set exactly then; there is no `kind` column. Never `links`, which clashes with the Esteka content type ([GLOSSARY.md](GLOSSARY.md)).
+- `qr_designs` (short_link_id, JSON settings): #26
+- `abuse_reports`: #22
+- `stats_hourly` (target, hour, hit kind, `hits`, breakdowns as JSON maps) and `stats_daily` (target, day, hit kind, `visitors`), each target a `short_link_id` or a `bio_page_id`: #39, shaped by [decision 0013](decisions/0013-stats-totals-shape.md)
+
+There is no `reserved_words` table: reserved words are computed in code from the slug table and fixed lists (#8, [URLS.md](URLS.md)).
 
 **R2** for avatars and exported QR images. **KV** for the redirect lookup only.
 
@@ -104,7 +105,7 @@ Analytics Engine keeps raw data for three months, which fits the privacy model: 
 
 1. ~~Redirect: dedicated Worker vs a Next.js route~~: a dedicated Worker, [decision 0006](decisions/0006-redirect-worker.md)
 2. How bio page buttons are counted
-3. ~~D1 schema and migrations tool~~: Drizzle, [decision 0011](decisions/0011-drizzle-d1.md); the stats shape gets its own record
+3. ~~D1 schema and migrations tool~~: Drizzle, [decision 0011](decisions/0011-drizzle-d1.md); the stats totals, [decision 0013](decisions/0013-stats-totals-shape.md)
 4. ~~Stats: Analytics Engine + cron vs Queues + D1~~: Analytics Engine and a scheduled job, [decision 0007](decisions/0007-analytics-engine-stats.md)
 5. ~~Email provider for magic links~~: Cloudflare Email Sending, [decision 0009](decisions/0009-cloudflare-email-sending.md)
 6. ~~Whether `app.kode.eus` is the same Next.js app (host-based routing) or a separate deployment~~: the same app, [decision 0008](decisions/0008-app-subdomain-same-app.md)
