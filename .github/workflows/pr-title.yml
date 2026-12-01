@@ -25,10 +25,17 @@ jobs:
         with:
           persist-credentials: false
 
+      # Only Node and Bun, at the versions pinned in .prototools: commitlint needs nothing else, and
+      # installing OpenTofu too made this check fail on its flaky checksum download.
       - uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
         with:
-          auto-install: true
+          auto-install: false
           cache-base: main
+
+      - name: Install Node and Bun
+        run: |
+          proto install node
+          proto install bun
 
       - run: bun install --frozen-lockfile
 
