@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { type LocalD1, startLocalD1 } from "@/shared/db/testing";
+
 import { children, FIXTURE_MIGRATIONS, owners } from "../testing/fixture";
-import { type LocalD1, startLocalD1 } from "../testing/local-d1";
 
 const UUID_V7 = /^[\da-f]{8}-[\da-f]{4}-7[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/u;
 
