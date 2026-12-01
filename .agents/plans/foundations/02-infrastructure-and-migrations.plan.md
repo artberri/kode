@@ -12,14 +12,15 @@ Manage KODE's Cloudflare resources and zone setup as code with OpenTofu, bind D1
 
 - **B1.** `tofu apply` with unchanged code changes nothing. — _proved by:_ manual, 2026-12-01: `bun run infra:plan` reports "No changes" once `infra/storage.tf` states D1's `read_replication` (before that, every plan updated D1 in place). The deploy after #59 never reached its apply: QA failed installing OpenTofu, which `.github/actions/toolchain` now retries.
 - **B2.** A change that would destroy the D1 database, the KV namespace or the R2 bucket fails the apply before touching them. — _proved by:_ deferred to phase 3's first local plan (open question 10); until then, the `lifecycle` blocks in `infra/storage.tf`.
-- **B3.** The state in `kode-tofu-state` is encrypted: the object in R2 isn't readable JSON, and a run without the passphrase fails. — _proved by:_ manual, 2026-12-01: `wrangler r2 object get kode-tofu-state/kode.tfstate --jurisdiction eu` returns only the PBKDF2 salt in clear and the state as `encrypted_data`. The run without the passphrase is checked with B2 in phase 3.
+- **B3.** The state in `kode-tofu-state` is encrypted: the object in R2 isn't readable JSON, and a run without the passphrase fails. — _proved by:_ manual, 2026-12-01: `wrangler r2 object get kode-tofu-state/kode.tfstate --jurisdiction eu` returns only the PBKDF2 salt in clear and the state as `encrypted_data`. A plan with a wrong `TF_VAR_state_passphrase` fails with "decryption failed for all provided methods" (manual, 2026-12-01, phase 3).
 - **B4.** The D1 database `kode`, the KV namespace `kode-links` and the R2 bucket `kode-uploads` are in the EU jurisdiction. — _proved by:_ manual, 2026-12-01: `wrangler d1 info kode` and `wrangler kv namespace list` report `"jurisdiction": "eu"`, and `wrangler r2 bucket info kode-uploads --jurisdiction eu` finds the bucket (EEUR).
-- **B5.** After the zone import, `tofu plan` shows no changes, and the live behaviour holds: `http://` redirects to `https://`, `www.kode.eus/x?y=1` answers 301 to `https://kode.eus/x?y=1`, TLS below 1.2 is refused, and HSTS has a 1-month max-age without subdomains or preload. — _proved by:_
+- **B5.** After the zone import, `tofu plan` shows no changes, and the live behaviour holds: `http://` redirects to `https://`, `www.kode.eus/x?y=1` answers 301 to `https://kode.eus/x?y=1`, TLS below 1.2 is refused, and HSTS has a 1-month max-age without subdomains or preload. — _proved by:_ manual, 2026-12-01, before the import: `bun run infra:plan` shows "5 to import, 0 to add, 0 to change, 0 to destroy"; `curl` gets `http://kode.eus/` 301 to `https://kode.eus/`, `https://www.kode.eus/x?y=1` 301 to `https://kode.eus/x?y=1`, a protocol-version alert with `--tls-max 1.1`, and `strict-transport-security: max-age=2592000` with `x-content-type-options: nosniff`. After the deploy: pending.
 - **B6.** CI fails when the ids in `wrangler.jsonc` differ from `tofu output`: a different id or a missing binding fails, matching ids pass. — _proved by:_
 - **B7.** Under `bun run dev` and `bun run preview`, `getCloudflareContext().env` has `DB`, `LINKS` and `UPLOADS`, backed by local storage in `.wrangler/state`. — _proved by:_
 - **B8.** `bun run db:migrate` applies pending migrations to the local D1 and records them; running it again applies nothing. `bun run dev` and `bun run preview` run it first. — _proved by:_
 - **B9.** The deploy job runs `tofu apply`, then the remote migrations, then the Worker deploy; a failure in one step stops the later ones. — _proved by:_
 - **B10.** The QA job fails on OpenTofu code that isn't formatted (`tofu fmt -check`) or doesn't validate. — _proved by:_ the QA job's `Check the OpenTofu code` step (bash `-e`), first run on PR #58; `tofu fmt -check` exits non-zero on a misformatted file (checked locally).
+- **B11.** The deploy stops before the apply when the plan would delete or replace any resource, even one whose block (and so its `prevent_destroy`) was removed from the code. — _proved by:_
 
 ## Context
 
@@ -73,6 +74,7 @@ Things only the user can do, and the phase each blocks:
 | 8   | Does `getPlatformProxy()` in a Node script persist to the same `.wrangler/state` that `next dev` (through `initOpenNextCloudflareForDev()`) and `bun run preview` read?                                                                                                              | brief         | Phase 5 | Open                                                                                                                                                                                                                                              |
 | 9   | Losing the state bucket: R2 has no object versioning, so a deleted or corrupted state means importing every resource again. Mitigation: phase 2 documents the recovery, the `import` blocks stay in the code so a re-import is one command, and only the token can reach the bucket. | audit         | Phase 2 | Resolved: the recovery is in `docs/DEPLOYMENT.md` (Losing the state); the zone's `import` blocks stay in the code from phase 3                                                                                                                    |
 | 10  | B2 and the passphrase half of B3 need a plan against the real state, which phase 2 didn't run locally.                                                                                                                                                                               | phase 2       | Phase 3 | Deferred: checked in phase 3's first local plan (its TDD checklist)                                                                                                                                                                               |
+| 11  | `prevent_destroy` guards only a resource whose block is still in the code: with the KV block removed, a plan exits 0 with "1 to destroy", so B2 doesn't hold as written.                                                                                                             | phase 3       | Phase 3 | Resolved: a CI guard fails the deploy before the apply on any delete or replace (B11), added to phase 3 by the owner                                                                                                                              |
 
 ## Phase 1: Record the Drizzle and OpenTofu decisions ✅
 
@@ -129,10 +131,11 @@ Things only the user can do, and the phase each blocks:
 
 **To-do:**
 
-- [ ] Record the live values first (dashboard or API): the `www` record, the redirect rule's expression and target, and each setting
-- [ ] `infra/zone.tf`: `import` blocks and resources for the `www` AAAA record, the redirect ruleset, and the Always Use HTTPS, minimum TLS and `security_header` (HSTS and No-Sniff) settings
-- [ ] Iterate with `tofu plan` locally until it shows no changes (risk 5); apply nothing and push nothing in `zone.tf` before that
-- [ ] `docs/DEPLOYMENT.md`: replace the manual zone steps with "managed in `infra/zone.tf`"; keep the bootstrap only; note that the Custom Domains' DNS records belong to Wrangler
+- [x] Record the live values first (dashboard or API): the `www` record, the redirect rule's expression and target, and each setting
+- [x] `infra/zone.tf`: `import` blocks and resources for the `www` AAAA record, the redirect ruleset, and the Always Use HTTPS, minimum TLS and `security_header` (HSTS and No-Sniff) settings
+- [x] Iterate with `tofu plan` locally until it shows no changes (risk 5); apply nothing and push nothing in `zone.tf` before that
+- [x] `docs/DEPLOYMENT.md`: replace the manual zone steps with "managed in `infra/zone.tf`"; keep the bootstrap only; note that the Custom Domains' DNS records belong to Wrangler
+- [ ] CI guard (B11, open question 11): the deploy job saves the plan, and a check of `tofu show -json` fails it before the apply when any resource would be deleted or replaced
 
 **Verify:**
 

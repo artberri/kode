@@ -17,19 +17,16 @@ These live outside the repository, in the Cloudflare dashboard and the GitHub re
 
 2. **GitHub secrets.** In the repository, go to _Settings → Environments_ and create a `production` environment. Add two secrets to it: `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (shown on the account's _Workers & Pages_ overview), and the three OpenTofu secrets from [Infrastructure](#infrastructure). To deploy only from `main`, set the environment's deployment branches to `main`.
 3. **Custom domain records.** A deploy that adds a custom domain fails if the zone already has a record for that hostname, such as a CNAME at the apex. Before the first deploy with a new custom domain (`kode.eus`, `app.kode.eus`), delete any existing record for it in _DNS → Records_.
-4. **`www` redirect.** A custom domain answers only its exact hostname, so `www.kode.eus` needs two things in the `kode.eus` zone:
-    - a proxied DNS record for `www`: type `AAAA`, content `100::`. Requests never reach that address.
-    - a redirect rule (_Rules → Redirect Rules_, or the "Redirect from WWW to root" template): requests to `www.kode.eus` get a 301 to `https://kode.eus` with the same path, and the query string is kept.
-5. **HTTPS.** _SSL/TLS → Edge Certificates → Always Use HTTPS_ on, which redirects `http://` for the whole zone without spending a redirect rule. The free Universal SSL certificate covers `kode.eus` and every first-level subdomain (`www`, `app`); Advanced Certificate Manager isn't needed. On the same page, _Minimum TLS Version_ is TLS 1.2, and HSTS is on with a 1-month max-age, No-Sniff on, and subdomains and preload off: browsers cache HSTS, so raise the max-age only after a stretch without problems, and turn on subdomains only once every subdomain serves HTTPS.
+4. **Zone setup.** The `www` record and its redirect to `kode.eus`, Always Use HTTPS, the minimum TLS version and HSTS with No-Sniff are managed in [`infra/zone.tf`](../infra/zone.tf), which says what each one is for: change them there, not in the dashboard, where the next apply would put them back. The free Universal SSL certificate covers `kode.eus` and every first-level subdomain (`www`, `app`); Advanced Certificate Manager isn't needed.
 
-6. **Pull requests only.** In _Settings → General → Pull Requests_, allow squash merging only, with "Pull request title and commit details" as the default message, and turn on "Allow auto-merge" and "Automatically delete head branches". Then, in _Settings → Rules → Rulesets_, add a branch ruleset on the default branch, enforcement _Active_, with **Repository admin** on the bypass list, mode _Always_, and these rules:
+5. **Pull requests only.** In _Settings → General → Pull Requests_, allow squash merging only, with "Pull request title and commit details" as the default message, and turn on "Allow auto-merge" and "Automatically delete head branches". Then, in _Settings → Rules → Rulesets_, add a branch ruleset on the default branch, enforcement _Active_, with **Repository admin** on the bypass list, mode _Always_, and these rules:
     - Restrict deletions, block force pushes, require linear history and require signed commits. GitHub signs the squash merges itself.
     - Require a pull request before merging, with 0 required approvals (the maintainer can't approve their own pull requests), conversation resolution required, and squash as the only allowed merge method.
     - Require status checks to pass: `QA`, `Commit messages` and `PR title`, from GitHub Actions. Leave "Require branches to be up to date" off: the deploy job runs QA again on `main` before it deploys.
 
 ## Infrastructure
 
-OpenTofu, in [`infra/`](../infra/), manages the D1 database `kode`, the KV namespace `kode-links` and the R2 bucket `kode-uploads`, all in the EU jurisdiction and protected by `prevent_destroy` ([decision 0012](decisions/0012-opentofu-infrastructure.md)). The deploy job applies it before the Worker deploys; the QA job checks it is formatted and valid. proto installs OpenTofu from [`.prototools`](../.prototools); in your own checkout, run `proto trust .prototools` once first (worktrees and CI trust it themselves).
+OpenTofu, in [`infra/`](../infra/), manages the D1 database `kode`, the KV namespace `kode-links` and the R2 bucket `kode-uploads`, all in the EU jurisdiction and protected by `prevent_destroy` ([decision 0012](decisions/0012-opentofu-infrastructure.md)), and the zone setup in [`infra/zone.tf`](../infra/zone.tf). The DNS records of the Custom Domains stay with Wrangler. The deploy job applies it before the Worker deploys; the QA job checks it is formatted and valid. proto installs OpenTofu from [`.prototools`](../.prototools); in your own checkout, run `proto trust .prototools` once first (worktrees and CI trust it themselves).
 
 ### Bootstrap
 
@@ -46,6 +43,8 @@ Done once, before the first deploy that runs OpenTofu, or the deploy fails at `t
 Only CI applies. Locally, plan, to see what a change will do or to check an `import` before pushing it:
 
 Copy [`infra/.env.example`](../infra/.env.example) to `infra/.env`, which is gitignored, fill it in from the password manager, and run `bun run infra:plan`: it loads the file and runs `tofu init` and `tofu plan`. Keep the file in `infra/`: Bun loads a `.env` at the repository root into every script, the app's included. `tofu fmt -recursive infra` formats the code. After changing a provider version, refresh the lock file for CI's platform as well as yours: `tofu -chdir=infra providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64 -platform=darwin_amd64`.
+
+A plan only reads, so give your machine a read-only token of its own rather than the deploy token: _Manage Account → Account API Tokens → Create Token_, with **D1 → Read**, **Workers KV Storage → Read** and **Workers R2 Storage → Read** on the account, and **DNS → Read**, **Zone Settings → Read**, **SSL and Certificates → Read** and **Dynamic URL Redirects → Read** on `kode.eus`. A missing one shows as a `403 Forbidden` on the resources it covers.
 
 ### Losing the state
 

@@ -1,0 +1,106 @@
+# The kode.eus zone setup: the www record and its redirect, HTTPS, minimum TLS and HSTS. The
+# Custom Domains' records for kode.eus and app.kode.eus belong to Wrangler (wrangler.jsonc), not
+# here. These were made by hand first and imported; the import blocks stay so that a lost state is
+# rebuilt by planning again (docs/DEPLOYMENT.md, Losing the state).
+
+data "cloudflare_zone" "kode" {
+  filter = {
+    name = var.zone_name
+  }
+}
+
+locals {
+  zone_id = data.cloudflare_zone.kode.zone_id
+}
+
+# A custom domain answers only its exact hostname, so www needs a proxied record of its own for the
+# redirect below to catch. Requests never reach 100::.
+import {
+  to = cloudflare_dns_record.www
+  id = "${local.zone_id}/5a22523fb473ec95b91633e61243a604"
+}
+
+resource "cloudflare_dns_record" "www" {
+  zone_id = local.zone_id
+  name    = "www.${var.zone_name}"
+  type    = "AAAA"
+  content = "100::"
+  proxied = true
+  ttl     = 1
+}
+
+# The zone's single-redirect ruleset: www.kode.eus/<path>?<query> answers 301 to
+# https://kode.eus/<path>?<query>.
+import {
+  to = cloudflare_ruleset.redirects
+  id = "zones/${local.zone_id}/95f221db87f44acdb10472062073a483"
+}
+
+resource "cloudflare_ruleset" "redirects" {
+  zone_id = local.zone_id
+  name    = "default"
+  kind    = "zone"
+  phase   = "http_request_dynamic_redirect"
+
+  rules = [
+    {
+      description = "Redirect from WWW to root [Template]"
+      expression  = "(http.request.full_uri wildcard r\"https://www.*\")"
+      action      = "redirect"
+      action_parameters = {
+        from_value = {
+          status_code           = 301
+          preserve_query_string = true
+          target_url = {
+            expression = "wildcard_replace(http.request.full_uri, r\"https://www.*\", r\"https://$${1}\")"
+          }
+        }
+      }
+    },
+  ]
+}
+
+# Redirects http:// to https:// for the whole zone, without spending a redirect rule.
+import {
+  to = cloudflare_zone_setting.always_use_https
+  id = "${local.zone_id}/always_use_https"
+}
+
+resource "cloudflare_zone_setting" "always_use_https" {
+  zone_id    = local.zone_id
+  setting_id = "always_use_https"
+  value      = "on"
+}
+
+import {
+  to = cloudflare_zone_setting.min_tls_version
+  id = "${local.zone_id}/min_tls_version"
+}
+
+resource "cloudflare_zone_setting" "min_tls_version" {
+  zone_id    = local.zone_id
+  setting_id = "min_tls_version"
+  value      = "1.2"
+}
+
+# HSTS with a 1-month max-age, and No-Sniff. Browsers cache HSTS: raise the max-age only after a
+# stretch without problems, and turn on subdomains and preload only once every subdomain serves
+# HTTPS.
+import {
+  to = cloudflare_zone_setting.security_header
+  id = "${local.zone_id}/security_header"
+}
+
+resource "cloudflare_zone_setting" "security_header" {
+  zone_id    = local.zone_id
+  setting_id = "security_header"
+  value = {
+    strict_transport_security = {
+      enabled            = true
+      max_age            = 2592000
+      include_subdomains = false
+      preload            = false
+      nosniff            = true
+    }
+  }
+}
