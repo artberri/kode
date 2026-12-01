@@ -32,3 +32,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0011: Drizzle for the D1 schema, migrations and queries](0011-drizzle-d1.md)
 - [0012: Manage Cloudflare resources and zone setup with OpenTofu](0012-opentofu-infrastructure.md)
 - [0013: Keep stats totals as hourly hits and daily visitors in D1](0013-stats-totals-shape.md)
+- [0014: Run autopilot plans unattended in GitHub Actions](0014-unattended-plan-execution.md)

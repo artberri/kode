@@ -54,7 +54,7 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 ### Dependencies
 
 - **Before phase 4, outside this repository:** bump OCR to 1.14.5 in the artberri/skills plugin and in the user's global settings rule; install the Claude GitHub App on the repository; add the `CLAUDE_CODE_OAUTH_TOKEN` secret (`claude setup-token`).
-- Phases 2 to 5 wait for decision 0011 to be accepted: the user sets it to `Accepted`, on phase 1's pull request or after.
+- Phases 2 to 5 wait for decision 0014 to be accepted: the user sets it to `Accepted`, on phase 1's pull request or after.
 - The manual checks of phases 4 and 5 run after each phase merges: GitHub runs a workflow for `workflow_dispatch` and comments only from `main`.
 
 ## Open questions and risks
@@ -74,19 +74,19 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 | 11  | Starting a phase whose branch already has an open pull request would duplicate it. The workflow checks first and points to the open one (B8).                                                                                                 | Audit    | Phase 4     | Resolved |
 | 12  | The OAuth token from `claude setup-token` is tied to the user and expires; an expired or revoked token fails every run at login. The stop rule reports it (B12), and `DEPLOYMENT.md` says how to rotate it.                                   | Audit    | Phase 4     | Resolved |
 
-## Phase 1: Record the decision
+## Phase 1: Record the decision ✅
 
-**Description:** Write decision 0011 so the user can accept the approach before anything is built on it. Docs only.
+**Description:** Write decision 0014 so the user can accept the approach before anything is built on it. Docs only.
 
 **To-do:**
 
-- [ ] Write `docs/decisions/0011-unattended-plan-execution.md`, marked `Proposed`, with the sections the decisions README lists: Actions with the OAuth token; one phase per run; questions as draft pull requests; the merge chain picked by a deterministic script; one run at a time; the stop rule (B12); the user merges every pull request (0010); the 90% usage stop deferred, and why.
-- [ ] Add it to the list in `docs/decisions/README.md`.
+- [x] Write `docs/decisions/0014-unattended-plan-execution.md`, marked `Proposed`, with the sections the decisions README lists: Actions with the OAuth token; one phase per run; questions as draft pull requests; the merge chain picked by a deterministic script; one run at a time; the stop rule (B12); the user merges every pull request (0010); the 90% usage stop deferred, and why.
+- [x] Add it to the list in `docs/decisions/README.md`.
 
 **Verify:**
 
-- [ ] `bun run qa` passes.
-- [ ] The record is `Proposed`; phases 2 to 5 wait for the user to accept it.
+- [x] `bun run qa` passes.
+- [x] The record is `Proposed`; phases 2 to 5 wait for the user to accept it.
 
 ## Phase 2: Teach the skills to run unattended
 
@@ -182,4 +182,4 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 
 ## Next step
 
-Phase 1: write decision 0011 as `Proposed`. Run `/execute-plan .agents/plans/software-factory`.
+Phase 2: teach the skills to run unattended. Run `/execute-plan .agents/plans/software-factory`.
