@@ -60,7 +60,7 @@ Give every later table the same conventions and a real local D1 to test against,
 | 2   | Vitest runs files in parallel: confirm two suites' local D1s never share state (B2).                                              | brief  | Phase 1 | Resolved: `persist: false` keeps each proxy's D1 in memory, so two started at once never share rows (B2); with `persist: true` the same test fails                                             |
 | 3   | Live view of the last 30 minutes needs buckets smaller than an hour.                                                              | brief  | #40     | Deferred: #40 adds them in its own migration                                                                                                                                                   |
 
-## Phase 1: Add the column conventions and the local D1 test helper
+## Phase 1: Add the column conventions and the local D1 test helper ✅
 
 > Skills: none
 
@@ -76,11 +76,11 @@ Give every later table the same conventions and a real local D1 to test against,
 - [x] Resolve risks 1 and 2 and record the answers in the plan
 - [x] `src/shared/db/schema/columns.ts` with the helpers the Drizzle record defines
 - [x] `src/shared/db/testing/`: the helper, the fixture schema (an owner and a child table), its own drizzle-kit config, and its migrations generated with `drizzle-kit generate --config <fixture config>` into the fixture folder, never into `migrations/`
-- [ ] `AGENTS.md` Testing: define unit (pure), integration and contract tests as in **Contracts**, and change "unit tests … pure where possible" to unit tests being pure
+- [x] `AGENTS.md` Testing: define unit (pure), integration and contract tests as in **Contracts**, and change "unit tests … pure where possible" to unit tests being pure
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 
 ## Phase 2: Record the stats shape and write the agreed names into the docs
 
@@ -102,4 +102,4 @@ Give every later table the same conventions and a real local D1 to test against,
 
 ## Next step
 
-Phase 1: the column helpers and the local D1 helper are in; next, the test kinds in `AGENTS.md` Testing. Run `/execute-plan .agents/plans/foundations`.
+Phase 2: record the stats shape and write the agreed names into the docs. Run `/execute-plan .agents/plans/foundations`.

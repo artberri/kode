@@ -80,9 +80,10 @@ It has to pass with zero warnings. Formatting is done for you by the `pre-commit
 Tests use [Vitest](https://vitest.dev), written outside in:
 
 - **An acceptance test per use case**, first: `<use-case>.acceptance.test.ts` next to it. It drives the use case through its input, with hand-written in-memory fakes from the slice's `infrastructure/` in place of anything slow or unrunnable. Prefer a fake to a mock.
-- **Unit tests** where an inner piece deserves its own: `<name>.test.ts` next to it, pure where possible.
+- **Unit tests** where an inner piece deserves its own: `<name>.test.ts` next to it, for pure code with no I/O.
+- **Integration tests** for code against real infrastructure run locally, such as a local D1 or the file system: `<name>.integration.test.ts`.
 - **Component tests** for UI with real logic: `<component>.test.tsx`, with Testing Library in `happy-dom`. Query by role and label, as a user would.
-- When an adapter has a fake, both share one contract test suite (`*.contract.test.ts`), so the fake can't drift from the real thing.
+- When an adapter has a fake, both share one contract test suite (`*.contract.test.ts`), so the fake can't drift from the real thing. Its run against the real adapter is an integration test.
 - Fixing a bug, start with a test that fails because it reproduces the bug, then fix it and watch the test pass.
 
 `bun run test:watch` keeps the tests running while you work.
