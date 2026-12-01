@@ -31,3 +31,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0010: Ship through squash-merged pull requests](0010-deploy-through-pull-requests.md)
 - [0011: Drizzle for the D1 schema, migrations and queries](0011-drizzle-d1.md)
 - [0012: Manage Cloudflare resources and zone setup with OpenTofu](0012-opentofu-infrastructure.md)
+- [0013: Keep stats totals as hourly hits and daily visitors in D1](0013-stats-totals-shape.md)

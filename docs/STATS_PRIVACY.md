@@ -45,7 +45,7 @@ Totals and breakdowns of the fields above, plus figures derived from them: hits 
 ## Retention
 
 - Raw events: three months in Workers Analytics Engine, then gone. They can't be deleted earlier and hold no personal data.
-- Aggregates: 25 months, enough to compare a month with the same month a year before. They are totals, not about any person. Deleting a link, a bio page or an account deletes its aggregates.
+- Aggregates: 25 months, enough to compare a month with the same month a year before. They are totals, not about any person: hits per hour and visitors per day, as [decision 0013](decisions/0013-stats-totals-shape.md) shapes them. Deleting a link, a bio page or an account deletes its aggregates.
 - Daily salts: deleted when their day ends.
 
 ## Data location
