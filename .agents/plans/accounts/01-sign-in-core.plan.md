@@ -29,10 +29,10 @@ Set up how KODE logs (one line per command, no personal data, the account's id o
 - **B17.** When the email can't be sent, the request answers "send failed", whatever the account state, so the answer still says nothing about the account. — _proved by:_
 - **B18.** A code typed with spaces or dashes (`123 456`, `123-456`) counts as its digits. — _proved by:_
 - **B19.** Completing a challenge in a browser already signed in ends that browser's earlier session first, whichever account it belonged to. — _proved by:_
-- **B20.** Every command leaves exactly one log line with its name, its outcome and how long it took; queries leave none, except a session found expired. — _proved by:_
-- **B21.** A command that throws is logged with the outcome `error`, and the exception still reaches its caller. — _proved by:_
-- **B22.** Every log line written while a signed-in request runs carries the account's id; lines from signed-out requests and jobs carry none. — _proved by:_
-- **B23.** No log line holds an email address, an IP, a link token, a code or a session id. — _proved by:_
+- **B20.** Every command leaves exactly one log line with its name, its outcome and how long it took; queries leave none, except a session found expired. — _proved by:_ `src/shared/observability/run-command.test.ts` › "logs one line with the command's name, its outcome and how long it took" (queries: phase 4)
+- **B21.** A command that throws is logged with the outcome `error`, and the exception still reaches its caller. — _proved by:_ `src/shared/observability/run-command.test.ts` › "logs a command that throws as an error, with the error's kind only, and rethrows it"
+- **B22.** Every log line written while a signed-in request runs carries the account's id; lines from signed-out requests and jobs carry none. — _proved by:_ `src/shared/observability/request-context.test.ts` › "gives the lines inside a signed-in context the account's id", "gives lines outside any context, and in a signed-out one, no account id", "never mixes two contexts running at once"
+- **B23.** No log line holds an email address, an IP, a link token, a code or a session id. — _proved by:_ `src/shared/observability/log.test.ts` › "knows only the closed list of fields, so personal data has nowhere to go" (the use cases' own lines: phase 3)
 - **B24.** A failed challenge is logged with why it failed (`expired`, `used`, `dead`, `wrong-code`, `no-challenge`), though the caller only sees `failed`. — _proved by:_
 
 ## Context
@@ -77,15 +77,15 @@ None. Plan 02 needs this plan's ports and fakes.
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                                                                                | Source           | Affects               | Status                                                                      |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | --------------------- | --------------------------------------------------------------------------- |
-| 1   | Paths on the app host: `/izena-eman` (sign up), `/hasi-saioa` (sign in), `/hasi-saioa/kodea` (code), `/hasi-saioa/egiaztatu` (link confirm), `/irten` (sign out). The link format is built in plan 02 and the pages in plan 03. | Planning         | Phase 1, plans 02, 03 | Resolved: confirmed by the user (sign-in under `/hasi-saioa`, not `/sartu`) |
-| 2   | The username at sign-up and its 6-month hold after deletion                                                                                                                                                                     | Brief            | —                     | Deferred: #28 builds usernames                                              |
-| 3   | Accepting the terms at sign-up                                                                                                                                                                                                  | Brief            | —                     | Deferred: #45 builds the legal pages                                        |
-| 4   | Disabling an account from the admin view: a status column on `accounts` and a check in `currentSession`                                                                                                                         | MVP (Operations) | —                     | Deferred: the operations epic adds it, as an additive migration             |
-| 5   | Used and expired challenges and sessions pile up in D1                                                                                                                                                                          | Audit            | —                     | Resolved: a daily job deletes them (plan 02, phase 3)                       |
-| 6   | Whether `AsyncLocalStorage` keeps its context across `await`s on `workerd` as on Node. Check on `bun run preview`; if not, pass the context explicitly from `runCommand`.                                                       | Planning         | Phase 1               | Open                                                                        |
-| 7   | Alerts on errors                                                                                                                                                                                                                | Planning         | —                     | Deferred: #50 decides them; logging comes first                             |
+| #   | Question or risk                                                                                                                                                                                                                | Source           | Affects               | Status                                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | --------------------- | ----------------------------------------------------------------------------------------------------- |
+| 1   | Paths on the app host: `/izena-eman` (sign up), `/hasi-saioa` (sign in), `/hasi-saioa/kodea` (code), `/hasi-saioa/egiaztatu` (link confirm), `/irten` (sign out). The link format is built in plan 02 and the pages in plan 03. | Planning         | Phase 1, plans 02, 03 | Resolved: confirmed by the user (sign-in under `/hasi-saioa`, not `/sartu`)                           |
+| 2   | The username at sign-up and its 6-month hold after deletion                                                                                                                                                                     | Brief            | —                     | Deferred: #28 builds usernames                                                                        |
+| 3   | Accepting the terms at sign-up                                                                                                                                                                                                  | Brief            | —                     | Deferred: #45 builds the legal pages                                                                  |
+| 4   | Disabling an account from the admin view: a status column on `accounts` and a check in `currentSession`                                                                                                                         | MVP (Operations) | —                     | Deferred: the operations epic adds it, as an additive migration                                       |
+| 5   | Used and expired challenges and sessions pile up in D1                                                                                                                                                                          | Audit            | —                     | Resolved: a daily job deletes them (plan 02, phase 3)                                                 |
+| 6   | Whether `AsyncLocalStorage` keeps its context across `await`s on `workerd` as on Node. Check on `bun run preview`; if not, pass the context explicitly from `runCommand`.                                                       | Planning         | Phase 1               | Resolved: it does; on `bun run preview` a line logged after a timer, a digest and a fetch kept the id |
+| 7   | Alerts on errors                                                                                                                                                                                                                | Planning         | —                     | Deferred: #50 decides them; logging comes first                                                       |
 
 ## Phase 1: Log what happens
 
@@ -95,20 +95,20 @@ None. Plan 02 needs this plan's ports and fakes.
 
 **Outside-in TDD checklist:**
 
-- [ ] Unit test (B20, B21): `src/shared/observability/run-command.test.ts`: one line per run with name, outcome and duration (a fixed clock), an exception logged as `error` and rethrown
-- [ ] Unit test (B22): `src/shared/observability/request-context.test.ts`: a line inside a context with an account id carries it, one outside carries none, two contexts running at once never mix
-- [ ] Unit test (B23): `src/shared/observability/log.test.ts`: one JSON line per entry with only the closed fields (the type keeps the rest out; a test pins the field list)
+- [x] Unit test (B20, B21): `src/shared/observability/run-command.test.ts`: one line per run with name, outcome and duration (a fixed clock), an exception logged as `error` and rethrown
+- [x] Unit test (B22): `src/shared/observability/request-context.test.ts`: a line inside a context with an account id carries it, one outside carries none, two contexts running at once never mix
+- [x] Unit test (B23): `src/shared/observability/log.test.ts`: one JSON line per entry with only the closed fields (the type keeps the rest out; a test pins the field list)
 
 **To-do:**
 
 - [x] `docs/decisions/0017-logging.md` (Status: Proposed until the user accepts): Workers Logs as the store; one line per command with its outcome and duration, none for queries; event names `<slice>.<command>`; the account's id on signed-in lines (a pseudonym: fine, and gone when Workers Logs expire them; the privacy page, #45, mentions it); never an email, IP, token, code or session id; alerts left to #50. Alternatives: logging per step, a hosted error tracker, a free-form logger. Add it to the README
-- [ ] `src/shared/observability/`: `log.ts`, `request-context.ts`, `run-command.ts`, and an `index.ts`
+- [x] `src/shared/observability/`: `log.ts`, `request-context.ts`, `run-command.ts`, and an `index.ts`
 - [ ] Note in [AGENTS.md](../../../AGENTS.md) (Architecture): commands run through `runCommand`, and the rule against personal data in logs
 
 **Verify:**
 
 - [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] On `bun run preview`, a test line logged inside a context shows the context across an `await` (risk 6).
+- [x] On `bun run preview`, a test line logged inside a context shows the context across an `await` (risk 6).
 
 ## Phase 2: Record how accounts sign in
 
@@ -181,4 +181,4 @@ None. Plan 02 needs this plan's ports and fakes.
 
 ## Next step
 
-Phase 1: the shared logging in `src/shared/observability/`. Run `/execute-plan .agents/plans/accounts`.
+Phase 1: the note in `AGENTS.md`. Run `/execute-plan .agents/plans/accounts`.
