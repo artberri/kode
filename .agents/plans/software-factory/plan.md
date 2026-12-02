@@ -132,7 +132,7 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 - [x] `bun run qa` passes.
 - [x] `node scripts/factory/next-job.mts .agents/plans/foundations` prints `none` (no marker).
 
-## Phase 4: Run a phase on demand
+## Phase 4: Run a phase on demand ✅
 
 **Description:** The workflow that runs one phase, started by hand or by `@claude` on a factory pull request, with the stop rule, plus the smoke plan to try it on. The merge trigger comes in phase 5, once a run is proven.
 
@@ -145,11 +145,11 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 - [x] Pass every user-supplied value (comment body, pull request title, branch) through `env` (risk 7).
 - [x] Create the `factory` and `needs-input` labels (`gh label create`, recorded in `DEPLOYMENT.md`).
 - [x] `docs/DEPLOYMENT.md`: the Claude GitHub App, the `CLAUDE_CODE_OAUTH_TOKEN` secret and how to rotate it, the labels, and how to start the first run.
-- [ ] Add the smoke plan `.agents/plans/factory-smoke/` as the **Contracts** describe.
+- [x] Add the smoke plan `.agents/plans/factory-smoke/` as the **Contracts** describe.
 
 **Verify, before merge:**
 
-- [ ] `bun run qa` passes.
+- [x] `bun run qa` passes.
 
 **Verify, after merge (manual):**
 
@@ -183,4 +183,4 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 
 ## Next step
 
-Phase 4: create the `factory` and `needs-input` labels, document the setup in `DEPLOYMENT.md`, and add the smoke plan. Run `/execute-plan .agents/plans/software-factory`.
+Once phase 4 merges, run its after-merge checks on the smoke plan: `gh workflow run factory.yml -f plan=.agents/plans/factory-smoke`, then answer its question with `@claude`. Phase 5 starts when they pass. Run `/execute-plan .agents/plans/software-factory`.
