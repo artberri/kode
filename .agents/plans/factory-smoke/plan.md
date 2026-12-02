@@ -23,19 +23,19 @@ Try the software factory end to end on something harmless: a run that has to ask
 | ------------ | ------------------------------------------------------- |
 | Scratch file | [docs/factory-smoke.md](../../../docs/factory-smoke.md) |
 
-## Phase 1: Write the greeting
+## Phase 1: Write the greeting ✅
 
 **Description:** A one-line file whose content only the user can choose, so the run has to stop and ask before it finishes.
 
 **To-do:**
 
-- [ ] Ask the user which greeting `docs/factory-smoke.md` holds: `Kaixo, fabrika!` or `Egun on, fabrika!`. Nothing in the repository settles it: wait for the answer.
-- [ ] Write `docs/factory-smoke.md` with a `# Factory smoke` heading and the chosen greeting under it.
+- [x] Ask the user which greeting `docs/factory-smoke.md` holds: `Kaixo, fabrika!` or `Egun on, fabrika!`. Nothing in the repository settles it: wait for the answer.
+- [x] Write `docs/factory-smoke.md` with a `# Factory smoke` heading and the chosen greeting under it.
 
 **Verify:**
 
-- [ ] `bun run qa` passes.
-- [ ] The file holds the greeting the user chose (B1).
+- [x] `bun run qa` passes.
+- [x] The file holds the greeting the user chose (B1).
 
 ## Phase 2: Sign the run
 
@@ -54,4 +54,4 @@ Try the software factory end to end on something harmless: a run that has to ask
 
 ## Next step
 
-Phase 1: the greeting question is open on its pull request; once answered, write the file. Run `/execute-plan .agents/plans/factory-smoke`.
+Phase 2: sign the run. Run `/execute-plan .agents/plans/factory-smoke`.
