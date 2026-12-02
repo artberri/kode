@@ -9,6 +9,8 @@
 #   RUN_URL     the run's page
 #   PR_NUMBER   the pull request a comment run resumed, or empty
 #   PLAN_NAME   the plan's name, and PHASE the phase, for a run started by hand
+#   SIGNING_KEY the owner's SSH signing key, and OWNER_ID their user id: the commit is the owner's,
+#               signed, from their noreply address (docs/decisions/0016)
 set -euo pipefail
 
 reason="The factory run stopped before it finished (${OUTCOME}). Its log says why: ${RUN_URL}. Answer here with @claude to carry on from what it left."
@@ -25,9 +27,14 @@ if [ -z "$branch" ] || [ "$branch" = main ]; then
 fi
 
 if [ -n "$(git status --porcelain)" ]; then
+	key="$(mktemp)"
+	trap 'rm -f "$key"' EXIT
+	printf '%s\n' "$SIGNING_KEY" >"$key"
 	git add --all
-	git -c user.name="github-actions[bot]" \
-		-c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+	# --no-verify: the run stopped, maybe on what a hook checks; its work is saved as it is.
+	git -c user.name="$GITHUB_REPOSITORY_OWNER" \
+		-c user.email="${OWNER_ID}+${GITHUB_REPOSITORY_OWNER}@users.noreply.github.com" \
+		-c gpg.format=ssh -c user.signingkey="$key" -c commit.gpgsign=true \
 		commit --no-verify --message "chore(factory): save the work of a stopped run"
 fi
 if ! git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${branch}"; then

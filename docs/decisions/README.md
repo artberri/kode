@@ -34,3 +34,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0013: Keep stats totals as hourly hits and daily visitors in D1](0013-stats-totals-shape.md)
 - [0014: Run autopilot plans unattended in GitHub Actions](0014-unattended-plan-execution.md)
 - [0015: Queue factory runs in the order they start](0015-queue-factory-runs.md)
+- [0016: Factory commits are the owner's, signed with a key of theirs](0016-factory-commits-as-owner.md)
