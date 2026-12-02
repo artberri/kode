@@ -1,6 +1,6 @@
 # 0017: Log one line per command, with no personal data
 
-**Status:** Accepted
+**Status:** Accepted; its `Logger` port per slice is superseded by [0019](0019-layered-shared-modules.md)
 
 ## Context
 

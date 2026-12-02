@@ -1,6 +1,6 @@
 # 0020: Model the domain as immutable aggregates behind repositories
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

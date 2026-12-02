@@ -1,6 +1,6 @@
 # 0019: Shared modules have layers, and slices may use their ports
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
@@ -32,4 +32,4 @@ Slices are organised in layers ([AGENTS.md](../../AGENTS.md#architecture)): `dom
 - The request context lives in `application/`: it is built on `AsyncLocalStorage`, a runtime facility, not I/O.
 - Whether a port is shared is a judgement call made in review: one whose resource could differ per slice (a store, a sender) stays in the slice.
 - In `.oxlintrc.json`, the `src/shared/**` override comes before the layer overrides, so they apply inside shared modules, and the layer patterns list `@/shared/*/application` and `@/shared/*/infrastructure` again after the `!@/shared/**` negation.
-- 0017 is marked partly superseded by this record once it is accepted.
+- 0017 is marked partly superseded by this record.

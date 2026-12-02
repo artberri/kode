@@ -1,6 +1,6 @@
 # 0021: Publish domain events in process, awaiting their handlers
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
