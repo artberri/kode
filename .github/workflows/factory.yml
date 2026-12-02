@@ -151,6 +151,8 @@ jobs:
           prompt: ${{ github.event_name == 'workflow_dispatch' && format('/execute-plan {0}', steps.job.outputs.plan) || '' }}
           plugin_marketplaces: https://github.com/artberri/skills.git
           plugins: artberri-skills@artberri-skills
+          # An empty commit attribution drops the Co-Authored-By trailer Claude Code adds to commits.
+          settings: '{"attribution": {"commit": ""}}'
           # The appended system prompt is the unattended signal the skills read (docs/decisions/0014).
           claude_args: >-
             --max-turns 300
@@ -158,8 +160,8 @@ jobs:
             --append-system-prompt "This run is unattended: it runs in the factory GitHub Actions
             workflow (docs/decisions/0014) and nobody is in the session to answer. Follow the
             Unattended runs sections of the execute-plan and deliver skills wherever a step would ask,
-            pause or wait for the user. On a pull request labelled factory, resume as execute-plan
-            says under Resuming on a pull request."
+            pause or wait for the user. Commits carry no Co-authored-by trailer. On a pull request
+            labelled factory, resume as execute-plan says under Resuming on a pull request."
 
       # The stop rule (B12): a run that fails, is cancelled or times out leaves its work on a draft
       # pull request labelled needs-input that says why. The action has revoked the App's token by
