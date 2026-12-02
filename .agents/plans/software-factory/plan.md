@@ -49,7 +49,7 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 - **Labels:** `factory` on every pull request a run opens; `needs-input` while it waits for the user.
 - **Workflow:** `.github/workflows/factory.yml`, triggered by `workflow_dispatch` (input `plan`), `issue_comment` and `pull_request_review_comment` with `@claude` on a pull request labelled `factory`, and `pull_request` `closed` when merged with the `factory` label. No `concurrency` group: each run waits for the older ones ([0015](../../../docs/decisions/0015-queue-factory-runs.md)). Secret `CLAUDE_CODE_OAUTH_TOKEN`. Changes to it take effect only once merged into `main`.
 - **Unattended signal:** `claude_args` carries `--append-system-prompt` saying the run is unattended, so it reaches `@claude` runs as well as the others; the skills read it to switch to their Unattended sections. Manual and merge runs also pass `prompt: /execute-plan <path>`; `@claude` runs take the comment as their instruction.
-- **Smoke plan:** `.agents/plans/factory-smoke/`, `**Autopilot:** on`, two trivial phases writing to a scratch file under `docs/`. Phase 1 has a to-do that needs the user's choice, so its run must ask (an `Open` question would make the next-job script report it `blocked`, and no run would start); phase 2 is marked as needing the user to look. Added in phase 4, removed in phase 5.
+- **Smoke plan:** `.agents/plans/factory-smoke/`, `**Autopilot:** on`, two trivial phases writing to a scratch file under `docs/`. Phase 1 has a to-do that needs the user's choice, so its run must ask (an `Open` question would make the next-job script report it `blocked`, and no run would start); phase 2 is marked as needing the user to look. Added in phase 4 and finished there, so it is archived under `done/`. **Second smoke plan:** `.agents/plans/factory-smoke-2/`, the same shape, writing `docs/factory-smoke-2.md`, added in phase 5 for its checks after merge. Both, and their scratch files, are removed once those checks pass.
 
 ### Dependencies
 
@@ -161,26 +161,29 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 - [ ] Cancelling a run mid-way leaves a draft `needs-input` pull request with the reason (B12).
 - [ ] No run pushes to `main` or merges (B10).
 
-## Phase 5: Start the next phase on merge
+## Phase 5: Start the next phase on merge ✅
 
 **Description:** Close the loop: merging a factory pull request starts the next job.
 
 **To-do:**
 
-- [ ] Add `pull_request` `closed` to `factory.yml`, gated on `merged` and the `factory` label; run the next-job script with no path and start the run only when `ready`, logging the reason otherwise (B7, B8).
-- [ ] A pull request still labelled `needs-input` when merged starts nothing (B12).
-- [ ] Remove the smoke plan and its scratch file once the checks below pass, in a follow-up pull request.
+- [x] Add `pull_request` `closed` to `factory.yml`, gated on `merged` and the `factory` label; run the next-job script with no path and start the run only when `ready`, logging the reason otherwise (B7, B8).
+- [x] A pull request still labelled `needs-input` when merged starts nothing (B12).
+- [x] Add the second smoke plan `.agents/plans/factory-smoke-2/` as the **Contracts** describe: the first one finished in phase 4.
 
 **Verify, before merge:**
 
-- [ ] `bun run qa` passes.
+- [x] `bun run qa` passes.
 
 **Verify, after merge (manual):**
 
-- [ ] Merging the smoke plan's phase 1 pull request starts its phase 2, which ends in a draft `needs-input` pull request listing what to check (B4, B7).
-- [ ] Merging a pull request without the `factory` label starts nothing (B7).
-- [ ] Merging the smoke plan's last phase reports `none` and starts nothing.
+- [ ] Merging this phase's pull request starts nothing: it has no `factory` label (B7).
+- [ ] Starting `factory-smoke-2` by hand stops on phase 1's choice in a draft labelled `needs-input`; answering with `@claude` finishes the phase through `deliver`: the answer marked in the body, **Decisions taken**, the OCR review, the owner's review requested, and the pull request marked ready (B2, B3, B5); `address-pr-comments` doesn't stop for confirmation if the review leaves findings (risk 9).
+- [ ] Merging phase 1's pull request starts phase 2, which ends in a draft labelled `needs-input` listing what to check (B4, B7).
+- [ ] Merging phase 2's draft while it still has `needs-input` starts nothing (B12); after removing the label, merging the plan's last phase reports `none` (B7).
+- [ ] A comment from an account without write access starts nothing, and cancelling a run partway leaves a draft labelled `needs-input` with the reason (B3, B12, risk 6), carried over from phase 4.
+- [ ] Remove both smoke plans and their scratch files (`docs/factory-smoke.md`, `docs/factory-smoke-2.md`) in a follow-up pull request.
 
 ## Next step
 
-Once phase 4 merges, run its after-merge checks on the smoke plan: `gh workflow run factory.yml -f plan=.agents/plans/factory-smoke`, then answer its question with `@claude`. Phase 5 starts when they pass. Run `/execute-plan .agents/plans/software-factory`.
+Once phase 5 merges, run its checks after merge on the second smoke plan: `gh workflow run factory.yml -f plan=.agents/plans/factory-smoke-2`, then answer its question with `@claude`. When they pass, remove both smoke plans and archive this plan in a follow-up pull request.

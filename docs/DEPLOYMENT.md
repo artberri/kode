@@ -74,6 +74,7 @@ The [`factory` workflow](../.github/workflows/factory.yml) runs plans marked `**
 ### Starting a run
 
 - **By hand:** _Actions → Factory → Run workflow_, or `gh workflow run factory.yml -f plan=<plan folder or file>`. An empty `plan` picks the first ready job among the autopilot plans ([`scripts/factory/next-job.mts`](../scripts/factory/next-job.mts)); a run whose phase already has an open pull request starts nothing and links it.
+- **On merge:** merging a pull request labelled `factory` starts the first ready job among the autopilot plans, usually the next phase of the same plan. A pull request still labelled `needs-input` when merged starts nothing, nor does any other pull request.
 - **From a pull request:** a comment mentioning `@claude` on a pull request labelled `factory` that the factory or the owner opened, from the owner or a collaborator, resumes the run on its branch. Comments from bots and from users without write access start nothing.
 
 A run that fails, times out after 60 minutes (its wait included) or is cancelled leaves its work on a draft labelled `needs-input` with a link to its log. The owner merges every factory pull request; runs never merge.
