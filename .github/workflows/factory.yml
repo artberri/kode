@@ -4,8 +4,9 @@ name: Factory
 # (workflow_dispatch), or from an @claude comment on a pull request labelled factory, which resumes
 # the run on that pull request's branch. The user merges every pull request a run opens.
 #
-# Only users with write access start a run: the job checks the comment's author association, and the
-# action checks the actor's permission again. No bot and no other user is allowed (no
+# Only users with write access start a run, on a pull request the Claude App or the owner opened: the
+# job checks the comment's author association and the pull request's author, and the action checks
+# the actor's permission again. No bot and no other user is allowed (no
 # allowed_bots, no allowed_non_write_users). Text from users (comments, titles, branch names) reaches
 # scripts only through env, never interpolated into them.
 on:
@@ -33,11 +34,15 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
       contains(github.event.issue.labels.*.name, 'factory') &&
+      (contains(fromJSON('["claude[bot]", "github-actions[bot]"]'), github.event.issue.user.login) ||
+      github.event.issue.user.login == github.repository_owner) &&
       contains(github.event.comment.body, '@claude') &&
       github.event.comment.user.type != 'Bot' &&
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)) ||
       (github.event_name == 'pull_request_review_comment' &&
       contains(github.event.pull_request.labels.*.name, 'factory') &&
+      (contains(fromJSON('["claude[bot]", "github-actions[bot]"]'), github.event.pull_request.user.login) ||
+      github.event.pull_request.user.login == github.repository_owner) &&
       contains(github.event.comment.body, '@claude') &&
       github.event.comment.user.type != 'Bot' &&
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
@@ -151,7 +156,15 @@ jobs:
           prompt: ${{ github.event_name == 'workflow_dispatch' && format('/execute-plan {0}', steps.job.outputs.plan) || '' }}
           plugin_marketplaces: https://github.com/artberri/skills.git
           plugins: artberri-skills@artberri-skills
-          # An empty commit attribution drops the Co-Authored-By trailer Claude Code adds to commits.
+          # Commits are the owner's, signed with their SSH signing key, from their noreply address
+          # (docs/decisions/0016). An empty commit attribution drops Claude Code's Co-Authored-By.
+          ssh_signing_key: ${{ secrets.FACTORY_SSH_SIGNING_KEY }}
+          bot_name: ${{ github.repository_owner }}
+          bot_id: ${{ github.repository_owner_id }}
+          # Factory pull requests are opened by the Claude App (or, for a stopped run, the job's token),
+          # which the action counts as authors without write access; the job's if lets a comment run
+          # only on pull requests they or the owner opened, so the code it runs is the factory's own.
+          restrict_untrusted_prs: false
           settings: '{"attribution": {"commit": ""}}'
           # The appended system prompt is the unattended signal the skills read (docs/decisions/0014).
           claude_args: >-
@@ -160,7 +173,7 @@ jobs:
             --append-system-prompt "This run is unattended: it runs in the factory GitHub Actions
             workflow (docs/decisions/0014) and nobody is in the session to answer. Follow the
             Unattended runs sections of the execute-plan and deliver skills wherever a step would ask,
-            pause or wait for the user. Commits carry no Co-authored-by trailer. On a pull request
+            pause or wait for the user, and end every run with the deliver skill. Commits carry no Co-authored-by trailer. On a pull request
             labelled factory, resume as execute-plan says under Resuming on a pull request."
 
       # The stop rule (B12): a run that fails, is cancelled or times out leaves its work on a draft
@@ -175,6 +188,8 @@ jobs:
           OUTCOME: ${{ job.status }}
           PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
           PLAN_NAME: ${{ steps.open.outputs.name }}
+          SIGNING_KEY: ${{ secrets.FACTORY_SSH_SIGNING_KEY }}
+          OWNER_ID: ${{ github.repository_owner_id }}
           PHASE: ${{ steps.job.outputs.phase }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: scripts/factory/leave-draft.sh
