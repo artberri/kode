@@ -37,7 +37,7 @@ Try the software factory end to end on something harmless: a run that has to ask
 - [x] `bun run qa` passes.
 - [x] The file holds the greeting the user chose (B1).
 
-## Phase 2: Sign the run
+## Phase 2: Sign the run ✅
 
 > Sign-off: read `docs/factory-smoke.md` and check the new line names this run.
 
@@ -45,13 +45,13 @@ Try the software factory end to end on something harmless: a run that has to ask
 
 **To-do:**
 
-- [ ] Append a line to `docs/factory-smoke.md` with the link to the GitHub Actions run that wrote it (`$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID`).
+- [x] Append a line to `docs/factory-smoke.md` with the link to the GitHub Actions run that wrote it (`$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID`).
 
 **Verify:**
 
-- [ ] `bun run qa` passes.
-- [ ] The new line links this run (B2).
+- [x] `bun run qa` passes.
+- [x] The new line links this run (B2).
 
 ## Next step
 
-Phase 2: sign the run. Run `/execute-plan .agents/plans/factory-smoke`.
+Plan complete: archived.
