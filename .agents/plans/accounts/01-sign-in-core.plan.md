@@ -181,4 +181,4 @@ None. Plan 02 needs this plan's ports and fakes.
 
 ## Next step
 
-Phase 3: the request use cases, once the user accepts decision record 0018. Run `/execute-plan .agents/plans/accounts`.
+Phase 3: the request use cases (decision record 0018 accepted). Run `/execute-plan .agents/plans/accounts`.

@@ -1,6 +1,6 @@
 # 0018: Accounts in their own slice, signing in with an emailed link or code
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
