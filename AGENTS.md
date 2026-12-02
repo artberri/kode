@@ -45,16 +45,18 @@ Ports and adapters, organised in vertical slices, one per product:
 src/
 ├── app/                 # Next.js routes: thin, they wire a slice's use cases to its adapters
 ├── shared/              # the only code slices share; keep it small, and it imports no slice
+│   └── <module>/        # flat for pure helpers, or layered like a slice (observability)
 └── <slice>/             # qr-code, short-links, bio-pages
     ├── domain/          # pure: entities, value objects, rules; no framework, no I/O
     ├── application/     # use cases and the ports (interfaces) they need; imports only domain
     └── infrastructure/  # adapters: UI components (`ui/`), storage, external services, and their in-memory fakes
 ```
 
+- A shared module can have the same layers as a slice, with the same rules: a slice's `domain/` and `application/` use its `domain/` and `application/` through its `index.ts`, and only `infrastructure/` and tests import its adapters, by path ([0019](docs/decisions/0019-layered-shared-modules.md)).
 - Slices stay independent: inside a slice, import with relative paths; across slices, only `@/shared` is allowed. oxlint enforces the layers and the `@/` aliases (`no-restricted-imports` overrides in `.oxlintrc.json`); it can't see a relative path that climbs into another slice, so review catches that.
-- A port lives in `application/` and is named for what the use case needs (`QrCodeRenderer`, `LinkStore`), not for the technology behind it.
+- A port lives in `application/` and is named for what the use case needs (`QrCodeRenderer`, `LinkStore`), not for the technology behind it. A slice may use a shared module's port instead when the resource behind it is shared by every slice, as `Logger` from `@/shared/observability` is ([0019](docs/decisions/0019-layered-shared-modules.md)).
 - One use case per file, named for it (`export-qr-code.ts`), with its acceptance test beside it. Steps several use cases share go to a helper or an application service in `application/`, or to a function in `domain/` when they are pure; never merge two use cases into one file to share them.
-- A command (a use case that changes something) runs through `runCommand` from `@/shared/observability`, which logs one line with its outcome; queries log nothing. A log line holds only the closed fields of `LogEntry`: never an email address, an IP, a token, a code, a session id or text a person typed ([0017](docs/decisions/0017-logging.md)).
+- A command (a use case that changes something) runs through `runCommand` from `@/shared/observability`, given the use case's `Logger`, which logs one line with its outcome; queries log nothing. A log line holds only the closed fields of `LogEntry`: never an email address, an IP, a token, a code, a session id or text a person typed ([0017](docs/decisions/0017-logging.md)).
 
 ## Testing
 

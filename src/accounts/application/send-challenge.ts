@@ -1,4 +1,5 @@
 import { uuidv7 } from "@/shared/db/uuidv7";
+import type { Logger } from "@/shared/observability";
 
 import type { EmailAddress } from "../domain/email-address";
 import { CHALLENGE_LIFETIME_MS, type EmailChallenge } from "../domain/email-challenge";
@@ -6,7 +7,6 @@ import type { Clock } from "./clock";
 import type { EmailChallengeStore } from "./email-challenge-store";
 import type { EmailMessage, EmailSender } from "./email-sender";
 import { confirmLink, signUpLink } from "./links";
-import type { Logger } from "./logger";
 import { newChallengeSecrets } from "./random";
 import type { SecretHasher } from "./secret-hasher";
 

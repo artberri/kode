@@ -1,8 +1,10 @@
-import { type LogEntry, log as writeLog } from "./log";
+import type { LogEntry } from "../domain/log-entry";
+import type { Logger } from "./logger";
 import { runInSomeContext } from "./request-context";
 
 interface RunCommandOptions {
-	readonly log?: (entry: LogEntry) => void;
+	/** The use case's logger, which writes the line. */
+	readonly logger: Logger;
 	readonly now?: () => number;
 }
 
@@ -16,16 +18,16 @@ interface RunCommandOptions {
 export async function runCommand<Result extends { readonly status: string }>(
 	event: LogEntry["event"],
 	command: () => Promise<Result>,
-	{ log = writeLog, now = Date.now }: RunCommandOptions = {},
+	{ logger, now = Date.now }: RunCommandOptions,
 ): Promise<Result> {
 	return await runInSomeContext(async () => {
 		const startedAt = now();
 		try {
 			const result = await command();
-			log({ event, outcome: result.status, durationMs: now() - startedAt });
+			logger.log({ event, outcome: result.status, durationMs: now() - startedAt });
 			return result;
 		} catch (error) {
-			log({
+			logger.log({
 				event,
 				outcome: "error",
 				durationMs: now() - startedAt,

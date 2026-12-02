@@ -1,3 +1,5 @@
+import { InMemoryLogger } from "@/shared/observability/infrastructure/in-memory-logger";
+
 import type { EmailMessage } from "../application/email-sender";
 import type { RequestDependencies } from "../application/request";
 import type { RequestResult } from "../application/send-challenge";
@@ -6,7 +8,6 @@ import { FixedClock } from "./fixed-clock";
 import { InMemoryAccountStore } from "./in-memory-account-store";
 import { InMemoryEmailChallengeStore } from "./in-memory-email-challenge-store";
 import { InMemoryEmailSender } from "./in-memory-email-sender";
-import { InMemoryLogger } from "./in-memory-logger";
 import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
 
 // Helpers for the accounts slice's tests: the fakes wired together, and readers that fail loudly

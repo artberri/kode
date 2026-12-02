@@ -106,7 +106,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 - [ ] `send_email` binding `EMAIL` in [wrangler.jsonc](../../../wrangler.jsonc), with a comment; `bun run cf-typegen` with no `.open-next/` on disk
 - [ ] `src/accounts/infrastructure/ui/emails/`: the renderer for the four kinds, reading the `email_…` messages; draft the Basque copy and have the user confirm it
-- [ ] `src/accounts/infrastructure/cloudflare-email-sender.ts`: sends from `no-reply@kode.eus` as "KODE", and maps the binding's errors (`E_RECIPIENT_SUPPRESSED`, `E_DAILY_LIMIT_EXCEEDED`…) to the port's failure, logging the code through the `Logger` port (B7)
+- [ ] `src/accounts/infrastructure/cloudflare-email-sender.ts`: sends from `no-reply@kode.eus` as "KODE", and maps the binding's errors (`E_RECIPIENT_SUPPRESSED`, `E_DAILY_LIMIT_EXCEEDED`…) to the port's failure, logging the code through the shared `Logger` port (B7)
 - [ ] `.dev.vars.example` with `CHALLENGE_SECRET=` and how to make one; [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md) One-time setup: onboard the sending domain, "Email preview" off, verified test addresses until the Workers Paid plan, `wrangler secret put CHALLENGE_SECRET` (or `infra/`, per risk 1)
 - [ ] Add the `email_` prefix to the key prefixes in [AGENTS.md](../../../AGENTS.md)
 

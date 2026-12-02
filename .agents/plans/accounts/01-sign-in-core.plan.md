@@ -29,10 +29,10 @@ Set up how KODE logs (one line per command, no personal data, the account's id o
 - **B17.** When the email can't be sent, the request answers "send failed", whatever the account state, so the answer still says nothing about the account. — _proved by:_ `src/accounts/application/request-sign-up.acceptance.test.ts` and `src/accounts/application/request-sign-in.acceptance.test.ts` › "answers send-failed when the email can't be sent, whatever the account state"
 - **B18.** A code typed with spaces or dashes (`123 456`, `123-456`) counts as its digits. — _proved by:_
 - **B19.** Completing a challenge in a browser already signed in ends that browser's earlier session first, whichever account it belonged to. — _proved by:_
-- **B20.** Every command leaves exactly one log line with its name, its outcome and how long it took; queries leave none, except a session found expired. — _proved by:_ `src/shared/observability/run-command.test.ts` › "logs one line with the command's name, its outcome and how long it took" (queries: phase 4)
-- **B21.** A command that throws is logged with the outcome `error`, and the exception still reaches its caller. — _proved by:_ `src/shared/observability/run-command.test.ts` › "logs a command that throws as an error, with the error's kind only, and rethrows it"
-- **B22.** Every log line written while a signed-in request runs carries the account's id; lines from signed-out requests and jobs carry none. — _proved by:_ `src/shared/observability/request-context.test.ts` › "gives the lines inside a signed-in context the account's id", "gives lines outside any context, and in a signed-out one, no account id", "never mixes two contexts running at once"
-- **B23.** No log line holds an email address, an IP, a link token, a code or a session id. — _proved by:_ `src/shared/observability/log.test.ts` › "knows only the closed list of fields, so personal data has nowhere to go"; `src/accounts/application/request-sign-up.acceptance.test.ts` › "logs one line for the command, and no address, token or code"; `src/accounts/application/request-sign-in.acceptance.test.ts` › "logs the command and the provider's error code, and no address, token or code"
+- **B20.** Every command leaves exactly one log line with its name, its outcome and how long it took; queries leave none, except a session found expired. — _proved by:_ `src/shared/observability/application/run-command.test.ts` › "logs one line with the command's name, its outcome and how long it took" (queries: phase 4)
+- **B21.** A command that throws is logged with the outcome `error`, and the exception still reaches its caller. — _proved by:_ `src/shared/observability/application/run-command.test.ts` › "logs a command that throws as an error, with the error's kind only, and rethrows it"
+- **B22.** Every log line written while a signed-in request runs carries the account's id; lines from signed-out requests and jobs carry none. — _proved by:_ `src/shared/observability/application/request-context.test.ts` › "gives the lines inside a signed-in context the account's id", "gives lines outside any context, and in a signed-out one, no account id", "never mixes two contexts running at once"; `src/shared/observability/infrastructure/console-logger.test.ts` › "adds the account's id from the request context"
+- **B23.** No log line holds an email address, an IP, a link token, a code or a session id. — _proved by:_ `src/shared/observability/domain/log-entry.test.ts` › "knows only the closed list of fields, so personal data has nowhere to go"; `src/accounts/application/request-sign-up.acceptance.test.ts` › "logs one line for the command, and no address, token or code"; `src/accounts/application/request-sign-in.acceptance.test.ts` › "logs the command and the provider's error code, and no address, token or code"
 - **B24.** A failed challenge is logged with why it failed (`expired`, `used`, `dead`, `wrong-code`, `no-challenge`), though the caller only sees `failed`. — _proved by:_
 
 ## Context
@@ -69,7 +69,7 @@ Set up how KODE logs (one line per command, no personal data, the account's id o
 - **Decision record 0018:** the accounts slice and how sign-in works (phase 2).
 - **Decision record 0017:** how KODE logs (phase 1).
 - **Logging** (`src/shared/observability/`, phase 1): `log(entry)` writes one JSON line through `console` (the only `console` call, its lint exception with a reason), and its `entry` is a closed type: `event`, `outcome`, `durationMs`, `accountId`, `reason`, `code`, `count`. There is no free-form field, so an email, IP, token, code or session id has nowhere to go. A request context on `AsyncLocalStorage` (`node:async_hooks`, available on `workerd` through `nodejs_compat`) holds the signed-in account's id: `runWithContext(fn)`, `setContextAccountId(id)`; `log` adds the id to every line. `runCommand(name, fn)` runs a command inside a context, logs `{ event: name, outcome: result.status, durationMs }`, and on an exception logs `outcome: "error"` and rethrows. Event names are `<slice>.<command_in_snake_case>`, such as `accounts.request_sign_in`.
-- **Logger port** (`src/accounts/application/logger.ts`): for what a status can't carry (why a challenge failed, the provider's error code, a session found expired), with `shared-logger.ts` (calls `log`) and `in-memory-logger.ts` (records entries) in `infrastructure/`.
+- **Logger port** (`Logger` from `@/shared/observability`, [0019](../../../docs/decisions/0019-layered-shared-modules.md); built in the slice in phase 3, then moved): for what a status can't carry (why a challenge failed, the provider's error code, a session found expired), and the command's own line through `runCommand`. `ConsoleLogger` (`@/shared/observability/infrastructure/console-logger`) writes to Workers Logs; `InMemoryLogger` (`…/infrastructure/in-memory-logger`) records entries.
 
 ### Dependencies
 
@@ -95,9 +95,9 @@ None. Plan 02 needs this plan's ports and fakes.
 
 **Outside-in TDD checklist:**
 
-- [x] Unit test (B20, B21): `src/shared/observability/run-command.test.ts`: one line per run with name, outcome and duration (a fixed clock), an exception logged as `error` and rethrown
-- [x] Unit test (B22): `src/shared/observability/request-context.test.ts`: a line inside a context with an account id carries it, one outside carries none, two contexts running at once never mix
-- [x] Unit test (B23): `src/shared/observability/log.test.ts`: one JSON line per entry with only the closed fields (the type keeps the rest out; a test pins the field list)
+- [x] Unit test (B20, B21): `src/shared/observability/application/run-command.test.ts`: one line per run with name, outcome and duration (a fixed clock), an exception logged as `error` and rethrown
+- [x] Unit test (B22): `src/shared/observability/application/request-context.test.ts`: a line inside a context with an account id carries it, one outside carries none, two contexts running at once never mix
+- [x] Unit test (B23): `src/shared/observability/domain/log-entry.test.ts`: one JSON line per entry with only the closed fields (the type keeps the rest out; a test pins the field list)
 
 **To-do:**
 
@@ -170,7 +170,7 @@ None. Plan 02 needs this plan's ports and fakes.
 - [ ] `src/accounts/domain/session.ts`: `Session`, `SESSION_IDLE_MS` (14 days), `SESSION_MAX_MS` (90 days), `renewSession`
 - [ ] `src/accounts/application/`: the `SessionStore` port; `complete-challenge-by-link.ts`, `complete-challenge-by-code.ts` and the helper they share (`start-session.ts`, which ends the browser's earlier session and creates the account with `createOrGet`); `current-session.ts`; `sign-out.ts`
 - [ ] Code comparison in constant time (compare the HMACs, not the digits)
-- [ ] The completions log why a challenge failed (B24), and `currentSession` a session it finds expired, through the `Logger` port
+- [ ] The completions log why a challenge failed (B24), and `currentSession` a session it finds expired, through the shared `Logger` port
 - [ ] `src/accounts/infrastructure/in-memory-session-store.ts`
 - [ ] Write **Session** to the glossary's `## Terms`
 
