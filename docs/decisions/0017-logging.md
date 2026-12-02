@@ -1,6 +1,6 @@
 # 0017: Log one line per command, with no personal data
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
