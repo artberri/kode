@@ -141,10 +141,10 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 - [x] Read `marketplace.json` in artberri/skills for the marketplace and plugin names the action's `plugins` input needs (`<plugin>@<marketplace>`).
 - [x] Write `.github/workflows/factory.yml` with `workflow_dispatch` (input `plan`) and `@claude` comments on pull requests labelled `factory`; permissions as narrow as the action allows; actions pinned to commit SHAs; `persist-credentials: false` where the action doesn't need them; no `concurrency` group, a first step waiting for older runs instead ([0015](../../../docs/decisions/0015-queue-factory-runs.md)); `timeout-minutes: 60`; no `allowed_non_write_users` or `allowed_bots` (B9, risk 6).
 - [x] Steps: checkout; the toolchain and `bun install --frozen-lockfile` as in `ci.yml` (so the hooks, `guard-main` and `bun run qa` work); on `workflow_dispatch`, run the next-job script and stop unless `ready`; stop if the phase's branch already has an open pull request, and link it (B8); then `anthropics/claude-code-action` with `claude_code_oauth_token`, `plugin_marketplaces` and `plugins` for artberri/skills, `prompt: /execute-plan <path>` on `workflow_dispatch`, and `claude_args` with `--append-system-prompt` (the unattended signal), `--max-turns` and `--allowedTools`.
-- [x] Stop rule (B12): a final step that runs when the action failed or was cancelled pushes the branch, opens or updates a draft pull request labelled `factory` and `needs-input`, and comments why the run stopped; a run cancelled while still pending comments to ask for `@claude` again (B9).
+- [x] Stop rule (B12): a final step that runs when the action failed or was cancelled pushes the branch, opens or updates a draft pull request labelled `factory` and `needs-input`, and comments why the run stopped.
 - [x] Pass every user-supplied value (comment body, pull request title, branch) through `env` (risk 7).
-- [ ] Create the `factory` and `needs-input` labels (`gh label create`, recorded in `DEPLOYMENT.md`).
-- [ ] `docs/DEPLOYMENT.md`: the Claude GitHub App, the `CLAUDE_CODE_OAUTH_TOKEN` secret and how to rotate it, the labels, and how to start the first run.
+- [x] Create the `factory` and `needs-input` labels (`gh label create`, recorded in `DEPLOYMENT.md`).
+- [x] `docs/DEPLOYMENT.md`: the Claude GitHub App, the `CLAUDE_CODE_OAUTH_TOKEN` secret and how to rotate it, the labels, and how to start the first run.
 - [ ] Add the smoke plan `.agents/plans/factory-smoke/` as the **Contracts** describe.
 
 **Verify, before merge:**
@@ -153,7 +153,7 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 
 **Verify, after merge (manual):**
 
-- [ ] Starting the smoke plan by hand stops on phase 1's `Open` question with a draft `needs-input` pull request (B3); answering with `@claude` removes the label, finishes the phase and marks the pull request ready, reviewed by OCR, with "Decisions taken" (B2, B5).
+- [ ] Starting the smoke plan by hand stops on phase 1's choice with a draft `needs-input` pull request (B3); answering with `@claude` removes the label, finishes the phase and marks the pull request ready, reviewed by OCR, with "Decisions taken" (B2, B5).
 - [ ] The required checks start on the bot's pull request (risk 3).
 - [ ] `address-pr-comments` didn't stop for confirmation (risk 9); if it did, switch `deliver` to the fallback in a follow-up pull request.
 - [ ] A comment from an account without write access starts nothing (B3, risk 6).
