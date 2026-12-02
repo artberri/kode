@@ -1,6 +1,6 @@
 # 0016: Factory commits are the owner's, signed with a key of theirs
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
