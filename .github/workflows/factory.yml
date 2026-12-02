@@ -157,7 +157,8 @@ jobs:
           plugin_marketplaces: https://github.com/artberri/skills.git
           plugins: artberri-skills@artberri-skills
           # Commits are the owner's, signed with their SSH signing key, from their noreply address
-          # (docs/decisions/0016). An empty commit attribution drops Claude Code's Co-Authored-By.
+          # (docs/decisions/0016). An empty commit attribution drops Claude Code's Co-Authored-By, and
+          # the pull request footer says an AI did the typing without naming it.
           ssh_signing_key: ${{ secrets.FACTORY_SSH_SIGNING_KEY }}
           bot_name: ${{ github.repository_owner }}
           bot_id: ${{ github.repository_owner_id }}
@@ -165,7 +166,7 @@ jobs:
           # which the action counts as authors without write access; the job's if lets a comment run
           # only on pull requests they or the owner opened, so the code it runs is the factory's own.
           restrict_untrusted_prs: false
-          settings: '{"attribution": {"commit": ""}}'
+          settings: '{"attribution": {"commit": "", "pr": "🏭 Assembled overnight by an AI that never takes coffee breaks. A human still signs for the shipment."}}'
           # The appended system prompt is the unattended signal the skills read (docs/decisions/0014).
           claude_args: >-
             --max-turns 300
