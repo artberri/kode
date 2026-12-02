@@ -54,6 +54,13 @@ jobs:
       pull-requests: write
       issues: write
     steps:
+      # First, so the stop rule finds its script and a work tree even when a run is cancelled while
+      # it waits for older runs. It keeps no credentials.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
       - name: Wait for older factory runs
         env:
           GH_TOKEN: ${{ github.token }}
@@ -69,11 +76,6 @@ jobs:
             echo "Waiting for $older older factory run(s)"
             sleep 30
           done
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
 
       # Only Node and Bun, at the versions pinned in .prototools, as pr-title.yml installs them.
       - uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
