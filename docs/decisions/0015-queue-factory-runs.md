@@ -1,6 +1,6 @@
 # 0015: Queue factory runs in the order they start
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

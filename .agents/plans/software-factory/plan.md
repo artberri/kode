@@ -54,7 +54,7 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 ### Dependencies
 
 - **Before phase 4, outside this repository:** bump OCR to 1.14.6 in the artberri/skills plugin and in the user's global settings rule; install the Claude GitHub App on the repository; add the `CLAUDE_CODE_OAUTH_TOKEN` secret (`claude setup-token`).
-- Phase 4 waits for decision 0015 to be accepted.
+- Phase 4 needs decision 0015, accepted.
 - Phases 2 to 5 wait for decision 0014 to be accepted: the user sets it to `Accepted`, on phase 1's pull request or after.
 - The manual checks of phases 4 and 5 run after each phase merges: GitHub runs a workflow for `workflow_dispatch` and comments only from `main`.
 
@@ -183,4 +183,4 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 
 ## Next step
 
-Phase 4, once the user accepts decision 0015: create the `factory` and `needs-input` labels, document the setup in `DEPLOYMENT.md`, and add the smoke plan. Run `/execute-plan .agents/plans/software-factory`.
+Phase 4: create the `factory` and `needs-input` labels, document the setup in `DEPLOYMENT.md`, and add the smoke plan. Run `/execute-plan .agents/plans/software-factory`.
