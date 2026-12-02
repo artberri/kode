@@ -64,7 +64,7 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ----------- | -------- |
 | 1   | The plugin in CI: load artberri/skills through `plugin_marketplaces`.                                                                                                                                                                                                          | Planning | Phase 4     | Resolved |
 | 2   | OCR version: 1.14.6 everywhere; the pins live in the artberri/skills plugin and the user's global settings, which the user bumps.                                                                                                                                              | Planning | Phase 4     | Resolved |
-| 3   | Pushes made with the Claude GitHub App's token should start the required checks (GitHub only skips pushes made with the default `GITHUB_TOKEN`); if they didn't, the pull request could never merge. Checked on the smoke pull request.                                        | Planning | Phase 4     | Open     |
+| 3   | Pushes made with the Claude GitHub App's token should start the required checks (GitHub only skips pushes made with the default `GITHUB_TOKEN`); if they didn't, the pull request could never merge. They do: seen on #73.                                                     | Planning | Phase 4     | Resolved |
 | 4   | Stopping at 90% of the 5-hour or 7-day usage: the numbers are only in the status line's input, which isn't documented for non-interactive runs. Revisit when Claude Code exposes them; B12 covers a run cut short meanwhile.                                                   | Planning | —           | Deferred |
 | 5   | `address-pr-comments` decides without confirmation in an unattended run; the user reviews the pull request afterwards.                                                                                                                                                         | Planning | Phase 2     | Resolved |
 | 6   | The repository is public: the action answers only users with write access, and bots only when listed in `allowed_bots`; the workflow sets neither `allowed_non_write_users` nor `allowed_bots`. Checked again after phase 4 merges.                                            | Audit    | Phase 4     | Resolved |
@@ -154,10 +154,10 @@ Carry out plans unattended in GitHub Actions, one phase per run, each ending in 
 **Verify, after merge (manual):**
 
 - [ ] Starting the smoke plan by hand stops on phase 1's choice with a draft `needs-input` pull request (B3); answering with `@claude` removes the label, finishes the phase and marks the pull request ready, reviewed by OCR, with "Decisions taken" (B2, B5).
-- [ ] The required checks start on the bot's pull request (risk 3).
+- [x] The required checks start on the bot's pull request (risk 3).
 - [ ] `address-pr-comments` didn't stop for confirmation (risk 9); if it did, switch `deliver` to the fallback in a follow-up pull request.
 - [ ] A comment from an account without write access starts nothing (B3, risk 6).
-- [ ] Starting the smoke plan by hand again while its pull request is open points to it and starts nothing (B8).
+- [x] Starting the smoke plan by hand again while its pull request is open points to it and starts nothing (B8).
 - [ ] Cancelling a run mid-way leaves a draft `needs-input` pull request with the reason (B12).
 - [ ] No run pushes to `main` or merges (B10).
 
