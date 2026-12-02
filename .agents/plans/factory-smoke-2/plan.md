@@ -54,4 +54,4 @@ Try the factory's merge trigger and its full resume path on something harmless: 
 
 ## Next step
 
-Phase 1: ask for the colour and write the file. Run `/execute-plan .agents/plans/factory-smoke-2`.
+Phase 1: waiting for the user's colour (`gorria` or `urdina`), asked on the phase's pull request; then write the file. Resume with an `@claude` comment, or run `/execute-plan .agents/plans/factory-smoke-2`.
