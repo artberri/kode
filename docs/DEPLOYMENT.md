@@ -54,6 +54,29 @@ R2 has no object versioning, so a deleted or corrupted state object, or a lost p
 2. Add an `import` block for each resource to `infra/` (the D1 id from `wrangler d1 list`, the KV id from `wrangler kv namespace list`, the bucket as `<account_id>/kode-uploads/eu`, and the zone's own import blocks, which stay in the code).
 3. Plan locally until it shows only imports and no changes, then ship it through a pull request.
 
+## Software factory
+
+The [`factory` workflow](../.github/workflows/factory.yml) runs plans marked `**Autopilot:** on` unattended, one phase per run ([decision 0014](decisions/0014-unattended-plan-execution.md)), on the owner's Claude subscription. Runs wait for older ones rather than sharing a concurrency group ([decision 0015](decisions/0015-queue-factory-runs.md)). The workflow only runs from `main`, so a change to it takes effect once merged.
+
+### One-time setup
+
+1. **Claude GitHub App.** Install it from <https://github.com/apps/claude> on this repository only (_Only select repositories_), with read and write on contents, issues and pull requests. The action trades the job's OIDC token for the App's token, which pushes, opens pull requests and comments. Pushes made with it should start the required checks, unlike the job's own token; the first smoke run checks it. Skip the workflow that `/install-github-app` offers to add: `factory.yml` replaces it.
+2. **`CLAUDE_CODE_OAUTH_TOKEN` secret.** Run `claude setup-token`, which signs in through the browser and prints a long-lived token, then `gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo artberri/kode` and paste it at the prompt. It is a repository secret, not a `production` one: the workflow has no environment. To rotate it, run both commands again.
+3. **Actions may open pull requests.** In _Settings → Actions → General → Workflow permissions_, turn on "Allow GitHub Actions to create and approve pull requests". The stop rule ([`scripts/factory/leave-draft.sh`](../scripts/factory/leave-draft.sh)) runs after the action has revoked the App's token, so it opens its draft with the job's own token. Pushes made with that token start no checks, which a draft waiting for an answer doesn't need; the `@claude` run that resumes it pushes with the App's token.
+4. **Labels.** `factory` marks every pull request a run opens, and `needs-input` a draft waiting for the owner:
+
+    ```sh
+    gh label create factory --color 5319e7 --description "Opened by an unattended factory run"
+    gh label create needs-input --color d93f0b --description "A factory run waits for an answer or a check"
+    ```
+
+### Starting a run
+
+- **By hand:** _Actions → Factory → Run workflow_, or `gh workflow run factory.yml -f plan=<plan folder or file>`. An empty `plan` picks the first ready job among the autopilot plans ([`scripts/factory/next-job.mts`](../scripts/factory/next-job.mts)); a run whose phase already has an open pull request starts nothing and links it.
+- **From a pull request:** a comment mentioning `@claude` on a pull request labelled `factory`, from the owner or a collaborator, resumes the run on its branch. Comments from bots and from users without write access start nothing.
+
+A run that fails, times out after 60 minutes (its wait included) or is cancelled leaves its work on a draft labelled `needs-input` with a link to its log. The owner merges every factory pull request; runs never merge.
+
 ## Pushing to `main` by hand
 
 A hotfix when a pull request can't merge (CI itself broken, say) is the maintainer's call, through the ruleset's admin bypass. Run `bun run qa` first, then push with the `pre-push` hook's override: `KODE_ALLOW_PUSH_TO_MAIN=1 git push origin main`. CI deploys it like any merge. Agents never do this: they run with the maintainer's credentials, which carry the bypass, so `.claude/hooks/guard-main.mts` blocks the push, the override and `--admin` for Claude Code.

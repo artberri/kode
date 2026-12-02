@@ -33,3 +33,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0012: Manage Cloudflare resources and zone setup with OpenTofu](0012-opentofu-infrastructure.md)
 - [0013: Keep stats totals as hourly hits and daily visitors in D1](0013-stats-totals-shape.md)
 - [0014: Run autopilot plans unattended in GitHub Actions](0014-unattended-plan-execution.md)
+- [0015: Queue factory runs in the order they start](0015-queue-factory-runs.md)

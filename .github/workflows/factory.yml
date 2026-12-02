@@ -1,0 +1,178 @@
+name: Factory
+
+# Runs plans marked **Autopilot:** on unattended, one phase per run (docs/decisions/0014): by hand
+# (workflow_dispatch), or from an @claude comment on a pull request labelled factory, which resumes
+# the run on that pull request's branch. The user merges every pull request a run opens.
+#
+# Only users with write access start a run: the job checks the comment's author association, and the
+# action checks the actor's permission again. No bot and no other user is allowed (no
+# allowed_bots, no allowed_non_write_users). Text from users (comments, titles, branch names) reaches
+# scripts only through env, never interpolated into them.
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: Plan folder or file; empty picks the first ready job among the autopilot plans
+        required: false
+        type: string
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+# No concurrency group: a group cancels a replaced pending run before it can say so. Each run waits
+# for the older ones in its first step instead (docs/decisions/0015).
+
+jobs:
+  run:
+    name: Run a phase
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'factory') &&
+      contains(github.event.comment.body, '@claude') &&
+      github.event.comment.user.type != 'Bot' &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)) ||
+      (github.event_name == 'pull_request_review_comment' &&
+      contains(github.event.pull_request.labels.*.name, 'factory') &&
+      contains(github.event.comment.body, '@claude') &&
+      github.event.comment.user.type != 'Bot' &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    # The stop rule: a run, its wait included, stops after an hour and leaves its work on a draft.
+    timeout-minutes: 60
+    permissions:
+      # The action exchanges the job's OIDC token for the Claude GitHub App's token, which pushes,
+      # opens pull requests and comments; the job's own token only waits, picks the job and, when the
+      # run stops, leaves its work on a draft.
+      id-token: write
+      actions: read
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      # First, so the stop rule finds its script and a work tree even when a run is cancelled while
+      # it waits for older runs. It keeps no credentials.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Wait for older factory runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          while :; do
+            older="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow factory.yml --limit 100 \
+              --json databaseId,status \
+              --jq "[.[] | select(.databaseId < $RUN_ID and .status != \"completed\")] | length")"
+            if [ "$older" -eq 0 ]; then
+              break
+            fi
+            echo "Waiting for $older older factory run(s)"
+            sleep 30
+          done
+
+      # Only Node and Bun, at the versions pinned in .prototools, as pr-title.yml installs them.
+      - uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
+        with:
+          auto-install: false
+          cache-base: main
+
+      - name: Install Node and Bun
+        run: |
+          proto install node
+          proto install bun
+
+      # Also points core.hooksPath at .githooks, so the run's commits are formatted and linted, and
+      # pre-push refuses main.
+      - run: bun install --frozen-lockfile
+
+      - name: Pick the next job
+        id: job
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PLAN: ${{ inputs.plan }}
+        run: |
+          if [ -n "$PLAN" ]; then
+            job="$(node scripts/factory/next-job.mts "$PLAN")"
+          else
+            job="$(node scripts/factory/next-job.mts)"
+          fi
+          echo "$job"
+          if [ "$(jq -r .status <<<"$job")" != ready ]; then
+            echo "::notice title=Nothing to run::$(jq -r .reason <<<"$job")"
+            echo "ready=false" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo "ready=true"
+            echo "plan=$(jq -r .plan <<<"$job")"
+            echo "phase=$(jq -r .phase <<<"$job")"
+          } >>"$GITHUB_OUTPUT"
+
+      # execute-plan names the branch <type>/<plan name>-phase-<n>, where the plan name is the folder
+      # of a plan.md, or a board plan's file name without its number.
+      - name: Check the phase has no open pull request
+        id: open
+        if: steps.job.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAN: ${{ steps.job.outputs.plan }}
+          PHASE: ${{ steps.job.outputs.phase }}
+        run: |
+          file="$(basename "$PLAN")"
+          if [ "$file" = plan.md ]; then
+            name="$(basename "$(dirname "$PLAN")")"
+          else
+            name="${file%.plan.md}"
+            name="${name#[0-9][0-9]-}"
+          fi
+          echo "name=$name" >>"$GITHUB_OUTPUT"
+          url="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --json headRefName,url \
+            --jq "[.[] | select(.headRefName | endswith(\"/$name-phase-$PHASE\"))][0].url // empty")"
+          if [ -n "$url" ]; then
+            echo "::notice title=Already open::Phase $PHASE of $PLAN has an open pull request: $url"
+            echo "url=$url" >>"$GITHUB_OUTPUT"
+          fi
+
+      - name: Run Claude Code
+        if: >-
+          github.event_name != 'workflow_dispatch' ||
+          (steps.job.outputs.ready == 'true' && steps.open.outputs.url == '')
+        uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # A comment run takes the comment as its instruction; a run started by hand gets the plan.
+          prompt: ${{ github.event_name == 'workflow_dispatch' && format('/execute-plan {0}', steps.job.outputs.plan) || '' }}
+          plugin_marketplaces: https://github.com/artberri/skills.git
+          plugins: artberri-skills@artberri-skills
+          # The appended system prompt is the unattended signal the skills read (docs/decisions/0014).
+          claude_args: >-
+            --max-turns 300
+            --allowedTools "Bash,Read,Write,Edit,MultiEdit,Glob,Grep,Skill,Agent,Task,TodoWrite,WebFetch,WebSearch"
+            --append-system-prompt "This run is unattended: it runs in the factory GitHub Actions
+            workflow (docs/decisions/0014) and nobody is in the session to answer. Follow the
+            Unattended runs sections of the execute-plan and deliver skills wherever a step would ask,
+            pause or wait for the user. On a pull request labelled factory, resume as execute-plan
+            says under Resuming on a pull request."
+
+      # The stop rule (B12): a run that fails, is cancelled or times out leaves its work on a draft
+      # pull request labelled needs-input that says why. The action has revoked the App's token by
+      # now, so this uses the job's token; its pushes don't start CI, which a draft doesn't need.
+      - name: Leave the work on a draft pull request
+        if: >-
+          (failure() || cancelled()) &&
+          (github.event_name != 'workflow_dispatch' || steps.job.outputs.ready == 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ job.status }}
+          PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          PLAN_NAME: ${{ steps.open.outputs.name }}
+          PHASE: ${{ steps.job.outputs.phase }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: scripts/factory/leave-draft.sh
