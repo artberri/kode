@@ -5,8 +5,8 @@ import type { RequestDependencies } from "../application/request";
 import type { RequestResult } from "../application/send-challenge";
 import { type EmailAddress, parseEmailAddress } from "../domain/email-address";
 import { FixedClock } from "./fixed-clock";
-import { InMemoryAccountStore } from "./in-memory-account-store";
-import { InMemoryEmailChallengeStore } from "./in-memory-email-challenge-store";
+import { InMemoryAccountRepository } from "./in-memory-account-repository";
+import { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
 import { InMemoryEmailSender } from "./in-memory-email-sender";
 import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
 
@@ -27,8 +27,8 @@ export function emailAddress(input: string): EmailAddress {
 /** Every fake a request use case needs, with the clock at `now`. */
 export function requestDependencies(now: Date) {
 	return {
-		accounts: new InMemoryAccountStore(),
-		challenges: new InMemoryEmailChallengeStore(),
+		accounts: new InMemoryAccountRepository(),
+		challenges: new InMemoryEmailChallengeRepository(),
 		sender: new InMemoryEmailSender(),
 		clock: new FixedClock(now),
 		hasher: new WebCryptoSecretHasher("test-secret"),
@@ -45,11 +45,11 @@ export function onlyMessage(sender: InMemoryEmailSender): EmailMessage {
 	return message;
 }
 
-/** The one challenge the store holds. */
-export function onlyChallenge(challenges: InMemoryEmailChallengeStore) {
-	const [challenge] = challenges.all;
-	if (challenges.all.length !== 1 || challenge === undefined) {
-		throw new Error(`Expected one challenge, got ${String(challenges.all.length)}`);
+/** The one challenge the repository holds, as it stores it. */
+export function onlyChallenge(challenges: InMemoryEmailChallengeRepository) {
+	const [challenge] = challenges.rows;
+	if (challenges.rows.length !== 1 || challenge === undefined) {
+		throw new Error(`Expected one challenge, got ${String(challenges.rows.length)}`);
 	}
 	return challenge;
 }

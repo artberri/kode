@@ -154,28 +154,28 @@ None. Plan 02 needs this plan's ports and fakes.
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] Every request answers the same `sent` for every account state.
 
-## Phase 3b: Move the request use cases to aggregates and repositories
+## Phase 3b: Move the request use cases to aggregates and repositories ✅
 
 **Description:** A refactor to [0020](../../../docs/decisions/0020-immutable-aggregates-and-repositories.md), before phase 4 builds on the model: the domain types become immutable classes, the stores become repositories, and the domain decisions the stores held move to the use cases. Behaviour stays as phase 3 proved it, so its acceptance tests change only in how they seed and read the fakes.
 
 **Outside-in TDD checklist:**
 
-- [ ] The phase 3 acceptance tests stay green through every step, seeding accounts through `save`
-- [ ] Unit test: `src/accounts/domain/account.test.ts`: `Account.create` gives a new id; `restore` gives back what it was given
-- [ ] Unit test: `src/accounts/domain/email-challenge.test.ts`: `EmailChallenge.create` expires in 15 minutes with no failed guesses; `restore` gives back what it was given
+- [x] The phase 3 acceptance tests stay green through every step, seeding accounts through `save`
+- [x] Unit test: `src/accounts/domain/account.test.ts`: `Account.create` gives a new id; `restore` gives back what it was given
+- [x] Unit test: `src/accounts/domain/email-challenge.test.ts`: `EmailChallenge.create` expires in 15 minutes with no failed guesses; `restore` gives back what it was given
 
 **To-do:**
 
-- [ ] `src/accounts/domain/account.ts` and `email-challenge.ts`: immutable classes with a private constructor, `create`, `restore` and a `#` field; `EmailChallenge` loses `usedAt`
-- [ ] `src/accounts/application/`: `AccountRepository` replaces `AccountStore` (no `createOrGet`), and `EmailChallengeRepository` replaces `EmailChallengeStore` (no `add`)
-- [ ] `send-challenge.ts`: deletes the address's earlier challenges, then saves the new one (B6)
-- [ ] `src/accounts/infrastructure/`: `in-memory-account-repository.ts` and `in-memory-email-challenge-repository.ts` replace the stores; `testing.ts` follows
-- [ ] Glossary: Account and Email challenge point at the classes and repositories, and the Account entry's `Rename pending` line goes
+- [x] `src/accounts/domain/account.ts` and `email-challenge.ts`: immutable classes with a private constructor, `create`, `restore` and a `#` field; `EmailChallenge` loses `usedAt`
+- [x] `src/accounts/application/`: `AccountRepository` replaces `AccountStore` (no `createOrGet`), and `EmailChallengeRepository` replaces `EmailChallengeStore` (no `add`)
+- [x] `send-challenge.ts`: deletes the address's earlier challenges, then saves the new one (B6)
+- [x] `src/accounts/infrastructure/`: `in-memory-account-repository.ts` and `in-memory-email-challenge-repository.ts` replace the stores; `testing.ts` follows
+- [x] Glossary: Account and Email challenge point at the classes and repositories, and the Account entry's `Rename pending` line goes
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] No `Store` or `createOrGet` is left in `src/accounts/`.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] No `Store` or `createOrGet` is left in `src/accounts/`.
 
 ## Phase 4: Complete a challenge and keep a session
 
@@ -205,4 +205,4 @@ None. Plan 02 needs this plan's ports and fakes.
 
 ## Next step
 
-Phase 3b: move the request use cases to aggregates and repositories. Run `/execute-plan .agents/plans/accounts`.
+Phase 4: complete a challenge and keep a session. Run `/execute-plan .agents/plans/accounts`.

@@ -16,12 +16,8 @@ export const CHALLENGE_LIFETIME_MS = 15 * 60 * 1000;
 /** After this many wrong codes, a challenge is dead: neither its code nor its link works. */
 export const MAX_FAILED_GUESSES = 5;
 
-/**
- * A link and a 6-digit code sent to an address to prove who owns it, valid 15 minutes and used
- * once: using either uses both. It holds neither as sent, only the token's hash and the code's HMAC
- * (docs/decisions/0018-accounts-and-sign-in.md).
- */
-export interface EmailChallenge {
+/** An email challenge as storage keeps it: what `restore` takes and `toSnapshot` gives. */
+export interface EmailChallengeSnapshot {
 	/** A UUIDv7, which the browser that asked holds to complete the challenge by code. */
 	readonly id: string;
 	readonly purpose: ChallengePurpose;
@@ -34,5 +30,80 @@ export interface EmailChallenge {
 	readonly codeHmac: string;
 	readonly failedGuesses: number;
 	readonly expiresAt: Date;
-	readonly usedAt: Date | null;
+}
+
+/** What a new challenge starts from: a sign-up has no account yet, every other purpose has one. */
+export type NewEmailChallenge = (
+	| { readonly purpose: "sign-up"; readonly accountId: null }
+	| { readonly purpose: Exclude<ChallengePurpose, "sign-up">; readonly accountId: string }
+) & {
+	readonly id: string;
+	readonly email: EmailAddress;
+	readonly tokenHash: string;
+	readonly codeHmac: string;
+	readonly now: Date;
+};
+
+/**
+ * A link and a 6-digit code sent to an address to prove who owns it, valid 15 minutes and used
+ * once: completing it deletes it. It holds neither as sent, only the token's hash and the code's
+ * HMAC (docs/decisions/0018-accounts-and-sign-in.md). It is immutable: a change returns a new
+ * challenge (docs/decisions/0020-immutable-aggregates-and-repositories.md).
+ */
+export class EmailChallenge {
+	readonly #state: EmailChallengeSnapshot;
+
+	private constructor(state: EmailChallengeSnapshot) {
+		this.#state = { ...state, expiresAt: new Date(state.expiresAt) };
+	}
+
+	/** A new challenge, expiring 15 minutes from `now`, with no wrong guesses yet. */
+	static create({ now, ...challenge }: NewEmailChallenge): EmailChallenge {
+		return new EmailChallenge({
+			...challenge,
+			failedGuesses: 0,
+			expiresAt: new Date(now.getTime() + CHALLENGE_LIFETIME_MS),
+		});
+	}
+
+	/** A challenge as it was stored. */
+	static restore(snapshot: EmailChallengeSnapshot): EmailChallenge {
+		return new EmailChallenge(snapshot);
+	}
+
+	get id(): string {
+		return this.#state.id;
+	}
+
+	get purpose(): ChallengePurpose {
+		return this.#state.purpose;
+	}
+
+	get email(): EmailAddress {
+		return this.#state.email;
+	}
+
+	get accountId(): string | null {
+		return this.#state.accountId;
+	}
+
+	get tokenHash(): string {
+		return this.#state.tokenHash;
+	}
+
+	get codeHmac(): string {
+		return this.#state.codeHmac;
+	}
+
+	get failedGuesses(): number {
+		return this.#state.failedGuesses;
+	}
+
+	get expiresAt(): Date {
+		return new Date(this.#state.expiresAt);
+	}
+
+	toSnapshot(): EmailChallengeSnapshot {
+		return { ...this.#state, expiresAt: this.expiresAt };
+	}
 }

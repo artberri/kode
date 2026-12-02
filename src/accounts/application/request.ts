@@ -1,4 +1,4 @@
-import type { AccountStore } from "./account-store";
+import type { AccountRepository } from "./account-repository";
 import type { SendChallengeDependencies } from "./send-challenge";
 
 /** What someone sent through the sign-up or sign-in form. */
@@ -10,5 +10,5 @@ export interface RequestInput {
 }
 
 export interface RequestDependencies extends SendChallengeDependencies {
-	readonly accounts: AccountStore;
+	readonly accounts: AccountRepository;
 }
