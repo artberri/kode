@@ -54,4 +54,4 @@ Try the software factory end to end on something harmless: a run that has to ask
 
 ## Next step
 
-Phase 1: ask for the greeting and write the file. Run `/execute-plan .agents/plans/factory-smoke`.
+Phase 1: the greeting question is open on its pull request; once answered, write the file. Run `/execute-plan .agents/plans/factory-smoke`.
