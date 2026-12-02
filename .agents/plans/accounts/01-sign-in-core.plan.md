@@ -10,29 +10,29 @@ Set up how KODE logs (one line per command, no personal data, the account's id o
 
 ## Behaviour
 
-- **B1.** Asking to sign up with an address that has no account sends that address a sign-up email holding a link and a 6-digit code, and answers "sent". — _proved by:_
-- **B2.** Asking to sign up with an address that already has an account sends a sign-in email instead, saying the account exists, and answers the same "sent". — _proved by:_
-- **B3.** Asking to sign in with an address that has an account sends a sign-in email with a link and a code; with an address that has none, it sends an email saying there is no account, with a link to sign up and no code, and answers the same "sent". — _proved by:_
-- **B4.** Every email says that whoever didn't ask for it can ignore it, and the code never appears in the subject. — _proved by:_
-- **B5.** Addresses are trimmed and lowercased before anything else; an address that isn't one, or that holds a character outside ASCII, is refused before any email is sent. — _proved by:_
-- **B6.** A new request for an address voids every earlier challenge for that address. — _proved by:_
+- **B1.** Asking to sign up with an address that has no account sends that address a sign-up email holding a link and a 6-digit code, and answers "sent". — _proved by:_ `src/accounts/application/request-sign-up.acceptance.test.ts` › "sends an address with no account a sign-up email with a link and a 6-digit code"
+- **B2.** Asking to sign up with an address that already has an account sends a sign-in email instead, saying the account exists, and answers the same "sent". — _proved by:_ `src/accounts/application/request-sign-up.acceptance.test.ts` › "sends an address that has an account a sign-in email instead, with the same answer"
+- **B3.** Asking to sign in with an address that has an account sends a sign-in email with a link and a code; with an address that has none, it sends an email saying there is no account, with a link to sign up and no code, and answers the same "sent". — _proved by:_ `src/accounts/application/request-sign-in.acceptance.test.ts` › "sends an address that has an account a sign-in email with a link and a 6-digit code", "tells an address with no account so, with a link to sign up and no code", "answers the same sent, with a challenge id, for every account state"
+- **B4.** Every email says that whoever didn't ask for it can ignore it, and the code never appears in the subject. — _proved by:_ `src/accounts/application/email-sender.ts` (the use cases hand the sender a kind and its values, never copy or a subject); the email's text: plan 02 (B6, B8)
+- **B5.** Addresses are trimmed and lowercased before anything else; an address that isn't one, or that holds a character outside ASCII, is refused before any email is sent. — _proved by:_ `src/accounts/domain/email-address.test.ts`; `src/accounts/application/request-sign-up.acceptance.test.ts` and `src/accounts/application/request-sign-in.acceptance.test.ts` › "trims and lowercases the address before anything else", "refuses %j before any email is sent"
+- **B6.** A new request for an address voids every earlier challenge for that address. — _proved by:_ `src/accounts/application/request-sign-up.acceptance.test.ts` › "voids every earlier challenge for the address with a new request"; `src/accounts/application/request-sign-in.acceptance.test.ts` › the same, and "voids them too when the address no longer has an account"
 - **B7.** The link completes the challenge from any browser; the code completes it only together with the challenge id the requesting browser holds. — _proved by:_
 - **B8.** A challenge expires 15 minutes after it was made, and completing it by link or by code uses it up: neither works again. — _proved by:_
 - **B9.** A wrong code counts against its challenge; after 5 wrong codes the challenge is dead, and even the right code or the link fails. — _proved by:_
 - **B10.** Completing a sign-up challenge creates the account; completing a sign-in challenge for an address whose account has since been deleted fails. Completing a sign-up challenge for an address that got an account in the meantime, even at the same instant, signs into that account. — _proved by:_
 - **B11.** Completing a challenge starts a new session with a fresh, unguessable id; nothing about the challenge or an earlier session is reused. — _proved by:_
-- **B12.** Neither the link token, the code nor the session id is stored as given: the store holds only their hash (the code's an HMAC under a secret), so reading the store doesn't let anyone sign in. — _proved by:_
+- **B12.** Neither the link token, the code nor the session id is stored as given: the store holds only their hash (the code's an HMAC under a secret), so reading the store doesn't let anyone sign in. — _proved by:_ `src/accounts/application/request-sign-up.acceptance.test.ts` › "stores only the token's hash and the code's HMAC, never the token or the code"; `src/accounts/application/request-sign-in.acceptance.test.ts` › "stores only the token's hash and the code's HMAC" (the session id: phase 4)
 - **B13.** A session lasts 14 days from its last use and is renewed when used, at most once a day, and never lasts more than 90 days after sign-in. — _proved by:_
 - **B14.** An expired or unknown session id gives no account. — _proved by:_
 - **B15.** Signing out ends that session only; the account's other sessions keep working. — _proved by:_
 - **B16.** A session knows when it signed in, so later plans can tell a sign-in within the last 10 minutes. — _proved by:_
-- **B17.** When the email can't be sent, the request answers "send failed", whatever the account state, so the answer still says nothing about the account. — _proved by:_
+- **B17.** When the email can't be sent, the request answers "send failed", whatever the account state, so the answer still says nothing about the account. — _proved by:_ `src/accounts/application/request-sign-up.acceptance.test.ts` and `src/accounts/application/request-sign-in.acceptance.test.ts` › "answers send-failed when the email can't be sent, whatever the account state"
 - **B18.** A code typed with spaces or dashes (`123 456`, `123-456`) counts as its digits. — _proved by:_
 - **B19.** Completing a challenge in a browser already signed in ends that browser's earlier session first, whichever account it belonged to. — _proved by:_
 - **B20.** Every command leaves exactly one log line with its name, its outcome and how long it took; queries leave none, except a session found expired. — _proved by:_ `src/shared/observability/run-command.test.ts` › "logs one line with the command's name, its outcome and how long it took" (queries: phase 4)
 - **B21.** A command that throws is logged with the outcome `error`, and the exception still reaches its caller. — _proved by:_ `src/shared/observability/run-command.test.ts` › "logs a command that throws as an error, with the error's kind only, and rethrows it"
 - **B22.** Every log line written while a signed-in request runs carries the account's id; lines from signed-out requests and jobs carry none. — _proved by:_ `src/shared/observability/request-context.test.ts` › "gives the lines inside a signed-in context the account's id", "gives lines outside any context, and in a signed-out one, no account id", "never mixes two contexts running at once"
-- **B23.** No log line holds an email address, an IP, a link token, a code or a session id. — _proved by:_ `src/shared/observability/log.test.ts` › "knows only the closed list of fields, so personal data has nowhere to go" (the use cases' own lines: phase 3)
+- **B23.** No log line holds an email address, an IP, a link token, a code or a session id. — _proved by:_ `src/shared/observability/log.test.ts` › "knows only the closed list of fields, so personal data has nowhere to go"; `src/accounts/application/request-sign-up.acceptance.test.ts` › "logs one line for the command, and no address, token or code"; `src/accounts/application/request-sign-in.acceptance.test.ts` › "logs the command and the provider's error code, and no address, token or code"
 - **B24.** A failed challenge is logged with why it failed (`expired`, `used`, `dead`, `wrong-code`, `no-challenge`), though the caller only sees `failed`. — _proved by:_
 
 ## Context
@@ -128,30 +128,30 @@ None. Plan 02 needs this plan's ports and fakes.
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] No doc still says the accounts table is `users`.
 
-## Phase 3: Ask to sign up or sign in
+## Phase 3: Ask to sign up or sign in ✅
 
 **Description:** The two request use cases, the challenge they make and the email they choose, with the ports and fakes they need. No completion yet.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B1, B2, B4, B5, B6, B12, B17): `src/accounts/application/request-sign-up.acceptance.test.ts`, driving `requestSignUp` with the fake stores and the fake `EmailSender`, which records what it was asked to send and can be told to fail
-- [ ] Acceptance test (B3, B4, B5, B6, B12, B17): `src/accounts/application/request-sign-in.acceptance.test.ts`, the same for `requestSignIn`
-- [ ] Unit test (B5): `src/accounts/domain/email-address.test.ts`, normalising and validating an address (trimmed, lowercased, ASCII only, so `iñaki@…` is refused and a punycode domain `xn--…` passes, one `@`, a dot in the domain, at most 254 characters)
-- [ ] Unit test: the code is 6 digits, zero-padded, drawn without bias (no modulo on a byte)
-- [ ] In both acceptance tests (B23): the fake `Logger` holds no address, token or code
+- [x] Acceptance test (B1, B2, B4, B5, B6, B12, B17): `src/accounts/application/request-sign-up.acceptance.test.ts`, driving `requestSignUp` with the fake stores and the fake `EmailSender`, which records what it was asked to send and can be told to fail
+- [x] Acceptance test (B3, B4, B5, B6, B12, B17): `src/accounts/application/request-sign-in.acceptance.test.ts`, the same for `requestSignIn`
+- [x] Unit test (B5): `src/accounts/domain/email-address.test.ts`, normalising and validating an address (trimmed, lowercased, ASCII only, so `iñaki@…` is refused and a punycode domain `xn--…` passes, one `@`, a dot in the domain, at most 254 characters)
+- [x] Unit test: the code is 6 digits, zero-padded, drawn without bias (no modulo on a byte)
+- [x] In both acceptance tests (B23): the fake `Logger` holds no address, token or code
 
 **To-do:**
 
-- [ ] `src/accounts/domain/`: `email-address.ts` (`parseEmailAddress`), `account.ts` (`Account`), `email-challenge.ts` (`EmailChallenge`, its purposes, `CHALLENGE_LIFETIME_MS`, `MAX_FAILED_GUESSES`)
-- [ ] `src/accounts/application/`: the ports `AccountStore`, `EmailChallengeStore`, `EmailSender`, `Clock`, `SecretHasher`, `Logger` (with `shared-logger.ts` and `in-memory-logger.ts` in `infrastructure/`); `request-sign-up.ts`, `request-sign-in.ts` and the helper they share (`send-challenge.ts`)
-- [ ] `src/accounts/infrastructure/`: `in-memory-account-store.ts`, `in-memory-email-challenge-store.ts`, `in-memory-email-sender.ts`, `fixed-clock.ts`, and `web-crypto-secret-hasher.ts` (SHA-256 for tokens, HMAC-SHA-256 for codes, runnable in tests and `workerd`)
-- [ ] The link is `https://app.kode.eus/hasi-saioa/egiaztatu?token=<token>`, built from an app origin the caller passes (`app.localhost:<port>` under `next dev`), never from the request's host
-- [ ] Write **Account** and **Email challenge** to the glossary's `## Terms`, removing them from `## Planned terms`
+- [x] `src/accounts/domain/`: `email-address.ts` (`parseEmailAddress`), `account.ts` (`Account`), `email-challenge.ts` (`EmailChallenge`, its purposes, `CHALLENGE_LIFETIME_MS`, `MAX_FAILED_GUESSES`)
+- [x] `src/accounts/application/`: the ports `AccountStore`, `EmailChallengeStore`, `EmailSender`, `Clock`, `SecretHasher`, `Logger` (with `shared-logger.ts` and `in-memory-logger.ts` in `infrastructure/`); `request-sign-up.ts`, `request-sign-in.ts` and the helper they share (`send-challenge.ts`)
+- [x] `src/accounts/infrastructure/`: `in-memory-account-store.ts`, `in-memory-email-challenge-store.ts`, `in-memory-email-sender.ts`, `fixed-clock.ts`, and `web-crypto-secret-hasher.ts` (SHA-256 for tokens, HMAC-SHA-256 for codes, runnable in tests and `workerd`)
+- [x] The link is `https://app.kode.eus/hasi-saioa/egiaztatu?token=<token>`, built from an app origin the caller passes (`app.localhost:<port>` under `next dev`), never from the request's host
+- [x] Write **Account** and **Email challenge** to the glossary's `## Terms`, removing them from `## Planned terms`
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] Every request answers the same `sent` for every account state.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] Every request answers the same `sent` for every account state.
 
 ## Phase 4: Complete a challenge and keep a session
 
@@ -181,4 +181,4 @@ None. Plan 02 needs this plan's ports and fakes.
 
 ## Next step
 
-Phase 3: the request use cases (decision record 0018 accepted). Run `/execute-plan .agents/plans/accounts`.
+Phase 4: complete a challenge and keep a session. Run `/execute-plan .agents/plans/accounts`.

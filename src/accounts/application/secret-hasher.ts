@@ -1,0 +1,7 @@
+/** Turns the secrets an email carries into what may be stored, so reading the store signs no one in. */
+export interface SecretHasher {
+	/** A hash of a link token: 32 random bytes need no key. */
+	hashToken(token: string): Promise<string>;
+	/** A keyed hash of a 6-digit code, which a plain hash would give away in a moment. */
+	hmacCode(code: string): Promise<string>;
+}
