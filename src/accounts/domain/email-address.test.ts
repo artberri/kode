@@ -15,6 +15,10 @@ describe("parseEmailAddress", () => {
 		expect(parseEmailAddress("ane+kode_1@kode.eus")).toBe("ane+kode_1@kode.eus");
 	});
 
+	it("takes dots between words and hyphens inside a domain label", () => {
+		expect(parseEmailAddress("ane.m.etxe@kode-bat.eus")).toBe("ane.m.etxe@kode-bat.eus");
+	});
+
 	it.each([
 		["nothing", ""],
 		["only spaces", "   "],
@@ -28,6 +32,11 @@ describe("parseEmailAddress", () => {
 		["a domain outside ASCII", "ane@bücher.eus"],
 		["a space inside", "ane etxeberria@kode.eus"],
 		["a character that could break a header", "ane<x>@kode.eus"],
+		["a leading dot", ".ane@kode.eus"],
+		["a trailing dot before the @", "ane.@kode.eus"],
+		["two dots in a row", "a..b@kode.eus"],
+		["a domain label starting with a hyphen", "ane@-kode.eus"],
+		["a domain label ending with a hyphen", "ane@kode-.eus"],
 	])("refuses %s", (_case, input) => {
 		expect(parseEmailAddress(input)).toBeUndefined();
 	});
