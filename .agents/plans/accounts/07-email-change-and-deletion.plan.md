@@ -36,7 +36,7 @@ Let people change their account's email and delete their account, both behind th
 - **Use cases** (one file each): `requestEmailChange(session, newEmail)`, `completeEmailChangeByLink` and `completeEmailChangeByCode` (like sign-in, sharing a helper), `deleteAccount(session, typedEmail)`.
 - **Requests:** the actions follow plan 03's pattern: a thin shell over a handler that takes the cookie jar and headers as interfaces, each command through `runCommand`. The deletion's line carries the deleted account's id, so the log shows when it went; neither address of an email change is logged.
 - **Email kinds:** `email-change` (link and code, to the new address), `email-change-taken` (to a new address that has an account), `goodbye` (no link).
-- **Ports:** `AccountStore` gains `changeEmail` and `delete`; `SessionStore` gains `endAllExcept`.
+- **Domain and ports:** `Account.changeEmail(email, now)` returns the changed account, saved through `AccountRepository.save`; `AccountRepository` gains `delete`; `SessionRepository` gains `deleteAllForAccountExcept` ([0020](../../../docs/decisions/0020-immutable-aggregates-and-repositories.md)).
 - **Copy:** `dashboard_settings_email_…`, `dashboard_settings_delete_…`, `email_email_change_…`, `email_goodbye_…`.
 
 ### Dependencies
@@ -46,10 +46,10 @@ Let people change their account's email and delete their account, both behind th
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                       | Source          | Affects | Status                                |
-| --- | ------------------------------------------------------------------------------------------------------ | --------------- | ------- | ------------------------------------- |
-| 1   | A deleted account's username stays blocked for 6 months                                                | #13             | —       | Deferred: #28, which builds usernames |
-| 2   | Deleting an account must also clear its KV entries and R2 objects once short links and bio pages exist | Plan 06, risk 2 | —       | Deferred: noted on #17 and #28        |
+| #   | Question or risk                                                                                       | Source          | Affects | Status                                                                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------ | --------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | A deleted account's username stays blocked for 6 months                                                | #13             | —       | Deferred: #28, which builds usernames                                                                                                                      |
+| 2   | Deleting an account must also clear its KV entries and R2 objects once short links and bio pages exist | Plan 06, risk 2 | —       | Deferred: noted on #17 and #28; the account raises `account.deleted` for their handlers ([0021](../../../docs/decisions/0021-in-process-domain-events.md)) |
 
 ## Phase 1: Change the email
 
@@ -84,12 +84,12 @@ Let people change their account's email and delete their account, both behind th
 **Outside-in TDD checklist:**
 
 - [ ] Acceptance test (B5, B6, B7): `src/accounts/application/delete-account.acceptance.test.ts`, with the fakes: a wrong typed email, an old sign-in, the deletion, signing up again
-- [ ] Contract test: `delete` on `AccountStore`, fake and D1, with the cascade
+- [ ] Contract test: `delete` on `AccountRepository`, fake and D1, with the cascade
 - [ ] Component test (B5): the delete form says what is lost and needs the email typed
 
 **To-do:**
 
-- [ ] `deleteAccount`; `delete` on `AccountStore`
+- [ ] `deleteAccount`; `delete` on `AccountRepository`
 - [ ] The `goodbye` email kind and the delete copy, confirmed with the user
 - [ ] The delete form in settings; the action clears the cookie and redirects to `https://kode.eus/` (`http://localhost:<port>/` under `next dev`)
 - [ ] Close #13 in the commit that finishes this plan (`Closes #13`), and check whether #10 can close

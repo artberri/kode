@@ -20,6 +20,8 @@ The agreed names for KODE's domain concepts: what each one means, and the identi
 
 A person's place in KODE, known by one email address, which owns everything they make. Its address is trimmed, lowercased and ASCII only, an internationalised domain in punycode. Code: `Account` ([src/accounts/domain/account.ts](../src/accounts/domain/account.ts)), kept through `AccountStore` ([src/accounts/application/account-store.ts](../src/accounts/application/account-store.ts)); its address is an `EmailAddress`, from `parseEmailAddress` ([src/accounts/domain/email-address.ts](../src/accounts/domain/email-address.ts)). Never `user`. Basque: _Kontua_.
 
+**Rename pending:** `AccountStore` becomes `AccountRepository`, and the `Account` interface an immutable class ([0020](decisions/0020-immutable-aggregates-and-repositories.md)), in plan 01 phase 3b (`.agents/plans/accounts/`).
+
 ### Contact
 
 A person's card, saved to the phone's contacts as a vCard 3.0. It needs a first name; the rest is optional, and its phone, email and web address follow the rules of Telefonoa, E-maila and Esteka. Its web address is `website`, not `link`, which is the Esteka content type. Code: the `contact` member of `QrContent` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeContact` ([src/qr-code/domain/content/contact.ts](../src/qr-code/domain/content/contact.ts)), which escapes its values with `escapeText` ([src/qr-code/domain/content/escape-text.ts](../src/qr-code/domain/content/escape-text.ts)). Basque: _Kontaktua_.
