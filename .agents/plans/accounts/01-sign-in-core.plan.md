@@ -101,7 +101,7 @@ None. Plan 02 needs this plan's ports and fakes.
 
 **To-do:**
 
-- [ ] `docs/decisions/0017-logging.md` (Status: Proposed until the user accepts): Workers Logs as the store; one line per command with its outcome and duration, none for queries; event names `<slice>.<command>`; the account's id on signed-in lines (a pseudonym: fine, and gone when Workers Logs expire them; the privacy page, #45, mentions it); never an email, IP, token, code or session id; alerts left to #50. Alternatives: logging per step, a hosted error tracker, a free-form logger. Add it to the README
+- [x] `docs/decisions/0017-logging.md` (Status: Proposed until the user accepts): Workers Logs as the store; one line per command with its outcome and duration, none for queries; event names `<slice>.<command>`; the account's id on signed-in lines (a pseudonym: fine, and gone when Workers Logs expire them; the privacy page, #45, mentions it); never an email, IP, token, code or session id; alerts left to #50. Alternatives: logging per step, a hosted error tracker, a free-form logger. Add it to the README
 - [ ] `src/shared/observability/`: `log.ts`, `request-context.ts`, `run-command.ts`, and an `index.ts`
 - [ ] Note in [AGENTS.md](../../../AGENTS.md) (Architecture): commands run through `runCommand`, and the rule against personal data in logs
 
@@ -181,4 +181,4 @@ None. Plan 02 needs this plan's ports and fakes.
 
 ## Next step
 
-Phase 1: decision record 0017 and the shared logging. Run `/execute-plan .agents/plans/accounts`.
+Phase 1: the shared logging in `src/shared/observability/`. Run `/execute-plan .agents/plans/accounts`.
