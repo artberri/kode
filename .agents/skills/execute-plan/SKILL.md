@@ -142,6 +142,7 @@ The `factory` workflow runs a plan marked `**Autopilot:** on` with nobody in the
 - **Questions:** stop with a **question pull request** for a call the plan doesn't settle and a wrong guess would be costly to undo: scope, a contract, the plan no longer matching the code, a dependency not done, a check you can't make pass. An `Open` question in the plan that affects the phase is asked the same way, before any code. Commit what's stable, plan file included, then run `deliver` with the questions, numbered, each with your recommendation.
 - **Sign-off:** a phase that needs the user to look still runs to the end, then ends in a draft listing what to check under **What to check**. That covers a phase with a `> Sign-off:` line, a change to how the UI looks (the pages and widths to look at, in place of the screenshot), a `Proposed` decision record (accepting it; the phases that depend on it wait), and design-system artifact changes (what changes in each file; the run publishes them only after the user signs off, on resuming).
 - **Out of scope:** a gap the phase doesn't cover becomes a question when it blocks the phase, and a line under **Follow-ups** otherwise. Leave the plan's **Open questions and risks** to the user.
+- **Checks you can't run:** tick a **Verify** item only after you have seen it pass. One you couldn't run (a denied command, a missing tool) stays unticked and goes under **What to check**, with the reason.
 - **The last phase** archives the plan or ticks the board as step 7 says, in the same commit.
 
 ### Resuming on a pull request
@@ -152,4 +153,4 @@ An `@claude` comment on a factory pull request resumes the run on its branch.
 2. Remove the `needs-input` label: `gh pr edit <number> --remove-label needs-input`.
 3. Record each answer to an `Open` question in the plan as `Resolved`, with the answer.
 4. Carry on from the first unticked item of the plan file, under the rules above. When the user signs off on design-system artifact changes, publish them as `AGENTS.md`, Design, says; when the Artifact tool isn't available in the run, say so under **What to check**, so the user publishes from a local session.
-5. Finish with `deliver`: it marks the pull request ready when nothing is left to ask or check, or puts `needs-input` back with the new questions.
+5. Finish with `deliver`, however small the change: it marks the answered questions in the body and adds **Decisions taken**, reviews the change, requests the owner's review, and marks the pull request ready when nothing is left to ask or check, or puts `needs-input` back with the new questions.
