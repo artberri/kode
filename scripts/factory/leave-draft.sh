@@ -2,7 +2,8 @@
 # The factory's stop rule (docs/decisions/0014, B12): a run that stopped before it finished
 # (a failure, a cancel, the timeout, the turn cap, a usage limit, an expired token) leaves its work
 # on a draft pull request labelled needs-input that says why, so nothing is lost and the user can
-# answer with @claude. Run by .github/workflows/factory.yml, with:
+# answer with @claude. It requests the owner's review, which emails them whatever they watch.
+# Run by .github/workflows/factory.yml, with:
 #   GH_TOKEN    the job's token
 #   OUTCOME     the job's status: failure or cancelled
 #   RUN_URL     the run's page
@@ -15,7 +16,7 @@ reason="The factory run stopped before it finished (${OUTCOME}). Its log says wh
 branch="$(git branch --show-current)"
 if [ -z "$branch" ] || [ "$branch" = main ]; then
 	if [ -n "${PR_NUMBER:-}" ]; then
-		gh pr edit "$PR_NUMBER" --add-label needs-input
+		gh pr edit "$PR_NUMBER" --add-label needs-input --add-reviewer "$GITHUB_REPOSITORY_OWNER"
 		gh pr comment "$PR_NUMBER" --body "$reason"
 	else
 		echo "The run stopped before it started a branch: nothing to leave."
@@ -39,9 +40,10 @@ if [ -z "$number" ]; then
 fi
 if [ -z "$number" ]; then
 	gh pr create --draft --base main --head "$branch" --label factory --label needs-input \
-		--title "chore(factory): finish ${PLAN_NAME:-the run} phase ${PHASE:-}" --body "$reason"
+		--title "chore(factory): finish ${PLAN_NAME:-the run} phase ${PHASE:-}" --body "$reason" \
+		--reviewer "$GITHUB_REPOSITORY_OWNER"
 	exit 0
 fi
 gh pr ready "$number" --undo || true
-gh pr edit "$number" --add-label needs-input
+gh pr edit "$number" --add-label needs-input --add-reviewer "$GITHUB_REPOSITORY_OWNER"
 gh pr comment "$number" --body "$reason"
