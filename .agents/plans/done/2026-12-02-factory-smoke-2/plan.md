@@ -37,7 +37,7 @@ Try the factory's merge trigger and its full resume path on something harmless: 
 - [x] `bun run qa` passes.
 - [x] The file names the colour the user chose (B1).
 
-## Phase 2: Sign the run
+## Phase 2: Sign the run ✅
 
 > Sign-off: read `docs/factory-smoke-2.md` and check the new line names this run.
 
@@ -45,13 +45,13 @@ Try the factory's merge trigger and its full resume path on something harmless: 
 
 **To-do:**
 
-- [ ] Append a line to `docs/factory-smoke-2.md` with the link to the GitHub Actions run that wrote it (`$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID`).
+- [x] Append a line to `docs/factory-smoke-2.md` with the link to the GitHub Actions run that wrote it (`$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID`).
 
 **Verify:**
 
-- [ ] `bun run qa` passes.
-- [ ] The new line links this run (B2).
+- [x] `bun run qa` passes.
+- [x] The new line links this run (B2).
 
 ## Next step
 
-Phase 2: sign the run. Start it from `main` once phase 1's pull request has merged.
+All phases done. Plan complete.
