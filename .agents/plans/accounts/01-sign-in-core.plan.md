@@ -87,7 +87,7 @@ None. Plan 02 needs this plan's ports and fakes.
 | 6   | Whether `AsyncLocalStorage` keeps its context across `await`s on `workerd` as on Node. Check on `bun run preview`; if not, pass the context explicitly from `runCommand`.                                                       | Planning         | Phase 1               | Resolved: it does; on `bun run preview` a line logged after a timer, a digest and a fetch kept the id |
 | 7   | Alerts on errors                                                                                                                                                                                                                | Planning         | —                     | Deferred: #50 decides them; logging comes first                                                       |
 
-## Phase 1: Log what happens
+## Phase 1: Log what happens ✅
 
 > Sign-off: accept decision record 0017.
 
@@ -103,11 +103,11 @@ None. Plan 02 needs this plan's ports and fakes.
 
 - [x] `docs/decisions/0017-logging.md` (Status: Proposed until the user accepts): Workers Logs as the store; one line per command with its outcome and duration, none for queries; event names `<slice>.<command>`; the account's id on signed-in lines (a pseudonym: fine, and gone when Workers Logs expire them; the privacy page, #45, mentions it); never an email, IP, token, code or session id; alerts left to #50. Alternatives: logging per step, a hosted error tracker, a free-form logger. Add it to the README
 - [x] `src/shared/observability/`: `log.ts`, `request-context.ts`, `run-command.ts`, and an `index.ts`
-- [ ] Note in [AGENTS.md](../../../AGENTS.md) (Architecture): commands run through `runCommand`, and the rule against personal data in logs
+- [x] Note in [AGENTS.md](../../../AGENTS.md) (Architecture): commands run through `runCommand`, and the rule against personal data in logs
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] On `bun run preview`, a test line logged inside a context shows the context across an `await` (risk 6).
 
 ## Phase 2: Record how accounts sign in
@@ -181,4 +181,4 @@ None. Plan 02 needs this plan's ports and fakes.
 
 ## Next step
 
-Phase 1: the note in `AGENTS.md`. Run `/execute-plan .agents/plans/accounts`.
+Phase 2: decision record 0018 and the docs that still say `users`. Run `/execute-plan .agents/plans/accounts`.
