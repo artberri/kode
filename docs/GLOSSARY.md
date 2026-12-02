@@ -16,6 +16,10 @@ The agreed names for KODE's domain concepts: what each one means, and the identi
 
 ## Terms
 
+### Account
+
+A person's place in KODE, known by one email address, which owns everything they make. Its address is trimmed, lowercased and ASCII only, an internationalised domain in punycode. Code: `Account` ([src/accounts/domain/account.ts](../src/accounts/domain/account.ts)), kept through `AccountStore` ([src/accounts/application/account-store.ts](../src/accounts/application/account-store.ts)); its address is an `EmailAddress`, from `parseEmailAddress` ([src/accounts/domain/email-address.ts](../src/accounts/domain/email-address.ts)). Never `user`. Basque: _Kontua_.
+
 ### Contact
 
 A person's card, saved to the phone's contacts as a vCard 3.0. It needs a first name; the rest is optional, and its phone, email and web address follow the rules of Telefonoa, E-maila and Esteka. Its web address is `website`, not `link`, which is the Esteka content type. Code: the `contact` member of `QrContent` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeContact` ([src/qr-code/domain/content/contact.ts](../src/qr-code/domain/content/contact.ts)), which escapes its values with `escapeText` ([src/qr-code/domain/content/escape-text.ts](../src/qr-code/domain/content/escape-text.ts)). Basque: _Kontaktua_.
@@ -35,6 +39,10 @@ The signed-in part of KODE, where a person will manage their short links, bio pa
 ### Density
 
 How many modules a side a code has, and the level that says how easily it scans: light up to 45 modules, medium up to 69, dense above. Code: `DensityMeter` and its `LEVELS` ([src/shared/ui/density-meter.tsx](../src/shared/ui/density-meter.tsx)). Basque: _Dentsitatea_; a module is a _modulu_; the levels _Arina_, _Ertaina_ and _Trinkoa_.
+
+### Email challenge
+
+A link and a 6-digit code sent to an address to prove who owns it, valid 15 minutes and used once: using either uses both. Five wrong codes kill it, and a new request for the address voids it. It is stored as the link token's hash and the code's HMAC, never as sent. Its purposes are `CHALLENGE_PURPOSES`: sign-up, sign-in, reauthentication and email-change. Code: `EmailChallenge` ([src/accounts/domain/email-challenge.ts](../src/accounts/domain/email-challenge.ts)), its code from `drawChallengeCode` ([src/accounts/domain/challenge-code.ts](../src/accounts/domain/challenge-code.ts)), made and emailed by `sendChallenge` ([src/accounts/application/send-challenge.ts](../src/accounts/application/send-challenge.ts)). Basque: none (the copy calls the code _egiaztapen-kodea_).
 
 ### Event
 
@@ -70,17 +78,9 @@ The network a Wifi code joins: its name, how it is secured, its password and whe
 
 ## Planned terms
 
-### Account
-
-A person's place in KODE, known by one email address, which owns everything they make. Basque: _Kontua_.
-
 ### Daily visitor
 
 One person counted once per day on one short link or bio page, through the daily visitor hash ([STATS_PRIVACY.md](STATS_PRIVACY.md)). Never summed over days: there is no weekly or monthly visitor. Basque: none for now.
-
-### Email challenge
-
-A link and a 6-digit code sent to an address to prove who owns it, valid 15 minutes and used once: using either uses both. Its purposes are sign-up, sign-in, reauthentication and email change. Basque: none (the copy calls the code _egiaztapen-kodea_).
 
 ### Hit
 
