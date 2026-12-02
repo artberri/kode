@@ -53,6 +53,8 @@ src/
 
 - Slices stay independent: inside a slice, import with relative paths; across slices, only `@/shared` is allowed. oxlint enforces the layers and the `@/` aliases (`no-restricted-imports` overrides in `.oxlintrc.json`); it can't see a relative path that climbs into another slice, so review catches that.
 - A port lives in `application/` and is named for what the use case needs (`QrCodeRenderer`, `LinkStore`), not for the technology behind it.
+- One use case per file, named for it (`export-qr-code.ts`), with its acceptance test beside it. Steps several use cases share go to a helper or an application service in `application/`, or to a function in `domain/` when they are pure; never merge two use cases into one file to share them.
+- A command (a use case that changes something) runs through `runCommand` from `@/shared/observability`, which logs one line with its outcome; queries log nothing. A log line holds only the closed fields of `LogEntry`: never an email address, an IP, a token, a code, a session id or text a person typed ([0017](docs/decisions/0017-logging.md)).
 
 ## Testing
 

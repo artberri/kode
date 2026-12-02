@@ -1,0 +1,101 @@
+<!-- Board: ./board.md -->
+
+# Plan: Settings and export
+
+**Issue:** #13 (epic #10)
+
+## Goal
+
+A settings page where people see their account and download all their data as JSON, and the re-authentication check that plan 07's sensitive actions go through.
+
+## Behaviour
+
+- **B1.** The settings page shows the account's email and when it was created. — _proved by:_
+- **B2.** The export downloads `kode-datuak-<YYYY-MM-DD>.json` holding the account (email, created) and its active sessions (signed in, last used, expires), and nothing secret: no token, code, hash or HMAC. — _proved by:_
+- **B3.** The export holds only the signed-in account's data, and a signed-out request gets none. — _proved by:_
+- **B4.** The export is assembled from one part per slice, so a later slice adds its data without changing the accounts slice. — _proved by:_
+- **B5.** A sensitive action passes the re-authentication check at once when the session signed in within the last 10 minutes. — _proved by:_
+- **B6.** Otherwise the check sends a 6-digit code to the account's current email, valid 15 minutes, 5 guesses, tied to the browser by the challenge cookie, under the same rate limits as sign-in; the right code passes and the session counts as recently signed in. — _proved by:_
+
+## Context
+
+### Sources
+
+- [brief.md](brief.md) (Sensitive actions, Export), [01-sign-in-core.plan.md](01-sign-in-core.plan.md) (email challenges; `reauthentication` is one of their purposes), [04-bot-protection.plan.md](04-bot-protection.plan.md) (rate limits).
+- GDPR Art. 15 and 20: the export covers personal data provided by or observed about the person; sessions are observed data.
+
+### Key files
+
+| Area           | Files                                                                              |
+| -------------- | ---------------------------------------------------------------------------------- |
+| Accounts slice | `src/accounts/application/` (challenges, sessions), `src/accounts/infrastructure/` |
+| Dashboard      | `src/app/dashboard/` (the settings section from plan 05)                           |
+| Email          | the renderer in `src/accounts/infrastructure/ui/emails/` (plan 02)                 |
+
+### Contracts
+
+- **Use cases** (one file each): `exportAccountData(accountId)`; `startReauthentication(session)` → `{ status: "passed" }` or `{ status: "code-sent", challengeId }`; `completeReauthentication(session, challengeId, code)`, which marks the session as signed in now.
+- **Route:** a `GET` route handler in `src/app/dashboard/` (`/ezarpenak/esportatu`) that reads the session and puts the slices' parts together as `{ exportedAt, account: {...}, sessions: [...] }`, with `Content-Disposition: attachment`. Later slices add keys (`shortLinks`, `bioPage`) through their own export use case.
+- **Email kind:** `reauthentication` (a code, no link).
+- **Requests:** the export route and the settings actions follow plan 03's pattern: a thin shell over a handler that takes the cookie jar and headers as interfaces. The re-authentication commands run through `runCommand`; the export is a query and leaves no line of its own.
+- **Copy:** `dashboard_settings_…`, `email_reauthentication_…`.
+
+### Dependencies
+
+- Plan 05 (the settings section in the shell) and plan 04 (rate limits).
+- The user's settings artboard: phase 1 waits for it.
+
+## Open questions and risks
+
+| #   | Question or risk                                                                                                                                                                                                      | Source   | Affects | Status |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | ------ |
+| 1   | The export path `/ezarpenak/esportatu` is a proposal.                                                                                                                                                                 | Planning | Phase 1 | Open   |
+| 2   | Short links (#17) and bio pages (#28) must add their part to the export, and remove their KV entries and R2 objects when an account is deleted (D1 cascades, KV and R2 don't). Add a note to those issues in phase 1. | Planning | —       | Open   |
+
+## Phase 1: Show settings and export the data
+
+> Design: the settings artboard (to be drawn by the user) in <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
+> Sign-off: the settings page and a downloaded export.
+
+**Description:** The settings page and the JSON export, built so later slices add their parts.
+
+**Outside-in TDD checklist:**
+
+- [ ] Acceptance test (B2, B3): `src/accounts/application/export-account-data.acceptance.test.ts`, with the fakes and two accounts
+- [ ] Unit test (B4): the function in `src/app/` that puts the parts together
+- [ ] Component test (B1): the settings page
+
+**To-do:**
+
+- [ ] `exportAccountData` and a `listActive` on `SessionStore` (fake, D1, contract test)
+- [ ] The settings page in the shell's settings section, and the export route handler
+- [ ] The `dashboard_settings_…` copy, confirmed with the user
+- [ ] Comment on #17 and #28 about the export and the deletion cleanup (risk 2)
+
+**Verify:**
+
+- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [ ] The downloaded file opens as JSON and holds no secret.
+
+## Phase 2: Check it's really you before sensitive actions
+
+**Description:** The re-authentication use cases, reusing email challenges with the `reauthentication` purpose. Plan 07, their first user, builds the page that asks for the code.
+
+**Outside-in TDD checklist:**
+
+- [ ] Acceptance test (B5, B6): `src/accounts/application/reauthenticate.acceptance.test.ts`, with the fake clock at 9 and 11 minutes after sign-in, a wrong code, the 6th guess, the rate limit
+- [ ] Unit test (B5): the "recent sign-in" rule as a pure function
+
+**To-do:**
+
+- [ ] `RECENT_SIGN_IN_MS` (10 minutes) in `src/accounts/domain/session.ts`; `startReauthentication` and `completeReauthentication`
+- [ ] A `markSignedIn` on `SessionStore` (fake, D1, contract test)
+- [ ] The `reauthentication` email kind and its `email_reauthentication_…` copy, confirmed with the user
+
+**Verify:**
+
+- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+
+## Next step
+
+Phase 1, once the settings artboard exists: settings and export. Run `/execute-plan .agents/plans/accounts`.

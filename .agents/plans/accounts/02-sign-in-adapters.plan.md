@@ -1,0 +1,147 @@
+<!-- Board: ./board.md -->
+
+# Plan: Sign-in adapters
+
+**Issue:** #11 (epic #10)
+
+## Goal
+
+Give the sign-in use cases their real adapters: accounts, sessions and email challenges in D1, and the sign-in emails, in Basque, through Cloudflare Email Sending from `no-reply@kode.eus`, and a daily job, in a Worker of its own, that deletes the challenges and sessions nobody needs any more.
+
+## Behaviour
+
+- **B1.** Accounts, sessions and email challenges written through the D1 stores read back as written, and the D1 stores answer every port call as the in-memory fakes do. — _proved by:_
+- **B2.** Two accounts can't share an email: creating an account for an address that has one returns the existing account, even when two arrive at once. — _proved by:_
+- **B3.** Deleting an account deletes its sessions and its challenges with it. — _proved by:_
+- **B4.** No column holds a link token, a code or a session id as given. — _proved by:_
+- **B5.** Each email kind (sign-up, sign-in, sign-in for an existing account, no account) is sent from `no-reply@kode.eus` with the sender name "KODE", in Basque, as plain text and simple HTML, with no images, tracking pixels or rewritten links. — _proved by:_
+- **B6.** The code appears in the body only; the link in the email is the one the use case built, unchanged. — _proved by:_
+- **B7.** An email the provider refuses (suppressed recipient, daily limit, unverified recipient on the free plan) answers the use case as a failure it can report, without leaking the provider's error to the page; the provider's error code is logged, and the address isn't. — _proved by:_
+- **B8.** Every email ends with the line saying that whoever didn't ask for it can ignore it. — _proved by:_
+- **B9.** The Worker can send only from `no-reply@kode.eus`: the binding refuses any other sender. — _proved by:_ review of `wrangler.jsonc` (`allowed_sender_addresses`)
+- **B10.** Once a day, every challenge made more than a day ago is deleted, used or not, with the address it held. — _proved by:_
+- **B11.** Once a day, every session past its expiry is deleted; live sessions stay. — _proved by:_
+- **B12.** The daily job runs in its own Worker: a failure there never touches a request to the site or the dashboard. — _proved by:_ the jobs Worker integration test, and review
+- **B13.** Each daily run leaves one log line, `accounts.clean_up_expired`, with how many challenges and sessions it deleted. — _proved by:_
+
+## Context
+
+### Sources
+
+- [brief.md](brief.md), [01-sign-in-core.plan.md](01-sign-in-core.plan.md) (Contracts: the ports, the records).
+- [0009](../../../docs/decisions/0009-cloudflare-email-sending.md) and [docs/research/email-provider-for-sign-in-links.md](../../../docs/research/email-provider-for-sign-in-links.md): the `send_email` binding, `env.EMAIL.send({ to, from, subject, html, text })`, its error codes, the local simulator, "Email preview".
+- [0011](../../../docs/decisions/0011-drizzle-d1.md): conventions, one migration folder, additive migrations, never `wrangler d1 migrations`.
+
+### Key files
+
+| Area       | Files                                                                                                                                                                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schema     | [src/shared/db/schema/index.ts](../../../src/shared/db/schema/index.ts) (re-exports, replacing `export {}`), [src/shared/db/schema/columns.ts](../../../src/shared/db/schema/columns.ts) (`primaryId`, `timestamps`, `belongsTo`), new `src/shared/db/schema/accounts.ts` |
+| Migrations | [drizzle.config.ts](../../../drizzle.config.ts), `migrations/` (`bun run db:generate`)                                                                                                                                                                                    |
+| Test D1    | `startLocalD1` from `@/shared/db/testing` ([src/shared/db/testing/local-d1.ts](../../../src/shared/db/testing/local-d1.ts))                                                                                                                                               |
+| Bindings   | [wrangler.jsonc](../../../wrangler.jsonc), `cloudflare-env.d.ts` (`bun run cf-typegen` with no `.open-next/`), `getCloudflareContext()` from `@opennextjs/cloudflare` (no code reads bindings yet)                                                                        |
+| Copy       | [messages/eu.json](../../../messages/eu.json), [AGENTS.md](../../../AGENTS.md) (Copy: key prefixes)                                                                                                                                                                       |
+| Ops docs   | [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md) (One-time setup), [docs/FOOTGUNS.md](../../../docs/FOOTGUNS.md) (`cf-typegen`, `d1 migrations`)                                                                                                                         |
+
+### Contracts
+
+- **D1 tables** (one migration, `src/shared/db/schema/accounts.ts`): `accounts` (`id`, `email` unique, timestamps); `sessions` (`id`, `account_id` belongs to `accounts`, `id_hash` unique, `signed_in_at`, `last_used_at`, `expires_at`, timestamps); `email_challenges` (`id`, `purpose`, `email`, `account_id` nullable with `ON DELETE CASCADE`, `token_hash` unique, `code_hmac`, `failed_guesses`, `expires_at`, `used_at`, timestamps; an index on `email` and `created_at` for the per-address counts in plan 04). The nullable owner can't use `belongsTo`, which is `notNull()`: declare it with `text(...).references(..., { onDelete: "cascade" })` and say why in a comment.
+- **Adapters** (`src/accounts/infrastructure/`): `d1-account-store.ts`, `d1-session-store.ts`, `d1-email-challenge-store.ts`, each a Drizzle client over `drizzle-orm/d1`.
+- **Bindings:** `send_email` as `EMAIL` in `wrangler.jsonc`, with `allowed_sender_addresses: ["no-reply@kode.eus"]` (never `allowed_destination_addresses`: the test addresses are personal and the repo is public); the Worker secret `CHALLENGE_SECRET` (the HMAC key for codes), set with `wrangler secret put` in production and in `.dev.vars` locally, with a `.dev.vars.example` template. Never read or write `.dev.vars` itself: the user fills it in.
+- **Copy:** messages prefixed `email_` (a new prefix: add it to the list in `AGENTS.md`), one complete message per sentence, with `{code}` and `{link}` as parameters.
+- **Test suites:** `src/accounts/infrastructure/account-store.contract.test.ts` (including two `createOrGet` calls at once), `session-store.contract.test.ts`, `email-challenge-store.contract.test.ts` (fake and D1), and `email-sender.contract.test.ts` if the binding's local simulator runs under `getPlatformProxy()`.
+- **Jobs Worker** (phase 3): `kode-jobs`, a plain Worker (not Next.js) from `wrangler.jobs.jsonc`, entry `workers/jobs.ts`, binding the same D1 as `DB`, with a cron trigger `0 3 * * *` (daily, 03:00 UTC) calling `cleanUpExpired(now)` (`src/accounts/application/clean-up-expired.ts`), which calls `deleteCreatedBefore` on `EmailChallengeStore` and `deleteExpired` on `SessionStore`. Deployed from the same commit, after the migrations and the app. The redirect Worker ([0006](../../../docs/decisions/0006-redirect-worker.md)) and the stats job (#39) reuse this setup.
+- **Decision record 0019:** run scheduled jobs in a separate jobs Worker (phase 3).
+
+### Dependencies
+
+- Plan 01: the ports, fakes and records.
+- The user: onboard `kode.eus` in Email Sending, switch "Email preview" off, verify the destination addresses used for testing, and set `CHALLENGE_SECRET` (phase 2's sign-off).
+
+## Open questions and risks
+
+| #   | Question or risk                                                                                                                                                                                                                                               | Source   | Affects  | Status                                                                                                                                                                                       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Whether the OpenTofu Cloudflare provider can onboard an Email Sending domain and turn previews off. If it can, it belongs in `infra/` ([0012](../../../docs/decisions/0012-opentofu-infrastructure.md)); if not, it's a dashboard step in `DEPLOYMENT.md`.     | Planning | Phase 2  | Open                                                                                                                                                                                         |
+| 2   | Where the email copy lives                                                                                                                                                                                                                                     | Planning | Phase 2  | Resolved: lint keeps messages out of `domain/` and `application/` only, and `AGENTS.md` puts them in `infrastructure/ui/`, so the renderer lives in `src/accounts/infrastructure/ui/emails/` |
+| 3   | Whether the `send_email` binding's local simulator works under `getPlatformProxy()` in Vitest. If not, the real half of the email contract is checked by hand on `bun run preview`.                                                                            | Planning | Phase 2  | Open                                                                                                                                                                                         |
+| 4   | Sending to real users                                                                                                                                                                                                                                          | Brief    | —        | Deferred: needs the Workers Paid plan; testing uses verified destination addresses                                                                                                           |
+| 5   | A new Email Sending account starts with a small daily quota ([0009](../../../docs/decisions/0009-cloudflare-email-sending.md)); past it, sign-ins fail with `E_DAILY_LIMIT_EXCEEDED`, shown as "send failed". Ask Cloudflare for more before opening the beta. | 0009     | The beta | Open                                                                                                                                                                                         |
+| 6   | Whether `workers/jobs.ts` can import through the `@/` aliases when Wrangler bundles it (esbuild reads `tsconfig.json` paths), and whether `tsconfig.json` and the lint cover a folder outside `src/`. If not, move the entry under `src/` and say why.         | Planning | Phase 3  | Open                                                                                                                                                                                         |
+| 7   | The jobs Worker under `wrangler dev` must use the same local D1 as `bun run dev` (`.wrangler/state`): check the persistence path, and pass `--persist-to` if they differ.                                                                                      | Planning | Phase 3  | Open                                                                                                                                                                                         |
+
+## Phase 1: Store accounts, sessions and challenges in D1
+
+**Description:** The three tables in one migration and the D1 stores behind the plan 01 ports, proved against the fakes by contract tests.
+
+**Outside-in TDD checklist:**
+
+- [ ] Contract test (B1, B2, B4): `account-store.contract.test.ts`, `session-store.contract.test.ts` and `email-challenge-store.contract.test.ts`, each run against the fake and the D1 store on `startLocalD1()`
+- [ ] Integration test (B3): deleting an account in D1 deletes its sessions and challenges
+
+**To-do:**
+
+- [ ] `src/shared/db/schema/accounts.ts` with the three tables; re-export it from `src/shared/db/schema/index.ts` and drop the `export {}` and its disable comment
+- [ ] `bun run db:generate` and commit the migration; read the SQL: it only adds
+- [ ] The three D1 stores in `src/accounts/infrastructure/`
+- [ ] Re-run the plan 01 acceptance tests: they use the fakes and must not change
+
+**Verify:**
+
+- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [ ] `bun run db:migrate` applies the migration to the local D1.
+
+## Phase 2: Send sign-in emails through Cloudflare
+
+> Sign-off: the user onboards `kode.eus` in Email Sending, turns "Email preview" off, verifies their test addresses, sets `CHALLENGE_SECRET`, and receives each email kind on a verified address from `bun run preview`.
+
+**Description:** The `EmailSender` adapter over the `send_email` binding, the Basque emails, and the setup steps for the domain and the secret.
+
+**Outside-in TDD checklist:**
+
+- [ ] Unit test (B5, B6, B8): the email renderer, for each kind: subject, text and HTML, the code only in the body, the link unchanged, no `<img>`, the closing line
+- [ ] Contract test (B7): `email-sender.contract.test.ts`, the fake and the Cloudflare adapter, including a refused send (risk 3)
+
+**To-do:**
+
+- [ ] `send_email` binding `EMAIL` in [wrangler.jsonc](../../../wrangler.jsonc), with a comment; `bun run cf-typegen` with no `.open-next/` on disk
+- [ ] `src/accounts/infrastructure/ui/emails/`: the renderer for the four kinds, reading the `email_…` messages; draft the Basque copy and have the user confirm it
+- [ ] `src/accounts/infrastructure/cloudflare-email-sender.ts`: sends from `no-reply@kode.eus` as "KODE", and maps the binding's errors (`E_RECIPIENT_SUPPRESSED`, `E_DAILY_LIMIT_EXCEEDED`…) to the port's failure, logging the code through the `Logger` port (B7)
+- [ ] `.dev.vars.example` with `CHALLENGE_SECRET=` and how to make one; [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md) One-time setup: onboard the sending domain, "Email preview" off, verified test addresses until the Workers Paid plan, `wrangler secret put CHALLENGE_SECRET` (or `infra/`, per risk 1)
+- [ ] Add the `email_` prefix to the key prefixes in [AGENTS.md](../../../AGENTS.md)
+
+**Verify:**
+
+- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [ ] `bun run preview` with a verified address receives each kind, readable in a mail client with images off.
+
+## Phase 3: Clean up old rows daily in a jobs Worker
+
+> Sign-off: accept decision record 0019, and see the first scheduled run delete old rows in production (the Worker's logs).
+
+**Description:** The project's first scheduled job and its second Worker: a small `kode-jobs` Worker with a daily cron that deletes day-old challenges and expired sessions. It builds the setup a second Worker needs (config, types, local command, deploy step, binding check), which the redirect Worker and the stats job will reuse. About 13 files, most of them config and docs that belong together.
+
+**Outside-in TDD checklist:**
+
+- [ ] Acceptance test (B10, B11, B13): `src/accounts/application/clean-up-expired.acceptance.test.ts`, answering the counts the log line carries,, with the fakes and the fake clock: a challenge 23 and 25 hours old, a session just before and after its expiry
+- [ ] Contract test: `deleteCreatedBefore` and `deleteExpired` in the challenge and session store contract tests, fake and D1
+- [ ] Integration test (B12): start the jobs Worker with `wrangler dev -c wrangler.jobs.jsonc --test-scheduled`, call `/__scheduled`, and check the old rows are gone from the local D1 and the live ones stay
+
+**To-do:**
+
+- [ ] `docs/decisions/0019-jobs-worker.md`: scheduled jobs run in a separate Worker, in this repo, deployed from the same commit; alternatives: a custom entry around OpenNext's worker (every run starts the app's bundle, a failing job shares the site's isolates) and cleaning up on each request (rows wait for the next request); add it to the README
+- [ ] `cleanUpExpired`, and `deleteCreatedBefore` and `deleteExpired` on the stores and fakes
+- [ ] `workers/jobs.ts` (risk 6): `scheduled()` runs `cleanUpExpired` through `runCommand` (`@/shared/observability`) with the D1 stores, and logs the counts (B13); no `fetch` handler
+- [ ] `wrangler.jobs.jsonc`: `kode-jobs`, `workers_dev: false`, the same compatibility date and flags, `DB` with the same database id, `triggers.crons`, observability; its types with `wrangler types -c wrangler.jobs.jsonc` into their own file (mind the `cf-typegen` footgun in [docs/FOOTGUNS.md](../../../docs/FOOTGUNS.md))
+- [ ] `package.json`: `dev:jobs` (`wrangler dev -c wrangler.jobs.jsonc --test-scheduled`, risk 7) and `deploy:jobs`
+- [ ] [.github/workflows/ci.yml](../../../.github/workflows/ci.yml): deploy the jobs Worker after the app; [scripts/check-binding-ids.mts](../../../scripts/check-binding-ids.mts) checks `wrangler.jobs.jsonc` too
+- [ ] Docs: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) (Where the code is today, Components), [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md), and the worktree table in [AGENTS.md](../../../AGENTS.md) (the jobs Worker's command and port)
+
+**Verify:**
+
+- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [ ] `bun run dev:jobs` and `/__scheduled` delete old rows locally.
+
+## Next step
+
+Phase 1: the accounts schema, its migration and the D1 stores. Run `/execute-plan .agents/plans/accounts`.

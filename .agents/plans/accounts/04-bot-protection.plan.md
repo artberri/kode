@@ -1,0 +1,109 @@
+<!-- Board: ./board.md -->
+
+# Plan: Bot protection and rate limits
+
+**Issue:** #12 (epic #10)
+
+## Goal
+
+Keep bots and floods off the two forms that send email, as [0009](../../../docs/decisions/0009-cloudflare-email-sending.md) asks: Cloudflare Turnstile on sign-up and sign-in, and rate limits per IP and per address on requests and code guesses.
+
+## Behaviour
+
+- **B1.** A sign-up or sign-in request without a Turnstile token that Cloudflare accepts sends no email and shows a Basque error asking to try again. — _proved by:_
+- **B2.** The Turnstile script and frame load only on the sign-up and sign-in pages; every other page keeps its Content Security Policy as it is. — _proved by:_
+- **B3.** More than 5 email requests a minute from one IP are refused; an IPv6 address counts by its /64 prefix, which one connection usually owns whole. — _proved by:_
+- **B4.** More than 3 requests for one address in 15 minutes, or 10 in a day, are refused, whether or not the address has an account, and whichever form they came from. — _proved by:_
+- **B5.** More than 20 code guesses a minute from one IP are refused before the code is checked, and don't count against the challenge. — _proved by:_
+- **B6.** A refused request sends nothing, creates no challenge and shows the same Basque "too many attempts, try again later", which says nothing about the account. Its log line says why (`bot-check`, `rate-limit-ip`, `rate-limit-address`, `rate-limit-guesses`), never the IP or the address. — _proved by:_
+- **B7.** Development and tests run without Cloudflare: Turnstile's test keys locally, a fake bot check and a fake rate limiter in tests. — _proved by:_
+- **B8.** "Ask again" on the code and confirm pages goes back to the form, so it passes the bot check and the rate limits like a first request. — _proved by:_
+- **B9.** The deploy stops if `TURNSTILE_SECRET` isn't set in production. — _proved by:_
+
+## Context
+
+### Sources
+
+- [brief.md](brief.md) (Bot protection, Rate limits), [0001](../../../docs/decisions/0001-self-host-everything.md) (an exception needs its own record), [0009](../../../docs/decisions/0009-cloudflare-email-sending.md).
+- Cloudflare's docs for Turnstile (client widget, server-side `siteverify`, test keys) and for the Workers rate-limiting binding (`ratelimits` in `wrangler.jsonc`, `limit` per `period` of 10 or 60 seconds, counted per Cloudflare location): read them before phase 1 and phase 2.
+
+### Key files
+
+| Area      | Files                                                                                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Use cases | `src/accounts/application/request-sign-up.ts`, `request-sign-in.ts`, `complete-challenge-by-code.ts` (plan 01)                                                                                                                             |
+| Pages     | the sign-up and sign-in pages and actions (plan 03)                                                                                                                                                                                        |
+| Headers   | [next.config.ts](../../../next.config.ts) (`dashboardContentSecurityPolicy`), [src/shared/routing/host-routing.ts](../../../src/shared/routing/host-routing.ts) (`headers`), [docs/SECURITY_HEADERS.md](../../../docs/SECURITY_HEADERS.md) |
+| Infra     | [infra/](../../../infra/) (OpenTofu), [wrangler.jsonc](../../../wrangler.jsonc), `cloudflare-env.d.ts`                                                                                                                                     |
+| Decisions | [docs/decisions/README.md](../../../docs/decisions/README.md)                                                                                                                                                                              |
+
+### Contracts
+
+- **Ports** (`src/accounts/application/`, fakes in `infrastructure/`): `BotCheck` (`verify(token, ip)` → passed or not) and `RateLimiter` (`allow(key)` → true or false). The request use cases take the requester's IP (from `CF-Connecting-IP`) and the Turnstile token; the per-address limit counts recent challenges through `EmailChallengeStore` (a new `countSince(email, instant)`).
+- **Bindings and secrets:** two `ratelimits` bindings, each with its own `namespace_id` (a string unique in the account, such as `"1001"` and `"1002"`) and `simple: { limit, period: 60 }`: one for email requests (5 a minute) and one for code guesses (20 a minute), keyed by the IPv4 address or the IPv6 /64 prefix; the Turnstile site key (public) and `TURNSTILE_SECRET` (a Worker secret, in `.dev.vars.example`).
+- **CSP:** the sign-up and sign-in pages allow `https://challenges.cloudflare.com` in `script-src` and `frame-src`, citing decision record 0020.
+- **Decision record 0020:** Turnstile as an exception to 0001, limited to those pages.
+
+### Dependencies
+
+- Plan 03: the pages and actions.
+
+## Open questions and risks
+
+| #   | Question or risk                                                                                                                                                | Source   | Affects | Status                                                                                                                                                                                        |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Whether the Turnstile widget belongs in `infra/`                                                                                                                | Planning | Phase 1 | Resolved: yes, `cloudflare_turnstile_widget` (provider 5.29.0, pinned in `infra/`), with its site key as a `tofu output`, per [0012](../../../docs/decisions/0012-opentofu-infrastructure.md) |
+| 2   | Next.js's CSP headers are set per path in `host-routing.ts`; a stricter path rule must come after the general one to win. Check the order on `bun run preview`. | Planning | Phase 1 | Open                                                                                                                                                                                          |
+| 3   | The rate-limiting binding counts per Cloudflare location, so the per-IP limit is approximate. The per-address limit, counted in D1, is exact.                   | Planning | Phase 2 | Resolved: accepted                                                                                                                                                                            |
+
+## Phase 1: Check for bots with Turnstile
+
+> Sign-off: accept decision record 0020, and see the widget pass on `bun run preview`.
+
+**Description:** The exception record, the widget on both forms, server-side verification behind a port, and the CSP change on those pages only.
+
+**Outside-in TDD checklist:**
+
+- [ ] Acceptance test (B1, B7, B8): the request use cases with the fake `BotCheck` refusing and accepting, and "ask again" going through it
+- [ ] Unit test (B9): `scripts/check-secrets.test.ts` with `TURNSTILE_SECRET` missing
+- [ ] Unit test (B2): `host-routing.test.ts` gives the two pages the Turnstile policy and every other app page the current one
+- [ ] Component test (B1): the forms render the widget's container and post its token
+
+**To-do:**
+
+- [ ] `docs/decisions/0020-turnstile-exception.md`: why Turnstile (Cloudflare already processes every request), why it can't be self-hosted, the two pages only; alternatives ALTCHA (self-hosted proof of work, weaker) and none (rate limits only); add it to the README
+- [ ] The widget in `infra/` (risk 1); `TURNSTILE_SECRET` set with `wrangler secret put` and added to `scripts/check-secrets.mts` (plan 03); Turnstile's test keys in `.dev.vars.example`
+- [ ] `src/accounts/infrastructure/turnstile-bot-check.ts` (calls `siteverify`) and `fake-bot-check.ts`
+- [ ] The widget on the two forms, loading Cloudflare's script
+- [ ] The per-path CSP in `host-routing.ts` (risk 2); update [docs/SECURITY_HEADERS.md](../../../docs/SECURITY_HEADERS.md) with a row linking 0020
+
+**Verify:**
+
+- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [ ] On `bun run preview`, the response headers of `/hasi-saioa` allow Turnstile and those of `/` don't.
+
+## Phase 2: Limit requests and guesses
+
+**Description:** The per-IP limits through the rate-limiting binding, the per-address limit counted in D1, and one refusal message.
+
+**Outside-in TDD checklist:**
+
+- [ ] Acceptance test (B3, B4, B5, B6): the request and completion use cases with the fake `RateLimiter` and the fake clock: the 6th request in a minute, two IPv6 addresses in one /64 sharing a limit, the 4th in 15 minutes for one address across both forms, the 11th in a day, the 21st guess
+- [ ] Contract test: `countSince` in `email-challenge-store.contract.test.ts`, fake and D1
+- [ ] Component test (B6): the forms show the refusal
+
+**To-do:**
+
+- [ ] Two `ratelimits` bindings in [wrangler.jsonc](../../../wrangler.jsonc); `bun run cf-typegen` with no `.open-next/`
+- [ ] `src/accounts/infrastructure/cloudflare-rate-limiter.ts` and `in-memory-rate-limiter.ts`
+- [ ] `countSince` on `EmailChallengeStore` and its two adapters
+- [ ] The `dashboard_…` refusal copy, confirmed with the user
+
+**Verify:**
+
+- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [ ] Every refusal reads the same for an address with and without an account.
+
+## Next step
+
+Phase 1: decision record 0020 and Turnstile on both forms. Run `/execute-plan .agents/plans/accounts`.
