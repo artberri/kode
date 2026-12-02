@@ -110,7 +110,7 @@ None. Plan 02 needs this plan's ports and fakes.
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] On `bun run preview`, a test line logged inside a context shows the context across an `await` (risk 6).
 
-## Phase 2: Record how accounts sign in
+## Phase 2: Record how accounts sign in ✅
 
 > Sign-off: accept decision record 0018.
 
@@ -118,15 +118,15 @@ None. Plan 02 needs this plan's ports and fakes.
 
 **To-do:**
 
-- [ ] Write `docs/decisions/0018-accounts-and-sign-in.md` (Status: Proposed until the user accepts): the `src/accounts/` slice (open decision 7, for accounts; stats stays open); separate sign-up and sign-in forms with no enumeration; the email challenge (link and code, 15 minutes, used once, link from any browser through a POST confirm page, code tied to the browser by a cookie, HMAC under a Worker secret, 5 guesses, a new request voids the old); sessions (fresh id, hashed, `HttpOnly; Secure; SameSite=Lax`, host-only, 14 days renewed at most daily, 90-day cap); the 10-minute recent sign-in for sensitive actions; the sender `no-reply@kode.eus`. Alternatives: one shared form, sign in on click, a code only, `users` as the table name.
-- [ ] Add it to [docs/decisions/README.md](../../../docs/decisions/README.md).
-- [ ] [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md): Data lists `accounts` (email), `sessions` and `email_challenges` for #11, not `users`; Auth points at 0018; open decision 7 settled for accounts, still open for stats.
-- [ ] Add Account, Session and Email challenge to `## Planned terms` in [docs/GLOSSARY.md](../../../docs/GLOSSARY.md) (confirm _Kontua_ and _Saioa_ with the user).
+- [x] Write `docs/decisions/0018-accounts-and-sign-in.md` (Status: Proposed until the user accepts): the `src/accounts/` slice (open decision 7, for accounts; stats stays open); separate sign-up and sign-in forms with no enumeration; the email challenge (link and code, 15 minutes, used once, link from any browser through a POST confirm page, code tied to the browser by a cookie, HMAC under a Worker secret, 5 guesses, a new request voids the old); sessions (fresh id, hashed, `HttpOnly; Secure; SameSite=Lax`, host-only, 14 days renewed at most daily, 90-day cap); the 10-minute recent sign-in for sensitive actions; the sender `no-reply@kode.eus`. Alternatives: one shared form, sign in on click, a code only, `users` as the table name.
+- [x] Add it to [docs/decisions/README.md](../../../docs/decisions/README.md).
+- [x] [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md): Data lists `accounts` (email), `sessions` and `email_challenges` for #11, not `users`; Auth points at 0018; open decision 7 settled for accounts, still open for stats.
+- [x] Add Account, Session and Email challenge to `## Planned terms` in [docs/GLOSSARY.md](../../../docs/GLOSSARY.md) (_Kontua_ and _Saioa_ confirmed by the user).
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] No doc still says the accounts table is `users`.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] No doc still says the accounts table is `users`.
 
 ## Phase 3: Ask to sign up or sign in
 
@@ -181,4 +181,4 @@ None. Plan 02 needs this plan's ports and fakes.
 
 ## Next step
 
-Phase 2: decision record 0018 and the docs that still say `users`. Run `/execute-plan .agents/plans/accounts`.
+Phase 3: the request use cases, once the user accepts decision record 0018. Run `/execute-plan .agents/plans/accounts`.

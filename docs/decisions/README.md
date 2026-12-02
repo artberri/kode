@@ -36,3 +36,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0015: Queue factory runs in the order they start](0015-queue-factory-runs.md)
 - [0016: Factory commits are the owner's, signed with a key of theirs](0016-factory-commits-as-owner.md)
 - [0017: Log one line per command, with no personal data](0017-logging.md)
+- [0018: Accounts in their own slice, signing in with an emailed link or code](0018-accounts-and-sign-in.md)

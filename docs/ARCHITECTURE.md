@@ -67,9 +67,9 @@ A small dedicated Worker bound to the `kode.eus/k/*` and `kode.eus/q/*` routes, 
 
 Cloudflare **D1** (SQLite) for accounts, sessions, bio pages, short links, QR designs, abuse reports and stats totals, with Drizzle ([decision 0011](decisions/0011-drizzle-d1.md)): every table has a UUIDv7 `id`, `created_at` and `updated_at`, and rows that belong to another are deleted with it. **Tables arrive with the code that uses them:** each issue below adds its own table in its own migration, and none exists before. Main tables, roughly:
 
-- `users` (email, status), `sessions` and the sign-in tokens: #11
-- `bio_pages` (user_id, username, display_name, bio, avatar_key, theme, published): #28
-- `short_links` (user_id, code, destination, title, utm_*, status, bio_page_id, position): #17. A bio page button is a short link with `bio_page_id` set, and `position` is set exactly then; there is no `kind` column. Never `links`, which clashes with the Esteka content type ([GLOSSARY.md](GLOSSARY.md)).
+- `accounts` (email), `sessions` and `email_challenges`: #11, shaped by [decision 0018](decisions/0018-accounts-and-sign-in.md)
+- `bio_pages` (account_id, username, display_name, bio, avatar_key, theme, published): #28
+- `short_links` (account_id, code, destination, title, utm_*, status, bio_page_id, position): #17. A bio page button is a short link with `bio_page_id` set, and `position` is set exactly then; there is no `kind` column. Never `links`, which clashes with the Esteka content type ([GLOSSARY.md](GLOSSARY.md)).
 - `qr_designs` (short_link_id, JSON settings): #26
 - `abuse_reports`: #22
 - `stats_hourly` (target, hour, hit kind, `hits`, breakdowns as JSON maps) and `stats_daily` (target, day, hit kind, `visitors`), each target a `short_link_id` or a `bio_page_id`: #39, shaped by [decision 0013](decisions/0013-stats-totals-shape.md)
@@ -90,8 +90,9 @@ Analytics Engine keeps raw data for three months, which fits the privacy model: 
 
 ### Auth
 
-- Magic links sent by email through Cloudflare Email Sending, with no tracking and message previews off ([decision 0009](decisions/0009-cloudflare-email-sending.md)); short-lived single-use tokens stored hashed in D1.
-- Session cookie only on `app.kode.eus` (`HttpOnly`, `Secure`, `SameSite=Lax`, host-only).
+- How accounts sign in: [decision 0018](decisions/0018-accounts-and-sign-in.md). Separate sign-up and sign-in forms that answer the same for every address; each request emails a link and a 6-digit code, valid 15 minutes and used once, stored hashed in D1.
+- Emails go through Cloudflare Email Sending, with no tracking and message previews off ([decision 0009](decisions/0009-cloudflare-email-sending.md)).
+- Session cookie only on `app.kode.eus` (`HttpOnly`, `Secure`, `SameSite=Lax`, host-only), lasting 14 days from its last use and 90 at most.
 - `kode.eus` is the same site, so `SameSite=Lax` doesn't stop a form there from posting to `app.kode.eus`: every state-changing request checks its `Origin` ([decision 0008](decisions/0008-app-subdomain-same-app.md)).
 - Bot protection on sign-up with Cloudflare Turnstile.
 
@@ -109,5 +110,5 @@ Analytics Engine keeps raw data for three months, which fits the privacy model: 
 4. ~~Stats: Analytics Engine + cron vs Queues + D1~~: Analytics Engine and a scheduled job, [decision 0007](decisions/0007-analytics-engine-stats.md)
 5. ~~Email provider for magic links~~: Cloudflare Email Sending, [decision 0009](decisions/0009-cloudflare-email-sending.md)
 6. ~~Whether `app.kode.eus` is the same Next.js app (host-based routing) or a separate deployment~~: the same app, [decision 0008](decisions/0008-app-subdomain-same-app.md)
-7. Where accounts and stats live in the code: slices of their own, or `src/shared/`
+7. Where accounts and stats live in the code: slices of their own, or `src/shared/`. Accounts: a slice of their own, `src/accounts/`, [decision 0018](decisions/0018-accounts-and-sign-in.md); stats still open
 8. How bio pages, which serve user content, move to a nonce-based CSP (supersedes [0002](decisions/0002-unsafe-inline-scripts.md) for them)
