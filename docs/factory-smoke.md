@@ -1,0 +1,3 @@
+# Factory smoke
+
+Kaixo, fabrika!
