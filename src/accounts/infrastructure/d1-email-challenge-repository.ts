@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { type DrizzleD1Database, drizzle } from "drizzle-orm/d1";
 
 import type { SaveResult } from "@/shared/building-blocks";
+import { excludedColumnsExcept } from "@/shared/db/excluded-columns";
 import { emailChallenges } from "@/shared/db/schema";
 import { isUniqueViolation } from "@/shared/db/unique-violation";
 
@@ -41,11 +42,7 @@ export class D1EmailChallengeRepository implements EmailChallengeRepository {
 				})
 				.onConflictDoUpdate({
 					target: emailChallenges.id,
-					// What a challenge can change once made: only its count of guesses.
-					set: {
-						guesses: sql`excluded.guesses`,
-						updatedAt: sql`excluded.updated_at`,
-					},
+					set: excludedColumnsExcept(emailChallenges, ["id", "createdAt"]),
 				});
 		} catch (error) {
 			if (isUniqueViolation(error)) {

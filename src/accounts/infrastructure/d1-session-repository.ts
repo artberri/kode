@@ -1,7 +1,8 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { type DrizzleD1Database, drizzle } from "drizzle-orm/d1";
 
 import type { SaveResult } from "@/shared/building-blocks";
+import { excludedColumnsExcept } from "@/shared/db/excluded-columns";
 import { sessions } from "@/shared/db/schema";
 import { isUniqueViolation } from "@/shared/db/unique-violation";
 
@@ -30,12 +31,7 @@ export class D1SessionRepository implements SessionRepository {
 				})
 				.onConflictDoUpdate({
 					target: sessions.id,
-					// What a renewal changes; the owner, the hash and the sign-in never do.
-					set: {
-						lastUsedAt: sql`excluded.last_used_at`,
-						expiresAt: sql`excluded.expires_at`,
-						updatedAt: sql`excluded.updated_at`,
-					},
+					set: excludedColumnsExcept(sessions, ["id", "createdAt"]),
 				});
 		} catch (error) {
 			if (isUniqueViolation(error)) {

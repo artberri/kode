@@ -1,7 +1,8 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { type DrizzleD1Database, drizzle } from "drizzle-orm/d1";
 
 import type { SaveResult } from "@/shared/building-blocks";
+import { excludedColumnsExcept } from "@/shared/db/excluded-columns";
 import { accounts } from "@/shared/db/schema";
 import { isUniqueViolation } from "@/shared/db/unique-violation";
 
@@ -25,7 +26,7 @@ export class D1AccountRepository implements AccountRepository {
 				.values({ id: account.id, email: account.email })
 				.onConflictDoUpdate({
 					target: accounts.id,
-					set: { email: sql`excluded.email`, updatedAt: sql`excluded.updated_at` },
+					set: excludedColumnsExcept(accounts, ["id", "createdAt"]),
 				});
 		} catch (error) {
 			if (isUniqueViolation(error)) {
