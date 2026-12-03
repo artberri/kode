@@ -75,10 +75,11 @@
 		"src/shared/i18n/paraglide"
 	],
 	// oxlint applies a `!` negation in one pattern to every pattern of the rule, so the slice
-	// patterns that allow `@/shared/**` also re-list `@/shared/i18n`: without it, the copy pattern
-	// never fires on an `@/` import. A later override replaces an earlier one's rule rather than
-	// merging with it, so every production override repeats the `__testing__` pattern, and the
-	// `__testing__/` and test overrides come last to lift it.
+	// patterns that allow `@/shared/**` also re-list `@/shared/i18n` and `@/shared/**/__testing__`:
+	// without it, the copy and `__testing__` patterns never fire on an `@/shared` import. A later
+	// override replaces an earlier one's rule rather than merging with it, so every production
+	// override repeats the `__testing__` pattern, and the `__testing__/` and test overrides come last
+	// to lift it.
 	"overrides": [
 		{
 			"files": ["src/**"],
@@ -108,7 +109,13 @@
 								"message": "__testing__/ holds fakes and test helpers: only tests and other __testing__/ code import it (docs/decisions/0023-test-folders.md)."
 							},
 							{
-								"group": ["@/**", "!@/shared", "!@/shared/**"],
+								"group": [
+									"@/**",
+									"!@/shared",
+									"!@/shared/**",
+									"@/shared/**/__testing__",
+									"@/shared/**/__testing__/**"
+								],
 								"message": "Shared code doesn't depend on any slice."
 							}
 						]
@@ -165,6 +172,8 @@
 									"@/**",
 									"!@/shared",
 									"!@/shared/**",
+									"@/shared/**/__testing__",
+									"@/shared/**/__testing__/**",
 									"@/shared/i18n",
 									"@/shared/i18n/**",
 									"@/shared/*/application",
@@ -223,6 +232,8 @@
 									"@/**",
 									"!@/shared",
 									"!@/shared/**",
+									"@/shared/**/__testing__",
+									"@/shared/**/__testing__/**",
 									"@/shared/i18n",
 									"@/shared/i18n/**",
 									"@/shared/*/infrastructure",
@@ -247,7 +258,13 @@
 								"message": "__testing__/ holds fakes and test helpers: only tests and other __testing__/ code import it (docs/decisions/0023-test-folders.md)."
 							},
 							{
-								"group": ["@/**", "!@/shared", "!@/shared/**"],
+								"group": [
+									"@/**",
+									"!@/shared",
+									"!@/shared/**",
+									"@/shared/**/__testing__",
+									"@/shared/**/__testing__/**"
+								],
 								"message": "Slices stay independent: import your own slice with relative paths, and shared code from @/shared only."
 							}
 						]
