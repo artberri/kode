@@ -67,7 +67,7 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 
 - [ ] `src/shared/building-blocks/` with `application/` (`command.ts`, `query.ts`, `repository.ts`, `clock.ts`) and `index.ts`; `infrastructure/system-clock.ts` and `fixed-clock.ts`
 - [ ] Delete `src/shared/persistence/`; move `src/accounts/application/clock.ts` and `src/accounts/infrastructure/fixed-clock.ts`; update every import
-- [ ] `Logger` to an abstract class; `InMemoryLogger` and `ConsoleLogger` `implements` it
+- [x] `Logger` to an abstract class; `InMemoryLogger` and `ConsoleLogger` `implements` it
 - [ ] [AGENTS.md](../../../AGENTS.md) tree: the building-blocks module beside observability
 
 **Verify:**

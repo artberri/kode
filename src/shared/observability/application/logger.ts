@@ -6,6 +6,6 @@ import type { LogEntry } from "../domain/log-entry";
  * `LogEntry`, so nothing personal fits. Every slice takes this port from here rather than declaring
  * its own, since every slice logs to the same place (docs/decisions/0019-layered-shared-modules.md).
  */
-export interface Logger {
-	log(entry: LogEntry): void;
+export abstract class Logger {
+	abstract log(entry: LogEntry): void;
 }
