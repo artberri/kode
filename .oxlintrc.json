@@ -304,6 +304,18 @@
 					}
 				]
 			}
+		},
+		// A slice's registration wires every use case, port and adapter it has, so it imports each
+		// one (docs/decisions/0022-command-query-classes-and-diod.md), and so does the test that builds
+		// the container from it.
+		{
+			"files": [
+				"src/*/infrastructure/register-*.ts",
+				"src/*/infrastructure/__tests__/register-*.test.ts"
+			],
+			"rules": {
+				"import/max-dependencies": "off"
+			}
 		}
 	]
 }
