@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { drawChallengeCode } from "./challenge-code";
+import { drawChallengeCode, normalizeChallengeCode } from "./challenge-code";
 
 /** A random source that hands out these values, in order. */
 function values(...queue: number[]): () => number {
@@ -12,6 +12,12 @@ function values(...queue: number[]): () => number {
 		return next;
 	};
 }
+
+describe("normalizeChallengeCode", () => {
+	it.each(["123456", "123 456", "123-456", " 12 34-56 "])("reads %j as its digits", (typed) => {
+		expect(normalizeChallengeCode(typed)).toBe("123456");
+	});
+});
 
 describe("drawChallengeCode", () => {
 	it("gives 6 digits, zero-padded", () => {
