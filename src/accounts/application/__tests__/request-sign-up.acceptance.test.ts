@@ -139,4 +139,24 @@ describe("requestSignUp", () => {
 		expect(logged).not.toContain(tokenOf(message));
 		expect(logged).not.toContain(codeOf(message));
 	});
+	it("fails the request whose challenge loses a race for the address, and emails only the winner", async () => {
+		const { request, sender, challenges, logger } = setup();
+		const raced: unknown[] = [];
+		// A second request for the address saves its challenge just before this one does.
+		challenges.beforeNextSave(async () => {
+			raced.push(await request());
+		});
+
+		const result = await request();
+
+		const challenge = onlyChallenge(challenges);
+		expect(result).toStrictEqual({ status: "send-failed" });
+		expect(raced).toStrictEqual([{ status: "sent", challengeId: challenge.id }]);
+		expect(onlyMessage(sender).to).toBe(ADDRESS);
+		expect(logger.entries).toContainEqual({
+			event: "accounts.send_challenge",
+			outcome: "failed",
+			reason: "conflict",
+		});
+	});
 });

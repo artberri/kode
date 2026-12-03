@@ -36,7 +36,8 @@ export type ChallengeEmail =
 /**
  * Deletes the address's earlier challenges, makes a new one and emails its link and code. An address
  * with no account to sign in to gets no challenge, only an email saying so, but the answer carries
- * a challenge id all the same, so it reads like any other.
+ * a challenge id all the same, so it reads like any other. A request that loses a race for the
+ * address to another sends nothing and answers `send-failed`.
  */
 export async function sendChallenge(
 	request: ChallengeEmail,
@@ -61,7 +62,12 @@ export async function sendChallenge(
 			codeHmac: await hasher.hmacCode(code),
 			now,
 		});
-		await challenges.save(challenge);
+		// Another request for the address saved its challenge in between: that one's email is the
+		// one that works, so this one sends nothing and asks the person to try again.
+		if ((await challenges.save(challenge)).status === "conflict") {
+			logger.log({ event: "accounts.send_challenge", outcome: "failed", reason: "conflict" });
+			return { status: "send-failed" };
+		}
 		message = {
 			kind: request.kind,
 			to: request.email,
