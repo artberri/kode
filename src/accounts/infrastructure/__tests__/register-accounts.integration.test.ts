@@ -1,12 +1,24 @@
 import { ContainerBuilder } from "diod";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { Clock } from "@/shared/building-blocks";
+import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
 import { type LocalD1, startLocalD1 } from "@/shared/db/__testing__";
 import { uuidv7 } from "@/shared/db/uuidv7";
+import { Logger } from "@/shared/observability";
+import { ConsoleLogger } from "@/shared/observability/infrastructure/console-logger";
 
 import { AccountRepository } from "../../application/account-repository";
+import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
+import { CompleteChallengeByLink } from "../../application/complete-challenge-by-link";
+import { CurrentSession } from "../../application/current-session";
 import { EmailChallengeRepository } from "../../application/email-challenge-repository";
+import { EmailSender } from "../../application/email-sender";
+import { RequestSignIn } from "../../application/request-sign-in";
+import { RequestSignUp } from "../../application/request-sign-up";
+import { SecretHasher } from "../../application/secret-hasher";
 import { SessionRepository } from "../../application/session-repository";
+import { SignOut } from "../../application/sign-out";
 import { Account } from "../../domain/account";
 import { emailAddress } from "../__testing__/helpers";
 import { registerAccounts } from "../register-accounts";
@@ -22,9 +34,22 @@ describe("registerAccounts", () => {
 		await local.dispose();
 	});
 
+	/** A send_email binding that sends nothing: these tests check the wiring, not the sending. */
+	const email: SendEmail = {
+		send: async () => await Promise.resolve({ messageId: "<1@kode.eus>" }),
+	};
+
 	function container() {
 		const builder = new ContainerBuilder();
-		registerAccounts(builder, { DB: local.binding });
+		// What the composition roots register for every slice.
+		builder.register(Clock).useInstance(new SystemClock());
+		builder.register(Logger).useInstance(new ConsoleLogger());
+		registerAccounts(builder, {
+			DB: local.binding,
+			EMAIL: email,
+			APP_ORIGIN: "http://app.localhost:3000",
+			CHALLENGE_SECRET: "test-secret",
+		});
 		return builder.build({ autowire: false });
 	}
 
@@ -36,6 +61,24 @@ describe("registerAccounts", () => {
 		expect(built.get(EmailChallengeRepository).constructor.name).toBe(
 			"D1EmailChallengeRepository",
 		);
+	});
+
+	it("gives the email sender and the secret hasher their Cloudflare adapters", () => {
+		const built = container();
+
+		expect(built.get(EmailSender).constructor.name).toBe("CloudflareEmailSender");
+		expect(built.get(SecretHasher).constructor.name).toBe("WebCryptoSecretHasher");
+	});
+
+	it("builds every use case with the ports it needs", () => {
+		const built = container();
+
+		expect(built.get(RequestSignUp)).toBeInstanceOf(RequestSignUp);
+		expect(built.get(RequestSignIn)).toBeInstanceOf(RequestSignIn);
+		expect(built.get(CompleteChallengeByLink)).toBeInstanceOf(CompleteChallengeByLink);
+		expect(built.get(CompleteChallengeByCode)).toBeInstanceOf(CompleteChallengeByCode);
+		expect(built.get(SignOut)).toBeInstanceOf(SignOut);
+		expect(built.get(CurrentSession)).toBeInstanceOf(CurrentSession);
 	});
 
 	it("binds the repositories to the database it is given, which outlives each container", async () => {

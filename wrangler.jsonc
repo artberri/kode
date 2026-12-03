@@ -37,6 +37,25 @@
 			"id": "88e85ef309384012a81e02286a9bf6ca",
 		},
 	],
+	// Sign-in emails, through Cloudflare Email Sending (docs/decisions/0009). The binding can send
+	// only from no-reply@kode.eus. No allowed_destination_addresses: until the Workers Paid plan,
+	// Cloudflare delivers only to addresses verified in the account, and the repository is public.
+	"send_email": [
+		{
+			"name": "EMAIL",
+			"allowed_sender_addresses": ["no-reply@kode.eus"],
+		},
+	],
+	// The dashboard's origin, which emailed links point at: never a request's host. Locally,
+	// .dev.vars overrides it (see .dev.vars.example).
+	"vars": {
+		"APP_ORIGIN": "https://app.kode.eus",
+	},
+	// The HMAC key for sign-in codes: `wrangler secret put CHALLENGE_SECRET` in production (a deploy
+	// fails while it is missing), .dev.vars locally (docs/DEPLOYMENT.md).
+	"secrets": {
+		"required": ["CHALLENGE_SECRET"],
+	},
 	"r2_buckets": [
 		{
 			"binding": "UPLOADS",

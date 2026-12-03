@@ -1,24 +1,102 @@
 import type { ContainerBuilder } from "diod";
 
+import { Clock } from "@/shared/building-blocks";
+import { Logger } from "@/shared/observability";
+
 import { AccountRepository } from "../application/account-repository";
+import { CompleteChallengeByCode } from "../application/complete-challenge-by-code";
+import { CompleteChallengeByLink } from "../application/complete-challenge-by-link";
+import { CurrentSession } from "../application/current-session";
 import { EmailChallengeRepository } from "../application/email-challenge-repository";
+import { EmailSender } from "../application/email-sender";
+import { RequestSignIn } from "../application/request-sign-in";
+import { RequestSignUp } from "../application/request-sign-up";
+import { SecretHasher } from "../application/secret-hasher";
 import { SessionRepository } from "../application/session-repository";
+import { SignOut } from "../application/sign-out";
+import { CloudflareEmailSender } from "./cloudflare-email-sender";
 import { D1AccountRepository } from "./d1-account-repository";
 import { D1EmailChallengeRepository } from "./d1-email-challenge-repository";
 import { D1SessionRepository } from "./d1-session-repository";
+import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
 
-/** The bindings the accounts slice's adapters need. */
-export type AccountsBindings = Pick<CloudflareEnv, "DB">;
+/** The bindings, vars and secrets the accounts slice's adapters need. */
+export type AccountsBindings = Pick<
+	CloudflareEnv,
+	"DB" | "EMAIL" | "APP_ORIGIN" | "CHALLENGE_SECRET"
+>;
 
 /**
- * Adds the accounts slice's adapters to a container built for one request or job run, from that
- * run's bindings (docs/decisions/0022-command-query-classes-and-diod.md). The use cases join them
- * once the email sender and the code secret are wired.
+ * Adds the accounts slice's use cases and adapters to a container built for one request or job run,
+ * from that run's bindings (docs/decisions/0022-command-query-classes-and-diod.md). The composition
+ * root registers what every slice shares, `Clock` and `Logger`.
  */
 export function registerAccounts(builder: ContainerBuilder, env: AccountsBindings): void {
+	registerAdapters(builder, env);
+	registerUseCases(builder);
+}
+
+/** The adapters, each over the binding or secret it needs. */
+function registerAdapters(builder: ContainerBuilder, env: AccountsBindings): void {
 	builder.register(AccountRepository).useFactory(() => new D1AccountRepository(env.DB));
 	builder.register(SessionRepository).useFactory(() => new D1SessionRepository(env.DB));
 	builder
 		.register(EmailChallengeRepository)
 		.useFactory(() => new D1EmailChallengeRepository(env.DB));
+	builder
+		.register(EmailSender)
+		.useFactory(() => new CloudflareEmailSender(env.EMAIL, env.APP_ORIGIN));
+	builder
+		.register(SecretHasher)
+		.useFactory(() => new WebCryptoSecretHasher(env.CHALLENGE_SECRET));
+}
+
+/** The use cases, with their ports in constructor order, which diod checks when it compiles. */
+function registerUseCases(builder: ContainerBuilder): void {
+	builder
+		.registerAndUse(RequestSignUp)
+		.withDependencies([
+			AccountRepository,
+			EmailChallengeRepository,
+			EmailSender,
+			SecretHasher,
+			Clock,
+			Logger,
+		]);
+	builder
+		.registerAndUse(RequestSignIn)
+		.withDependencies([
+			AccountRepository,
+			EmailChallengeRepository,
+			EmailSender,
+			SecretHasher,
+			Clock,
+			Logger,
+		]);
+	builder
+		.registerAndUse(CompleteChallengeByLink)
+		.withDependencies([
+			EmailChallengeRepository,
+			AccountRepository,
+			SessionRepository,
+			SecretHasher,
+			Clock,
+			Logger,
+		]);
+	builder
+		.registerAndUse(CompleteChallengeByCode)
+		.withDependencies([
+			EmailChallengeRepository,
+			AccountRepository,
+			SessionRepository,
+			SecretHasher,
+			Clock,
+			Logger,
+		]);
+	builder
+		.registerAndUse(SignOut)
+		.withDependencies([SessionRepository, SecretHasher, Clock, Logger]);
+	builder
+		.registerAndUse(CurrentSession)
+		.withDependencies([SessionRepository, AccountRepository, SecretHasher, Clock, Logger]);
 }
