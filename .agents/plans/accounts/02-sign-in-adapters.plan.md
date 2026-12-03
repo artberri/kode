@@ -12,7 +12,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 - **B1.** Accounts, sessions and email challenges written through the D1 stores read back as written, and the D1 stores answer every port call as the in-memory fakes do. — _proved by:_
 - **B2.** Two accounts can't share an email: saving a second account for an address that has one is refused, even when two arrive at once, and the repository reports it rather than throwing. — _proved by:_
-- **B3.** Deleting an account deletes its sessions and its challenges with it. — _proved by:_
+- **B3.** Deleting an account deletes its sessions and its challenges with it. — _proved by:_ `src/shared/db/schema/__tests__/accounts.integration.test.ts` › delete an account's sessions and challenges along with it, and leave other accounts'
 - **B4.** No column holds a link token, a code or a session id as given. — _proved by:_
 - **B5.** Each email kind (sign-up, sign-in, sign-in for an existing account, no account) is sent from `no-reply@kode.eus` with the sender name "KODE", in Basque, as plain text and simple HTML, with no images, tracking pixels or rewritten links. — _proved by:_
 - **B6.** The code appears in the body only; the link in the email is the one the use case built, unchanged. — _proved by:_
@@ -38,7 +38,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Schema     | [src/shared/db/schema/index.ts](../../../src/shared/db/schema/index.ts) (re-exports, replacing `export {}`), [src/shared/db/schema/columns.ts](../../../src/shared/db/schema/columns.ts) (`primaryId`, `timestamps`, `belongsTo`), new `src/shared/db/schema/accounts.ts` |
 | Migrations | [drizzle.config.ts](../../../drizzle.config.ts), `migrations/` (`bun run db:generate`)                                                                                                                                                                                    |
-| Test D1    | `startLocalD1` from `@/shared/db/testing` ([src/shared/db/testing/local-d1.ts](../../../src/shared/db/testing/local-d1.ts))                                                                                                                                               |
+| Test D1    | `startLocalD1` from `@/shared/db/__testing__` ([src/shared/db/\_\_testing\_\_/local-d1.ts](../../../src/shared/db/__testing__/local-d1.ts))                                                                                                                               |
 | Bindings   | [wrangler.jsonc](../../../wrangler.jsonc), `cloudflare-env.d.ts` (`bun run cf-typegen` with no `.open-next/`), `getCloudflareContext()` from `@opennextjs/cloudflare` (no code reads bindings yet)                                                                        |
 | Copy       | [messages/eu.json](../../../messages/eu.json), [AGENTS.md](../../../AGENTS.md) (Copy: key prefixes)                                                                                                                                                                       |
 | Ops docs   | [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md) (One-time setup), [docs/FOOTGUNS.md](../../../docs/FOOTGUNS.md) (`cf-typegen`, `d1 migrations`)                                                                                                                         |
@@ -50,7 +50,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 - **Wiring** ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md)): `diod@^4.1.0`; `src/accounts/infrastructure/register-accounts.ts` exports `registerAccounts(builder, env)`, which registers the use cases with `withDependencies` and the adapters holding bindings or secrets with `useFactory`/`useInstance`; a composition root builds one container per request or job run with `build({ autowire: false })`; `register-accounts.integration.test.ts` builds the production container.
 - **Bindings:** `send_email` as `EMAIL` in `wrangler.jsonc`, with `allowed_sender_addresses: ["no-reply@kode.eus"]` (never `allowed_destination_addresses`: the test addresses are personal and the repo is public); the Worker secret `CHALLENGE_SECRET` (the HMAC key for codes), set with `wrangler secret put` in production and in `.dev.vars` locally, with a `.dev.vars.example` template. Never read or write `.dev.vars` itself: the user fills it in.
 - **Copy:** messages prefixed `email_` (a new prefix: add it to the list in `AGENTS.md`), one complete message per sentence, with `{code}` and `{link}` as parameters.
-- **Test suites:** `src/accounts/infrastructure/account-repository.contract.test.ts` (including a second account with the same email, refused), `session-repository.contract.test.ts`, `email-challenge-repository.contract.test.ts` (fake and D1), and `email-sender.contract.test.ts` if the binding's local simulator runs under `getPlatformProxy()`.
+- **Test suites** (in `src/accounts/infrastructure/__tests__/`, [0023](../../../docs/decisions/0023-test-folders.md)): `account-repository.contract.test.ts` (including a second account with the same email, refused), `session-repository.contract.test.ts`, `email-challenge-repository.contract.test.ts` (fake and D1), and `email-sender.contract.test.ts` if the binding's local simulator runs under `getPlatformProxy()`.
 - **Jobs Worker** (phase 3): `kode-jobs`, a plain Worker (not Next.js) from `wrangler.jobs.jsonc`, entry `workers/jobs.ts`, binding the same D1 as `DB`, with a cron trigger `0 3 * * *` (daily, 03:00 UTC) running the `CleanUpExpired` command (`src/accounts/application/clean-up-expired.ts`) from a container built per run, which calls `deleteCreatedBefore` on `EmailChallengeRepository` and `deleteExpired` on `SessionRepository`. Deployed from the same commit, after the migrations and the app. The redirect Worker ([0006](../../../docs/decisions/0006-redirect-worker.md)) and the stats job (#39) reuse this setup.
 - **Decision record 0023:** run scheduled jobs in a separate jobs Worker (phase 3).
 
@@ -79,12 +79,12 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 **Outside-in TDD checklist:**
 
 - [ ] Contract test (B1, B2, B4): `account-repository.contract.test.ts`, `session-repository.contract.test.ts` and `email-challenge-repository.contract.test.ts`, each run against the fake and the D1 repository on `startLocalD1()`
-- [ ] Integration test (B3): deleting an account in D1 deletes its sessions and challenges
+- [x] Integration test (B3): deleting an account in D1 deletes its sessions and challenges
 
 **To-do:**
 
-- [ ] `src/shared/db/schema/accounts.ts` with the three tables; re-export it from `src/shared/db/schema/index.ts` and drop the `export {}` and its disable comment
-- [ ] `bun run db:generate` and commit the migration; read the SQL: it only adds
+- [x] `src/shared/db/schema/accounts.ts` with the three tables; re-export it from `src/shared/db/schema/index.ts` and drop the `export {}` and its disable comment
+- [x] `bun run db:generate` and commit the migration; read the SQL: it only adds
 - [ ] The three D1 repositories in `src/accounts/infrastructure/`
 - [ ] `bun add diod@^4.1.0`; `registerAccounts(builder, env)` with what exists so far, and `register-accounts.integration.test.ts` building the container on `startLocalD1()`; later phases add their adapters to it
 - [ ] Re-run the plan 01 acceptance tests: they use the fakes and must not change
@@ -126,7 +126,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B10, B11, B13): `src/accounts/application/clean-up-expired.acceptance.test.ts`, answering the counts the log line carries,, with the fakes and the fake clock: a challenge 23 and 25 hours old, a session just before and after its expiry
+- [ ] Acceptance test (B10, B11, B13): `src/accounts/application/__tests__/clean-up-expired.acceptance.test.ts`, answering the counts the log line carries,, with the fakes and the fake clock: a challenge 23 and 25 hours old, a session just before and after its expiry
 - [ ] Contract test: `deleteCreatedBefore` and `deleteExpired` in the challenge and session repository contract tests, fake and D1
 - [ ] Integration test (B12): start the jobs Worker with `wrangler dev -c wrangler.jobs.jsonc --test-scheduled`, call `/__scheduled`, and check the old rows are gone from the local D1 and the live ones stay
 
