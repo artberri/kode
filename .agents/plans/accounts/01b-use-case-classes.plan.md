@@ -75,7 +75,7 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] No file imports `@/shared/persistence`.
 
-## Phase 2: Move the accounts use cases to classes
+## Phase 2: Move the accounts use cases to classes ✅
 
 **Description:** The ports become abstract classes and the six use cases `Command` and `Query` classes with positional constructors; the acceptance tests build them by hand. About 25 files, over the usual 15: every use case, its port and its test change together, and a half-moved slice wouldn't type-check.
 
@@ -89,13 +89,13 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 - [x] The five ports to abstract classes
 - [x] `RequestSignUp`, `RequestSignIn`, `CompleteChallengeByLink`, `CompleteChallengeByCode`, `SignOut` extend `Command`; `CurrentSession` extends `Query`; drop the `…Dependencies` interfaces and the direct `runCommand` calls
 - [x] `testing.ts`: the fakes as one object still, for the tests to spread into constructors
-- [ ] [AGENTS.md](../../../AGENTS.md) Architecture: ports are abstract classes; a command extends `Command` (never overriding `execute`) instead of calling `runCommand`; queries extend `Query`; positional constructors, one per port, none optional
+- [x] [AGENTS.md](../../../AGENTS.md) Architecture: ports are abstract classes; a command extends `Command` (never overriding `execute`) instead of calling `runCommand`; queries extend `Query`; positional constructors, one per port, none optional
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] No use case calls `runCommand` directly, and none overrides `execute`.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] No use case calls `runCommand` directly, and none overrides `execute`.
 
 ## Next step
 
-Phase 2: the Architecture rules in AGENTS.md (abstract-class ports, `Command` and `Query`, positional constructors), then the phase's Verify.
+Plan complete. Next on the board: plan 02, `02-sign-in-adapters.plan.md`, once this phase's pull request has merged.
