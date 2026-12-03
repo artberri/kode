@@ -52,7 +52,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 - **Copy:** messages prefixed `email_` (a new prefix: add it to the list in `AGENTS.md`), one complete message per sentence, with `{code}` and `{link}` as parameters.
 - **Test suites** (in `src/accounts/infrastructure/__tests__/`, [0023](../../../docs/decisions/0023-test-folders.md)): `account-repository.contract.test.ts` (including a second account with the same email, refused), `session-repository.contract.test.ts`, `email-challenge-repository.contract.test.ts` (fake and D1), and `email-sender.contract.test.ts` if the binding's local simulator runs under `getPlatformProxy()`.
 - **Jobs Worker** (phase 3): `kode-jobs`, a plain Worker (not Next.js) from `wrangler.jobs.jsonc`, entry `workers/jobs.ts`, binding the same D1 as `DB`, with a cron trigger `0 3 * * *` (daily, 03:00 UTC) running the `CleanUpExpired` command (`src/accounts/application/clean-up-expired.ts`) from a container built per run, which calls `deleteCreatedBefore` on `EmailChallengeRepository` and `deleteExpired` on `SessionRepository`. Deployed from the same commit, after the migrations and the app. The redirect Worker ([0006](../../../docs/decisions/0006-redirect-worker.md)) and the stats job (#39) reuse this setup.
-- **Decision record 0023:** run scheduled jobs in a separate jobs Worker (phase 3).
+- **Decision record (jobs Worker):** run scheduled jobs in a separate jobs Worker (phase 3).
 
 ### Dependencies
 
@@ -120,7 +120,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 ## Phase 3: Clean up old rows daily in a jobs Worker
 
-> Sign-off: accept decision record 0023, and see the first scheduled run delete old rows in production (the Worker's logs).
+> Sign-off: accept the jobs Worker decision record, and see the first scheduled run delete old rows in production (the Worker's logs).
 
 **Description:** The project's first scheduled job and its second Worker: a small `kode-jobs` Worker with a daily cron that deletes day-old challenges and expired sessions. It builds the setup a second Worker needs (config, types, local command, deploy step, binding check), which the redirect Worker and the stats job will reuse. About 13 files, most of them config and docs that belong together.
 
@@ -132,7 +132,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 **To-do:**
 
-- [ ] `docs/decisions/0023-jobs-worker.md`: scheduled jobs run in a separate Worker, in this repo, deployed from the same commit; alternatives: a custom entry around OpenNext's worker (every run starts the app's bundle, a failing job shares the site's isolates) and cleaning up on each request (rows wait for the next request); add it to the README
+- [ ] `docs/decisions/<next number>-jobs-worker.md`: scheduled jobs run in a separate Worker, in this repo, deployed from the same commit; alternatives: a custom entry around OpenNext's worker (every run starts the app's bundle, a failing job shares the site's isolates) and cleaning up on each request (rows wait for the next request); add it to the README
 - [ ] `CleanUpExpired`, a `Command` registered in `registerAccounts`, and `deleteCreatedBefore` and `deleteExpired` on the repositories and fakes
 - [ ] `workers/jobs.ts` (risk 6): `scheduled()` builds a container from its `env` and runs `container.get(CleanUpExpired).execute(...)`, whose line logs the counts (B13); no `fetch` handler
 - [ ] `wrangler.jobs.jsonc`: `kode-jobs`, `workers_dev: false`, the same compatibility date and flags, `DB` with the same database id, `triggers.crons`, observability; its types with `wrangler types -c wrangler.jobs.jsonc` into their own file (mind the `cf-typegen` footgun in [docs/FOOTGUNS.md](../../../docs/FOOTGUNS.md))
