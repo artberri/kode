@@ -25,6 +25,14 @@ You need **Node.js** and **Bun**, the versions pinned in [`.prototools`](.protot
 
     This also points Git at the hooks in [`.githooks/`](.githooks): `pre-commit` formats the files you stage, and `commit-msg` checks the commit message.
 
+3. Give the local Worker its variables and secrets. Copy the template, then set `CHALLENGE_SECRET` in the copy to a random string, such as the output of `openssl rand -base64 32`:
+
+    ```sh
+    cp .dev.vars.example .dev.vars
+    ```
+
+    `.dev.vars` is gitignored; `bun run dev` and `bun run preview` read it. Use `APP_ORIGIN=http://app.localhost:8787` in it while you test emailed links on `bun run preview`.
+
 Keep `bun.lock` as the only lockfile: add packages with `bun add`, never with npm, pnpm or yarn.
 
 ## Running it while you work

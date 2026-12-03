@@ -37,6 +37,12 @@ bun install
 
 `bun install` also points Git at the hooks in `.githooks/`, which format staged files and check commit messages.
 
+Then give the local Worker its variables and secrets: copy the template and set `CHALLENGE_SECRET` in the copy to a random string, such as the output of `openssl rand -base64 32`. `.dev.vars` is gitignored; `bun run dev` and `bun run preview` read it.
+
+```sh
+cp .dev.vars.example .dev.vars
+```
+
 ### Develop
 
 ```sh
