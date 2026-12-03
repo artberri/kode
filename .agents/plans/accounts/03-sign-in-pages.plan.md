@@ -41,7 +41,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 | Dashboard segment | [src/app/dashboard/page.tsx](../../../src/app/dashboard/page.tsx) (the placeholder), [src/app/dashboard/page.test.tsx](../../../src/app/dashboard/page.test.tsx), new `src/app/dashboard/layout.tsx` (signed-in part) and pages for the paths below            |
 | Host routing      | [src/shared/routing/host-routing.ts](../../../src/shared/routing/host-routing.ts) (`appHostFor`, the rewrite to `/dashboard/:path`), [next.config.ts](../../../next.config.ts) (`dashboardContentSecurityPolicy`)                                              |
 | UI                | [src/shared/ui/text-field.tsx](../../../src/shared/ui/text-field.tsx), [src/shared/ui/button.tsx](../../../src/shared/ui/button.tsx), [src/shared/ui/notice.tsx](../../../src/shared/ui/notice.tsx), [src/shared/ui/logo.tsx](../../../src/shared/ui/logo.tsx) |
-| Wiring            | `src/accounts/infrastructure/ui/` (forms), `getCloudflareContext()` for `DB`, `EMAIL` and `CHALLENGE_SECRET`                                                                                                                                                   |
+| Wiring            | `src/accounts/infrastructure/ui/` (forms), `getCloudflareContext()` for `DB`, `EMAIL` and `CHALLENGE_SECRET`, passed to `registerAccounts`                                                                                                                     |
 | Checks            | [scripts/check-hosts.sh](../../../scripts/check-hosts.sh) (`bun run check:hosts`), [docs/SECURITY_HEADERS.md](../../../docs/SECURITY_HEADERS.md) (The dashboard's headers)                                                                                     |
 
 ### Contracts
@@ -87,7 +87,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 
 - [ ] Read the artboards and the Next.js Server Actions guide; settle the paths (risk 1)
 - [ ] The sign-up, sign-in and code pages under `src/app/dashboard/`, each with `generateMetadata()`; the forms in `src/accounts/infrastructure/ui/`; the `dashboard_…` copy, confirmed with the user
-- [ ] One function wires the use cases to the D1 stores, the Cloudflare email sender, the Web Crypto hasher and `CHALLENGE_SECRET`, from `getCloudflareContext()`
+- [ ] Build a diod container per request from `getCloudflareContext().env` with `registerAccounts` (plan 02), inside `runWithContext`, and get each use case from it ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md))
 - [ ] The action handlers and their thin Server Action shells; the cookies with `cookies()` from `next/headers` (risk 2)
 - [ ] The `Origin` check in one helper, called first by every handler
 - [ ] `scripts/check-secrets.mts` and its step in [.github/workflows/ci.yml](../../../.github/workflows/ci.yml), before the deploy
