@@ -72,7 +72,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 | 6   | Whether `workers/jobs.ts` can import through the `@/` aliases when Wrangler bundles it (esbuild reads `tsconfig.json` paths), and whether `tsconfig.json` and the lint cover a folder outside `src/`. If not, move the entry under `src/` and say why.         | Planning | Phase 3  | Open                                                                                                                                                                                         |
 | 7   | The jobs Worker under `wrangler dev` must use the same local D1 as `bun run dev` (`.wrangler/state`): check the persistence path, and pass `--persist-to` if they differ.                                                                                      | Planning | Phase 3  | Open                                                                                                                                                                                         |
 
-## Phase 1: Store accounts, sessions and challenges in D1
+## Phase 1: Store accounts, sessions and challenges in D1 ✅
 
 **Description:** The three tables in one migration and the D1 repositories behind the plan 01 ports, proved against the fakes by contract tests.
 
@@ -86,13 +86,13 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 - [x] `src/shared/db/schema/accounts.ts` with the three tables; re-export it from `src/shared/db/schema/index.ts` and drop the `export {}` and its disable comment
 - [x] `bun run db:generate` and commit the migration; read the SQL: it only adds
 - [x] The three D1 repositories in `src/accounts/infrastructure/`
-- [ ] `bun add diod@^4.1.0`; `registerAccounts(builder, env)` with what exists so far, and `register-accounts.integration.test.ts` building the container on `startLocalD1()`; later phases add their adapters to it
+- [x] `bun add diod@^4.1.0`; `registerAccounts(builder, env)` with what exists so far, and `register-accounts.integration.test.ts` building the container on `startLocalD1()`; later phases add their adapters to it
 - [x] Re-run the plan 01 acceptance tests: they use the fakes and must not change
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] `bun run db:migrate` applies the migration to the local D1.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] `bun run db:migrate` applies the migration to the local D1.
 
 ## Phase 2: Send sign-in emails through Cloudflare
 
@@ -147,4 +147,4 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 ## Next step
 
-Phase 1: the accounts schema, its migration and the D1 stores. Run `/execute-plan .agents/plans/accounts`.
+Phase 2: send the sign-in emails through Cloudflare Email Sending. Settle open questions 1 and 3 first; its sign-off needs the user to onboard `kode.eus`, verify test addresses and set `CHALLENGE_SECRET`. Run `/execute-plan .agents/plans/accounts`.

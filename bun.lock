@@ -6,6 +6,7 @@
       "name": "kode",
       "dependencies": {
         "@opennextjs/cloudflare": "^1.20.17",
+        "diod": "^4.1.0",
         "drizzle-orm": "0.45.4",
         "next": "16.4.6",
         "opentype.js": "2.0.0",
@@ -899,6 +900,8 @@
     "dequal": ["dequal@2.0.3", "", {}, "sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA=="],
 
     "detect-libc": ["detect-libc@2.1.2", "", {}, "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ=="],
+
+    "diod": ["diod@4.1.0", "", {}, "sha512-zJhRjgtCmjqfioj3lTud2g1NAXLY8Xd++DKmxEqMzjxkF8f71gLS94LBDnpBx0YgChJnbX2C7SXt4MPkYS2C6w=="],
 
     "dom-accessibility-api": ["dom-accessibility-api@0.5.16", "", {}, "sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg=="],
 
