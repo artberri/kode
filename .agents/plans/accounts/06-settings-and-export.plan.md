@@ -67,7 +67,7 @@ A settings page where people see their account and download all their data as JS
 
 **To-do:**
 
-- [ ] `exportAccountData` and a `listActive` on `SessionStore` (fake, D1, contract test)
+- [ ] `exportAccountData` and a `findActiveByAccount` on `SessionRepository` (fake, D1, contract test)
 - [ ] The settings page in the shell's settings section, and the export route handler
 - [ ] The `dashboard_settings_…` copy, confirmed with the user
 - [ ] Comment on #17 and #28 about the export and the deletion cleanup (risk 2)
@@ -89,7 +89,7 @@ A settings page where people see their account and download all their data as JS
 **To-do:**
 
 - [ ] `RECENT_SIGN_IN_MS` (10 minutes) in `src/accounts/domain/session.ts`; `startReauthentication` and `completeReauthentication`
-- [ ] A `markSignedIn` on `SessionStore` (fake, D1, contract test)
+- [ ] `Session.markSignedIn(now)`, saved through `SessionRepository.save` (unit test on the method)
 - [ ] The `reauthentication` email kind and its `email_reauthentication_…` copy, confirmed with the user
 
 **Verify:**

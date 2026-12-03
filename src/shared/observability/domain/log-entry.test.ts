@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatLogLine } from "./log";
-import { runWithContext, setContextAccountId } from "./request-context";
+import { formatLogLine } from "./log-entry";
 
 function parseLine(line: string): Record<string, unknown> {
 	const value: unknown = JSON.parse(line);
@@ -50,11 +49,11 @@ describe("formatLogLine", () => {
 		expect(line).not.toContain("someone@example.com");
 	});
 
-	it("adds the account's id from the request context", () => {
-		const line = runWithContext(() => {
-			setContextAccountId("0193a1b2-0000-7000-8000-000000000001");
-			return formatLogLine({ event: "accounts.sign_out", outcome: "signed-out" });
-		});
+	it("adds the account's id it is given", () => {
+		const line = formatLogLine(
+			{ event: "accounts.sign_out", outcome: "signed-out" },
+			"0193a1b2-0000-7000-8000-000000000001",
+		);
 
 		expect(JSON.parse(line)).toStrictEqual({
 			event: "accounts.sign_out",

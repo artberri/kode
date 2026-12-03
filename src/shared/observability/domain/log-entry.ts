@@ -1,5 +1,3 @@
-import { contextAccountId } from "./request-context";
-
 /**
  * One log entry. The list of fields is closed on purpose: there is no free-form field, so an email
  * address, an IP, a token, a code or a session id has nowhere to go (docs/decisions/0017-logging.md).
@@ -20,8 +18,8 @@ export interface LogEntry {
 
 const FIELDS = ["event", "outcome", "durationMs", "reason", "code", "count"] as const;
 
-/** The JSON line for an entry: its known fields only, plus the context's account id. */
-export function formatLogLine(entry: LogEntry): string {
+/** The JSON line for an entry: its known fields only, plus the signed-in account's id, if any. */
+export function formatLogLine(entry: LogEntry, accountId?: string): string {
 	const line: Record<string, string | number> = {};
 	for (const field of FIELDS) {
 		const value = entry[field];
@@ -29,21 +27,8 @@ export function formatLogLine(entry: LogEntry): string {
 			line[field] = value;
 		}
 	}
-	const accountId = contextAccountId();
 	if (accountId !== undefined) {
 		line["accountId"] = accountId;
 	}
 	return JSON.stringify(line);
-}
-
-/** Writes an entry as one line to Workers Logs, as an error when its outcome is `error`. */
-export function log(entry: LogEntry): void {
-	const line = formatLogLine(entry);
-	if (entry.outcome === "error") {
-		// oxlint-disable-next-line no-console -- the one place that writes to Workers Logs
-		console.error(line);
-	} else {
-		// oxlint-disable-next-line no-console -- the one place that writes to Workers Logs
-		console.log(line);
-	}
 }

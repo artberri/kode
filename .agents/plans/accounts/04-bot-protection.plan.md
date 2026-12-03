@@ -39,10 +39,10 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 
 ### Contracts
 
-- **Ports** (`src/accounts/application/`, fakes in `infrastructure/`): `BotCheck` (`verify(token, ip)` → passed or not) and `RateLimiter` (`allow(key)` → true or false). The request use cases take the requester's IP (from `CF-Connecting-IP`) and the Turnstile token; the per-address limit counts recent challenges through `EmailChallengeStore` (a new `countSince(email, instant)`).
+- **Ports** (`src/accounts/application/`, fakes in `infrastructure/`): `BotCheck` (`verify(token, ip)` → passed or not) and `RateLimiter` (`allow(key)` → true or false). The request use cases take the requester's IP (from `CF-Connecting-IP`) and the Turnstile token; the per-address limit counts recent requests per address in D1, how is risk 4.
 - **Bindings and secrets:** two `ratelimits` bindings, each with its own `namespace_id` (a string unique in the account, such as `"1001"` and `"1002"`) and `simple: { limit, period: 60 }`: one for email requests (5 a minute) and one for code guesses (20 a minute), keyed by the IPv4 address or the IPv6 /64 prefix; the Turnstile site key (public) and `TURNSTILE_SECRET` (a Worker secret, in `.dev.vars.example`).
-- **CSP:** the sign-up and sign-in pages allow `https://challenges.cloudflare.com` in `script-src` and `frame-src`, citing decision record 0020.
-- **Decision record 0020:** Turnstile as an exception to 0001, limited to those pages.
+- **CSP:** the sign-up and sign-in pages allow `https://challenges.cloudflare.com` in `script-src` and `frame-src`, citing decision record 0023.
+- **Decision record 0023:** Turnstile as an exception to 0001, limited to those pages.
 
 ### Dependencies
 
@@ -50,15 +50,16 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                | Source   | Affects | Status                                                                                                                                                                                        |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Whether the Turnstile widget belongs in `infra/`                                                                                                                | Planning | Phase 1 | Resolved: yes, `cloudflare_turnstile_widget` (provider 5.29.0, pinned in `infra/`), with its site key as a `tofu output`, per [0012](../../../docs/decisions/0012-opentofu-infrastructure.md) |
-| 2   | Next.js's CSP headers are set per path in `host-routing.ts`; a stricter path rule must come after the general one to win. Check the order on `bun run preview`. | Planning | Phase 1 | Open                                                                                                                                                                                          |
-| 3   | The rate-limiting binding counts per Cloudflare location, so the per-IP limit is approximate. The per-address limit, counted in D1, is exact.                   | Planning | Phase 2 | Resolved: accepted                                                                                                                                                                            |
+| #   | Question or risk                                                                                                                                                                                                                                                                                                                                                        | Source           | Affects | Status                                                                                                                                                                                        |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Whether the Turnstile widget belongs in `infra/`                                                                                                                                                                                                                                                                                                                        | Planning         | Phase 1 | Resolved: yes, `cloudflare_turnstile_widget` (provider 5.29.0, pinned in `infra/`), with its site key as a `tofu output`, per [0012](../../../docs/decisions/0012-opentofu-infrastructure.md) |
+| 2   | Next.js's CSP headers are set per path in `host-routing.ts`; a stricter path rule must come after the general one to win. Check the order on `bun run preview`.                                                                                                                                                                                                         | Planning         | Phase 1 | Open                                                                                                                                                                                          |
+| 4   | The per-address limit counted challenges, but an address now has at most one, since a new request deletes the earlier ones and a completed one is deleted ([0020](../../../docs/decisions/0020-immutable-aggregates-and-repositories.md)). It needs its own count, such as a small log of requests per address (a hash of it, and when), cleaned up by the jobs Worker. | Plan 01 revision | Phase 2 | Open                                                                                                                                                                                          |
+| 3   | The rate-limiting binding counts per Cloudflare location, so the per-IP limit is approximate. The per-address limit, counted in D1, is exact.                                                                                                                                                                                                                           | Planning         | Phase 2 | Resolved: accepted                                                                                                                                                                            |
 
 ## Phase 1: Check for bots with Turnstile
 
-> Sign-off: accept decision record 0020, and see the widget pass on `bun run preview`.
+> Sign-off: accept decision record 0023, and see the widget pass on `bun run preview`.
 
 **Description:** The exception record, the widget on both forms, server-side verification behind a port, and the CSP change on those pages only.
 
@@ -71,11 +72,11 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 
 **To-do:**
 
-- [ ] `docs/decisions/0020-turnstile-exception.md`: why Turnstile (Cloudflare already processes every request), why it can't be self-hosted, the two pages only; alternatives ALTCHA (self-hosted proof of work, weaker) and none (rate limits only); add it to the README
+- [ ] `docs/decisions/0023-turnstile-exception.md`: why Turnstile (Cloudflare already processes every request), why it can't be self-hosted, the two pages only; alternatives ALTCHA (self-hosted proof of work, weaker) and none (rate limits only); add it to the README
 - [ ] The widget in `infra/` (risk 1); `TURNSTILE_SECRET` set with `wrangler secret put` and added to `scripts/check-secrets.mts` (plan 03); Turnstile's test keys in `.dev.vars.example`
 - [ ] `src/accounts/infrastructure/turnstile-bot-check.ts` (calls `siteverify`) and `fake-bot-check.ts`
 - [ ] The widget on the two forms, loading Cloudflare's script
-- [ ] The per-path CSP in `host-routing.ts` (risk 2); update [docs/SECURITY_HEADERS.md](../../../docs/SECURITY_HEADERS.md) with a row linking 0020
+- [ ] The per-path CSP in `host-routing.ts` (risk 2); update [docs/SECURITY_HEADERS.md](../../../docs/SECURITY_HEADERS.md) with a row linking 0023
 
 **Verify:**
 
@@ -89,14 +90,14 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 **Outside-in TDD checklist:**
 
 - [ ] Acceptance test (B3, B4, B5, B6): the request and completion use cases with the fake `RateLimiter` and the fake clock: the 6th request in a minute, two IPv6 addresses in one /64 sharing a limit, the 4th in 15 minutes for one address across both forms, the 11th in a day, the 21st guess
-- [ ] Contract test: `countSince` in `email-challenge-store.contract.test.ts`, fake and D1
+- [ ] Contract test: the per-address count (risk 4), fake and D1
 - [ ] Component test (B6): the forms show the refusal
 
 **To-do:**
 
 - [ ] Two `ratelimits` bindings in [wrangler.jsonc](../../../wrangler.jsonc); `bun run cf-typegen` with no `.open-next/`
 - [ ] `src/accounts/infrastructure/cloudflare-rate-limiter.ts` and `in-memory-rate-limiter.ts`
-- [ ] `countSince` on `EmailChallengeStore` and its two adapters
+- [ ] The per-address count (risk 4) behind a port, with its two adapters
 - [ ] The `dashboard_…` refusal copy, confirmed with the user
 
 **Verify:**
@@ -106,4 +107,4 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 
 ## Next step
 
-Phase 1: decision record 0020 and Turnstile on both forms. Run `/execute-plan .agents/plans/accounts`.
+Phase 1: decision record 0023 and Turnstile on both forms. Run `/execute-plan .agents/plans/accounts`.

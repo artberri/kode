@@ -18,7 +18,7 @@ The agreed names for KODE's domain concepts: what each one means, and the identi
 
 ### Account
 
-A person's place in KODE, known by one email address, which owns everything they make. Its address is trimmed, lowercased and ASCII only, an internationalised domain in punycode. Code: `Account` ([src/accounts/domain/account.ts](../src/accounts/domain/account.ts)), kept through `AccountStore` ([src/accounts/application/account-store.ts](../src/accounts/application/account-store.ts)); its address is an `EmailAddress`, from `parseEmailAddress` ([src/accounts/domain/email-address.ts](../src/accounts/domain/email-address.ts)). Never `user`. Basque: _Kontua_.
+A person's place in KODE, known by one email address, which owns everything they make. Its address is trimmed, lowercased and ASCII only, an internationalised domain in punycode. Code: `Account`, an immutable class ([src/accounts/domain/account.ts](../src/accounts/domain/account.ts)), kept through `AccountRepository` ([src/accounts/application/account-repository.ts](../src/accounts/application/account-repository.ts)); its address is an `EmailAddress`, from `parseEmailAddress` ([src/accounts/domain/email-address.ts](../src/accounts/domain/email-address.ts)). Never `user`. Basque: _Kontua_.
 
 ### Contact
 
@@ -42,7 +42,7 @@ How many modules a side a code has, and the level that says how easily it scans:
 
 ### Email challenge
 
-A link and a 6-digit code sent to an address to prove who owns it, valid 15 minutes and used once: using either uses both. Five wrong codes kill it, and a new request for the address voids it. It is stored as the link token's hash and the code's HMAC, never as sent. Its purposes are `CHALLENGE_PURPOSES`: sign-up, sign-in, reauthentication and email-change. Code: `EmailChallenge` ([src/accounts/domain/email-challenge.ts](../src/accounts/domain/email-challenge.ts)), its code from `drawChallengeCode` ([src/accounts/domain/challenge-code.ts](../src/accounts/domain/challenge-code.ts)), made and emailed by `sendChallenge` ([src/accounts/application/send-challenge.ts](../src/accounts/application/send-challenge.ts)). Basque: none (the copy calls the code _egiaztapen-kodea_).
+A link and a 6-digit code sent to an address to prove who owns it, valid 15 minutes and used once: using either uses both, and completing it deletes it. Five wrong codes kill it, and a new request for the address deletes it. It is stored as the link token's hash and the code's HMAC, never as sent. Its purposes are `CHALLENGE_PURPOSES`: sign-up, sign-in, reauthentication and email-change. Code: `EmailChallenge`, an immutable class ([src/accounts/domain/email-challenge.ts](../src/accounts/domain/email-challenge.ts)), kept through `EmailChallengeRepository` ([src/accounts/application/email-challenge-repository.ts](../src/accounts/application/email-challenge-repository.ts)), its code from `drawChallengeCode` ([src/accounts/domain/challenge-code.ts](../src/accounts/domain/challenge-code.ts)), made and emailed by `sendChallenge` ([src/accounts/application/send-challenge.ts](../src/accounts/application/send-challenge.ts)). Basque: none (the copy calls the code _egiaztapen-kodea_).
 
 ### Event
 

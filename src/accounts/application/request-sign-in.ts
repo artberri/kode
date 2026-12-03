@@ -28,11 +28,6 @@ export async function requestSignIn(
 				dependencies,
 			);
 		},
-		{
-			log: (entry) => {
-				dependencies.logger.log(entry);
-			},
-			now: () => dependencies.clock.now().getTime(),
-		},
+		{ logger: dependencies.logger, now: () => dependencies.clock.now().getTime() },
 	);
 }

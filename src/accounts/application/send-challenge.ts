@@ -1,17 +1,17 @@
 import { uuidv7 } from "@/shared/db/uuidv7";
+import type { Logger } from "@/shared/observability";
 
 import type { EmailAddress } from "../domain/email-address";
-import { CHALLENGE_LIFETIME_MS, type EmailChallenge } from "../domain/email-challenge";
+import { EmailChallenge } from "../domain/email-challenge";
 import type { Clock } from "./clock";
-import type { EmailChallengeStore } from "./email-challenge-store";
+import type { EmailChallengeRepository } from "./email-challenge-repository";
 import type { EmailMessage, EmailSender } from "./email-sender";
 import { confirmLink, signUpLink } from "./links";
-import type { Logger } from "./logger";
 import { newChallengeSecrets } from "./random";
 import type { SecretHasher } from "./secret-hasher";
 
 export interface SendChallengeDependencies {
-	readonly challenges: EmailChallengeStore;
+	readonly challenges: EmailChallengeRepository;
 	readonly sender: EmailSender;
 	readonly clock: Clock;
 	readonly hasher: SecretHasher;
@@ -35,7 +35,7 @@ export type ChallengeEmail =
 	  };
 
 /**
- * Voids the address's earlier challenges, makes a new one and emails its link and code. An address
+ * Deletes the address's earlier challenges, makes a new one and emails its link and code. An address
  * with no account to sign in to gets no challenge, only an email saying so, but the answer carries
  * a challenge id all the same, so it reads like any other.
  */
@@ -45,13 +45,14 @@ export async function sendChallenge(
 ): Promise<RequestResult> {
 	const now = clock.now();
 	const id = uuidv7(now.getTime());
+	// A new request voids every earlier challenge for the address, whatever it asks for (B6).
+	await challenges.deleteByEmail(request.email);
 	let message: EmailMessage;
 	if (request.kind === "no-account") {
-		await challenges.voidAllFor(request.email);
 		message = { kind: "no-account", to: request.email, link: signUpLink(request.appOrigin) };
 	} else {
 		const { token, code } = newChallengeSecrets();
-		const challenge: EmailChallenge = {
+		const challenge = EmailChallenge.create({
 			id,
 			...(request.kind === "sign-up"
 				? { purpose: "sign-up", accountId: null }
@@ -59,11 +60,9 @@ export async function sendChallenge(
 			email: request.email,
 			tokenHash: await hasher.hashToken(token),
 			codeHmac: await hasher.hmacCode(code),
-			failedGuesses: 0,
-			expiresAt: new Date(now.getTime() + CHALLENGE_LIFETIME_MS),
-			usedAt: null,
-		};
-		await challenges.add(challenge);
+			now,
+		});
+		await challenges.save(challenge);
 		message = {
 			kind: request.kind,
 			to: request.email,

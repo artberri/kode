@@ -79,7 +79,23 @@
 	// never fires on an `@/` import.
 	"overrides": [
 		{
-			"files": ["src/*/domain/**"],
+			"files": ["src/shared/**"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["@/**", "!@/shared", "!@/shared/**"],
+								"message": "Shared code doesn't depend on any slice."
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"files": ["src/*/domain/**", "src/shared/*/domain/**"],
 			"rules": {
 				"no-restricted-imports": [
 					"error",
@@ -124,9 +140,13 @@
 									"!@/shared",
 									"!@/shared/**",
 									"@/shared/i18n",
-									"@/shared/i18n/**"
+									"@/shared/i18n/**",
+									"@/shared/*/application",
+									"@/shared/*/application/**",
+									"@/shared/*/infrastructure",
+									"@/shared/*/infrastructure/**"
 								],
-								"message": "Slices stay independent: import your own slice with relative paths, and shared code from @/shared only."
+								"message": "Slices stay independent: import your own slice with relative paths, and shared code from @/shared only, through the layers this one may use."
 							}
 						]
 					}
@@ -134,7 +154,7 @@
 			}
 		},
 		{
-			"files": ["src/*/application/**"],
+			"files": ["src/*/application/**", "src/shared/*/application/**"],
 			"rules": {
 				"no-restricted-imports": [
 					"error",
@@ -174,9 +194,11 @@
 									"!@/shared",
 									"!@/shared/**",
 									"@/shared/i18n",
-									"@/shared/i18n/**"
+									"@/shared/i18n/**",
+									"@/shared/*/infrastructure",
+									"@/shared/*/infrastructure/**"
 								],
-								"message": "Slices stay independent: import your own slice with relative paths, and shared code from @/shared only."
+								"message": "Slices stay independent: import your own slice with relative paths, and shared code from @/shared only, through the layers this one may use."
 							}
 						]
 					}
@@ -184,7 +206,7 @@
 			}
 		},
 		{
-			"files": ["src/*/infrastructure/**"],
+			"files": ["src/*/infrastructure/**", "src/shared/*/infrastructure/**"],
 			"rules": {
 				"no-restricted-imports": [
 					"error",
@@ -193,22 +215,6 @@
 							{
 								"group": ["@/**", "!@/shared", "!@/shared/**"],
 								"message": "Slices stay independent: import your own slice with relative paths, and shared code from @/shared only."
-							}
-						]
-					}
-				]
-			}
-		},
-		{
-			"files": ["src/shared/**"],
-			"rules": {
-				"no-restricted-imports": [
-					"error",
-					{
-						"patterns": [
-							{
-								"group": ["@/**", "!@/shared", "!@/shared/**"],
-								"message": "Shared code doesn't depend on any slice."
 							}
 						]
 					}

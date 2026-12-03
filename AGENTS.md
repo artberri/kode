@@ -45,16 +45,22 @@ Ports and adapters, organised in vertical slices, one per product:
 src/
 ├── app/                 # Next.js routes: thin, they wire a slice's use cases to its adapters
 ├── shared/              # the only code slices share; keep it small, and it imports no slice
-└── <slice>/             # qr-code, short-links, bio-pages
+│   └── <module>/        # flat for pure helpers, or layered like a slice (observability)
+└── <slice>/             # qr-code (pending migration to 0020), accounts, short-links, bio-pages
     ├── domain/          # pure: entities, value objects, rules; no framework, no I/O
     ├── application/     # use cases and the ports (interfaces) they need; imports only domain
     └── infrastructure/  # adapters: UI components (`ui/`), storage, external services, and their in-memory fakes
 ```
 
+- A shared module can have the same layers as a slice, with the same rules: a slice's `domain/` and `application/` use its `domain/` and `application/` through its `index.ts`, and only `infrastructure/` and tests import its adapters, by path ([0019](docs/decisions/0019-layered-shared-modules.md)).
 - Slices stay independent: inside a slice, import with relative paths; across slices, only `@/shared` is allowed. oxlint enforces the layers and the `@/` aliases (`no-restricted-imports` overrides in `.oxlintrc.json`); it can't see a relative path that climbs into another slice, so review catches that.
-- A port lives in `application/` and is named for what the use case needs (`QrCodeRenderer`, `LinkStore`), not for the technology behind it.
+- A port lives in `application/` and is named for what the use case needs (`QrCodeRenderer`, `ShortLinkRepository`), not for the technology behind it. A slice may use a shared module's port instead when the resource behind it is shared by every slice, as `Logger` from `@/shared/observability` is ([0019](docs/decisions/0019-layered-shared-modules.md)).
+- **Aggregates** are immutable classes: `create` checks the rules and may raise events, `restore` rebuilds from storage, and every change returns a new instance. Fields are public and `readonly`, the constructor freezes the instance, and a `declare`d private member keeps the type nominal, so tests compare whole instances. Value objects are immutable too ([0020](docs/decisions/0020-immutable-aggregates-and-repositories.md)).
+- **Repositories**, one per aggregate: `save` (upsert), `findById`/`getById` and finders named for what they look up. The use case orchestrates; the repository decides nothing. The D1 row is a projection, mapped in `infrastructure/`, and unique constraints guard races.
+- **A use case returns its own result type**, never a domain object: routes and UI see only what it chose to expose.
+- **Domain events** are plain data in a shared module: the use case saves, then publishes the aggregate's `pendingEvents` through `EventPublisher`, which awaits each handler, a use case in another slice wired in `src/app/` ([0021](docs/decisions/0021-in-process-domain-events.md)).
 - One use case per file, named for it (`export-qr-code.ts`), with its acceptance test beside it. Steps several use cases share go to a helper or an application service in `application/`, or to a function in `domain/` when they are pure; never merge two use cases into one file to share them.
-- A command (a use case that changes something) runs through `runCommand` from `@/shared/observability`, which logs one line with its outcome; queries log nothing. A log line holds only the closed fields of `LogEntry`: never an email address, an IP, a token, a code, a session id or text a person typed ([0017](docs/decisions/0017-logging.md)).
+- A command (a use case that changes something) runs through `runCommand` from `@/shared/observability`, given the use case's `Logger`, which logs one line with its outcome; queries log nothing. A log line holds only the closed fields of `LogEntry`: never an email address, an IP, a token, a code, a session id or text a person typed ([0017](docs/decisions/0017-logging.md)).
 
 ## Testing
 

@@ -27,7 +27,7 @@ function setup() {
 describe("requestSignIn", () => {
 	it("sends an address that has an account a sign-in email with a link and a 6-digit code", async () => {
 		const { request, sender, challenges, accounts } = setup();
-		const account = await accounts.createOrGet(ADDRESS);
+		const account = await accounts.seed(ADDRESS);
 
 		const result = await request();
 
@@ -43,7 +43,6 @@ describe("requestSignIn", () => {
 			accountId: account.id,
 			failedGuesses: 0,
 			expiresAt: new Date("2026-12-01T10:15:00Z"),
-			usedAt: null,
 		});
 	});
 
@@ -61,7 +60,7 @@ describe("requestSignIn", () => {
 	it("answers the same sent, with a challenge id, for every account state", async () => {
 		const withoutAccount = setup();
 		const withAccount = setup();
-		await withAccount.accounts.createOrGet(ADDRESS);
+		await withAccount.accounts.seed(ADDRESS);
 
 		const answers = [await withoutAccount.request(), await withAccount.request()];
 
@@ -77,7 +76,7 @@ describe("requestSignIn", () => {
 
 	it("trims and lowercases the address before anything else", async () => {
 		const { request, sender, accounts } = setup();
-		await accounts.createOrGet(ADDRESS);
+		await accounts.seed(ADDRESS);
 
 		await request(" ANE@kode.eus\t");
 
@@ -98,7 +97,7 @@ describe("requestSignIn", () => {
 
 	it("voids every earlier challenge for the address with a new request", async () => {
 		const { request, challenges, accounts } = setup();
-		await accounts.createOrGet(ADDRESS);
+		await accounts.seed(ADDRESS);
 		await request();
 
 		const latest = await request();
@@ -108,9 +107,9 @@ describe("requestSignIn", () => {
 
 	it("voids them too when the address no longer has an account", async () => {
 		const { request, challenges, accounts } = setup();
-		await accounts.createOrGet(ADDRESS);
+		const account = await accounts.seed(ADDRESS);
 		await request();
-		accounts.delete(ADDRESS);
+		accounts.delete(account.id);
 
 		await request();
 
@@ -119,7 +118,7 @@ describe("requestSignIn", () => {
 
 	it("stores only the token's hash and the code's HMAC", async () => {
 		const { request, sender, challenges, accounts } = setup();
-		await accounts.createOrGet(ADDRESS);
+		await accounts.seed(ADDRESS);
 
 		await request();
 
@@ -132,7 +131,7 @@ describe("requestSignIn", () => {
 	it("answers send-failed when the email can't be sent, whatever the account state", async () => {
 		const withoutAccount = setup();
 		const withAccount = setup();
-		await withAccount.accounts.createOrGet(ADDRESS);
+		await withAccount.accounts.seed(ADDRESS);
 		withoutAccount.sender.failWith("E_SUPPRESSED");
 		withAccount.sender.failWith("E_SUPPRESSED");
 
@@ -142,7 +141,7 @@ describe("requestSignIn", () => {
 
 	it("logs the command and the provider's error code, and no address, token or code", async () => {
 		const { request, sender, logger, accounts } = setup();
-		await accounts.createOrGet(ADDRESS);
+		await accounts.seed(ADDRESS);
 		await request();
 		sender.failWith("E_SUPPRESSED");
 

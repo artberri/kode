@@ -37,3 +37,6 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0016: Factory commits are the owner's, signed with a key of theirs](0016-factory-commits-as-owner.md)
 - [0017: Log one line per command, with no personal data](0017-logging.md)
 - [0018: Accounts in their own slice, signing in with an emailed link or code](0018-accounts-and-sign-in.md)
+- [0019: Shared modules have layers, and slices may use their ports](0019-layered-shared-modules.md)
+- [0020: Model the domain as immutable aggregates behind repositories](0020-immutable-aggregates-and-repositories.md)
+- [0021: Publish domain events in process, awaiting their handlers](0021-in-process-domain-events.md)

@@ -1,21 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatLogLine } from "./log";
 import { contextAccountId, runWithContext, setContextAccountId } from "./request-context";
 
 const ACCOUNT_A = "0193a1b2-0000-7000-8000-00000000000a";
 const ACCOUNT_B = "0193a1b2-0000-7000-8000-00000000000b";
 
-function parseLine(line: string): Record<string, unknown> {
-	const value: unknown = JSON.parse(line);
-	if (typeof value !== "object" || value === null) {
-		throw new Error("a log line is a JSON object");
-	}
-	return Object.fromEntries(Object.entries(value));
-}
-
 function accountIdOfLine(): unknown {
-	return parseLine(formatLogLine({ event: "test.line" }))["accountId"];
+	return contextAccountId();
 }
 
 async function nextTurn(): Promise<void> {

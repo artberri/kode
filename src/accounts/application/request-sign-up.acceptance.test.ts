@@ -42,13 +42,12 @@ describe("requestSignUp", () => {
 			accountId: null,
 			failedGuesses: 0,
 			expiresAt: new Date("2026-12-01T10:15:00Z"),
-			usedAt: null,
 		});
 	});
 
 	it("sends an address that has an account a sign-in email instead, with the same answer", async () => {
 		const { request, sender, challenges, accounts } = setup();
-		const account = await accounts.createOrGet(ADDRESS);
+		const account = await accounts.seed(ADDRESS);
 
 		const result = await request();
 
@@ -73,7 +72,7 @@ describe("requestSignUp", () => {
 
 	it("trims and lowercases the address before anything else", async () => {
 		const { request, sender, accounts } = setup();
-		await accounts.createOrGet(ADDRESS);
+		await accounts.seed(ADDRESS);
 
 		await request("  Ane@Kode.EUS ");
 
@@ -123,7 +122,7 @@ describe("requestSignUp", () => {
 	it("answers send-failed when the email can't be sent, whatever the account state", async () => {
 		const withoutAccount = setup();
 		const withAccount = setup();
-		await withAccount.accounts.createOrGet(ADDRESS);
+		await withAccount.accounts.seed(ADDRESS);
 		withoutAccount.sender.failWith("E_DAILY_LIMIT");
 		withAccount.sender.failWith("E_DAILY_LIMIT");
 
