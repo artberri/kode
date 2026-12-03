@@ -25,7 +25,7 @@ Never read, print, copy or edit a file that holds secrets: `.env`, `.env.*` and 
 
 User-facing text lives in `messages/eu.json` and reaches the code as `m.<key>()` from `@/shared/i18n/paraglide/messages`: `bun run typecheck` fails on a missing key or parameter. Lint keeps messages out of `domain/` and `application/`, so only `src/app/`, `src/shared/ui/` and a slice's `infrastructure/ui/` call them. Brand and format names (`KODE`, `PNG`, `WhatsApp`), URLs and URL fragments stay in code.
 
-- **Keys** are `snake_case`, prefixed by where the text appears: `layout_…`, `home_…`, `shared_<component>_…`, `generator_<step>_…`, `form_<type>_…`, `form_common_…`, `download_name_<type>`, `dashboard_…`.
+- **Keys** are `snake_case`, prefixed by where the text appears: `layout_…`, `home_…`, `shared_<component>_…`, `generator_<step>_…`, `form_<type>_…`, `form_common_…`, `download_name_<type>`, `dashboard_…`, `email_…` (the emails an adapter sends).
 - **Call a message when rendering**, never when a module loads: a table of copy holds the function (`title: m.home_reason_basque_title`) and the component calls it, and metadata comes from `generateMetadata()`. The text can then follow the request's language later.
 - **One complete message per sentence**, with interpolated values as parameters (`{fileName}`), so another language can reorder its words and make them agree.
 - **Text with markup** splits into one message per styled run (`home_hero_title_line_1` to `_3`); the JSX keeps the markup.

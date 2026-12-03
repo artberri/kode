@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+
+import type { EmailMessage } from "../../../../application/email-sender";
+import { emailAddress } from "../../../__testing__/helpers";
+import { renderEmail } from "../render-email";
+
+const ORIGIN = "http://app.localhost:3000";
+const TO = emailAddress("ane@kode.eus");
+const CODE = "482913";
+const CONFIRM = "/hasi-saioa/egiaztatu?token=Zm9v-YmFy_baz";
+const CONFIRM_URL = `${ORIGIN}${CONFIRM}`;
+
+const signUp: EmailMessage = { kind: "sign-up", to: TO, link: CONFIRM, code: CODE };
+const signIn: EmailMessage = { kind: "sign-in", to: TO, link: CONFIRM, code: CODE };
+const signInExisting: EmailMessage = {
+	kind: "sign-in-existing",
+	to: TO,
+	link: CONFIRM,
+	code: CODE,
+};
+const withCode: readonly EmailMessage[] = [signUp, signIn, signInExisting];
+const noAccount: EmailMessage = { kind: "no-account", to: TO, link: "/izena-eman" };
+const every: readonly EmailMessage[] = [...withCode, noAccount];
+
+/** The text a reader sees in the HTML part: no tags, entities decoded, whitespace collapsed. */
+function visibleText(html: string): string {
+	return html
+		.replaceAll(/<(style|title)[^>]*>[\s\S]*?<\/\1>/gu, " ")
+		.replaceAll(/<[^>]+>/gu, " ")
+		.replaceAll("&amp;", "&")
+		.replaceAll(/\s+/gu, " ")
+		.trim();
+}
+
+/** The hidden preview text inbox lists show under the subject. */
+function preheader(html: string): string {
+	const match = /<div[^>]*data-preheader[^>]*>([^<]*)<\/div>/u.exec(html);
+	if (match?.[1] === undefined) {
+		throw new Error("The email has no preheader");
+	}
+	return match[1];
+}
+
+describe("renderEmail", () => {
+	it.each([
+		{ message: signUp, subject: "Sortu zure KODE kontua" },
+		{ message: signIn, subject: "Hasi saioa KODE webgunean" },
+		{ message: signInExisting, subject: "Hasi saioa KODE webgunean" },
+		{
+			message: noAccount,
+			subject: "Ez dago konturik helbide elektroniko honekin KODE webgunean",
+		},
+	])("gives a $message.kind email its subject", ({ message, subject }) => {
+		expect(renderEmail(message, ORIGIN).subject).toBe(subject);
+	});
+
+	it.each(withCode)(
+		"puts the $kind email's code in the body only, never the subject or preview",
+		(message) => {
+			const email = renderEmail(message, ORIGIN);
+
+			expect(email.text).toContain(CODE);
+			expect(visibleText(email.html)).toContain(CODE);
+			expect(email.subject).not.toContain(CODE);
+			expect(preheader(email.html)).not.toContain(CODE);
+		},
+	);
+
+	it.each(withCode)("puts the $kind email's link on the app origin, unchanged", (message) => {
+		const email = renderEmail(message, ORIGIN);
+
+		expect(email.text).toContain(CONFIRM_URL);
+		expect(email.html).toContain(`href="${CONFIRM_URL}"`);
+		expect(visibleText(email.html)).toContain(CONFIRM_URL);
+	});
+
+	it("links a no-account email to the sign-up page, with no code", () => {
+		const email = renderEmail(noAccount, ORIGIN);
+
+		expect(email.html).toContain(`href="${ORIGIN}/izena-eman"`);
+		expect(email.text).toContain(`${ORIGIN}/izena-eman`);
+		expect(email.text).not.toContain("egiaztapen-kode");
+		expect(email.text).toContain("Zu izan bazara, kontu bat sortu dezakezu botoia sakatzen.");
+	});
+
+	it.each(every)("ends the $kind email, in both parts, with the line to ignore it", (message) => {
+		const email = renderEmail(message, ORIGIN);
+		const ignore = "Mezu hau eskatu ez baduzu, ez egin kasurik.";
+
+		expect(email.text).toContain(ignore);
+		expect(visibleText(email.html)).toContain(ignore);
+	});
+
+	it.each(every)("keeps the $kind email free of images, remote styles and scripts", (message) => {
+		const { html } = renderEmail(message, ORIGIN);
+
+		expect(html).not.toMatch(/<img|<script|<link|<iframe|url\(|src=/iu);
+		// The only address it links to is the one the message carries.
+		expect([...html.matchAll(/href="([^"]*)"/gu)].map(([, href]) => href)).toEqual([
+			`${ORIGIN}${message.link}`,
+		]);
+	});
+
+	it.each(every)("previews the $kind email with its opening line", (message) => {
+		const email = renderEmail(message, ORIGIN);
+
+		expect(email.text).toContain(preheader(email.html));
+	});
+
+	it("escapes the link where it lands in the HTML", () => {
+		const email = renderEmail({ ...noAccount, link: "/izena-eman?a=1&b=2" }, ORIGIN);
+
+		expect(email.html).toContain(`href="${ORIGIN}/izena-eman?a=1&amp;b=2"`);
+		expect(email.text).toContain(`${ORIGIN}/izena-eman?a=1&b=2`);
+	});
+
+	it.each(["https://evil.example/hasi-saioa", "//evil.example/hasi-saioa", "hasi-saioa"])(
+		"refuses a link that isn't a path on the app origin: %s",
+		(link) => {
+			expect(() => renderEmail({ ...noAccount, link }, ORIGIN)).toThrow(/path/u);
+		},
+	);
+});

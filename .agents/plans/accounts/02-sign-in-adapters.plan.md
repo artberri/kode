@@ -14,10 +14,10 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 - **B2.** Two accounts can't share an email: saving a second account for an address that has one is refused, even when two arrive at once, and the repository reports it rather than throwing. — _proved by:_ `account-repository.contract.test.ts` › refuses a second account for an address that has one, and keeps the first; saves only one of two accounts for one address saved at once
 - **B3.** Deleting an account deletes its sessions and its challenges with it. — _proved by:_ `src/shared/db/schema/__tests__/accounts.integration.test.ts` › delete an account's sessions and challenges along with it, and leave other accounts'
 - **B4.** No column holds a link token, a code or a session id as given. — _proved by:_ `src/accounts/infrastructure/__tests__/stored-secrets.integration.test.ts` › hold no link token, code or session id as they were given
-- **B5.** Each email kind (sign-up, sign-in, sign-in for an existing account, no account) is sent from `no-reply@kode.eus` with the sender name "KODE", in Basque, as plain text and simple HTML, with no images, tracking pixels or rewritten links. — _proved by:_
-- **B6.** The code appears in the body only; the link in the email is the one the use case built, unchanged. — _proved by:_
+- **B5.** Each email kind (sign-up, sign-in, sign-in for an existing account, no account) is sent from `no-reply@kode.eus` with the sender name "KODE", in Basque, as plain text and simple HTML, with no images, tracking pixels or rewritten links. — _proved by:_ `src/accounts/infrastructure/ui/emails/__tests__/render-email.test.ts` › "gives a $message.kind email its subject", "keeps the $kind email free of images, remote styles and scripts"; the sender and its name: `email-sender.contract.test.ts`
+- **B6.** The code appears in the body only; the link in the email is the one the use case built, unchanged. — _proved by:_ `src/accounts/infrastructure/ui/emails/__tests__/render-email.test.ts` › "puts the $kind email's code in the body only, never the subject or preview", "puts the $kind email's link on the app origin, unchanged", "refuses a link that isn't a path on the app origin: %s"
 - **B7.** An email the provider refuses (suppressed recipient, daily limit, unverified recipient on the free plan) answers the use case as a failure it can report, without leaking the provider's error to the page; the provider's error code is logged, and the address isn't. — _proved by:_
-- **B8.** Every email ends with the line saying that whoever didn't ask for it can ignore it. — _proved by:_
+- **B8.** Every email ends with the line saying that whoever didn't ask for it can ignore it. — _proved by:_ `src/accounts/infrastructure/ui/emails/__tests__/render-email.test.ts` › "ends the $kind email, in both parts, with the line to ignore it"
 - **B9.** The Worker can send only from `no-reply@kode.eus`: the binding refuses any other sender. — _proved by:_ review of `wrangler.jsonc` (`allowed_sender_addresses`)
 - **B10.** Once a day, every challenge made more than a day ago is deleted, with the address it held (a completed one is already gone). — _proved by:_
 - **B11.** Once a day, every session past its expiry is deleted; live sessions stay. — _proved by:_
@@ -102,16 +102,16 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 **Outside-in TDD checklist:**
 
-- [ ] Unit test (B5, B6, B8): the email renderer, for each kind: subject, text and HTML, the code only in the body, the link's path put on the configured app origin (`http://app.localhost:3000` gives `http://app.localhost:3000/hasi-saioa/egiaztatu?token=…`), no `<img>`, the closing line
+- [x] Unit test (B5, B6, B8): the email renderer, for each kind: subject, text and HTML, the code only in the body, the link's path put on the configured app origin (`http://app.localhost:3000` gives `http://app.localhost:3000/hasi-saioa/egiaztatu?token=…`), no `<img>`, the closing line
 - [ ] Contract test (B7): `email-sender.contract.test.ts`, the fake and the Cloudflare adapter, including a refused send (risk 3)
 
 **To-do:**
 
 - [x] `send_email` binding `EMAIL` in [wrangler.jsonc](../../../wrangler.jsonc), with a comment, the `APP_ORIGIN` var (`https://app.kode.eus`, overridden in `.dev.vars` locally) and `CHALLENGE_SECRET` under `secrets.required`, so a deploy fails while it is unset; `bun run cf-typegen` (now `--strict-vars=false`, since `.dev.vars` overrides the var) with no `.open-next/` on disk
-- [ ] `src/accounts/infrastructure/ui/emails/`: the renderer for the four kinds, reading the `email_…` messages (copy confirmed with the user); a branded HTML part built from the design tokens (table layout, inline styles, system fonts, no images or web fonts, a button with the URL under it, a hidden preheader without the code) and a plain-text part
+- [x] `src/accounts/infrastructure/ui/emails/`: the renderer for the four kinds, reading the `email_…` messages (copy confirmed with the user); a branded HTML part built from the design tokens (table layout, inline styles, system fonts, no images or web fonts, a button with the URL under it, a hidden preheader without the code) and a plain-text part
 - [ ] `src/accounts/infrastructure/cloudflare-email-sender.ts`: takes the app origin in its constructor and puts the message's link path on it (the use cases send paths: plan 01b, risk 1); read the origin from the Worker's config, never a request's host, the way `next.config.ts` derives it for host routing; sends from `no-reply@kode.eus` as "KODE", and maps the binding's errors (`E_RECIPIENT_SUPPRESSED`, `E_DAILY_LIMIT_EXCEEDED`…) to the port's failure, logging the code through the shared `Logger` port (B7)
 - [ ] `.dev.vars.example` with `CHALLENGE_SECRET=` and how to make one; [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md) One-time setup: onboard the sending domain, "Email preview" off, verified test addresses until the Workers Paid plan, `wrangler secret put CHALLENGE_SECRET` (or `infra/`, per risk 1)
-- [ ] Add the `email_` prefix to the key prefixes in [AGENTS.md](../../../AGENTS.md)
+- [x] Add the `email_` prefix to the key prefixes in [AGENTS.md](../../../AGENTS.md)
 
 **Verify:**
 
