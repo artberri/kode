@@ -43,3 +43,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0020: Model the domain as immutable aggregates behind repositories](0020-immutable-aggregates-and-repositories.md)
 - [0021: Publish domain events in process, awaiting their handlers](0021-in-process-domain-events.md)
 - [0022: Use cases are command and query classes, wired by diod with manual registration](0022-command-query-classes-and-diod.md)
+- [0023: Tests in `__tests__/`, fakes and test helpers in `__testing__/`](0023-test-folders.md)
