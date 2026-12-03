@@ -1,4 +1,4 @@
-import type { SaveResult } from "@/shared/persistence";
+import type { SaveResult } from "@/shared/building-blocks";
 
 import type { SessionRepository } from "../application/session-repository";
 import type { Session } from "../domain/session";

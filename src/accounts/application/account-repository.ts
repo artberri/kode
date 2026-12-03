@@ -1,4 +1,4 @@
-import type { Repository } from "@/shared/persistence";
+import type { Repository } from "@/shared/building-blocks";
 
 import type { Account } from "../domain/account";
 import type { EmailAddress } from "../domain/email-address";

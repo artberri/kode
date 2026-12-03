@@ -1,5 +1,5 @@
+import type { SaveResult } from "@/shared/building-blocks";
 import { uuidv7 } from "@/shared/db/uuidv7";
-import type { SaveResult } from "@/shared/persistence";
 
 import type { AccountRepository } from "../application/account-repository";
 import { Account } from "../domain/account";

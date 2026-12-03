@@ -1,6 +1,6 @@
+import type { Clock } from "@/shared/building-blocks";
 import { type Logger, runCommand } from "@/shared/observability";
 
-import type { Clock } from "./clock";
 import type { SecretHasher } from "./secret-hasher";
 import type { SessionRepository } from "./session-repository";
 

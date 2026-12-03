@@ -8,9 +8,11 @@ export type SaveResult = { readonly status: "saved" } | { readonly status: "conf
 
 /**
  * What every repository does, whatever its aggregate: each slice declares its own repository,
- * extending this one with the finders its use cases need.
+ * extending this one with the finders its use cases need. An abstract class, so a container can use
+ * it as its own runtime identifier (docs/decisions/0022-command-query-classes-and-diod.md).
  */
-export interface Repository<Aggregate> {
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- each repository port fixes `Aggregate` once (`extends Repository<Account>`), so `save` takes only its own aggregate
+export abstract class Repository<Aggregate> {
 	/** Stores the aggregate, replacing what was stored under its id, unless a unique constraint refuses it. */
-	save(aggregate: Aggregate): Promise<SaveResult>;
+	abstract save(aggregate: Aggregate): Promise<SaveResult>;
 }

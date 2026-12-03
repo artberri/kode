@@ -45,6 +45,7 @@ Ports and adapters, organised in vertical slices, one per product:
 src/
 ├── app/                 # Next.js routes: thin, they wire a slice's use cases to its adapters
 ├── shared/              # the only code slices share; keep it small, and it imports no slice
+│   ├── building-blocks/ # what every slice builds on: `Command`, `Query`, `Repository`, `Clock` (0022)
 │   └── <module>/        # flat for pure helpers, or layered like a slice (observability)
 └── <slice>/             # qr-code (pending migration to 0020), accounts, short-links, bio-pages
     ├── domain/          # pure: entities, value objects, rules; no framework, no I/O

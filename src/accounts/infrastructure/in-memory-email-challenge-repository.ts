@@ -1,4 +1,4 @@
-import type { SaveResult } from "@/shared/persistence";
+import type { SaveResult } from "@/shared/building-blocks";
 
 import type { EmailChallengeRepository } from "../application/email-challenge-repository";
 import type { EmailAddress } from "../domain/email-address";
