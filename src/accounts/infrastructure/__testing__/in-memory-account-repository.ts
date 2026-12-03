@@ -1,0 +1,56 @@
+import type { SaveResult } from "@/shared/building-blocks";
+import { uuidv7 } from "@/shared/db/uuidv7";
+
+import type { AccountRepository } from "../../application/account-repository";
+import { Account } from "../../domain/account";
+import type { EmailAddress } from "../../domain/email-address";
+
+/** Accounts kept in memory, for tests. They are immutable, so the instances are kept as given. */
+export class InMemoryAccountRepository implements AccountRepository {
+	readonly #accounts = new Map<string, Account>();
+	#beforeNextSave: (() => Promise<unknown>) | undefined;
+
+	async save(account: Account): Promise<SaveResult> {
+		const action = this.#beforeNextSave;
+		this.#beforeNextSave = undefined;
+		await action?.();
+		const holder = await this.findByEmail(account.email);
+		if (holder !== undefined && holder.id !== account.id) {
+			return { status: "conflict" };
+		}
+		this.#accounts.set(account.id, account);
+		return { status: "saved" };
+	}
+
+	async findById(id: string): Promise<Account | undefined> {
+		return await Promise.resolve(this.#accounts.get(id));
+	}
+
+	async findByEmail(email: EmailAddress): Promise<Account | undefined> {
+		return await Promise.resolve(
+			[...this.#accounts.values()].find((account) => account.email === email),
+		);
+	}
+
+	/**
+	 * Runs `action` just before the next save, as another request finishing in between would: the
+	 * way a test makes two sign-ups for one address race.
+	 */
+	beforeNextSave(action: () => Promise<unknown>): void {
+		this.#beforeNextSave = action;
+	}
+
+	/** Saves a new account for an address, as signing up will, and gives it back. */
+	async seed(email: EmailAddress): Promise<Account> {
+		const account = Account.create({ id: uuidv7(), email });
+		if ((await this.save(account)).status !== "saved") {
+			throw new Error("The address already has an account");
+		}
+		return account;
+	}
+
+	/** Deletes an account, as deleting it from the dashboard will. */
+	delete(id: string): void {
+		this.#accounts.delete(id);
+	}
+}

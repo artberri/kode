@@ -15,8 +15,9 @@ It doesn't replace the formatters, linters, type checks and tests. Run `bun run 
 
 ## When the diff adds or changes a use case
 
-- **The use case has an acceptance test that drives it through its input.** Expensive or unrunnable adapters are replaced by in-memory fakes from the slice's `infrastructure/`, not by mocks of the use case's own collaborators.
+- **The use case has an acceptance test that drives it through its input.** Expensive or unrunnable adapters are replaced by in-memory fakes from the slice's `infrastructure/__testing__/`, not by mocks of the use case's own collaborators.
 - **No relative import climbs into another slice.** oxlint only catches `@/` aliases; a path like `../../short-links/...` from inside a slice gets past it. Cross-slice code goes through `@/shared`.
+- **Tests sit in `__tests__/`, and fakes and test helpers in `__testing__/`** ([0023](decisions/0023-test-folders.md)), never beside production files.
 - **A new port is named for what the use case needs, and has a fake.** A port named after a technology (`D1LinkStore`) belongs in `infrastructure/` as an adapter, not in `application/`.
 
 ## When the diff changes how the UI looks

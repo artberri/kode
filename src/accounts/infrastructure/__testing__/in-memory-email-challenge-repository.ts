@@ -1,0 +1,54 @@
+import type { SaveResult } from "@/shared/building-blocks";
+
+import type { EmailChallengeRepository } from "../../application/email-challenge-repository";
+import type { EmailAddress } from "../../domain/email-address";
+import type { EmailChallenge } from "../../domain/email-challenge";
+
+/** Email challenges kept in memory, for tests. They are immutable, so the instances are kept as given. */
+export class InMemoryEmailChallengeRepository implements EmailChallengeRepository {
+	#challenges: EmailChallenge[] = [];
+
+	/** Every challenge stored, oldest first. */
+	get all(): readonly EmailChallenge[] {
+		return this.#challenges;
+	}
+
+	async save(challenge: EmailChallenge): Promise<SaveResult> {
+		this.#challenges = [
+			...this.#challenges.filter((stored) => stored.id !== challenge.id),
+			challenge,
+		];
+		return await Promise.resolve({ status: "saved" });
+	}
+
+	async findById(id: string): Promise<EmailChallenge | undefined> {
+		return await Promise.resolve(this.#challenges.find((stored) => stored.id === id));
+	}
+
+	async findByTokenHash(tokenHash: string): Promise<EmailChallenge | undefined> {
+		return await Promise.resolve(
+			this.#challenges.find((stored) => stored.tokenHash === tokenHash),
+		);
+	}
+
+	async delete(id: string): Promise<void> {
+		this.#challenges = this.#challenges.filter((stored) => stored.id !== id);
+		await Promise.resolve();
+	}
+
+	/** Reads and writes with no `await` in between, so it is atomic, as the database's update is. */
+	async countGuess(id: string): Promise<number | undefined> {
+		const counted = this.#challenges.find((stored) => stored.id === id)?.withGuess();
+		if (counted !== undefined) {
+			this.#challenges = this.#challenges.map((stored) =>
+				stored.id === id ? counted : stored,
+			);
+		}
+		return await Promise.resolve(counted?.guesses);
+	}
+
+	async deleteByEmail(email: EmailAddress): Promise<void> {
+		this.#challenges = this.#challenges.filter((stored) => stored.email !== email);
+		await Promise.resolve();
+	}
+}
