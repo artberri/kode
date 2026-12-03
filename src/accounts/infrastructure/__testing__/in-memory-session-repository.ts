@@ -33,4 +33,11 @@ export class InMemorySessionRepository implements SessionRepository {
 		this.#sessions = this.#sessions.filter((stored) => stored.id !== id);
 		await Promise.resolve();
 	}
+
+	async deleteExpiredBy(instant: Date): Promise<number> {
+		const kept = this.#sessions.filter((stored) => !stored.isExpired(instant));
+		const deleted = this.#sessions.length - kept.length;
+		this.#sessions = kept;
+		return await Promise.resolve(deleted);
+	}
 }

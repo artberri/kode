@@ -19,10 +19,10 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 - **B7.** An email the provider refuses (suppressed recipient, daily limit, unverified recipient on the free plan) answers the use case as a failure it can report, without leaking the provider's error to the page; the provider's error code is logged, and the address isn't. — _proved by:_ `src/accounts/infrastructure/__tests__/email-sender.contract.test.ts` › "answers a send the provider refuses as failed, with an error code and no address" (the fake and the local simulator); `src/accounts/infrastructure/__tests__/cloudflare-email-sender.test.ts` › "answers the provider's %s as a failure with that code", "answers %s as E_UNKNOWN, never with the error's text"; the log line: plan 01's `request-sign-in.acceptance.test.ts` › "logs the command and the provider's error code, and no address, token or code"
 - **B8.** Every email ends with the line saying that whoever didn't ask for it can ignore it. — _proved by:_ `src/accounts/infrastructure/ui/emails/__tests__/render-email.test.ts` › "ends the $kind email, in both parts, with the line to ignore it"
 - **B9.** The Worker can send only from `no-reply@kode.eus`: the binding refuses any other sender. — _proved by:_ review of `wrangler.jsonc` (`allowed_sender_addresses`)
-- **B10.** Once a day, every challenge made more than a day ago is deleted, with the address it held (a completed one is already gone). — _proved by:_
-- **B11.** Once a day, every session past its expiry is deleted; live sessions stay. — _proved by:_
+- **B10.** Once a day, every challenge made more than a day ago is deleted, with the address it held (a completed one is already gone). — _proved by:_ `src/accounts/application/__tests__/delete-expired-challenges.acceptance.test.ts` › "deletes the challenges made more than a day ago, address and all, and keeps the newer ones"; the D1 delete: `email-challenge-repository.contract.test.ts` › "deletes the challenges expired by an instant, says how many, and keeps the others"
+- **B11.** Once a day, every session past its expiry is deleted; live sessions stay. — _proved by:_ `src/accounts/application/__tests__/delete-expired-sessions.acceptance.test.ts` › "deletes the sessions past their expiry, and keeps the live ones"; the D1 delete: `session-repository.contract.test.ts` › "deletes the sessions expired by an instant, says how many, and keeps the live ones"
 - **B12.** The daily job runs in its own Worker: a failure there never touches a request to the site or the dashboard. — _proved by:_ the jobs Worker integration test, and review
-- **B13.** Each daily run leaves one log line per table, `accounts.delete_expired_challenges` and `accounts.delete_expired_sessions`, each with how many rows it deleted as its `count`. — _proved by:_
+- **B13.** Each daily run leaves one log line per table, `accounts.delete_expired_challenges` and `accounts.delete_expired_sessions`, each with how many rows it deleted as its `count`. — _proved by:_ "logs one line with how many it deleted" in both acceptance tests; `src/shared/observability/application/__tests__/run-command.test.ts` › "carries the result's count into the line, when it has one"
 
 ## Context
 
@@ -129,15 +129,15 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 **Outside-in TDD checklist:**
 
 - [x] Unit test (B13): `runCommand` copies the result's `count` into its line
-- [ ] Acceptance tests (B10, B11, B13): `delete-expired-challenges.acceptance.test.ts` and `delete-expired-sessions.acceptance.test.ts` in `src/accounts/application/__tests__/`, with the fakes and the fake clock: a challenge 23 and 25 hours old, a session just before and after its expiry, and the count each logs
-- [ ] Contract test: `deleteExpiredBy` in the challenge and session repository contract tests, fake and D1
+- [x] Acceptance tests (B10, B11, B13): `delete-expired-challenges.acceptance.test.ts` and `delete-expired-sessions.acceptance.test.ts` in `src/accounts/application/__tests__/`, with the fakes and the fake clock: a challenge 23 and 25 hours old, a session just before and after its expiry, and the count each logs
+- [x] Contract test: `deleteExpiredBy` in the challenge and session repository contract tests, fake and D1
 - [ ] Integration test (B12): start the jobs Worker with `wrangler dev -c wrangler.jobs.jsonc --test-scheduled`, call `/__scheduled`, and check the old rows are gone from the local D1 and the live ones stay
 
 **To-do:**
 
 - [ ] `docs/decisions/<next number>-jobs-worker.md`: scheduled jobs run in a separate Worker, in this repo, deployed from the same commit; alternatives: a custom entry around OpenNext's worker (every run starts the app's bundle, a failing job shares the site's isolates) and cleaning up on each request (rows wait for the next request); add it to the README
 - [x] `runCommand` and `Command` log the result's `count`, when it has one
-- [ ] `DeleteExpiredChallenges` and `DeleteExpiredSessions`, `Command`s registered in `registerAccounts`, and `deleteExpiredBy` on both repositories and fakes
+- [x] `DeleteExpiredChallenges` and `DeleteExpiredSessions`, `Command`s registered in `registerAccounts`, and `deleteExpiredBy` on both repositories and fakes
 - [ ] `workers/jobs.ts` (risk 6): `scheduled()` builds a container from its `env` and runs both commands, each logging its count (B13); no `fetch` handler
 - [ ] `wrangler.jobs.jsonc`: `kode-jobs`, `workers_dev: false`, the same compatibility date and flags, `DB` with the same database id, `triggers.crons`, observability; its types with `wrangler types -c wrangler.jobs.jsonc` into their own file (mind the `cf-typegen` footgun in [docs/FOOTGUNS.md](../../../docs/FOOTGUNS.md))
 - [ ] `package.json`: `dev:jobs` (`wrangler dev -c wrangler.jobs.jsonc --test-scheduled`, risk 7) and `deploy:jobs`

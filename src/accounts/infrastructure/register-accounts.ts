@@ -7,6 +7,8 @@ import { AccountRepository } from "../application/account-repository";
 import { CompleteChallengeByCode } from "../application/complete-challenge-by-code";
 import { CompleteChallengeByLink } from "../application/complete-challenge-by-link";
 import { CurrentSession } from "../application/current-session";
+import { DeleteExpiredChallenges } from "../application/delete-expired-challenges";
+import { DeleteExpiredSessions } from "../application/delete-expired-sessions";
 import { EmailChallengeRepository } from "../application/email-challenge-repository";
 import { EmailSender } from "../application/email-sender";
 import { RequestSignIn } from "../application/request-sign-in";
@@ -33,7 +35,8 @@ export type AccountsBindings = Pick<
  */
 export function registerAccounts(builder: ContainerBuilder, env: AccountsBindings): void {
 	registerAdapters(builder, env);
-	registerUseCases(builder);
+	registerSignInUseCases(builder);
+	registerCleanUpUseCases(builder);
 }
 
 /** The adapters, each over the binding or secret it needs. */
@@ -51,8 +54,8 @@ function registerAdapters(builder: ContainerBuilder, env: AccountsBindings): voi
 		.useFactory(() => new WebCryptoSecretHasher(env.CHALLENGE_SECRET));
 }
 
-/** The use cases, with their ports in constructor order, which diod checks when it compiles. */
-function registerUseCases(builder: ContainerBuilder): void {
+/** The sign-in use cases, with their ports in constructor order, which diod checks when it compiles. */
+function registerSignInUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(RequestSignUp)
 		.withDependencies([
@@ -99,4 +102,14 @@ function registerUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(CurrentSession)
 		.withDependencies([SessionRepository, AccountRepository, SecretHasher, Clock, Logger]);
+}
+
+/** The daily job's commands, which delete the rows nobody needs any more. */
+function registerCleanUpUseCases(builder: ContainerBuilder): void {
+	builder
+		.registerAndUse(DeleteExpiredChallenges)
+		.withDependencies([EmailChallengeRepository, Clock, Logger]);
+	builder
+		.registerAndUse(DeleteExpiredSessions)
+		.withDependencies([SessionRepository, Clock, Logger]);
 }

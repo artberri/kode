@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, lte } from "drizzle-orm";
 import { type DrizzleD1Database, drizzle } from "drizzle-orm/d1";
 
 import type { SaveResult } from "@/shared/building-blocks";
@@ -58,5 +58,10 @@ export class D1SessionRepository implements SessionRepository {
 
 	async delete(id: string): Promise<void> {
 		await this.#db.delete(sessions).where(eq(sessions.id, id));
+	}
+
+	async deleteExpiredBy(instant: Date): Promise<number> {
+		const result = await this.#db.delete(sessions).where(lte(sessions.expiresAt, instant));
+		return result.meta.changes;
 	}
 }
