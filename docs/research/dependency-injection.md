@@ -60,7 +60,7 @@ None of them changes the binding constraints above: each still needs a graph bui
 - **Ports are abstract classes** with abstract members only, implemented by adapters and fakes. Repository ports extend an abstract `Repository<Aggregate>`: the generic base is one runtime object for every aggregate, but each `AccountRepository`, `SessionRepository` is its own class, so diod tells them apart.
 - **Positional constructor parameters,** one per port.
 - **diod, manual registration only:** `build({ autowire: false })`, `registerAndUse(X).withDependencies([...])` for classes, `useFactory`/`useInstance` for adapters holding bindings or secrets. One container per request or job run, built from `env`.
-- **`withDependencies` needs typing first.** It takes `Identifier<unknown>[]` and `build()` checks only that each identifier is registered and that there are at least `constructor.length` of them, so swapping two dependencies compiles and builds. Typing its argument against `ConstructorParameters` of the registered class would make it as safe as a factory; until then, registrations use `useFactory` with `c.get(...)`.
+- **`withDependencies` is typed from diod 4.1.0.** It used to take `Identifier<unknown>[]`, so swapping two dependencies compiled and built. 4.1.0 checks the list against the registered class's constructor parameters: a wrong order, type or count is a compile error. A prototype with this project's strict settings and port shapes (an abstract `Repository<A>` extended per aggregate, a `Command` base with a protected constructor) confirmed it catches a swapped `Clock`/`Logger`, an `AccountRepository` passed for a `SessionRepository` and a missing dependency. Its limits: classes are compared by shape, so two ports with the same members need a `declare`d `kind` to be told apart; an optional parameter without a default, or an empty constructor over a base that takes parameters, compiles but fails at `build()`.
 - **Not pursued: decorator metadata.** For the record, TypeScript 7's `tsc` still emits `design:paramtypes`; Vitest 5 on Vite 8 emits it only with `oxc: { decorator: { legacy: true, emitDecoratorMetadata: true } }` in its config (checked in a scratch project); Next.js's SWC reads `experimentalDecorators` from `tsconfig.json`, and its docs advise against legacy decorators in new apps.
 
 ## Known issues and risks
@@ -68,8 +68,8 @@ None of them changes the binding constraints above: each still needs a graph bui
 | Risk                                                                                    | Severity     | Mitigation                                                                                                 |
 | --------------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------- |
 | An adapter holding a binding or secret built at module scope and reused across requests | High         | One container per request or job run, from `env`; isolate-wide caches only for values that hold no binding |
-| diod: `withDependencies` positional and unchecked by type                               | Medium       | Type it against `ConstructorParameters` in diod; until then, `useFactory` with `c.get(...)`                |
-| diod: "per request" scope read as per HTTP request (it means one `get()`)               | Medium       | A container per request; say so in 0022 and the composition roots                                          |
+| diod: `withDependencies` checks ports by shape only                                     | Low          | diod 4.1.0 types it; same-shaped ports carry a `declare`d `kind`; the container test catches the rest      |
+| diod: "per request" scope read as per HTTP request (it means one `get()`)               | Medium       | A container per request, as 0022 says; diod 4.1.0's docs now say so too                                    |
 | A subclass overriding `Command.execute` and skipping its log line                       | Low          | Convention in 0022 and review; no lint rule exists for it                                                  |
 | A port gaining a non-abstract or private member, breaking every `implements`            | Low          | Ports stay abstract-only                                                                                   |
 | A missing registration found only at request time                                       | Medium       | One integration test that builds the production container                                                  |
@@ -77,7 +77,7 @@ None of them changes the binding constraints above: each still needs a graph bui
 
 ## Integration path (high level)
 
-1. **diod:** type `withDependencies` against the registered class's constructor parameters (a change in diod, released before or during step 3).
+1. **diod:** type `withDependencies` against the registered class's constructor parameters. Done: released in 4.1.0.
 2. **Decision record 0022** accepted.
 3. **A refactor phase before plan 02:** `@/shared/building-blocks` (with `Command`, `Query`, `Repository`, `SaveResult`, `Clock`, folding in `@/shared/persistence`); the accounts ports to abstract classes; the use cases to `Command`/`Query` classes with positional constructors; the acceptance tests to `new X(...fakes)`.
 4. **Plan 02:** adapters take bindings and secrets through their constructors; the accounts slice exports its registration function; the jobs Worker builds a container per run.
@@ -85,8 +85,7 @@ None of them changes the binding constraints above: each still needs a graph bui
 
 ## Open questions
 
-- Whether diod gets the typed `withDependencies`, and in which release.
-- Measured cost of a diod `build()` per request on `workerd`: expected to be negligible at this size, unverified.
+- Measured cost of a diod `build()` per request on `workerd`: diod's benchmark gives about 50 microseconds for 50 services on Node.js; unmeasured on `workerd`.
 - Where the aggregate base's `pendingEvents` lives once 0021's first event is built.
 - Whether the HMAC key import is worth an isolate-wide cache, and where it would live.
 
