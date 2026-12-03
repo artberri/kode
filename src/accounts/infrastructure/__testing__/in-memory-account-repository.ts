@@ -14,7 +14,11 @@ export class InMemoryAccountRepository implements AccountRepository {
 		const action = this.#beforeNextSave;
 		this.#beforeNextSave = undefined;
 		await action?.();
-		const holder = await this.findByEmail(account.email);
+		// Checks and writes with no `await` in between, so two saves at once can't both pass, as the
+		// database's unique index on the address guarantees.
+		const holder = [...this.#accounts.values()].find(
+			(stored) => stored.email === account.email,
+		);
 		if (holder !== undefined && holder.id !== account.id) {
 			return { status: "conflict" };
 		}

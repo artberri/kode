@@ -41,8 +41,8 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 
 - **Ports** (`src/accounts/application/`, fakes in `infrastructure/`): `BotCheck` (`verify(token, ip)` → passed or not) and `RateLimiter` (`allow(key)` → true or false). The request use cases take the requester's IP (from `CF-Connecting-IP`) and the Turnstile token; the per-address limit counts recent requests per address in D1, how is risk 4.
 - **Bindings and secrets:** two `ratelimits` bindings, each with its own `namespace_id` (a string unique in the account, such as `"1001"` and `"1002"`) and `simple: { limit, period: 60 }`: one for email requests (5 a minute) and one for code guesses (20 a minute), keyed by the IPv4 address or the IPv6 /64 prefix; the Turnstile site key (public) and `TURNSTILE_SECRET` (a Worker secret, in `.dev.vars.example`).
-- **CSP:** the sign-up and sign-in pages allow `https://challenges.cloudflare.com` in `script-src` and `frame-src`, citing decision record 0024.
-- **Decision record 0024:** Turnstile as an exception to 0001, limited to those pages.
+- **CSP:** the sign-up and sign-in pages allow `https://challenges.cloudflare.com` in `script-src` and `frame-src`, citing the Turnstile decision record.
+- **Decision record (Turnstile):** Turnstile as an exception to 0001, limited to those pages.
 
 ### Dependencies
 
@@ -59,7 +59,7 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 
 ## Phase 1: Check for bots with Turnstile
 
-> Sign-off: accept decision record 0024, and see the widget pass on `bun run preview`.
+> Sign-off: accept the Turnstile decision record, and see the widget pass on `bun run preview`.
 
 **Description:** The exception record, the widget on both forms, server-side verification behind a port, and the CSP change on those pages only.
 
@@ -72,11 +72,11 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 
 **To-do:**
 
-- [ ] `docs/decisions/0024-turnstile-exception.md`: why Turnstile (Cloudflare already processes every request), why it can't be self-hosted, the two pages only; alternatives ALTCHA (self-hosted proof of work, weaker) and none (rate limits only); add it to the README
+- [ ] `docs/decisions/<next number>-turnstile-exception.md`: why Turnstile (Cloudflare already processes every request), why it can't be self-hosted, the two pages only; alternatives ALTCHA (self-hosted proof of work, weaker) and none (rate limits only); add it to the README
 - [ ] The widget in `infra/` (risk 1); `TURNSTILE_SECRET` set with `wrangler secret put` and added to `scripts/check-secrets.mts` (plan 03); Turnstile's test keys in `.dev.vars.example`
 - [ ] `src/accounts/infrastructure/turnstile-bot-check.ts` (calls `siteverify`) and `fake-bot-check.ts`
 - [ ] The widget on the two forms, loading Cloudflare's script
-- [ ] The per-path CSP in `host-routing.ts` (risk 2); update [docs/SECURITY_HEADERS.md](../../../docs/SECURITY_HEADERS.md) with a row linking 0024
+- [ ] The per-path CSP in `host-routing.ts` (risk 2); update [docs/SECURITY_HEADERS.md](../../../docs/SECURITY_HEADERS.md) with a row linking the Turnstile record
 
 **Verify:**
 
@@ -107,4 +107,4 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 
 ## Next step
 
-Phase 1: decision record 0024 and Turnstile on both forms. Run `/execute-plan .agents/plans/accounts`.
+Phase 1: the Turnstile decision record and Turnstile on both forms. Run `/execute-plan .agents/plans/accounts`.
