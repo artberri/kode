@@ -24,12 +24,12 @@ Set up how KODE logs (one line per command, no personal data, the account's id o
 - **B12.** Neither the link token, the code nor the session id is stored as given: the store holds only their hash (the code's an HMAC under a secret), so reading the store doesn't let anyone sign in. — _proved by:_ `src/accounts/application/request-sign-up.acceptance.test.ts` › "stores only the token's hash and the code's HMAC, never the token or the code"; `src/accounts/application/request-sign-in.acceptance.test.ts` › "stores only the token's hash and the code's HMAC"; `src/accounts/application/complete-challenge-by-link.acceptance.test.ts` › "starts each session under a fresh id, which the store holds only as a hash"
 - **B13.** A session lasts 14 days from its last use and is renewed when used, at most once a day, and never lasts more than 90 days after sign-in. — _proved by:_ `src/accounts/domain/session.test.ts` › "is expired from the instant it expires", "stays as it is when renewed less than a day after its last use", "lasts 14 days from its last use once renewed a day or more after it", "never lasts past 90 days after sign-in, however recently renewed"; `src/accounts/application/current-session.acceptance.test.ts` › "still works 13 days after the session's last use", "gives no account 14 days after the session's last use", "lasts 14 days from each use, renewing at most once a day", "works 89 days after sign-in when used every 13 days, and never past 90"
 - **B14.** An expired or unknown session id gives no account. — _proved by:_ `src/accounts/application/current-session.acceptance.test.ts` › "gives no account for a session id it doesn't know", "gives no account 14 days after the session's last use", "gives no account once the account is gone"
-- **B15.** Signing out ends that session only; the account's other sessions keep working. — _proved by:_
+- **B15.** Signing out ends that session only; the account's other sessions keep working. — _proved by:_ `src/accounts/application/sign-out.acceptance.test.ts` › "ends that session only, so the account's other sessions keep working"
 - **B16.** A session knows when it signed in, so later plans can tell a sign-in within the last 10 minutes. — _proved by:_ `src/accounts/application/current-session.acceptance.test.ts` › "gives the account's id and address, and when the session signed in"
 - **B17.** When the email can't be sent, the request answers "send failed", whatever the account state, so the answer still says nothing about the account. — _proved by:_ `src/accounts/application/request-sign-up.acceptance.test.ts` and `src/accounts/application/request-sign-in.acceptance.test.ts` › "answers send-failed when the email can't be sent, whatever the account state"
 - **B18.** A code typed with spaces or dashes (`123 456`, `123-456`) counts as its digits. — _proved by:_ `src/accounts/application/complete-challenge-by-code.acceptance.test.ts` › "reads a code typed with %s as its digits"; `src/accounts/domain/challenge-code.test.ts` › "reads %j as its digits"
 - **B19.** Completing a challenge in a browser already signed in ends that browser's earlier session first, whichever account it belonged to. — _proved by:_ `src/accounts/application/complete-challenge-by-link.acceptance.test.ts` › "ends the browser's earlier session first, whichever account it belonged to"
-- **B20.** Every command leaves exactly one log line with its name, its outcome and how long it took; queries leave none, except a session found expired. — _proved by:_ `src/shared/observability/application/run-command.test.ts` › "logs one line with the command's name, its outcome and how long it took" ; `src/accounts/application/current-session.acceptance.test.ts` › "logs a session it finds expired, and nothing for a valid one"
+- **B20.** Every command leaves exactly one log line with its name, its outcome and how long it took; queries leave none, except a session found expired. — _proved by:_ `src/shared/observability/application/run-command.test.ts` › "logs one line with the command's name, its outcome and how long it took"; `src/accounts/application/current-session.acceptance.test.ts` › "logs a session it finds expired, and nothing for a valid one"
 - **B21.** A command that throws is logged with the outcome `error`, and the exception still reaches its caller. — _proved by:_ `src/shared/observability/application/run-command.test.ts` › "logs a command that throws as an error, with the error's kind only, and rethrows it"
 - **B22.** Every log line written while a signed-in request runs carries the account's id; lines from signed-out requests and jobs carry none. — _proved by:_ `src/shared/observability/application/request-context.test.ts` › "gives the lines inside a signed-in context the account's id", "gives lines outside any context, and in a signed-out one, no account id", "never mixes two contexts running at once"; `src/shared/observability/infrastructure/console-logger.test.ts` › "adds the account's id from the request context"
 - **B23.** No log line holds an email address, an IP, a link token, a code or a session id. — _proved by:_ `src/shared/observability/domain/log-entry.test.ts` › "knows only the closed list of fields, so personal data has nowhere to go"; `src/accounts/application/request-sign-up.acceptance.test.ts` › "logs one line for the command, and no address, token or code"; `src/accounts/application/request-sign-in.acceptance.test.ts` › "logs the command and the provider's error code, and no address, token or code"
@@ -177,7 +177,7 @@ None. Plan 02 needs this plan's ports and fakes.
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] No `Store` or `createOrGet` is left in `src/accounts/`.
 
-## Phase 4: Complete a challenge and keep a session
+## Phase 4: Complete a challenge and keep a session ✅
 
 **Description:** Completing a challenge by link or by code, creating the account on sign-up and starting a session; reading a session with its renewal, and signing out.
 
@@ -186,13 +186,13 @@ None. Plan 02 needs this plan's ports and fakes.
 - [x] Acceptance test (B7, B8, B10, B11, B12, B19): `src/accounts/application/complete-challenge-by-link.acceptance.test.ts`, after a request through the phase 3 use cases, with the fake clock moved past 15 minutes where needed, and two sign-ups for one address completed together (one fails, B10)
 - [x] Acceptance test (B7, B8, B9, B10, B11, B18, B19, B24): `src/accounts/application/complete-challenge-by-code.acceptance.test.ts`, the same by code, with a missing challenge id, wrong codes up to the 6th, and spaces and dashes; each failure's reason in the fake `Logger`, and no code or session id
 - [x] Acceptance test (B13, B14, B16, B20): `src/accounts/application/current-session.acceptance.test.ts`, with the clock at 13 days, 14 days and a day, 89 and 91 days; a session found expired is logged, a valid one isn't
-- [ ] Acceptance test (B15): `src/accounts/application/sign-out.acceptance.test.ts`
+- [x] Acceptance test (B15): `src/accounts/application/sign-out.acceptance.test.ts`
 - [x] Unit test (B13): `src/accounts/domain/session.test.ts`, the renewal rule (`renew`) from signed-in at, last used at and now
 
 **To-do:**
 
 - [x] `src/accounts/domain/session.ts`: `Session`, an immutable class with `create`, `restore` and `renew(now)`; `SESSION_IDLE_MS` (14 days), `SESSION_MAX_MS` (90 days)
-- [ ] `src/accounts/application/`: the `SessionRepository` port; `complete-challenge-by-link.ts`, `complete-challenge-by-code.ts` and the helper they share (`start-session.ts`, which deletes the completed challenge, ends the browser's earlier session, and finds the account by email or creates it with `Account.create` and `save`); `current-session.ts`; `sign-out.ts`
+- [x] `src/accounts/application/`: the `SessionRepository` port; `complete-challenge-by-link.ts`, `complete-challenge-by-code.ts` and the helper they share (`start-session.ts`, which deletes the completed challenge, ends the browser's earlier session, and finds the account by email or creates it with `Account.create` and `save`); `current-session.ts`; `sign-out.ts`
 - [x] Code comparison in constant time (compare the HMACs, not the digits)
 - [x] The completions log why a challenge failed (B24), and `currentSession` a session it finds expired, through the shared `Logger` port
 - [x] `src/accounts/infrastructure/in-memory-session-repository.ts`
@@ -200,9 +200,9 @@ None. Plan 02 needs this plan's ports and fakes.
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] Every failure to complete a challenge answers the same `failed`.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] Every failure to complete a challenge answers the same `failed`.
 
 ## Next step
 
-Phase 4: complete a challenge and keep a session. Run `/execute-plan .agents/plans/accounts`.
+Every phase is done: the plan is complete. Next on the board: `02-sign-in-adapters.plan.md`. Run `/execute-plan .agents/plans/accounts`.
