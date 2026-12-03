@@ -46,16 +46,18 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 ### Contracts
 
 - **D1 tables** (one migration, `src/shared/db/schema/accounts.ts`): `accounts` (`id`, `email` unique, timestamps); `sessions` (`id`, `account_id` belongs to `accounts`, `id_hash` unique, `signed_in_at`, `last_used_at`, `expires_at`, timestamps); `email_challenges` (`id`, `purpose`, `account_id` nullable with `ON DELETE CASCADE`, `email` unique (one live challenge per address, [0020](../../../docs/decisions/0020-immutable-aggregates-and-repositories.md)), `token_hash` unique, `code_hmac`, `guesses` (`countGuess` increments it in one `UPDATE … RETURNING`, so parallel codes each get their own count), `expires_at`, timestamps; no `used_at`: a completed challenge is deleted). The nullable owner can't use `belongsTo`, which is `notNull()`: declare it with `text(...).references(..., { onDelete: "cascade" })` and say why in a comment.
-- **Adapters** (`src/accounts/infrastructure/`): `d1-account-repository.ts`, `d1-session-repository.ts`, `d1-email-challenge-repository.ts`, each a Drizzle client over `drizzle-orm/d1` that maps rows to aggregates through `restore` and back.
+- **Adapters** (`src/accounts/infrastructure/`): `d1-account-repository.ts`, `d1-session-repository.ts`, `d1-email-challenge-repository.ts`, each implementing its abstract-class port with a Drizzle client over `drizzle-orm/d1`, taking the `D1Database` binding in its constructor (`new D1AccountRepository(env.DB)`), and mapping rows to aggregates through `restore` and back.
+- **Wiring** ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md)): `diod@^4.1.0`; `src/accounts/infrastructure/register-accounts.ts` exports `registerAccounts(builder, env)`, which registers the use cases with `withDependencies` and the adapters holding bindings or secrets with `useFactory`/`useInstance`; a composition root builds one container per request or job run with `build({ autowire: false })`; `register-accounts.integration.test.ts` builds the production container.
 - **Bindings:** `send_email` as `EMAIL` in `wrangler.jsonc`, with `allowed_sender_addresses: ["no-reply@kode.eus"]` (never `allowed_destination_addresses`: the test addresses are personal and the repo is public); the Worker secret `CHALLENGE_SECRET` (the HMAC key for codes), set with `wrangler secret put` in production and in `.dev.vars` locally, with a `.dev.vars.example` template. Never read or write `.dev.vars` itself: the user fills it in.
 - **Copy:** messages prefixed `email_` (a new prefix: add it to the list in `AGENTS.md`), one complete message per sentence, with `{code}` and `{link}` as parameters.
 - **Test suites:** `src/accounts/infrastructure/account-repository.contract.test.ts` (including a second account with the same email, refused), `session-repository.contract.test.ts`, `email-challenge-repository.contract.test.ts` (fake and D1), and `email-sender.contract.test.ts` if the binding's local simulator runs under `getPlatformProxy()`.
-- **Jobs Worker** (phase 3): `kode-jobs`, a plain Worker (not Next.js) from `wrangler.jobs.jsonc`, entry `workers/jobs.ts`, binding the same D1 as `DB`, with a cron trigger `0 3 * * *` (daily, 03:00 UTC) calling `cleanUpExpired(now)` (`src/accounts/application/clean-up-expired.ts`), which calls `deleteCreatedBefore` on `EmailChallengeRepository` and `deleteExpired` on `SessionRepository`. Deployed from the same commit, after the migrations and the app. The redirect Worker ([0006](../../../docs/decisions/0006-redirect-worker.md)) and the stats job (#39) reuse this setup.
-- **Decision record 0022:** run scheduled jobs in a separate jobs Worker (phase 3).
+- **Jobs Worker** (phase 3): `kode-jobs`, a plain Worker (not Next.js) from `wrangler.jobs.jsonc`, entry `workers/jobs.ts`, binding the same D1 as `DB`, with a cron trigger `0 3 * * *` (daily, 03:00 UTC) running the `CleanUpExpired` command (`src/accounts/application/clean-up-expired.ts`) from a container built per run, which calls `deleteCreatedBefore` on `EmailChallengeRepository` and `deleteExpired` on `SessionRepository`. Deployed from the same commit, after the migrations and the app. The redirect Worker ([0006](../../../docs/decisions/0006-redirect-worker.md)) and the stats job (#39) reuse this setup.
+- **Decision record 0023:** run scheduled jobs in a separate jobs Worker (phase 3).
 
 ### Dependencies
 
 - Plan 01: the ports, fakes and aggregates (after its phase 3b).
+- Plan 01b: the ports as abstract classes and the use cases as classes, which the adapters and the registration build on.
 - The user: onboard `kode.eus` in Email Sending, switch "Email preview" off, verify the destination addresses used for testing, and set `CHALLENGE_SECRET` (phase 2's sign-off).
 
 ## Open questions and risks
@@ -84,6 +86,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 - [ ] `src/shared/db/schema/accounts.ts` with the three tables; re-export it from `src/shared/db/schema/index.ts` and drop the `export {}` and its disable comment
 - [ ] `bun run db:generate` and commit the migration; read the SQL: it only adds
 - [ ] The three D1 repositories in `src/accounts/infrastructure/`
+- [ ] `bun add diod@^4.1.0`; `registerAccounts(builder, env)` with what exists so far, and `register-accounts.integration.test.ts` building the container on `startLocalD1()`; later phases add their adapters to it
 - [ ] Re-run the plan 01 acceptance tests: they use the fakes and must not change
 
 **Verify:**
@@ -117,7 +120,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 ## Phase 3: Clean up old rows daily in a jobs Worker
 
-> Sign-off: accept decision record 0022, and see the first scheduled run delete old rows in production (the Worker's logs).
+> Sign-off: accept decision record 0023, and see the first scheduled run delete old rows in production (the Worker's logs).
 
 **Description:** The project's first scheduled job and its second Worker: a small `kode-jobs` Worker with a daily cron that deletes day-old challenges and expired sessions. It builds the setup a second Worker needs (config, types, local command, deploy step, binding check), which the redirect Worker and the stats job will reuse. About 13 files, most of them config and docs that belong together.
 
@@ -129,9 +132,9 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 **To-do:**
 
-- [ ] `docs/decisions/0022-jobs-worker.md`: scheduled jobs run in a separate Worker, in this repo, deployed from the same commit; alternatives: a custom entry around OpenNext's worker (every run starts the app's bundle, a failing job shares the site's isolates) and cleaning up on each request (rows wait for the next request); add it to the README
-- [ ] `cleanUpExpired`, and `deleteCreatedBefore` and `deleteExpired` on the repositories and fakes
-- [ ] `workers/jobs.ts` (risk 6): `scheduled()` runs `cleanUpExpired` through `runCommand` (`@/shared/observability`) with the D1 repositories, and logs the counts (B13); no `fetch` handler
+- [ ] `docs/decisions/0023-jobs-worker.md`: scheduled jobs run in a separate Worker, in this repo, deployed from the same commit; alternatives: a custom entry around OpenNext's worker (every run starts the app's bundle, a failing job shares the site's isolates) and cleaning up on each request (rows wait for the next request); add it to the README
+- [ ] `CleanUpExpired`, a `Command` registered in `registerAccounts`, and `deleteCreatedBefore` and `deleteExpired` on the repositories and fakes
+- [ ] `workers/jobs.ts` (risk 6): `scheduled()` builds a container from its `env` and runs `container.get(CleanUpExpired).execute(...)`, whose line logs the counts (B13); no `fetch` handler
 - [ ] `wrangler.jobs.jsonc`: `kode-jobs`, `workers_dev: false`, the same compatibility date and flags, `DB` with the same database id, `triggers.crons`, observability; its types with `wrangler types -c wrangler.jobs.jsonc` into their own file (mind the `cf-typegen` footgun in [docs/FOOTGUNS.md](../../../docs/FOOTGUNS.md))
 - [ ] `package.json`: `dev:jobs` (`wrangler dev -c wrangler.jobs.jsonc --test-scheduled`, risk 7) and `deploy:jobs`
 - [ ] [.github/workflows/ci.yml](../../../.github/workflows/ci.yml): deploy the jobs Worker after the app; [scripts/check-binding-ids.mts](../../../scripts/check-binding-ids.mts) checks `wrangler.jobs.jsonc` too
