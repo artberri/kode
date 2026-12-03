@@ -10,10 +10,10 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 ## Behaviour
 
-- **B1.** Accounts, sessions and email challenges written through the D1 stores read back as written, and the D1 stores answer every port call as the in-memory fakes do. — _proved by:_
-- **B2.** Two accounts can't share an email: saving a second account for an address that has one is refused, even when two arrive at once, and the repository reports it rather than throwing. — _proved by:_
+- **B1.** Accounts, sessions and email challenges written through the D1 stores read back as written, and the D1 stores answer every port call as the in-memory fakes do. — _proved by:_ `account-repository.contract.test.ts`, `session-repository.contract.test.ts` and `email-challenge-repository.contract.test.ts` in `src/accounts/infrastructure/__tests__/`, each run against the fake and D1
+- **B2.** Two accounts can't share an email: saving a second account for an address that has one is refused, even when two arrive at once, and the repository reports it rather than throwing. — _proved by:_ `account-repository.contract.test.ts` › refuses a second account for an address that has one, and keeps the first; saves only one of two accounts for one address saved at once
 - **B3.** Deleting an account deletes its sessions and its challenges with it. — _proved by:_ `src/shared/db/schema/__tests__/accounts.integration.test.ts` › delete an account's sessions and challenges along with it, and leave other accounts'
-- **B4.** No column holds a link token, a code or a session id as given. — _proved by:_
+- **B4.** No column holds a link token, a code or a session id as given. — _proved by:_ `src/accounts/infrastructure/__tests__/stored-secrets.integration.test.ts` › hold no link token, code or session id as they were given
 - **B5.** Each email kind (sign-up, sign-in, sign-in for an existing account, no account) is sent from `no-reply@kode.eus` with the sender name "KODE", in Basque, as plain text and simple HTML, with no images, tracking pixels or rewritten links. — _proved by:_
 - **B6.** The code appears in the body only; the link in the email is the one the use case built, unchanged. — _proved by:_
 - **B7.** An email the provider refuses (suppressed recipient, daily limit, unverified recipient on the free plan) answers the use case as a failure it can report, without leaking the provider's error to the page; the provider's error code is logged, and the address isn't. — _proved by:_
@@ -78,16 +78,16 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 **Outside-in TDD checklist:**
 
-- [ ] Contract test (B1, B2, B4): `account-repository.contract.test.ts`, `session-repository.contract.test.ts` and `email-challenge-repository.contract.test.ts`, each run against the fake and the D1 repository on `startLocalD1()`
+- [x] Contract test (B1, B2, B4): `account-repository.contract.test.ts`, `session-repository.contract.test.ts` and `email-challenge-repository.contract.test.ts`, each run against the fake and the D1 repository on `startLocalD1()`
 - [x] Integration test (B3): deleting an account in D1 deletes its sessions and challenges
 
 **To-do:**
 
 - [x] `src/shared/db/schema/accounts.ts` with the three tables; re-export it from `src/shared/db/schema/index.ts` and drop the `export {}` and its disable comment
 - [x] `bun run db:generate` and commit the migration; read the SQL: it only adds
-- [ ] The three D1 repositories in `src/accounts/infrastructure/`
+- [x] The three D1 repositories in `src/accounts/infrastructure/`
 - [ ] `bun add diod@^4.1.0`; `registerAccounts(builder, env)` with what exists so far, and `register-accounts.integration.test.ts` building the container on `startLocalD1()`; later phases add their adapters to it
-- [ ] Re-run the plan 01 acceptance tests: they use the fakes and must not change
+- [x] Re-run the plan 01 acceptance tests: they use the fakes and must not change
 
 **Verify:**
 

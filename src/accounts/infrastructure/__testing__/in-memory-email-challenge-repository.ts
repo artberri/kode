@@ -13,7 +13,16 @@ export class InMemoryEmailChallengeRepository implements EmailChallengeRepositor
 		return this.#challenges;
 	}
 
+	/** Refuses a challenge whose address or token hash another holds, as the database's unique indexes do. */
 	async save(challenge: EmailChallenge): Promise<SaveResult> {
+		const clash = this.#challenges.some(
+			(stored) =>
+				stored.id !== challenge.id &&
+				(stored.email === challenge.email || stored.tokenHash === challenge.tokenHash),
+		);
+		if (clash) {
+			return await Promise.resolve({ status: "conflict" });
+		}
 		this.#challenges = [
 			...this.#challenges.filter((stored) => stored.id !== challenge.id),
 			challenge,

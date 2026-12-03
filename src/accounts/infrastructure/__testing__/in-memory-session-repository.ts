@@ -12,7 +12,15 @@ export class InMemorySessionRepository implements SessionRepository {
 		return this.#sessions;
 	}
 
+	/** Refuses a session whose hash another holds, as the database's unique index does. */
 	async save(session: Session): Promise<SaveResult> {
+		if (
+			this.#sessions.some(
+				(stored) => stored.id !== session.id && stored.idHash === session.idHash,
+			)
+		) {
+			return await Promise.resolve({ status: "conflict" });
+		}
 		this.#sessions = [...this.#sessions.filter((stored) => stored.id !== session.id), session];
 		return await Promise.resolve({ status: "saved" });
 	}
