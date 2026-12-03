@@ -60,6 +60,18 @@ resource "cloudflare_ruleset" "redirects" {
   ]
 }
 
+# A null SPF for the apex: kode.eus never sends mail itself. Sign-in emails go out from
+# no-reply@kode.eus with cf-bounce.kode.eus as their bounce address, whose SPF the Email Sending
+# onboarding added (infra/email.tf), so a server that checks SPF for the bare domain finds that
+# nothing may send as it. DMARC (p=reject) already refuses mail that fails both SPF and DKIM.
+resource "cloudflare_dns_record" "apex_spf" {
+  zone_id = local.zone_id
+  name    = var.zone_name
+  type    = "TXT"
+  content = "\"v=spf1 -all\""
+  ttl     = 1
+}
+
 # Redirects http:// to https:// for the whole zone, without spending a redirect rule.
 import {
   to = cloudflare_zone_setting.always_use_https
