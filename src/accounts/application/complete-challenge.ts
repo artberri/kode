@@ -7,19 +7,17 @@ import type { EmailChallengeRepository } from "./email-challenge-repository";
 import type { SecretHasher } from "./secret-hasher";
 import type { SessionRepository } from "./session-repository";
 
-// What completing a challenge by link and by code share: what they need, what they answer, and
-// how they fail.
+// What completing a challenge by link and by code share: the ports their shared steps take, what
+// they answer, and how they fail.
 
-export interface SessionDependencies {
+/** The ports finishing a completed challenge needs, which each completion passes from its own. */
+export interface CompleteDependencies {
+	readonly challenges: EmailChallengeRepository;
 	readonly accounts: AccountRepository;
 	readonly sessions: SessionRepository;
-	readonly clock: Clock;
 	readonly hasher: SecretHasher;
+	readonly clock: Clock;
 	readonly logger: Logger;
-}
-
-export interface CompleteDependencies extends SessionDependencies {
-	readonly challenges: EmailChallengeRepository;
 }
 
 /**

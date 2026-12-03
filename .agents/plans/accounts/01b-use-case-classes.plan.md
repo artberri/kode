@@ -12,7 +12,7 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 
 - **B1.** A command leaves exactly one log line with its outcome, whatever its subclass does: a result logs its `status`, a throw logs `error` with the error's kind and reaches the caller. — _proved by:_ `src/shared/building-blocks/application/command.test.ts`, "answers what it handled and logs one line with its status and how long it took" and "logs a throw as an error with the error's kind only, and lets it reach the caller"
 - **B2.** A query leaves no log line of its own. — _proved by:_ `src/shared/building-blocks/application/query.test.ts`, "answers what it handled, with no logger to write a line to"
-- **B3.** Every accounts use case answers, stores, sends and logs exactly as before the move: the acceptance tests keep their assertions and change only how they build the use case. — _proved by:_
+- **B3.** Every accounts use case answers, stores, sends and logs exactly as before the move: the acceptance tests keep their assertions and change only how they build the use case. — _proved by:_ the six suites in `src/accounts/application/`, `request-sign-up`, `request-sign-in`, `complete-challenge-by-link`, `complete-challenge-by-code`, `sign-out` and `current-session.acceptance.test.ts`, with `signInUseCases` in `src/accounts/infrastructure/testing-use-cases.ts` building them by hand; the link assertions expect paths (risk 1)
 
 ## Context
 
@@ -81,14 +81,14 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance tests (B3): the six suites build `new X(...)` from the fakes, assertions unchanged, green before and after
+- [x] Acceptance tests (B3): the six suites build `new X(...)` from the fakes, assertions unchanged, green before and after
 
 **To-do:**
 
 - [x] Settle risk 1 (`appOrigin`)
 - [x] The five ports to abstract classes
-- [ ] `RequestSignUp`, `RequestSignIn`, `CompleteChallengeByLink`, `CompleteChallengeByCode`, `SignOut` extend `Command`; `CurrentSession` extends `Query`; drop the `…Dependencies` interfaces and the direct `runCommand` calls
-- [ ] `testing.ts`: the fakes as one object still, for the tests to spread into constructors
+- [x] `RequestSignUp`, `RequestSignIn`, `CompleteChallengeByLink`, `CompleteChallengeByCode`, `SignOut` extend `Command`; `CurrentSession` extends `Query`; drop the `…Dependencies` interfaces and the direct `runCommand` calls
+- [x] `testing.ts`: the fakes as one object still, for the tests to spread into constructors
 - [ ] [AGENTS.md](../../../AGENTS.md) Architecture: ports are abstract classes; a command extends `Command` (never overriding `execute`) instead of calling `runCommand`; queries extend `Query`; positional constructors, one per port, none optional
 
 **Verify:**
@@ -98,4 +98,4 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 
 ## Next step
 
-Phase 2: the five ports to abstract classes, then the use cases to `Command` and `Query` classes. Risk 1 is settled: the emails carry paths.
+Phase 2: the Architecture rules in AGENTS.md (abstract-class ports, `Command` and `Query`, positional constructors), then the phase's Verify.

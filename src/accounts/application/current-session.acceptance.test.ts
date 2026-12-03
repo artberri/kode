@@ -7,9 +7,7 @@ import {
 	signInDependencies,
 	tokenOf,
 } from "../infrastructure/testing";
-import { completeChallengeByLink } from "./complete-challenge-by-link";
-import { currentSession } from "./current-session";
-import { requestSignUp } from "./request-sign-up";
+import { signInUseCases } from "../infrastructure/testing-use-cases";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
@@ -19,12 +17,13 @@ const DAY_MS = 24 * HOUR_MS;
 /** A browser signed up at `NOW`, holding its session id. */
 async function signedIn() {
 	const dependencies = signInDependencies(NOW);
-	await requestSignUp({ email: ADDRESS }, dependencies);
+	const useCases = signInUseCases(dependencies);
+	await useCases.requestSignUp.execute({ email: ADDRESS });
 	const token = tokenOf(onlyMessage(dependencies.sender));
-	const sessionId = sessionIdOf(await completeChallengeByLink({ token }, dependencies));
+	const sessionId = sessionIdOf(await useCases.completeChallengeByLink.execute({ token }));
 	dependencies.logger.entries.length = 0;
 	const account = await dependencies.accounts.findByEmail(ADDRESS);
-	const read = async (id: string = sessionId) => await currentSession(id, dependencies);
+	const read = async (id: string = sessionId) => await useCases.currentSession.execute(id);
 	/** Moves the clock on and reads the session then. */
 	const readAfter = async (ms: number) => {
 		dependencies.clock.advance(ms);

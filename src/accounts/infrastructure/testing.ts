@@ -2,7 +2,6 @@ import { FixedClock } from "@/shared/building-blocks/infrastructure/fixed-clock"
 import { InMemoryLogger } from "@/shared/observability/infrastructure/in-memory-logger";
 
 import type { EmailMessage } from "../application/email-sender";
-import type { RequestDependencies } from "../application/request";
 import { type EmailAddress, parseEmailAddress } from "../domain/email-address";
 import { InMemoryAccountRepository } from "./in-memory-account-repository";
 import { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
@@ -31,7 +30,7 @@ export function requestDependencies(now: Date) {
 		clock: new FixedClock(now),
 		hasher: new WebCryptoSecretHasher("test-secret"),
 		logger: new InMemoryLogger(),
-	} satisfies RequestDependencies;
+	};
 }
 
 /** Every fake the request, completion and session use cases need, sharing one clock at `now`. */

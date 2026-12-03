@@ -7,26 +7,24 @@ import {
 	signInDependencies,
 	tokenOf,
 } from "../infrastructure/testing";
-import { completeChallengeByLink } from "./complete-challenge-by-link";
-import { currentSession } from "./current-session";
-import { requestSignIn } from "./request-sign-in";
-import { signOut } from "./sign-out";
+import { signInUseCases } from "../infrastructure/testing-use-cases";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
 
 async function setup() {
 	const dependencies = signInDependencies(NOW);
+	const useCases = signInUseCases(dependencies);
 	await dependencies.accounts.seed(ADDRESS);
 	/** Signs a new browser in to the account and gives back its session id. */
 	const signIn = async () => {
 		dependencies.sender.sent.length = 0;
-		await requestSignIn({ email: ADDRESS }, dependencies);
+		await useCases.requestSignIn.execute({ email: ADDRESS });
 		const token = tokenOf(onlyMessage(dependencies.sender));
-		return sessionIdOf(await completeChallengeByLink({ token }, dependencies));
+		return sessionIdOf(await useCases.completeChallengeByLink.execute({ token }));
 	};
-	const read = async (sessionId: string) => await currentSession(sessionId, dependencies);
-	return { ...dependencies, signIn, read };
+	const read = async (sessionId: string) => await useCases.currentSession.execute(sessionId);
+	return { ...dependencies, useCases, signIn, read };
 }
 
 describe("signOut", () => {
@@ -35,7 +33,7 @@ describe("signOut", () => {
 		const here = await deps.signIn();
 		const elsewhere = await deps.signIn();
 
-		expect(await signOut(here, deps)).toStrictEqual({ status: "signed-out" });
+		expect(await deps.useCases.signOut.execute(here)).toStrictEqual({ status: "signed-out" });
 
 		expect(await deps.read(here)).toBeUndefined();
 		expect(await deps.read(elsewhere)).toBeDefined();
@@ -45,7 +43,9 @@ describe("signOut", () => {
 		const deps = await setup();
 		const here = await deps.signIn();
 
-		expect(await signOut("not-a-session", deps)).toStrictEqual({ status: "signed-out" });
+		expect(await deps.useCases.signOut.execute("not-a-session")).toStrictEqual({
+			status: "signed-out",
+		});
 		expect(await deps.read(here)).toBeDefined();
 	});
 
@@ -54,7 +54,7 @@ describe("signOut", () => {
 		const here = await deps.signIn();
 		deps.logger.entries.length = 0;
 
-		await signOut(here, deps);
+		await deps.useCases.signOut.execute(here);
 
 		expect(deps.logger.entries).toStrictEqual([
 			{ event: "accounts.sign_out", outcome: "signed-out", durationMs: 0 },

@@ -1,36 +1,57 @@
-import { runCommand } from "@/shared/observability";
+import { type Clock, Command } from "@/shared/building-blocks";
+import type { Logger } from "@/shared/observability";
 
 import { parseEmailAddress } from "../domain/email-address";
-import type { RequestDependencies, RequestInput } from "./request";
+import type { AccountRepository } from "./account-repository";
+import type { EmailChallengeRepository } from "./email-challenge-repository";
+import type { EmailSender } from "./email-sender";
+import type { RequestInput } from "./request";
+import type { SecretHasher } from "./secret-hasher";
 import { type RequestResult, sendChallenge } from "./send-challenge";
 
 /**
  * Asks to sign up: an address with no account gets a sign-up email, and one that has an account a
  * sign-in email saying so. Both answer "sent", so the form says nothing about who has an account.
  */
-export async function requestSignUp(
-	{ email }: RequestInput,
-	dependencies: RequestDependencies,
-): Promise<RequestResult> {
-	return await runCommand(
-		"accounts.request_sign_up",
-		async (): Promise<RequestResult> => {
-			const address = parseEmailAddress(email);
-			if (address === undefined) {
-				return { status: "invalid-email" };
-			}
-			const account = await dependencies.accounts.findByEmail(address);
-			return await sendChallenge(
-				account === undefined
-					? { kind: "sign-up", email: address }
-					: {
-							kind: "sign-in-existing",
-							email: address,
-							accountId: account.id,
-						},
-				dependencies,
-			);
-		},
-		{ logger: dependencies.logger, now: () => dependencies.clock.now().getTime() },
-	);
+export class RequestSignUp extends Command<RequestInput, RequestResult> {
+	protected readonly event = "accounts.request_sign_up";
+	readonly #accounts: AccountRepository;
+	readonly #challenges: EmailChallengeRepository;
+	readonly #sender: EmailSender;
+	readonly #hasher: SecretHasher;
+
+	constructor(
+		accounts: AccountRepository,
+		challenges: EmailChallengeRepository,
+		sender: EmailSender,
+		hasher: SecretHasher,
+		clock: Clock,
+		logger: Logger,
+	) {
+		super(logger, clock);
+		this.#accounts = accounts;
+		this.#challenges = challenges;
+		this.#sender = sender;
+		this.#hasher = hasher;
+	}
+
+	protected async handle({ email }: RequestInput): Promise<RequestResult> {
+		const address = parseEmailAddress(email);
+		if (address === undefined) {
+			return { status: "invalid-email" };
+		}
+		const account = await this.#accounts.findByEmail(address);
+		return await sendChallenge(
+			account === undefined
+				? { kind: "sign-up", email: address }
+				: { kind: "sign-in-existing", email: address, accountId: account.id },
+			{
+				challenges: this.#challenges,
+				sender: this.#sender,
+				hasher: this.#hasher,
+				clock: this.clock,
+				logger: this.logger,
+			},
+		);
+	}
 }

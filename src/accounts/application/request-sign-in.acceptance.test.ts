@@ -9,7 +9,7 @@ import {
 	requestDependencies,
 	tokenOf,
 } from "../infrastructure/testing";
-import { requestSignIn } from "./request-sign-in";
+import { RequestSignIn } from "./request-sign-in";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
@@ -18,7 +18,9 @@ const SIX_DIGITS = /^\d{6}$/u;
 
 function setup() {
 	const dependencies = requestDependencies(NOW);
-	const request = async (email: string = ADDRESS) => await requestSignIn({ email }, dependencies);
+	const { accounts, challenges, sender, hasher, clock, logger } = dependencies;
+	const useCase = new RequestSignIn(accounts, challenges, sender, hasher, clock, logger);
+	const request = async (email: string = ADDRESS) => await useCase.execute({ email });
 	return { ...dependencies, request };
 }
 
