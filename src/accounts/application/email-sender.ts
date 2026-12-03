@@ -30,6 +30,6 @@ export type EmailSendResult =
 	| { readonly status: "failed"; readonly code: string };
 
 /** Sends the emails that sign people up and in. */
-export interface EmailSender {
-	send(message: EmailMessage): Promise<EmailSendResult>;
+export abstract class EmailSender {
+	abstract send(message: EmailMessage): Promise<EmailSendResult>;
 }

@@ -86,7 +86,7 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 **To-do:**
 
 - [x] Settle risk 1 (`appOrigin`)
-- [ ] The five ports to abstract classes
+- [x] The five ports to abstract classes
 - [ ] `RequestSignUp`, `RequestSignIn`, `CompleteChallengeByLink`, `CompleteChallengeByCode`, `SignOut` extend `Command`; `CurrentSession` extends `Query`; drop the `…Dependencies` interfaces and the direct `runCommand` calls
 - [ ] `testing.ts`: the fakes as one object still, for the tests to spread into constructors
 - [ ] [AGENTS.md](../../../AGENTS.md) Architecture: ports are abstract classes; a command extends `Command` (never overriding `execute`) instead of calling `runCommand`; queries extend `Query`; positional constructors, one per port, none optional
