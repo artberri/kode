@@ -12,19 +12,24 @@ function address(input: string): EmailAddress {
 	return parsed;
 }
 
-const EMAIL = address("ane@kode.eus");
-const ID = "0193a1b2-0000-7000-8000-000000000001";
+const PROPS = { id: "0193a1b2-0000-7000-8000-000000000001", email: address("ane@kode.eus") };
 
 describe("Account", () => {
 	it("creates an account for an address, under the id it is given", () => {
-		const account = Account.create({ id: ID, email: EMAIL });
-
-		expect([account.id, account.email]).toStrictEqual([ID, "ane@kode.eus"]);
+		expect(Account.create(PROPS)).toMatchObject(PROPS);
 	});
 
-	it("restores an account as it was stored", () => {
-		const snapshot = { id: ID, email: EMAIL };
+	it("restores an account as it was stored, equal to the one created", () => {
+		expect(Account.restore(PROPS)).toStrictEqual(Account.create(PROPS));
+	});
 
-		expect(Account.restore(snapshot).toSnapshot()).toStrictEqual(snapshot);
+	it("tells two accounts apart by what they hold", () => {
+		expect(Account.restore(PROPS)).not.toStrictEqual(
+			Account.restore({ ...PROPS, id: "0193a1b2-0000-7000-8000-000000000002" }),
+		);
+	});
+
+	it("is frozen, so nothing can change it in place", () => {
+		expect(Object.isFrozen(Account.create(PROPS))).toBe(true);
 	});
 });

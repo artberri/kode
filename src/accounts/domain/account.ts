@@ -1,7 +1,7 @@
 import type { EmailAddress } from "./email-address";
 
-/** An account as storage keeps it: what `restore` takes and `toSnapshot` gives. */
-export interface AccountSnapshot {
+/** What an account is made of: what `create` and `restore` take. */
+export interface AccountProps {
 	/** A UUIDv7. */
 	readonly id: string;
 	readonly email: EmailAddress;
@@ -9,34 +9,29 @@ export interface AccountSnapshot {
 
 /**
  * A person's place in KODE, known by one email address, which owns everything they make. It is
- * immutable: a change returns a new account (docs/decisions/0020-immutable-aggregates-and-repositories.md).
+ * immutable: frozen once built, and a change returns a new account
+ * (docs/decisions/0020-immutable-aggregates-and-repositories.md).
  */
-export class Account {
-	readonly #state: AccountSnapshot;
+export class Account implements AccountProps {
+	/** Only for its type: a private member makes `Account` nominal, so a look-alike object isn't one. */
+	declare private readonly nominal: never;
 
-	private constructor(state: AccountSnapshot) {
-		this.#state = state;
+	readonly id: string;
+	readonly email: EmailAddress;
+
+	private constructor({ id, email }: AccountProps) {
+		this.id = id;
+		this.email = email;
+		Object.freeze(this);
 	}
 
 	/** A new account for an address, under a fresh UUIDv7. */
-	static create({ id, email }: AccountSnapshot): Account {
-		return new Account({ id, email });
+	static create(props: AccountProps): Account {
+		return new Account(props);
 	}
 
 	/** An account as it was stored. */
-	static restore({ id, email }: AccountSnapshot): Account {
-		return new Account({ id, email });
-	}
-
-	get id(): string {
-		return this.#state.id;
-	}
-
-	get email(): EmailAddress {
-		return this.#state.email;
-	}
-
-	toSnapshot(): AccountSnapshot {
-		return { ...this.#state };
+	static restore(props: AccountProps): Account {
+		return new Account(props);
 	}
 }

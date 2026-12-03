@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { type EmailAddress, parseEmailAddress } from "./email-address";
-import { EmailChallenge, type EmailChallengeSnapshot } from "./email-challenge";
+import { EmailChallenge, type EmailChallengeProps } from "./email-challenge";
 
 /** An address the test knows is valid. */
 function address(input: string): EmailAddress {
@@ -15,7 +15,7 @@ function address(input: string): EmailAddress {
 const EMAIL = address("ane@kode.eus");
 const NOW = new Date("2026-12-01T10:00:00Z");
 
-const SNAPSHOT: EmailChallengeSnapshot = {
+const PROPS: EmailChallengeProps = {
 	id: "0193a1b2-0000-7000-8000-000000000001",
 	purpose: "sign-in",
 	email: EMAIL,
@@ -29,38 +29,37 @@ const SNAPSHOT: EmailChallengeSnapshot = {
 describe("EmailChallenge", () => {
 	it("creates a challenge that expires in 15 minutes, with no wrong guesses yet", () => {
 		const challenge = EmailChallenge.create({
-			id: SNAPSHOT.id,
+			id: PROPS.id,
 			purpose: "sign-up",
 			accountId: null,
 			email: EMAIL,
-			tokenHash: SNAPSHOT.tokenHash,
-			codeHmac: SNAPSHOT.codeHmac,
+			tokenHash: PROPS.tokenHash,
+			codeHmac: PROPS.codeHmac,
 			now: NOW,
 		});
 
-		expect(challenge.toSnapshot()).toStrictEqual({
-			id: SNAPSHOT.id,
-			purpose: "sign-up",
-			accountId: null,
-			email: EMAIL,
-			tokenHash: SNAPSHOT.tokenHash,
-			codeHmac: SNAPSHOT.codeHmac,
-			failedGuesses: 0,
-			expiresAt: new Date("2026-12-01T10:15:00Z"),
-		});
+		expect(challenge).toStrictEqual(
+			EmailChallenge.restore({
+				...PROPS,
+				purpose: "sign-up",
+				accountId: null,
+				failedGuesses: 0,
+				expiresAt: new Date("2026-12-01T10:15:00Z"),
+			}),
+		);
 	});
 
 	it("restores a challenge as it was stored", () => {
-		expect(EmailChallenge.restore(SNAPSHOT).toSnapshot()).toStrictEqual(SNAPSHOT);
+		expect(EmailChallenge.restore(PROPS)).toMatchObject(PROPS);
 	});
 
-	it("can't be changed through a date it hands out, nor through the snapshot it came from", () => {
-		const snapshot = { ...SNAPSHOT, expiresAt: new Date(SNAPSHOT.expiresAt) };
-		const challenge = EmailChallenge.restore(snapshot);
+	it("is frozen, and keeps its own copy of the date it was given", () => {
+		const props = { ...PROPS, expiresAt: new Date(PROPS.expiresAt) };
+		const challenge = EmailChallenge.restore(props);
 
-		challenge.expiresAt.setTime(0);
-		snapshot.expiresAt.setTime(0);
+		props.expiresAt.setTime(0);
 
+		expect(Object.isFrozen(challenge)).toBe(true);
 		expect(challenge.expiresAt).toStrictEqual(new Date("2026-12-01T10:15:00Z"));
 	});
 });

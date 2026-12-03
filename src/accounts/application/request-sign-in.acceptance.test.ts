@@ -54,7 +54,7 @@ describe("requestSignIn", () => {
 		expect(sender.sent).toStrictEqual([
 			{ kind: "no-account", to: ADDRESS, link: "https://app.kode.eus/izena-eman" },
 		]);
-		expect(challenges.rows).toStrictEqual([]);
+		expect(challenges.all).toStrictEqual([]);
 	});
 
 	it("answers the same sent, with a challenge id, for every account state", async () => {
@@ -113,7 +113,7 @@ describe("requestSignIn", () => {
 
 		await request();
 
-		expect(challenges.rows).toStrictEqual([]);
+		expect(challenges.all).toStrictEqual([]);
 	});
 
 	it("stores only the token's hash and the code's HMAC", async () => {

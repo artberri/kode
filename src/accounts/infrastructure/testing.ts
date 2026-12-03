@@ -45,11 +45,11 @@ export function onlyMessage(sender: InMemoryEmailSender): EmailMessage {
 	return message;
 }
 
-/** The one challenge the repository holds, as it stores it. */
+/** The one challenge the repository holds. */
 export function onlyChallenge(challenges: InMemoryEmailChallengeRepository) {
-	const [challenge] = challenges.rows;
-	if (challenges.rows.length !== 1 || challenge === undefined) {
-		throw new Error(`Expected one challenge, got ${String(challenges.rows.length)}`);
+	const [challenge] = challenges.all;
+	if (challenges.all.length !== 1 || challenge === undefined) {
+		throw new Error(`Expected one challenge, got ${String(challenges.all.length)}`);
 	}
 	return challenge;
 }

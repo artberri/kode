@@ -16,8 +16,8 @@ export const CHALLENGE_LIFETIME_MS = 15 * 60 * 1000;
 /** After this many wrong codes, a challenge is dead: neither its code nor its link works. */
 export const MAX_FAILED_GUESSES = 5;
 
-/** An email challenge as storage keeps it: what `restore` takes and `toSnapshot` gives. */
-export interface EmailChallengeSnapshot {
+/** What an email challenge is made of: what `restore` takes. */
+export interface EmailChallengeProps {
 	/** A UUIDv7, which the browser that asked holds to complete the challenge by code. */
 	readonly id: string;
 	readonly purpose: ChallengePurpose;
@@ -47,14 +47,33 @@ export type NewEmailChallenge = (
 /**
  * A link and a 6-digit code sent to an address to prove who owns it, valid 15 minutes and used
  * once: completing it deletes it. It holds neither as sent, only the token's hash and the code's
- * HMAC (docs/decisions/0018-accounts-and-sign-in.md). It is immutable: a change returns a new
- * challenge (docs/decisions/0020-immutable-aggregates-and-repositories.md).
+ * HMAC (docs/decisions/0018-accounts-and-sign-in.md). It is immutable: frozen once built, and a
+ * change returns a new challenge (docs/decisions/0020-immutable-aggregates-and-repositories.md).
  */
-export class EmailChallenge {
-	readonly #state: EmailChallengeSnapshot;
+export class EmailChallenge implements EmailChallengeProps {
+	/** Only for its type: a private member makes `EmailChallenge` nominal. */
+	declare private readonly nominal: never;
 
-	private constructor(state: EmailChallengeSnapshot) {
-		this.#state = { ...state, expiresAt: new Date(state.expiresAt) };
+	readonly id: string;
+	readonly purpose: ChallengePurpose;
+	readonly email: EmailAddress;
+	readonly accountId: string | null;
+	readonly tokenHash: string;
+	readonly codeHmac: string;
+	readonly failedGuesses: number;
+	/** A copy of the date it was given: `Object.freeze` can't stop a `Date` changing, so leave it as is. */
+	readonly expiresAt: Date;
+
+	private constructor(props: EmailChallengeProps) {
+		this.id = props.id;
+		this.purpose = props.purpose;
+		this.email = props.email;
+		this.accountId = props.accountId;
+		this.tokenHash = props.tokenHash;
+		this.codeHmac = props.codeHmac;
+		this.failedGuesses = props.failedGuesses;
+		this.expiresAt = new Date(props.expiresAt);
+		Object.freeze(this);
 	}
 
 	/** A new challenge, expiring 15 minutes from `now`, with no wrong guesses yet. */
@@ -67,43 +86,7 @@ export class EmailChallenge {
 	}
 
 	/** A challenge as it was stored. */
-	static restore(snapshot: EmailChallengeSnapshot): EmailChallenge {
-		return new EmailChallenge(snapshot);
-	}
-
-	get id(): string {
-		return this.#state.id;
-	}
-
-	get purpose(): ChallengePurpose {
-		return this.#state.purpose;
-	}
-
-	get email(): EmailAddress {
-		return this.#state.email;
-	}
-
-	get accountId(): string | null {
-		return this.#state.accountId;
-	}
-
-	get tokenHash(): string {
-		return this.#state.tokenHash;
-	}
-
-	get codeHmac(): string {
-		return this.#state.codeHmac;
-	}
-
-	get failedGuesses(): number {
-		return this.#state.failedGuesses;
-	}
-
-	get expiresAt(): Date {
-		return new Date(this.#state.expiresAt);
-	}
-
-	toSnapshot(): EmailChallengeSnapshot {
-		return { ...this.#state, expiresAt: this.expiresAt };
+	static restore(props: EmailChallengeProps): EmailChallenge {
+		return new EmailChallenge(props);
 	}
 }

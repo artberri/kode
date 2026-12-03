@@ -1,24 +1,26 @@
 import type { EmailChallengeRepository } from "../application/email-challenge-repository";
 import type { EmailAddress } from "../domain/email-address";
-import type { EmailChallenge, EmailChallengeSnapshot } from "../domain/email-challenge";
+import type { EmailChallenge } from "../domain/email-challenge";
 
-/** Email challenges kept in memory as snapshots, the way a database keeps rows, for tests. */
+/** Email challenges kept in memory, for tests. They are immutable, so the instances are kept as given. */
 export class InMemoryEmailChallengeRepository implements EmailChallengeRepository {
-	#rows: EmailChallengeSnapshot[] = [];
+	#challenges: EmailChallenge[] = [];
 
-	/** What is stored, oldest first: what a test reads to see that nothing secret is kept. */
-	get rows(): readonly EmailChallengeSnapshot[] {
-		return this.#rows;
+	/** Every challenge stored, oldest first. */
+	get all(): readonly EmailChallenge[] {
+		return this.#challenges;
 	}
 
 	async save(challenge: EmailChallenge): Promise<void> {
-		const row = challenge.toSnapshot();
-		this.#rows = [...this.#rows.filter((stored) => stored.id !== row.id), row];
+		this.#challenges = [
+			...this.#challenges.filter((stored) => stored.id !== challenge.id),
+			challenge,
+		];
 		await Promise.resolve();
 	}
 
 	async deleteByEmail(email: EmailAddress): Promise<void> {
-		this.#rows = this.#rows.filter((stored) => stored.email !== email);
+		this.#challenges = this.#challenges.filter((stored) => stored.email !== email);
 		await Promise.resolve();
 	}
 }

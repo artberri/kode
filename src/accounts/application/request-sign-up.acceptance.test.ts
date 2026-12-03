@@ -88,7 +88,7 @@ describe("requestSignUp", () => {
 			expect(await request(email)).toStrictEqual({ status: "invalid-email" });
 
 			expect(sender.sent).toStrictEqual([]);
-			expect(challenges.rows).toStrictEqual([]);
+			expect(challenges.all).toStrictEqual([]);
 		},
 	);
 
@@ -99,7 +99,7 @@ describe("requestSignUp", () => {
 
 		const latest = await request();
 
-		expect(challenges.rows.map((challenge) => [challenge.email, challenge.id])).toStrictEqual([
+		expect(challenges.all.map((challenge) => [challenge.email, challenge.id])).toStrictEqual([
 			["other@kode.eus", challengeIdOf(other)],
 			[ADDRESS, challengeIdOf(latest)],
 		]);
