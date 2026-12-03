@@ -48,6 +48,25 @@ describe("runCommand", () => {
 		]);
 	});
 
+	it("carries the result's count into the line, when it has one", async () => {
+		const { lines, logger } = recorder();
+
+		await runCommand(
+			"accounts.delete_expired_sessions",
+			async () => await Promise.resolve({ status: "deleted", count: 3 }),
+			{ logger, now: clockAt(0, 5) },
+		);
+
+		expect(lines).toStrictEqual([
+			{
+				event: "accounts.delete_expired_sessions",
+				outcome: "deleted",
+				durationMs: 5,
+				count: 3,
+			},
+		]);
+	});
+
 	it("logs a command that throws as an error, with the error's kind only, and rethrows it", async () => {
 		const { lines, logger } = recorder();
 		const failure = new TypeError("someone@example.com is not here");

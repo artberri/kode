@@ -22,7 +22,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 - **B10.** Once a day, every challenge made more than a day ago is deleted, with the address it held (a completed one is already gone). — _proved by:_
 - **B11.** Once a day, every session past its expiry is deleted; live sessions stay. — _proved by:_
 - **B12.** The daily job runs in its own Worker: a failure there never touches a request to the site or the dashboard. — _proved by:_ the jobs Worker integration test, and review
-- **B13.** Each daily run leaves one log line, `accounts.clean_up_expired`, with how many challenges and sessions it deleted. — _proved by:_
+- **B13.** Each daily run leaves one log line per table, `accounts.delete_expired_challenges` and `accounts.delete_expired_sessions`, each with how many rows it deleted as its `count`. — _proved by:_
 
 ## Context
 
@@ -51,7 +51,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 - **Bindings:** `send_email` as `EMAIL` in `wrangler.jsonc`, with `allowed_sender_addresses: ["no-reply@kode.eus"]` (never `allowed_destination_addresses`: the test addresses are personal and the repo is public); the Worker secret `CHALLENGE_SECRET` (the HMAC key for codes), set with `wrangler secret put` in production and in `.dev.vars` locally, with a `.dev.vars.example` template. Never read or write `.dev.vars` itself: the user fills it in.
 - **Copy:** messages prefixed `email_` (a new prefix: add it to the list in `AGENTS.md`), one complete message per sentence, with `{code}` and `{link}` as parameters.
 - **Test suites** (in `src/accounts/infrastructure/__tests__/`, [0023](../../../docs/decisions/0023-test-folders.md)): `account-repository.contract.test.ts` (including a second account with the same email, refused), `session-repository.contract.test.ts`, `email-challenge-repository.contract.test.ts` (fake and D1), and `email-sender.contract.test.ts` if the binding's local simulator runs under `getPlatformProxy()`.
-- **Jobs Worker** (phase 3): `kode-jobs`, a plain Worker (not Next.js) from `wrangler.jobs.jsonc`, entry `workers/jobs.ts`, binding the same D1 as `DB`, with a cron trigger `0 3 * * *` (daily, 03:00 UTC) running the `CleanUpExpired` command (`src/accounts/application/clean-up-expired.ts`) from a container built per run, which calls `deleteCreatedBefore` on `EmailChallengeRepository` and `deleteExpired` on `SessionRepository`. Deployed from the same commit, after the migrations and the app. The redirect Worker ([0006](../../../docs/decisions/0006-redirect-worker.md)) and the stats job (#39) reuse this setup.
+- **Jobs Worker** (phase 3): `kode-jobs`, a plain Worker (not Next.js) from `wrangler.jobs.jsonc`, entry `workers/jobs.ts`, binding the same D1 as `DB`, with a cron trigger `0 3 * * *` (daily, 03:00 UTC) running two commands from a container built per run: `DeleteExpiredChallenges` (`src/accounts/application/delete-expired-challenges.ts`) and `DeleteExpiredSessions` (`delete-expired-sessions.ts`). Each calls `deleteExpiredBy(instant)` on its repository, which deletes the rows whose expiry is at or before `instant` and answers how many, and answers that number as its result's `count`, which `runCommand` logs (open question 9). Challenges pass `now − 1 day + CHALLENGE_LIFETIME_MS`, which is "made more than a day ago", and sessions pass `now`: by expiry, not `created_at`, which is written from the wall clock and which the fakes don't hold (open question 8). Deployed from the same commit, after the migrations and the app. The redirect Worker ([0006](../../../docs/decisions/0006-redirect-worker.md)) and the stats job (#39) reuse this setup.
 - **Decision record (jobs Worker):** run scheduled jobs in a separate jobs Worker (phase 3).
 
 ### Dependencies
@@ -71,6 +71,8 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 | 5   | A new Email Sending account starts with a small daily quota ([0009](../../../docs/decisions/0009-cloudflare-email-sending.md)); past it, sign-ins fail with `E_DAILY_LIMIT_EXCEEDED`, shown as "send failed". Ask Cloudflare for more before opening the beta. | 0009     | The beta | Open                                                                                                                                                                                                                                                    |
 | 6   | Whether `workers/jobs.ts` can import through the `@/` aliases when Wrangler bundles it (esbuild reads `tsconfig.json` paths), and whether `tsconfig.json` and the lint cover a folder outside `src/`. If not, move the entry under `src/` and say why.         | Planning | Phase 3  | Open                                                                                                                                                                                                                                                    |
 | 7   | The jobs Worker under `wrangler dev` must use the same local D1 as `bun run dev` (`.wrangler/state`): check the persistence path, and pass `--persist-to` if they differ.                                                                                      | Planning | Phase 3  | Open                                                                                                                                                                                                                                                    |
+| 8   | `created_at` is written from the wall clock, not the use case's `Clock`, and the fakes don't hold it, so `deleteCreatedBefore` can't be tested against the fake clock                                                                                          | Phase 3  | Phase 3  | Resolved: both repositories delete by expiry, `deleteExpiredBy(instant)`; challenges pass `now − 1 day + CHALLENGE_LIFETIME_MS`                                                                                                                         |
+| 9   | B13's one line with two counts doesn't fit the closed `LogEntry`, which has a single `count`, nor `runCommand`, which logged only the status                                                                                                                   | Phase 3  | Phase 3  | Resolved: two commands, `DeleteExpiredChallenges` and `DeleteExpiredSessions`, each logging one line with its `count`, which `runCommand` copies from the result; one failing doesn't stop the other                                                    |
 
 ## Phase 1: Store accounts, sessions and challenges in D1 ✅
 
@@ -126,15 +128,17 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B10, B11, B13): `src/accounts/application/__tests__/clean-up-expired.acceptance.test.ts`, answering the counts the log line carries,, with the fakes and the fake clock: a challenge 23 and 25 hours old, a session just before and after its expiry
-- [ ] Contract test: `deleteCreatedBefore` and `deleteExpired` in the challenge and session repository contract tests, fake and D1
+- [x] Unit test (B13): `runCommand` copies the result's `count` into its line
+- [ ] Acceptance tests (B10, B11, B13): `delete-expired-challenges.acceptance.test.ts` and `delete-expired-sessions.acceptance.test.ts` in `src/accounts/application/__tests__/`, with the fakes and the fake clock: a challenge 23 and 25 hours old, a session just before and after its expiry, and the count each logs
+- [ ] Contract test: `deleteExpiredBy` in the challenge and session repository contract tests, fake and D1
 - [ ] Integration test (B12): start the jobs Worker with `wrangler dev -c wrangler.jobs.jsonc --test-scheduled`, call `/__scheduled`, and check the old rows are gone from the local D1 and the live ones stay
 
 **To-do:**
 
 - [ ] `docs/decisions/<next number>-jobs-worker.md`: scheduled jobs run in a separate Worker, in this repo, deployed from the same commit; alternatives: a custom entry around OpenNext's worker (every run starts the app's bundle, a failing job shares the site's isolates) and cleaning up on each request (rows wait for the next request); add it to the README
-- [ ] `CleanUpExpired`, a `Command` registered in `registerAccounts`, and `deleteCreatedBefore` and `deleteExpired` on the repositories and fakes
-- [ ] `workers/jobs.ts` (risk 6): `scheduled()` builds a container from its `env` and runs `container.get(CleanUpExpired).execute(...)`, whose line logs the counts (B13); no `fetch` handler
+- [x] `runCommand` and `Command` log the result's `count`, when it has one
+- [ ] `DeleteExpiredChallenges` and `DeleteExpiredSessions`, `Command`s registered in `registerAccounts`, and `deleteExpiredBy` on both repositories and fakes
+- [ ] `workers/jobs.ts` (risk 6): `scheduled()` builds a container from its `env` and runs both commands, each logging its count (B13); no `fetch` handler
 - [ ] `wrangler.jobs.jsonc`: `kode-jobs`, `workers_dev: false`, the same compatibility date and flags, `DB` with the same database id, `triggers.crons`, observability; its types with `wrangler types -c wrangler.jobs.jsonc` into their own file (mind the `cf-typegen` footgun in [docs/FOOTGUNS.md](../../../docs/FOOTGUNS.md))
 - [ ] `package.json`: `dev:jobs` (`wrangler dev -c wrangler.jobs.jsonc --test-scheduled`, risk 7) and `deploy:jobs`
 - [ ] [.github/workflows/ci.yml](../../../.github/workflows/ci.yml): deploy the jobs Worker after the app; [scripts/check-binding-ids.mts](../../../scripts/check-binding-ids.mts) checks `wrangler.jobs.jsonc` too
