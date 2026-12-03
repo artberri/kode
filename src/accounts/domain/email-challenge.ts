@@ -10,11 +10,17 @@ export const CHALLENGE_PURPOSES = [
 
 export type ChallengePurpose = (typeof CHALLENGE_PURPOSES)[number];
 
+/** Why a challenge can no longer be completed, whatever is offered for it. */
+export type ChallengeFailure = "expired" | "dead";
+
 /** A challenge can be completed for 15 minutes after it was made. */
 export const CHALLENGE_LIFETIME_MS = 15 * 60 * 1000;
 
-/** After this many wrong codes, a challenge is dead: neither its code nor its link works. */
-export const MAX_FAILED_GUESSES = 5;
+/**
+ * A challenge compares at most this many typed codes; once it has had them all, it is dead: neither
+ * its code nor its link works.
+ */
+export const MAX_GUESSES = 5;
 
 /** What an email challenge is made of: what `restore` takes. */
 export interface EmailChallengeProps {
@@ -28,7 +34,8 @@ export interface EmailChallengeProps {
 	readonly tokenHash: string;
 	/** The HMAC-SHA-256 of the code under a secret, in hex. */
 	readonly codeHmac: string;
-	readonly failedGuesses: number;
+	/** How many codes were typed for it, the right one included: each is counted before it is compared. */
+	readonly guesses: number;
 	readonly expiresAt: Date;
 }
 
@@ -60,7 +67,8 @@ export class EmailChallenge implements EmailChallengeProps {
 	readonly accountId: string | null;
 	readonly tokenHash: string;
 	readonly codeHmac: string;
-	readonly failedGuesses: number;
+	/** How many codes were typed for it, the right one included: each is counted before it is compared. */
+	readonly guesses: number;
 	/** A copy of the date it was given: `Object.freeze` can't stop a `Date` changing, so leave it as is. */
 	readonly expiresAt: Date;
 
@@ -71,16 +79,16 @@ export class EmailChallenge implements EmailChallengeProps {
 		this.accountId = props.accountId;
 		this.tokenHash = props.tokenHash;
 		this.codeHmac = props.codeHmac;
-		this.failedGuesses = props.failedGuesses;
+		this.guesses = props.guesses;
 		this.expiresAt = new Date(props.expiresAt);
 		Object.freeze(this);
 	}
 
-	/** A new challenge, expiring 15 minutes from `now`, with no wrong guesses yet. */
+	/** A new challenge, expiring 15 minutes from `now`, with no guesses yet. */
 	static create({ now, ...challenge }: NewEmailChallenge): EmailChallenge {
 		return new EmailChallenge({
 			...challenge,
-			failedGuesses: 0,
+			guesses: 0,
 			expiresAt: new Date(now.getTime() + CHALLENGE_LIFETIME_MS),
 		});
 	}
@@ -88,5 +96,43 @@ export class EmailChallenge implements EmailChallengeProps {
 	/** A challenge as it was stored. */
 	static restore(props: EmailChallengeProps): EmailChallenge {
 		return new EmailChallenge(props);
+	}
+
+	/** Why the challenge can't be completed at `now`, or `undefined` when it can. */
+	failure(now: Date): ChallengeFailure | undefined {
+		if (this.guesses >= MAX_GUESSES) {
+			return "dead";
+		}
+		return now.getTime() >= this.expiresAt.getTime() ? "expired" : undefined;
+	}
+
+	/**
+	 * Whether a typed code's HMAC is the one stored, compared in constant time, so how long the check
+	 * takes says nothing about how much of it matched.
+	 */
+	matchesCode(codeHmac: string): boolean {
+		if (codeHmac.length !== this.codeHmac.length) {
+			return false;
+		}
+		let difference = 0;
+		for (let index = 0; index < codeHmac.length; index += 1) {
+			difference |=
+				(codeHmac.codePointAt(index) ?? 0) ^ (this.codeHmac.codePointAt(index) ?? 0);
+		}
+		return difference === 0;
+	}
+
+	/** The challenge after one more typed code. */
+	withGuess(): EmailChallenge {
+		return new EmailChallenge({
+			id: this.id,
+			purpose: this.purpose,
+			email: this.email,
+			accountId: this.accountId,
+			tokenHash: this.tokenHash,
+			codeHmac: this.codeHmac,
+			guesses: this.guesses + 1,
+			expiresAt: this.expiresAt,
+		});
 	}
 }

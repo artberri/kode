@@ -22,12 +22,12 @@ const PROPS: EmailChallengeProps = {
 	accountId: "0193a1b2-0000-7000-8000-000000000002",
 	tokenHash: "a".repeat(64),
 	codeHmac: "b".repeat(64),
-	failedGuesses: 2,
+	guesses: 2,
 	expiresAt: new Date("2026-12-01T10:15:00Z"),
 };
 
 describe("EmailChallenge", () => {
-	it("creates a challenge that expires in 15 minutes, with no wrong guesses yet", () => {
+	it("creates a challenge that expires in 15 minutes, with no guesses yet", () => {
 		const challenge = EmailChallenge.create({
 			id: PROPS.id,
 			purpose: "sign-up",
@@ -43,7 +43,7 @@ describe("EmailChallenge", () => {
 				...PROPS,
 				purpose: "sign-up",
 				accountId: null,
-				failedGuesses: 0,
+				guesses: 0,
 				expiresAt: new Date("2026-12-01T10:15:00Z"),
 			}),
 		);
@@ -51,6 +51,28 @@ describe("EmailChallenge", () => {
 
 	it("restores a challenge as it was stored", () => {
 		expect(EmailChallenge.restore(PROPS)).toMatchObject(PROPS);
+	});
+
+	it("can be completed until it expires, 15 minutes after it was made", () => {
+		const challenge = EmailChallenge.restore({ ...PROPS, guesses: 0 });
+
+		expect(challenge.failure(new Date("2026-12-01T10:14:59.999Z"))).toBeUndefined();
+		expect(challenge.failure(new Date("2026-12-01T10:15:00Z"))).toBe("expired");
+	});
+
+	it("is dead once it has had 5 guesses, even before it expires", () => {
+		const challenge = EmailChallenge.restore({ ...PROPS, guesses: 4 }).withGuess();
+
+		expect(challenge.guesses).toBe(5);
+		expect(challenge.failure(NOW)).toBe("dead");
+	});
+
+	it("matches only the code whose HMAC it holds", () => {
+		const challenge = EmailChallenge.restore(PROPS);
+
+		expect(challenge.matchesCode("b".repeat(64))).toBe(true);
+		expect(challenge.matchesCode(`${"b".repeat(63)}c`)).toBe(false);
+		expect(challenge.matchesCode("b".repeat(63))).toBe(false);
 	});
 
 	it("is frozen, and keeps its own copy of the date it was given", () => {

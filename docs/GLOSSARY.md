@@ -42,7 +42,7 @@ How many modules a side a code has, and the level that says how easily it scans:
 
 ### Email challenge
 
-A link and a 6-digit code sent to an address to prove who owns it, valid 15 minutes and used once: using either uses both, and completing it deletes it. Five wrong codes kill it, and a new request for the address deletes it. It is stored as the link token's hash and the code's HMAC, never as sent. Its purposes are `CHALLENGE_PURPOSES`: sign-up, sign-in, reauthentication and email-change. Code: `EmailChallenge`, an immutable class ([src/accounts/domain/email-challenge.ts](../src/accounts/domain/email-challenge.ts)), kept through `EmailChallengeRepository` ([src/accounts/application/email-challenge-repository.ts](../src/accounts/application/email-challenge-repository.ts)), its code from `drawChallengeCode` ([src/accounts/domain/challenge-code.ts](../src/accounts/domain/challenge-code.ts)), made and emailed by `sendChallenge` ([src/accounts/application/send-challenge.ts](../src/accounts/application/send-challenge.ts)). Basque: none (the copy calls the code _egiaztapen-kodea_).
+A link and a 6-digit code sent to an address to prove who owns it, valid 15 minutes and used once: using either uses both, and completing it deletes it. It compares at most five typed codes, each counted before it is compared; after them it is dead. A new request for the address deletes it. It is stored as the link token's hash and the code's HMAC, never as sent. Its purposes are `CHALLENGE_PURPOSES`: sign-up, sign-in, reauthentication and email-change. Code: `EmailChallenge`, an immutable class ([src/accounts/domain/email-challenge.ts](../src/accounts/domain/email-challenge.ts)), kept through `EmailChallengeRepository` ([src/accounts/application/email-challenge-repository.ts](../src/accounts/application/email-challenge-repository.ts)), its code from `drawChallengeCode` ([src/accounts/domain/challenge-code.ts](../src/accounts/domain/challenge-code.ts)), made and emailed by `sendChallenge` ([src/accounts/application/send-challenge.ts](../src/accounts/application/send-challenge.ts)). Basque: none (the copy calls the code _egiaztapen-kodea_).
 
 ### Event
 
@@ -63,6 +63,10 @@ A number in international format: a country (ISO 3166-1 alpha-2), whose calling 
 ### Reserved word
 
 A name no username can take, because a site page, a language, a system path, a top-level file or folder of the site, or a planned path uses it. It is computed from the slug table and fixed lists, never kept by hand, and checked ignoring case and surrounding spaces. Code: `reservedWords` and `isReservedWord` ([src/shared/routing/reserved-words.ts](../src/shared/routing/reserved-words.ts)). Basque: _Hitz erreserbatua_.
+
+### Session
+
+One browser signed in to one account, from sign-in until it expires or signs out: 14 days from its last use, renewed on use at most once a day, and never more than 90 days from sign-in. It remembers when it signed in. The browser's cookie holds its secret, which is stored only as a hash. Code: `Session`, an immutable class, with `SESSION_IDLE_MS` and `SESSION_MAX_MS` ([src/accounts/domain/session.ts](../src/accounts/domain/session.ts)), kept through `SessionRepository` ([src/accounts/application/session-repository.ts](../src/accounts/application/session-repository.ts)). Basque: _Saioa_.
 
 ### Site page
 
@@ -85,10 +89,6 @@ One person counted once per day on one short link or bio page, through the daily
 ### Hit
 
 One visit to a short link or bio page, recorded once. Its kinds are `click` (a short link reached at `/k/`), `qr` (a short link reached at `/q/`, through a QR code) and `view` (a bio page). Basque: none for now; #40 names it when the dashboard shows it.
-
-### Session
-
-One browser signed in to one account, from sign-in until it expires or signs out: 14 days from its last use, 90 at most. Basque: _Saioa_.
 
 ### Short link
 
