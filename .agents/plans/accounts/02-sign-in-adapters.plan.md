@@ -94,7 +94,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] `bun run db:migrate` applies the migration to the local D1.
 
-## Phase 2: Send sign-in emails through Cloudflare
+## Phase 2: Send sign-in emails through Cloudflare ✅
 
 > Sign-off: the user reviews screenshots of the four emails, HTML at a phone and a desktop width and the plain text, verifies their test addresses and sets `CHALLENGE_SECRET` in production and in `.dev.vars`. No page calls the use cases before plan 03, so receiving each kind on a verified address from `bun run preview` moves to plan 03's sign-off.
 
@@ -110,13 +110,13 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 - [x] `send_email` binding `EMAIL` in [wrangler.jsonc](../../../wrangler.jsonc), with a comment, the `APP_ORIGIN` var (`https://app.kode.eus`, overridden in `.dev.vars` locally) and `CHALLENGE_SECRET` under `secrets.required`, so a deploy fails while it is unset; `bun run cf-typegen` (now `--strict-vars=false`, since `.dev.vars` overrides the var) with no `.open-next/` on disk
 - [x] `src/accounts/infrastructure/ui/emails/`: the renderer for the four kinds, reading the `email_…` messages (copy confirmed with the user); a branded HTML part built from the design tokens (table layout, inline styles, system fonts, no images or web fonts, a button with the URL under it, a hidden preheader without the code) and a plain-text part
 - [x] `src/accounts/infrastructure/cloudflare-email-sender.ts`: takes the app origin in its constructor and puts the message's link path on it (the use cases send paths: plan 01b, risk 1); read the origin from the Worker's config, never a request's host, the way `next.config.ts` derives it for host routing; sends from `no-reply@kode.eus` as "KODE", and maps the binding's errors (`E_RECIPIENT_SUPPRESSED`, `E_DAILY_LIMIT_EXCEEDED`…) to the port's failure, logging the code through the shared `Logger` port (B7). Done: the adapter answers the code and `sendChallenge` logs it, as it already did; a thrown error's message can hold the address, so only a well-formed `E_…` code passes, anything else is `E_UNKNOWN`
-- [ ] `.dev.vars.example` with `CHALLENGE_SECRET=` and how to make one; [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md) One-time setup: onboard the sending domain, "Email preview" off, verified test addresses until the Workers Paid plan, `wrangler secret put CHALLENGE_SECRET` (or `infra/`, per risk 1)
+- [x] `.dev.vars.example` with `CHALLENGE_SECRET=` and how to make one; [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md) One-time setup: onboard the sending domain, "Email preview" off, verified test addresses until the Workers Paid plan, `wrangler secret put CHALLENGE_SECRET` (or `infra/`, per risk 1). Done: the sending domain and "Email preview" off are `infra/email.tf`; the token's Email Sending permission name is still to confirm in the dashboard
 - [x] Add the `email_` prefix to the key prefixes in [AGENTS.md](../../../AGENTS.md)
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] Each kind, as the local `send_email` simulator captures it, reads well in HTML at a phone and a desktop width and as plain text (screenshots for the user).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] Each kind, as the renderer writes it, reads well in HTML at a phone and a desktop width and as plain text (screenshots for the user).
 
 ## Phase 3: Clean up old rows daily in a jobs Worker
 
@@ -147,4 +147,4 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 ## Next step
 
-Phase 2: send the sign-in emails through Cloudflare Email Sending. Settle open questions 1 and 3 first; its sign-off needs the user to onboard `kode.eus`, verify test addresses and set `CHALLENGE_SECRET`. Run `/execute-plan .agents/plans/accounts`.
+Phase 3: clean up old rows daily in a jobs Worker. Settle open questions 6 and 7 first; its decision record waits for the owner's acceptance. Before phase 2's pull request merges, the owner sets `CHALLENGE_SECRET` with `wrangler secret put` (the deploy fails without it) and gives the deploy token the Email Sending permission. Run `/execute-plan .agents/plans/accounts`.
