@@ -12,7 +12,7 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 
 - **B1.** A command leaves exactly one log line with its outcome, whatever its subclass does: a result logs its `status`, a throw logs `error` with the error's kind and reaches the caller. — _proved by:_ `src/shared/building-blocks/application/command.test.ts`, "answers what it handled and logs one line with its status and how long it took" and "logs a throw as an error with the error's kind only, and lets it reach the caller"
 - **B2.** A query leaves no log line of its own. — _proved by:_ `src/shared/building-blocks/application/query.test.ts`, "answers what it handled, with no logger to write a line to"
-- **B3.** Every accounts use case answers, stores, sends and logs exactly as before the move: the acceptance tests keep their assertions and change only how they build the use case. — _proved by:_
+- **B3.** Every accounts use case answers, stores, sends and logs exactly as before the move: the acceptance tests keep their assertions and change only how they build the use case. — _proved by:_ the six suites in `src/accounts/application/`, `request-sign-up`, `request-sign-in`, `complete-challenge-by-link`, `complete-challenge-by-code`, `sign-out` and `current-session.acceptance.test.ts`, with `signInUseCases` in `src/accounts/infrastructure/testing-use-cases.ts` building them by hand; the link assertions expect paths (risk 1)
 
 ## Context
 
@@ -48,11 +48,11 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                                                            | Source   | Affects | Status                                                                                      |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------- |
-| 1   | The request use cases take `appOrigin` today, a string, which diod can't register as a class. Pass it in the input, or wrap it in a small settings port (`AppLinks`), whichever keeps the routes thinner.   | Planning | Phase 2 | Open                                                                                        |
-| 2   | The `Command` base can't stop a subclass overriding `execute` and skipping its line: TypeScript has no `final`. Review catches it ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md)). | 0022     | Phase 2 | Open                                                                                        |
-| 3   | Wiring with diod, the per-request container and the container test                                                                                                                                          | 0022     | —       | Deferred: plan 02, where the first production adapters exist; here it would wire only fakes |
+| #   | Question or risk                                                                                                                                                                                            | Source   | Affects | Status                                                                                                                                                                                                                                                                                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The request use cases take `appOrigin` today, a string, which diod can't register as a class. Pass it in the input, or wrap it in a small settings port (`AppLinks`), whichever keeps the routes thinner.   | Planning | Phase 2 | Resolved: neither. The emails carry dashboard paths (`/hasi-saioa/egiaztatu?token=…`, `/izena-eman`), and the `EmailSender` adapter puts them on the app origin it is configured with (plan 02, phase 2), never a request's host. The use cases and their input lose `appOrigin`; the link assertions now expect paths, the one change to B3's assertions, and the test of a given origin goes |
+| 2   | The `Command` base can't stop a subclass overriding `execute` and skipping its line: TypeScript has no `final`. Review catches it ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md)). | 0022     | Phase 2 | Resolved: we live with it; review catches it, and this phase's Verify checks it once                                                                                                                                                                                                                                                                                                           |
+| 3   | Wiring with diod, the per-request container and the container test                                                                                                                                          | 0022     | —       | Deferred: plan 02, where the first production adapters exist; here it would wire only fakes                                                                                                                                                                                                                                                                                                    |
 
 ## Phase 1: Add the shared building blocks ✅
 
@@ -75,27 +75,27 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] No file imports `@/shared/persistence`.
 
-## Phase 2: Move the accounts use cases to classes
+## Phase 2: Move the accounts use cases to classes ✅
 
 **Description:** The ports become abstract classes and the six use cases `Command` and `Query` classes with positional constructors; the acceptance tests build them by hand. About 25 files, over the usual 15: every use case, its port and its test change together, and a half-moved slice wouldn't type-check.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance tests (B3): the six suites build `new X(...)` from the fakes, assertions unchanged, green before and after
+- [x] Acceptance tests (B3): the six suites build `new X(...)` from the fakes, assertions unchanged, green before and after
 
 **To-do:**
 
-- [ ] Settle risk 1 (`appOrigin`)
-- [ ] The five ports to abstract classes
-- [ ] `RequestSignUp`, `RequestSignIn`, `CompleteChallengeByLink`, `CompleteChallengeByCode`, `SignOut` extend `Command`; `CurrentSession` extends `Query`; drop the `…Dependencies` interfaces and the direct `runCommand` calls
-- [ ] `testing.ts`: the fakes as one object still, for the tests to spread into constructors
-- [ ] [AGENTS.md](../../../AGENTS.md) Architecture: ports are abstract classes; a command extends `Command` (never overriding `execute`) instead of calling `runCommand`; queries extend `Query`; positional constructors, one per port, none optional
+- [x] Settle risk 1 (`appOrigin`)
+- [x] The five ports to abstract classes
+- [x] `RequestSignUp`, `RequestSignIn`, `CompleteChallengeByLink`, `CompleteChallengeByCode`, `SignOut` extend `Command`; `CurrentSession` extends `Query`; drop the `…Dependencies` interfaces and the direct `runCommand` calls
+- [x] `testing.ts`: the fakes as one object still, for the tests to spread into constructors
+- [x] [AGENTS.md](../../../AGENTS.md) Architecture: ports are abstract classes; a command extends `Command` (never overriding `execute`) instead of calling `runCommand`; queries extend `Query`; positional constructors, one per port, none optional
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] No use case calls `runCommand` directly, and none overrides `execute`.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] No use case calls `runCommand` directly, and none overrides `execute`.
 
 ## Next step
 
-Phase 2: the accounts ports to abstract classes and the use cases to `Command` and `Query` classes, starting with risk 1 (`appOrigin`). Run `/execute-plan .agents/plans/accounts` once phase 1's pull request has merged.
+Plan complete. Next on the board: plan 02, `02-sign-in-adapters.plan.md`, once this phase's pull request has merged.

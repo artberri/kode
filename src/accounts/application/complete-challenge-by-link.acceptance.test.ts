@@ -1,16 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	APP_ORIGIN,
 	emailAddress,
 	onlyMessage,
 	sessionIdOf,
 	signInDependencies,
 	tokenOf,
 } from "../infrastructure/testing";
-import { completeChallengeByLink } from "./complete-challenge-by-link";
-import { requestSignIn } from "./request-sign-in";
-import { requestSignUp } from "./request-sign-up";
+import { signInUseCases } from "../infrastructure/testing-use-cases";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
@@ -19,15 +16,16 @@ const MINUTE_MS = 60 * 1000;
 
 function setup() {
 	const dependencies = signInDependencies(NOW);
+	const useCases = signInUseCases(dependencies);
 	/** Asks by email and gives back the token in the link it sent. */
 	const ask = async (kind: "sign-up" | "sign-in", email: string = ADDRESS) => {
-		const request = kind === "sign-up" ? requestSignUp : requestSignIn;
+		const request = kind === "sign-up" ? useCases.requestSignUp : useCases.requestSignIn;
 		dependencies.sender.sent.length = 0;
-		await request({ email, appOrigin: APP_ORIGIN }, dependencies);
+		await request.execute({ email });
 		return tokenOf(onlyMessage(dependencies.sender));
 	};
 	const complete = async (token: string, currentSessionId?: string) =>
-		await completeChallengeByLink({ token, currentSessionId }, dependencies);
+		await useCases.completeChallengeByLink.execute({ token, currentSessionId });
 	return { ...dependencies, ask, complete };
 }
 

@@ -1,20 +1,20 @@
-import type { Repository } from "@/shared/building-blocks";
+import { Repository } from "@/shared/building-blocks";
 
 import type { EmailAddress } from "../domain/email-address";
 import type { EmailChallenge } from "../domain/email-challenge";
 
 /** Where email challenges are kept (docs/decisions/0020-immutable-aggregates-and-repositories.md). */
-export interface EmailChallengeRepository extends Repository<EmailChallenge> {
-	findById(id: string): Promise<EmailChallenge | undefined>;
+export abstract class EmailChallengeRepository extends Repository<EmailChallenge> {
+	abstract findById(id: string): Promise<EmailChallenge | undefined>;
 	/** The challenge whose link token hashes to `tokenHash`. */
-	findByTokenHash(tokenHash: string): Promise<EmailChallenge | undefined>;
-	delete(id: string): Promise<void>;
+	abstract findByTokenHash(tokenHash: string): Promise<EmailChallenge | undefined>;
+	abstract delete(id: string): Promise<void>;
 	/**
 	 * Counts one more typed code for the challenge, atomically, and gives the new count, or
 	 * `undefined` when the challenge is gone. Codes typed at the same instant each get their own
 	 * count, so no more than `MAX_GUESSES` are ever compared.
 	 */
-	countGuess(id: string): Promise<number | undefined>;
+	abstract countGuess(id: string): Promise<number | undefined>;
 	/** Deletes every challenge for an address. */
-	deleteByEmail(email: EmailAddress): Promise<void>;
+	abstract deleteByEmail(email: EmailAddress): Promise<void>;
 }

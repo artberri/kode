@@ -2,7 +2,6 @@ import { FixedClock } from "@/shared/building-blocks/infrastructure/fixed-clock"
 import { InMemoryLogger } from "@/shared/observability/infrastructure/in-memory-logger";
 
 import type { EmailMessage } from "../application/email-sender";
-import type { RequestDependencies } from "../application/request";
 import { type EmailAddress, parseEmailAddress } from "../domain/email-address";
 import { InMemoryAccountRepository } from "./in-memory-account-repository";
 import { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
@@ -12,8 +11,6 @@ import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
 
 // Helpers for the accounts slice's tests: the fakes wired together, and readers that fail loudly
 // instead of branching inside a test.
-
-export const APP_ORIGIN = "https://app.kode.eus";
 
 /** An address the tests know is valid. */
 export function emailAddress(input: string): EmailAddress {
@@ -33,7 +30,7 @@ export function requestDependencies(now: Date) {
 		clock: new FixedClock(now),
 		hasher: new WebCryptoSecretHasher("test-secret"),
 		logger: new InMemoryLogger(),
-	} satisfies RequestDependencies;
+	};
 }
 
 /** Every fake the request, completion and session use cases need, sharing one clock at `now`. */
@@ -75,7 +72,7 @@ export function onlyChallenge(challenges: InMemoryEmailChallengeRepository) {
 
 /** The token in a message's link. */
 export function tokenOf(message: EmailMessage): string {
-	const token = new URL(message.link).searchParams.get("token");
+	const token = new URL(message.link, "https://app.kode.eus").searchParams.get("token");
 	if (token === null) {
 		throw new Error("The message's link holds no token");
 	}

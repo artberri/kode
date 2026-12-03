@@ -25,12 +25,11 @@ export type RequestResult =
 	| { readonly status: "invalid-email" };
 
 export type ChallengeEmail =
-	| { readonly kind: "sign-up"; readonly email: EmailAddress; readonly appOrigin: string }
-	| { readonly kind: "no-account"; readonly email: EmailAddress; readonly appOrigin: string }
+	| { readonly kind: "sign-up"; readonly email: EmailAddress }
+	| { readonly kind: "no-account"; readonly email: EmailAddress }
 	| {
 			readonly kind: "sign-in" | "sign-in-existing";
 			readonly email: EmailAddress;
-			readonly appOrigin: string;
 			readonly accountId: string;
 	  };
 
@@ -49,7 +48,7 @@ export async function sendChallenge(
 	await challenges.deleteByEmail(request.email);
 	let message: EmailMessage;
 	if (request.kind === "no-account") {
-		message = { kind: "no-account", to: request.email, link: signUpLink(request.appOrigin) };
+		message = { kind: "no-account", to: request.email, link: signUpLink() };
 	} else {
 		const { token, code } = newChallengeSecrets();
 		const challenge = EmailChallenge.create({
@@ -66,7 +65,7 @@ export async function sendChallenge(
 		message = {
 			kind: request.kind,
 			to: request.email,
-			link: confirmLink(request.appOrigin, token),
+			link: confirmLink(token),
 			code,
 		};
 	}

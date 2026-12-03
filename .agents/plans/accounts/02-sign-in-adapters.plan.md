@@ -102,14 +102,14 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 **Outside-in TDD checklist:**
 
-- [ ] Unit test (B5, B6, B8): the email renderer, for each kind: subject, text and HTML, the code only in the body, the link unchanged, no `<img>`, the closing line
+- [ ] Unit test (B5, B6, B8): the email renderer, for each kind: subject, text and HTML, the code only in the body, the link's path put on the configured app origin (`http://app.localhost:3000` gives `http://app.localhost:3000/hasi-saioa/egiaztatu?token=…`), no `<img>`, the closing line
 - [ ] Contract test (B7): `email-sender.contract.test.ts`, the fake and the Cloudflare adapter, including a refused send (risk 3)
 
 **To-do:**
 
 - [ ] `send_email` binding `EMAIL` in [wrangler.jsonc](../../../wrangler.jsonc), with a comment; `bun run cf-typegen` with no `.open-next/` on disk
 - [ ] `src/accounts/infrastructure/ui/emails/`: the renderer for the four kinds, reading the `email_…` messages; draft the Basque copy and have the user confirm it
-- [ ] `src/accounts/infrastructure/cloudflare-email-sender.ts`: sends from `no-reply@kode.eus` as "KODE", and maps the binding's errors (`E_RECIPIENT_SUPPRESSED`, `E_DAILY_LIMIT_EXCEEDED`…) to the port's failure, logging the code through the shared `Logger` port (B7)
+- [ ] `src/accounts/infrastructure/cloudflare-email-sender.ts`: takes the app origin in its constructor and puts the message's link path on it (the use cases send paths: plan 01b, risk 1); read the origin from the Worker's config, never a request's host, the way `next.config.ts` derives it for host routing; sends from `no-reply@kode.eus` as "KODE", and maps the binding's errors (`E_RECIPIENT_SUPPRESSED`, `E_DAILY_LIMIT_EXCEEDED`…) to the port's failure, logging the code through the shared `Logger` port (B7)
 - [ ] `.dev.vars.example` with `CHALLENGE_SECRET=` and how to make one; [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md) One-time setup: onboard the sending domain, "Email preview" off, verified test addresses until the Workers Paid plan, `wrangler secret put CHALLENGE_SECRET` (or `infra/`, per risk 1)
 - [ ] Add the `email_` prefix to the key prefixes in [AGENTS.md](../../../AGENTS.md)
 

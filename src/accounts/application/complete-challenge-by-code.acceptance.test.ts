@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	APP_ORIGIN,
 	challengeIdOf,
 	codeOf,
 	emailAddress,
@@ -10,10 +9,7 @@ import {
 	signInDependencies,
 	tokenOf,
 } from "../infrastructure/testing";
-import { completeChallengeByCode } from "./complete-challenge-by-code";
-import { completeChallengeByLink } from "./complete-challenge-by-link";
-import { requestSignIn } from "./request-sign-in";
-import { requestSignUp } from "./request-sign-up";
+import { signInUseCases } from "../infrastructure/testing-use-cases";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
@@ -37,11 +33,12 @@ function failed(reason: string) {
 
 function setup() {
 	const dependencies = signInDependencies(NOW);
+	const useCases = signInUseCases(dependencies);
 	/** Asks by email, as the browser that holds the challenge id would, and gives back what it got. */
 	const ask = async (kind: "sign-up" | "sign-in" = "sign-up") => {
-		const request = kind === "sign-up" ? requestSignUp : requestSignIn;
+		const request = kind === "sign-up" ? useCases.requestSignUp : useCases.requestSignIn;
 		dependencies.sender.sent.length = 0;
-		const result = await request({ email: ADDRESS, appOrigin: APP_ORIGIN }, dependencies);
+		const result = await request.execute({ email: ADDRESS });
 		const message = onlyMessage(dependencies.sender);
 		const code = codeOf(message);
 		return {
@@ -55,9 +52,9 @@ function setup() {
 		challengeId: string | undefined,
 		code: string,
 		currentSessionId?: string,
-	) => await completeChallengeByCode({ challengeId, code, currentSessionId }, dependencies);
+	) => await useCases.completeChallengeByCode.execute({ challengeId, code, currentSessionId });
 	const completeByLink = async (token: string) =>
-		await completeChallengeByLink({ token }, dependencies);
+		await useCases.completeChallengeByLink.execute({ token });
 	return { ...dependencies, ask, complete, completeByLink };
 }
 

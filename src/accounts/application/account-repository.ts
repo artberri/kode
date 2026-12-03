@@ -1,4 +1,4 @@
-import type { Repository } from "@/shared/building-blocks";
+import { Repository } from "@/shared/building-blocks";
 
 import type { Account } from "../domain/account";
 import type { EmailAddress } from "../domain/email-address";
@@ -8,7 +8,7 @@ import type { EmailAddress } from "../domain/email-address";
  * answers `conflict` when another account holds the address, as when two sign-ups for one address
  * complete at the same instant: the database's unique index decides.
  */
-export interface AccountRepository extends Repository<Account> {
-	findById(id: string): Promise<Account | undefined>;
-	findByEmail(email: EmailAddress): Promise<Account | undefined>;
+export abstract class AccountRepository extends Repository<Account> {
+	abstract findById(id: string): Promise<Account | undefined>;
+	abstract findByEmail(email: EmailAddress): Promise<Account | undefined>;
 }

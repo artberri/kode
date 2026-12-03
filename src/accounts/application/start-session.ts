@@ -39,9 +39,8 @@ async function accountFor(
 export async function startSession(
 	challenge: EmailChallenge,
 	currentSessionId: string | undefined,
-	{ challenges, ...dependencies }: CompleteDependencies,
+	{ challenges, accounts, sessions, hasher, clock, logger }: CompleteDependencies,
 ): Promise<CompleteResult> {
-	const { accounts, sessions, clock, hasher, logger } = dependencies;
 	if (challenge.purpose !== "sign-up" && challenge.purpose !== "sign-in") {
 		return failCompletion("wrong-purpose", logger);
 	}
