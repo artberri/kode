@@ -9,6 +9,12 @@ export interface EmailChallengeRepository extends Repository<EmailChallenge> {
 	/** The challenge whose link token hashes to `tokenHash`. */
 	findByTokenHash(tokenHash: string): Promise<EmailChallenge | undefined>;
 	delete(id: string): Promise<void>;
+	/**
+	 * Counts one more typed code for the challenge, atomically, and gives the new count, or
+	 * `undefined` when the challenge is gone. Codes typed at the same instant each get their own
+	 * count, so no more than `MAX_GUESSES` are ever compared.
+	 */
+	countGuess(id: string): Promise<number | undefined>;
 	/** Deletes every challenge for an address. */
 	deleteByEmail(email: EmailAddress): Promise<void>;
 }

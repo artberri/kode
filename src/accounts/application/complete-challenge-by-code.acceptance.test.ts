@@ -151,6 +151,17 @@ describe("completeChallengeByCode", () => {
 		expect(await completeByLink(token)).toStrictEqual({ status: "failed" });
 	});
 
+	it("compares no more than 5 codes, however many arrive at the same time", async () => {
+		const { ask, complete } = setup();
+		const { challengeId, code, wrongCode } = await ask();
+
+		await Promise.all(
+			Array.from({ length: 10 }, async () => await complete(challengeId, wrongCode)),
+		);
+
+		expect(await complete(challengeId, code)).toStrictEqual({ status: "failed" });
+	});
+
 	it("starts a session under a fresh id, held only as a hash, ending the browser's earlier one", async () => {
 		const { ask, complete, sessions } = setup();
 		const first = await ask();

@@ -41,7 +41,7 @@ describe("requestSignIn", () => {
 			purpose: "sign-in",
 			email: ADDRESS,
 			accountId: account.id,
-			failedGuesses: 0,
+			guesses: 0,
 			expiresAt: new Date("2026-12-01T10:15:00Z"),
 		});
 	});

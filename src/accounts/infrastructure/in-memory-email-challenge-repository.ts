@@ -36,6 +36,17 @@ export class InMemoryEmailChallengeRepository implements EmailChallengeRepositor
 		await Promise.resolve();
 	}
 
+	/** Reads and writes with no `await` in between, so it is atomic, as the database's update is. */
+	async countGuess(id: string): Promise<number | undefined> {
+		const counted = this.#challenges.find((stored) => stored.id === id)?.withGuess();
+		if (counted !== undefined) {
+			this.#challenges = this.#challenges.map((stored) =>
+				stored.id === id ? counted : stored,
+			);
+		}
+		return await Promise.resolve(counted?.guesses);
+	}
+
 	async deleteByEmail(email: EmailAddress): Promise<void> {
 		this.#challenges = this.#challenges.filter((stored) => stored.email !== email);
 		await Promise.resolve();

@@ -1,6 +1,7 @@
 import { runCommand } from "@/shared/observability";
 
 import { normalizeChallengeCode } from "../domain/challenge-code";
+import { MAX_GUESSES } from "../domain/email-challenge";
 import {
 	type CompleteDependencies,
 	type CompleteResult,
@@ -20,7 +21,7 @@ export interface CompleteByCodeInput {
 /**
  * Completes a challenge with its emailed code, only in the browser that asked for it: signs up or
  * in and starts a session, or fails the same way whether the code was wrong, expired, used or dead.
- * A wrong code counts against the challenge, and the fifth kills it.
+ * Every typed code counts against the challenge, and once it has had 5 it is dead.
  */
 export async function completeChallengeByCode(
 	{ challengeId, code, currentSessionId }: CompleteByCodeInput,
@@ -39,9 +40,17 @@ export async function completeChallengeByCode(
 			if (failure !== undefined) {
 				return failCompletion(failure, logger);
 			}
+			// The guess is counted before the code is compared, atomically, so codes sent at the same
+			// instant can't all be compared against one count.
+			const guesses = await challenges.countGuess(challenge.id);
+			if (guesses === undefined) {
+				return failCompletion("no-challenge", logger);
+			}
+			if (guesses > MAX_GUESSES) {
+				return failCompletion("dead", logger);
+			}
 			// The HMACs are compared, never the digits, so the stored value is all the check needs.
 			if (!challenge.matchesCode(await hasher.hmacCode(normalizeChallengeCode(code)))) {
-				await challenges.save(challenge.withWrongGuess());
 				return failCompletion("wrong-code", logger);
 			}
 			return await startSession(challenge, currentSessionId, dependencies);
