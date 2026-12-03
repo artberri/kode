@@ -11,7 +11,7 @@
 		"check:hosts": "scripts/check-hosts.sh",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "node scripts/db-migrate.mts",
-		"cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+		"cf-typegen": "wrangler types --env-interface CloudflareEnv --strict-vars=false cloudflare-env.d.ts",
 		"infra:plan": "test -f infra/.env || { echo 'infra/.env is missing: copy infra/.env.example and fill it in' >&2; exit 1; }; set -a && . ./infra/.env && set +a && tofu -chdir=infra init -input=false && tofu -chdir=infra plan -input=false",
 		"lint": "bun run paraglide && next typegen && oxlint",
 		"lint:fix": "bun run paraglide && next typegen && oxlint --fix",

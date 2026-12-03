@@ -1,0 +1,11 @@
+# Local values for the Worker's variables and secrets, read by `bun run dev` and `bun run preview`.
+# Copy this file to .dev.vars (gitignored) and fill it in. Production sets them as wrangler.jsonc
+# vars and Worker secrets instead (docs/DEPLOYMENT.md).
+
+# The HMAC key for sign-in codes: any long random string, such as the output of
+# `openssl rand -base64 32`. Changing it voids the codes already sent.
+CHALLENGE_SECRET=
+
+# The dashboard's origin, which emailed links point at. Use port 8787 for `bun run preview`, or
+# the port `bun run dev` moved to.
+APP_ORIGIN=http://app.localhost:3000
