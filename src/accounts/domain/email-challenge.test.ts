@@ -53,6 +53,28 @@ describe("EmailChallenge", () => {
 		expect(EmailChallenge.restore(PROPS)).toMatchObject(PROPS);
 	});
 
+	it("can be completed until it expires, 15 minutes after it was made", () => {
+		const challenge = EmailChallenge.restore({ ...PROPS, failedGuesses: 0 });
+
+		expect(challenge.failure(new Date("2026-12-01T10:14:59.999Z"))).toBeUndefined();
+		expect(challenge.failure(new Date("2026-12-01T10:15:00Z"))).toBe("expired");
+	});
+
+	it("is dead after 5 wrong codes, even before it expires", () => {
+		const challenge = EmailChallenge.restore({ ...PROPS, failedGuesses: 4 }).withWrongGuess();
+
+		expect(challenge.failedGuesses).toBe(5);
+		expect(challenge.failure(NOW)).toBe("dead");
+	});
+
+	it("matches only the code whose HMAC it holds", () => {
+		const challenge = EmailChallenge.restore(PROPS);
+
+		expect(challenge.matchesCode("b".repeat(64))).toBe(true);
+		expect(challenge.matchesCode(`${"b".repeat(63)}c`)).toBe(false);
+		expect(challenge.matchesCode("b".repeat(63))).toBe(false);
+	});
+
 	it("is frozen, and keeps its own copy of the date it was given", () => {
 		const props = { ...PROPS, expiresAt: new Date(PROPS.expiresAt) };
 		const challenge = EmailChallenge.restore(props);

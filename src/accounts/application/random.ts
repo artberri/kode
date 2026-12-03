@@ -15,6 +15,11 @@ function randomToken(): string {
 		.replace(/=+$/u, "");
 }
 
+/** The secret a new session's cookie holds: 32 random bytes, which only the browser keeps as is. */
+export function newSessionSecret(): string {
+	return randomToken();
+}
+
 /** The two secrets a new email challenge sends: its link's token and its 6-digit code. */
 export function newChallengeSecrets(): { readonly token: string; readonly code: string } {
 	return { token: randomToken(), code: drawChallengeCode(randomUint32) };

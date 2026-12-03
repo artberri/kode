@@ -5,6 +5,10 @@ import type { EmailChallenge } from "../domain/email-challenge";
 export interface EmailChallengeRepository {
 	/** Stores the challenge, replacing what was stored under its id. */
 	save(challenge: EmailChallenge): Promise<void>;
+	findById(id: string): Promise<EmailChallenge | undefined>;
+	/** The challenge whose link token hashes to `tokenHash`. */
+	findByTokenHash(tokenHash: string): Promise<EmailChallenge | undefined>;
+	delete(id: string): Promise<void>;
 	/** Deletes every challenge for an address. */
 	deleteByEmail(email: EmailAddress): Promise<void>;
 }

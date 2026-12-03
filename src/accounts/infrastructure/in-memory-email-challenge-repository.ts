@@ -19,6 +19,21 @@ export class InMemoryEmailChallengeRepository implements EmailChallengeRepositor
 		await Promise.resolve();
 	}
 
+	async findById(id: string): Promise<EmailChallenge | undefined> {
+		return await Promise.resolve(this.#challenges.find((stored) => stored.id === id));
+	}
+
+	async findByTokenHash(tokenHash: string): Promise<EmailChallenge | undefined> {
+		return await Promise.resolve(
+			this.#challenges.find((stored) => stored.tokenHash === tokenHash),
+		);
+	}
+
+	async delete(id: string): Promise<void> {
+		this.#challenges = this.#challenges.filter((stored) => stored.id !== id);
+		await Promise.resolve();
+	}
+
 	async deleteByEmail(email: EmailAddress): Promise<void> {
 		this.#challenges = this.#challenges.filter((stored) => stored.email !== email);
 		await Promise.resolve();

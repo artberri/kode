@@ -1,0 +1,56 @@
+import type { Logger } from "@/shared/observability";
+
+import type { ChallengeFailure } from "../domain/email-challenge";
+import type { AccountRepository } from "./account-repository";
+import type { Clock } from "./clock";
+import type { EmailChallengeRepository } from "./email-challenge-repository";
+import type { SecretHasher } from "./secret-hasher";
+import type { SessionRepository } from "./session-repository";
+
+// What completing a challenge by link and by code share: what they need, what they answer, and
+// how they fail.
+
+export interface SessionDependencies {
+	readonly accounts: AccountRepository;
+	readonly sessions: SessionRepository;
+	readonly clock: Clock;
+	readonly hasher: SecretHasher;
+	readonly logger: Logger;
+}
+
+export interface CompleteDependencies extends SessionDependencies {
+	readonly challenges: EmailChallengeRepository;
+}
+
+/**
+ * What completing a challenge answers. Every failure is the same `failed`, so the page says nothing
+ * about why; the log line does (docs/decisions/0018-accounts-and-sign-in.md).
+ */
+export type CompleteResult =
+	| {
+			readonly status: "signed-in";
+			/** The secret for the browser's cookie: the store holds only its hash. */
+			readonly sessionId: string;
+			readonly accountId: string;
+	  }
+	| { readonly status: "failed" };
+
+/**
+ * Why a completion failed, for the log: the challenge's own failures, a code that doesn't match, no
+ * challenge (a completed one is deleted, so using it again lands here), a challenge for another
+ * purpose than signing up or in, a sign-in whose account is gone, and a sign-up that lost the race
+ * for its address.
+ */
+export type CompleteFailure =
+	| ChallengeFailure
+	| "wrong-code"
+	| "no-challenge"
+	| "wrong-purpose"
+	| "no-account"
+	| "email-taken";
+
+/** Logs why a completion failed, and answers the failure every completion shares. */
+export function failCompletion(reason: CompleteFailure, logger: Logger): CompleteResult {
+	logger.log({ event: "accounts.complete_challenge", outcome: "failed", reason });
+	return { status: "failed" };
+}

@@ -2,12 +2,12 @@ import { InMemoryLogger } from "@/shared/observability/infrastructure/in-memory-
 
 import type { EmailMessage } from "../application/email-sender";
 import type { RequestDependencies } from "../application/request";
-import type { RequestResult } from "../application/send-challenge";
 import { type EmailAddress, parseEmailAddress } from "../domain/email-address";
 import { FixedClock } from "./fixed-clock";
 import { InMemoryAccountRepository } from "./in-memory-account-repository";
 import { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
 import { InMemoryEmailSender } from "./in-memory-email-sender";
+import { InMemorySessionRepository } from "./in-memory-session-repository";
 import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
 
 // Helpers for the accounts slice's tests: the fakes wired together, and readers that fail loudly
@@ -34,6 +34,25 @@ export function requestDependencies(now: Date) {
 		hasher: new WebCryptoSecretHasher("test-secret"),
 		logger: new InMemoryLogger(),
 	} satisfies RequestDependencies;
+}
+
+/** Every fake the request, completion and session use cases need, sharing one clock at `now`. */
+export function signInDependencies(now: Date) {
+	return {
+		...requestDependencies(now),
+		sessions: new InMemorySessionRepository(),
+	};
+}
+
+/** The session id a completion answered with. */
+export function sessionIdOf(result: {
+	readonly status: string;
+	readonly sessionId?: string;
+}): string {
+	if (result.sessionId === undefined) {
+		throw new Error(`Expected a signed-in completion, got ${result.status}`);
+	}
+	return result.sessionId;
 }
 
 /** The one message the sender holds. */
@@ -72,8 +91,11 @@ export function codeOf(message: EmailMessage): string {
 }
 
 /** The challenge id a request answered with. */
-export function challengeIdOf(result: RequestResult): string {
-	if (result.status !== "sent") {
+export function challengeIdOf(result: {
+	readonly status: string;
+	readonly challengeId?: string;
+}): string {
+	if (result.challengeId === undefined) {
 		throw new Error(`Expected a sent request, got ${result.status}`);
 	}
 	return result.challengeId;
