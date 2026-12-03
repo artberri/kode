@@ -55,7 +55,7 @@ src/shared/               the only code slices share (shared UI in src/shared/ui
 src/qr-code/              the QR code generator slice
   domain/                 pure rules and values: no framework, no I/O
   application/            use cases, and the ports (interfaces) they need
-  infrastructure/         adapters: UI components (ui/), browser APIs, libraries, and in-memory fakes
+  infrastructure/         adapters: UI components (ui/), browser APIs, libraries; in-memory fakes in __testing__/
 public/                   static files: icons, the font the QR frames are drawn with
 docs/                     the plan, decision records, review notes and runtime traps
 .agents/plans/            implementation plans; finished ones in done/
@@ -77,10 +77,10 @@ It has to pass with zero warnings. Formatting is done for you by the `pre-commit
 
 ## Tests
 
-Tests use [Vitest](https://vitest.dev), written outside in:
+Tests use [Vitest](https://vitest.dev), written outside in. Each lives in a `__tests__/` folder inside the folder it tests, and its suffix names its kind; fakes and test helpers live in `__testing__/`, which only tests may import ([0023](docs/decisions/0023-test-folders.md)).
 
-- **An acceptance test per use case**, first: `<use-case>.acceptance.test.ts` next to it. It drives the use case through its input, with hand-written in-memory fakes from the slice's `infrastructure/` in place of anything slow or unrunnable. Prefer a fake to a mock.
-- **Unit tests** where an inner piece deserves its own: `<name>.test.ts` next to it, for pure code with no I/O.
+- **An acceptance test per use case**, first: `<use-case>.acceptance.test.ts`. It drives the use case through its input, with hand-written in-memory fakes from the slice's `infrastructure/__testing__/` in place of anything slow or unrunnable. Prefer a fake to a mock.
+- **Unit tests** where an inner piece deserves its own: `<name>.test.ts`, for pure code with no I/O.
 - **Integration tests** for code against real infrastructure run locally, such as a local D1 or the file system: `<name>.integration.test.ts`.
 - **Component tests** for UI with real logic: `<component>.test.tsx`, with Testing Library in `happy-dom`. Query by role and label, as a user would.
 - When an adapter has a fake, both share one contract test suite (`*.contract.test.ts`), so the fake can't drift from the real thing. Its run against the real adapter is an integration test.

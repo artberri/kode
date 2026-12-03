@@ -59,9 +59,9 @@ This skill only commits. Pushing is `deliver`'s job: it rebases onto `origin/mai
 Work through the phase's **TDD checklist** and **To-do** top to bottom, outside in, in baby steps:
 
 1. For each behaviour change, bug fix or new feature step: write the failing test first, run it with `bun run test <file>`, and check it fails for the right reason. Write the minimum code to pass it, then refactor with the tests green. The kinds of test, in the order outside-in reaches them (details in `AGENTS.md`, Testing):
-    - **Acceptance:** `<use-case>.acceptance.test.ts` next to the use case in `application/`, driving it through its input with the in-memory fakes from the slice's `infrastructure/`.
-    - **Component:** `<component>.test.tsx` next to the component, with Testing Library in `happy-dom`, querying by role and label.
-    - **Unit:** `<name>.test.ts` next to the piece, only where it deserves its own test; pure code only.
+    - **Acceptance:** `<use-case>.acceptance.test.ts` in `application/__tests__/`, driving the use case through its input with the in-memory fakes from the slice's `infrastructure/__testing__/`.
+    - **Component:** `<component>.test.tsx` in the component's `__tests__/`, with Testing Library in `happy-dom`, querying by role and label.
+    - **Unit:** `<name>.test.ts` in the piece's `__tests__/`, only where it deserves its own test; pure code only.
     - **Integration:** `<name>.integration.test.ts`, code against real infrastructure run locally (a local D1 from `startLocalD1()`, the file system).
     - **Contract:** `<name>.contract.test.ts`, when a port gets a real adapter: one shared suite that both the fake and the real adapter run.
 2. Some to-dos need an extra step:

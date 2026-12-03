@@ -50,7 +50,7 @@ src/
 └── <slice>/             # qr-code (pending migration to 0020), accounts, short-links, bio-pages
     ├── domain/          # pure: entities, value objects, rules; no framework, no I/O
     ├── application/     # use cases and the ports (abstract classes) they need; imports only domain
-    └── infrastructure/  # adapters: UI components (`ui/`), storage, external services, and their in-memory fakes
+    └── infrastructure/  # adapters: UI components (`ui/`), storage, external services; in-memory fakes in `__testing__/`
 ```
 
 - A shared module can have the same layers as a slice, with the same rules: a slice's `domain/` and `application/` use its `domain/` and `application/` through its `index.ts`, and only `infrastructure/` and tests import its adapters, by path ([0019](docs/decisions/0019-layered-shared-modules.md)).
@@ -60,20 +60,22 @@ src/
 - **Repositories**, one per aggregate: `save` (upsert), `findById`/`getById` and finders named for what they look up. The use case orchestrates; the repository decides nothing. The D1 row is a projection, mapped in `infrastructure/`, and unique constraints guard races.
 - **A use case returns its own result type**, never a domain object: routes and UI see only what it chose to expose.
 - **Domain events** are plain data in a shared module: the use case saves, then publishes the aggregate's `pendingEvents` through `EventPublisher`, which awaits each handler, a use case in another slice wired in `src/app/` ([0021](docs/decisions/0021-in-process-domain-events.md)).
-- One use case per file, named for it (`export-qr-code.ts`), with its acceptance test beside it. Steps several use cases share go to a helper or an application service in `application/`, or to a function in `domain/` when they are pure; never merge two use cases into one file to share them.
+- One use case per file, named for it (`export-qr-code.ts`), with its acceptance test in `__tests__/` beside it. Steps several use cases share go to a helper or an application service in `application/`, or to a function in `domain/` when they are pure; never merge two use cases into one file to share them.
 - **A use case is a class** from `@/shared/building-blocks`: a command (one that changes something) extends `Command`, names its `event` and implements `handle`, and its `execute` logs one line with the outcome; never override `execute` or call `runCommand` yourself. A query extends `Query` and logs nothing. Its ports go in through its own constructor, one positional parameter per port, none optional; a setting that is no port goes in the input ([0022](docs/decisions/0022-command-query-classes-and-diod.md)). A log line holds only the closed fields of `LogEntry`: never an email address, an IP, a token, a code, a session id or text a person typed ([0017](docs/decisions/0017-logging.md)).
 
 ## Testing
 
 Outside-in TDD with Vitest (`bun run test`, `bun run test:watch`):
 
-1. **Acceptance test per use case**, first: `<use-case>.acceptance.test.ts` next to the use case. It drives the use case through its input and replaces expensive or unrunnable adapters (database, network) with hand-written in-memory fakes from the slice's `infrastructure/`. Prefer a fake to a mock.
-2. **Unit tests** where an inner piece deserves its own: `<name>.test.ts` next to it, for pure code only, with no I/O or infrastructure; `vi.fn()` only when a collaborator can't be faked.
-3. **Integration tests** for code against real infrastructure run locally, such as a local D1 or the file system: `<name>.integration.test.ts`. `startLocalD1()` from `@/shared/db/testing` gives a suite its own in-memory D1 with the migrations applied.
+Every test lives in a `__tests__/` folder inside the folder it tests (`application/__tests__/request-sign-up.acceptance.test.ts` tests `application/request-sign-up.ts`), and its file suffix names its kind. Fakes, fixtures and test helpers live in `__testing__/`, inside the `infrastructure/` of the slice or shared module that owns the port, or beside the module they help test (`@/shared/db/__testing__`). Only tests and other `__testing__/` code import from `__testing__/`, which oxlint enforces, so none of it ships ([0023](docs/decisions/0023-test-folders.md)).
+
+1. **Acceptance test per use case**, first: `<use-case>.acceptance.test.ts`. It drives the use case through its input and replaces expensive or unrunnable adapters (database, network) with hand-written in-memory fakes from the slice's `infrastructure/__testing__/`. Prefer a fake to a mock.
+2. **Unit tests** where an inner piece deserves its own: `<name>.test.ts`, for pure code only, with no I/O or infrastructure; `vi.fn()` only when a collaborator can't be faked.
+3. **Integration tests** for code against real infrastructure run locally, such as a local D1 or the file system: `<name>.integration.test.ts`. `startLocalD1()` from `@/shared/db/__testing__` gives a suite its own in-memory D1 with the migrations applied.
 4. **Contract tests** when a port gets a real adapter: one suite, `<name>.contract.test.ts`, run against both the fake and the real adapter, so the fake can't drift. Its real half is an integration test.
 5. **Component tests** for UI with real logic: `<component>.test.tsx`, with Testing Library in `happy-dom` (`vitest.setup.dom.ts` adds the jest-dom matchers). Query by role and label, as a user would.
 
-Vitest runs `.test.ts` files in Node and `.test.tsx` files in `happy-dom` (`vitest.config.mts`). Test files may import `infrastructure/` to wire fakes; the layer rules don't apply to them, but the slice rule does.
+Vitest runs `.test.ts` files in Node and `.test.tsx` files in `happy-dom` (`vitest.config.mts`). Test files may import `infrastructure/` and `__testing__/` to wire fakes; the layer rules don't apply to them, but the slice rule does.
 
 ## Cloudflare
 
