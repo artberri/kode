@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	APP_ORIGIN,
 	emailAddress,
 	onlyMessage,
 	sessionIdOf,
@@ -22,7 +21,7 @@ async function setup() {
 	/** Signs a new browser in to the account and gives back its session id. */
 	const signIn = async () => {
 		dependencies.sender.sent.length = 0;
-		await requestSignIn({ email: ADDRESS, appOrigin: APP_ORIGIN }, dependencies);
+		await requestSignIn({ email: ADDRESS }, dependencies);
 		const token = tokenOf(onlyMessage(dependencies.sender));
 		return sessionIdOf(await completeChallengeByLink({ token }, dependencies));
 	};

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	APP_ORIGIN,
 	challengeIdOf,
 	codeOf,
 	emailAddress,
@@ -14,13 +13,12 @@ import { requestSignIn } from "./request-sign-in";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
-const CONFIRM_LINK = /^https:\/\/app\.kode\.eus\/hasi-saioa\/egiaztatu\?token=[\w-]{43}$/u;
+const CONFIRM_LINK = /^\/hasi-saioa\/egiaztatu\?token=[\w-]{43}$/u;
 const SIX_DIGITS = /^\d{6}$/u;
 
 function setup() {
 	const dependencies = requestDependencies(NOW);
-	const request = async (email: string = ADDRESS, appOrigin: string = APP_ORIGIN) =>
-		await requestSignIn({ email, appOrigin }, dependencies);
+	const request = async (email: string = ADDRESS) => await requestSignIn({ email }, dependencies);
 	return { ...dependencies, request };
 }
 
@@ -52,7 +50,7 @@ describe("requestSignIn", () => {
 		await request();
 
 		expect(sender.sent).toStrictEqual([
-			{ kind: "no-account", to: ADDRESS, link: "https://app.kode.eus/izena-eman" },
+			{ kind: "no-account", to: ADDRESS, link: "/izena-eman" },
 		]);
 		expect(challenges.all).toStrictEqual([]);
 	});

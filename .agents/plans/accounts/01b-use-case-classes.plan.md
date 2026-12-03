@@ -48,11 +48,11 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                                                            | Source   | Affects | Status                                                                                      |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------- |
-| 1   | The request use cases take `appOrigin` today, a string, which diod can't register as a class. Pass it in the input, or wrap it in a small settings port (`AppLinks`), whichever keeps the routes thinner.   | Planning | Phase 2 | Open                                                                                        |
-| 2   | The `Command` base can't stop a subclass overriding `execute` and skipping its line: TypeScript has no `final`. Review catches it ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md)). | 0022     | Phase 2 | Open                                                                                        |
-| 3   | Wiring with diod, the per-request container and the container test                                                                                                                                          | 0022     | —       | Deferred: plan 02, where the first production adapters exist; here it would wire only fakes |
+| #   | Question or risk                                                                                                                                                                                            | Source   | Affects | Status                                                                                                                                                                                                                                                                                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The request use cases take `appOrigin` today, a string, which diod can't register as a class. Pass it in the input, or wrap it in a small settings port (`AppLinks`), whichever keeps the routes thinner.   | Planning | Phase 2 | Resolved: neither. The emails carry dashboard paths (`/hasi-saioa/egiaztatu?token=…`, `/izena-eman`), and the `EmailSender` adapter puts them on the app origin it is configured with (plan 02, phase 2), never a request's host. The use cases and their input lose `appOrigin`; the link assertions now expect paths, the one change to B3's assertions, and the test of a given origin goes |
+| 2   | The `Command` base can't stop a subclass overriding `execute` and skipping its line: TypeScript has no `final`. Review catches it ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md)). | 0022     | Phase 2 | Resolved: we live with it; review catches it, and this phase's Verify checks it once                                                                                                                                                                                                                                                                                                           |
+| 3   | Wiring with diod, the per-request container and the container test                                                                                                                                          | 0022     | —       | Deferred: plan 02, where the first production adapters exist; here it would wire only fakes                                                                                                                                                                                                                                                                                                    |
 
 ## Phase 1: Add the shared building blocks ✅
 
@@ -85,7 +85,7 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 
 **To-do:**
 
-- [ ] Settle risk 1 (`appOrigin`)
+- [x] Settle risk 1 (`appOrigin`)
 - [ ] The five ports to abstract classes
 - [ ] `RequestSignUp`, `RequestSignIn`, `CompleteChallengeByLink`, `CompleteChallengeByCode`, `SignOut` extend `Command`; `CurrentSession` extends `Query`; drop the `…Dependencies` interfaces and the direct `runCommand` calls
 - [ ] `testing.ts`: the fakes as one object still, for the tests to spread into constructors
@@ -98,4 +98,4 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 
 ## Next step
 
-Phase 2: the accounts ports to abstract classes and the use cases to `Command` and `Query` classes, starting with risk 1 (`appOrigin`). Run `/execute-plan .agents/plans/accounts` once phase 1's pull request has merged.
+Phase 2: the five ports to abstract classes, then the use cases to `Command` and `Query` classes. Risk 1 is settled: the emails carry paths.

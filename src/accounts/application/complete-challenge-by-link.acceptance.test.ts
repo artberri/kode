@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	APP_ORIGIN,
 	emailAddress,
 	onlyMessage,
 	sessionIdOf,
@@ -23,7 +22,7 @@ function setup() {
 	const ask = async (kind: "sign-up" | "sign-in", email: string = ADDRESS) => {
 		const request = kind === "sign-up" ? requestSignUp : requestSignIn;
 		dependencies.sender.sent.length = 0;
-		await request({ email, appOrigin: APP_ORIGIN }, dependencies);
+		await request({ email }, dependencies);
 		return tokenOf(onlyMessage(dependencies.sender));
 	};
 	const complete = async (token: string, currentSessionId?: string) =>

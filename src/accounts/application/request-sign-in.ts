@@ -10,7 +10,7 @@ import { type RequestResult, sendChallenge } from "./send-challenge";
  * account.
  */
 export async function requestSignIn(
-	{ email, appOrigin }: RequestInput,
+	{ email }: RequestInput,
 	dependencies: RequestDependencies,
 ): Promise<RequestResult> {
 	return await runCommand(
@@ -23,8 +23,8 @@ export async function requestSignIn(
 			const account = await dependencies.accounts.findByEmail(address);
 			return await sendChallenge(
 				account === undefined
-					? { kind: "no-account", email: address, appOrigin }
-					: { kind: "sign-in", email: address, appOrigin, accountId: account.id },
+					? { kind: "no-account", email: address }
+					: { kind: "sign-in", email: address, accountId: account.id },
 				dependencies,
 			);
 		},

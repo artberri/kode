@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	APP_ORIGIN,
 	challengeIdOf,
 	codeOf,
 	emailAddress,
@@ -14,13 +13,12 @@ import { requestSignUp } from "./request-sign-up";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
-const CONFIRM_LINK = /^https:\/\/app\.kode\.eus\/hasi-saioa\/egiaztatu\?token=[\w-]{43}$/u;
+const CONFIRM_LINK = /^\/hasi-saioa\/egiaztatu\?token=[\w-]{43}$/u;
 const SIX_DIGITS = /^\d{6}$/u;
 
 function setup() {
 	const dependencies = requestDependencies(NOW);
-	const request = async (email: string = ADDRESS, appOrigin: string = APP_ORIGIN) =>
-		await requestSignUp({ email, appOrigin }, dependencies);
+	const request = async (email: string = ADDRESS) => await requestSignUp({ email }, dependencies);
 	return { ...dependencies, request };
 }
 
@@ -58,16 +56,6 @@ describe("requestSignUp", () => {
 		expect(message.link).toMatch(CONFIRM_LINK);
 		expect(codeOf(message)).toMatch(SIX_DIGITS);
 		expect(challenge).toMatchObject({ purpose: "sign-in", accountId: account.id });
-	});
-
-	it("builds the link from the app origin it is given, never from the request", async () => {
-		const { request, sender } = setup();
-
-		await request(ADDRESS, "http://app.localhost:3000");
-
-		expect(onlyMessage(sender).link).toMatch(
-			/^http:\/\/app\.localhost:3000\/hasi-saioa\/egiaztatu\?token=/u,
-		);
 	});
 
 	it("trims and lowercases the address before anything else", async () => {

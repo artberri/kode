@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	APP_ORIGIN,
 	emailAddress,
 	onlyMessage,
 	sessionIdOf,
@@ -20,7 +19,7 @@ const DAY_MS = 24 * HOUR_MS;
 /** A browser signed up at `NOW`, holding its session id. */
 async function signedIn() {
 	const dependencies = signInDependencies(NOW);
-	await requestSignUp({ email: ADDRESS, appOrigin: APP_ORIGIN }, dependencies);
+	await requestSignUp({ email: ADDRESS }, dependencies);
 	const token = tokenOf(onlyMessage(dependencies.sender));
 	const sessionId = sessionIdOf(await completeChallengeByLink({ token }, dependencies));
 	dependencies.logger.entries.length = 0;

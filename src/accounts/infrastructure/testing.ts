@@ -13,8 +13,6 @@ import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
 // Helpers for the accounts slice's tests: the fakes wired together, and readers that fail loudly
 // instead of branching inside a test.
 
-export const APP_ORIGIN = "https://app.kode.eus";
-
 /** An address the tests know is valid. */
 export function emailAddress(input: string): EmailAddress {
 	const address = parseEmailAddress(input);
@@ -75,7 +73,7 @@ export function onlyChallenge(challenges: InMemoryEmailChallengeRepository) {
 
 /** The token in a message's link. */
 export function tokenOf(message: EmailMessage): string {
-	const token = new URL(message.link).searchParams.get("token");
+	const token = new URL(message.link, "https://app.kode.eus").searchParams.get("token");
 	if (token === null) {
 		throw new Error("The message's link holds no token");
 	}

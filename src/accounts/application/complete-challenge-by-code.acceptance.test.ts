@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	APP_ORIGIN,
 	challengeIdOf,
 	codeOf,
 	emailAddress,
@@ -41,7 +40,7 @@ function setup() {
 	const ask = async (kind: "sign-up" | "sign-in" = "sign-up") => {
 		const request = kind === "sign-up" ? requestSignUp : requestSignIn;
 		dependencies.sender.sent.length = 0;
-		const result = await request({ email: ADDRESS, appOrigin: APP_ORIGIN }, dependencies);
+		const result = await request({ email: ADDRESS }, dependencies);
 		const message = onlyMessage(dependencies.sender);
 		const code = codeOf(message);
 		return {

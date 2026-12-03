@@ -9,7 +9,7 @@ import { type RequestResult, sendChallenge } from "./send-challenge";
  * sign-in email saying so. Both answer "sent", so the form says nothing about who has an account.
  */
 export async function requestSignUp(
-	{ email, appOrigin }: RequestInput,
+	{ email }: RequestInput,
 	dependencies: RequestDependencies,
 ): Promise<RequestResult> {
 	return await runCommand(
@@ -22,11 +22,10 @@ export async function requestSignUp(
 			const account = await dependencies.accounts.findByEmail(address);
 			return await sendChallenge(
 				account === undefined
-					? { kind: "sign-up", email: address, appOrigin }
+					? { kind: "sign-up", email: address }
 					: {
 							kind: "sign-in-existing",
 							email: address,
-							appOrigin,
 							accountId: account.id,
 						},
 				dependencies,

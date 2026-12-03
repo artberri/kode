@@ -9,7 +9,10 @@ export type EmailMessage =
 			/** `sign-in-existing` answers a sign-up for an address that already has an account. */
 			readonly kind: "sign-up" | "sign-in" | "sign-in-existing";
 			readonly to: EmailAddress;
-			/** The link that completes the challenge. */
+			/**
+			 * The dashboard path that completes the challenge (`/hasi-saioa/egiaztatu?token=…`): the
+			 * adapter puts it on the dashboard's origin it is configured with, never a request's host.
+			 */
 			readonly link: string;
 			readonly code: string;
 	  }
@@ -17,7 +20,7 @@ export type EmailMessage =
 			/** Answers a sign-in for an address with no account, with no code. */
 			readonly kind: "no-account";
 			readonly to: EmailAddress;
-			/** The sign-up page. */
+			/** The dashboard path of the sign-up page, put on the origin as above. */
 			readonly link: string;
 	  };
 
