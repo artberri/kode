@@ -1,3 +1,5 @@
+import type { SaveResult } from "@/shared/persistence";
+
 import type { EmailChallengeRepository } from "../application/email-challenge-repository";
 import type { EmailAddress } from "../domain/email-address";
 import type { EmailChallenge } from "../domain/email-challenge";
@@ -11,12 +13,12 @@ export class InMemoryEmailChallengeRepository implements EmailChallengeRepositor
 		return this.#challenges;
 	}
 
-	async save(challenge: EmailChallenge): Promise<void> {
+	async save(challenge: EmailChallenge): Promise<SaveResult> {
 		this.#challenges = [
 			...this.#challenges.filter((stored) => stored.id !== challenge.id),
 			challenge,
 		];
-		await Promise.resolve();
+		return await Promise.resolve({ status: "saved" });
 	}
 
 	async findById(id: string): Promise<EmailChallenge | undefined> {

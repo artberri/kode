@@ -1,3 +1,5 @@
+import type { SaveResult } from "@/shared/persistence";
+
 import type { SessionRepository } from "../application/session-repository";
 import type { Session } from "../domain/session";
 
@@ -10,9 +12,9 @@ export class InMemorySessionRepository implements SessionRepository {
 		return this.#sessions;
 	}
 
-	async save(session: Session): Promise<void> {
+	async save(session: Session): Promise<SaveResult> {
 		this.#sessions = [...this.#sessions.filter((stored) => stored.id !== session.id), session];
-		await Promise.resolve();
+		return await Promise.resolve({ status: "saved" });
 	}
 
 	async findByIdHash(idHash: string): Promise<Session | undefined> {

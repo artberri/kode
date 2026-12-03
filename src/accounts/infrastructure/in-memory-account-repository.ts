@@ -1,6 +1,7 @@
 import { uuidv7 } from "@/shared/db/uuidv7";
+import type { SaveResult } from "@/shared/persistence";
 
-import type { AccountRepository, AccountSaveResult } from "../application/account-repository";
+import type { AccountRepository } from "../application/account-repository";
 import { Account } from "../domain/account";
 import type { EmailAddress } from "../domain/email-address";
 
@@ -9,16 +10,16 @@ export class InMemoryAccountRepository implements AccountRepository {
 	readonly #accounts = new Map<string, Account>();
 	#beforeNextSave: (() => Promise<unknown>) | undefined;
 
-	async save(account: Account): Promise<AccountSaveResult> {
+	async save(account: Account): Promise<SaveResult> {
 		const action = this.#beforeNextSave;
 		this.#beforeNextSave = undefined;
 		await action?.();
 		const holder = await this.findByEmail(account.email);
 		if (holder !== undefined && holder.id !== account.id) {
-			return "email-taken";
+			return { status: "conflict" };
 		}
 		this.#accounts.set(account.id, account);
-		return "saved";
+		return { status: "saved" };
 	}
 
 	async findById(id: string): Promise<Account | undefined> {
@@ -42,7 +43,7 @@ export class InMemoryAccountRepository implements AccountRepository {
 	/** Saves a new account for an address, as signing up will, and gives it back. */
 	async seed(email: EmailAddress): Promise<Account> {
 		const account = Account.create({ id: uuidv7(), email });
-		if ((await this.save(account)) !== "saved") {
+		if ((await this.save(account)).status !== "saved") {
 			throw new Error("The address already has an account");
 		}
 		return account;

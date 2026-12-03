@@ -29,7 +29,7 @@ async function accountFor(
 		return existing;
 	}
 	const account = Account.create({ id: uuidv7(now.getTime()), email: challenge.email });
-	return (await accounts.save(account)) === "saved" ? account : "email-taken";
+	return (await accounts.save(account)).status === "saved" ? account : "email-taken";
 }
 
 /**
