@@ -1,0 +1,15 @@
+// A Worker config for the email sender's contract test: the app's send_email binding, restricted to
+// one destination address, so a send to any other is refused the way Cloudflare refuses one.
+{
+	"$schema": "../../../../node_modules/wrangler/config-schema.json",
+	"name": "kode-email-contract",
+	"compatibility_date": "2026-11-16",
+	"compatibility_flags": ["nodejs_compat"],
+	"send_email": [
+		{
+			"name": "EMAIL",
+			"allowed_sender_addresses": ["no-reply@kode.eus"],
+			"allowed_destination_addresses": ["ane@kode.eus"],
+		},
+	],
+}
