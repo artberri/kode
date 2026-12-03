@@ -4,11 +4,13 @@ A decision record captures one choice that is hard to reverse or easy to break b
 
 ## Files
 
-One record per file, `NNNN-<kebab-title>.md`, numbered in order (`0001-self-host-everything.md`). A number is never reused, and an accepted record is never rewritten to say something else: a new record supersedes it.
+One record per file, `NNNN-<kebab-title>.md`, numbered in order (`0001-self-host-everything.md`). A number is never reused, and an accepted record's decision is never rewritten: a new record supersedes it.
+
+An accepted record can be **amended** when a later change moves or renames what it names (a module, a file, a type, a command) and the decision itself stands. Update the name in place, so a reader following the record lands on what exists, and add an `Amended` line under **Status** saying what changed and why, with a link to the record or change behind it. Anything that changes what the record decides needs a new record.
 
 ## Sections
 
-- **Status:** `Proposed`, `Accepted` or `Superseded by NNNN` (with a link).
+- **Status:** `Proposed`, `Accepted` or `Superseded by NNNN` (with a link), followed by any `Amended YYYY-MM-DD: <what changed> (<link>)` lines.
 - **Context:** the situation and the forces at play, as they stood when the decision was taken.
 - **Decision:** what we do, stated as a rule.
 - **Consequences:** what the decision costs and enables, and the conditions under which it stops holding.

@@ -1,9 +1,9 @@
+import { FixedClock } from "@/shared/building-blocks/infrastructure/fixed-clock";
 import { InMemoryLogger } from "@/shared/observability/infrastructure/in-memory-logger";
 
 import type { EmailMessage } from "../application/email-sender";
 import type { RequestDependencies } from "../application/request";
 import { type EmailAddress, parseEmailAddress } from "../domain/email-address";
-import { FixedClock } from "./fixed-clock";
 import { InMemoryAccountRepository } from "./in-memory-account-repository";
 import { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
 import { InMemoryEmailSender } from "./in-memory-email-sender";

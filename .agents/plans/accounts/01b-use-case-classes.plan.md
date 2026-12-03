@@ -10,8 +10,8 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 
 ## Behaviour
 
-- **B1.** A command leaves exactly one log line with its outcome, whatever its subclass does: a result logs its `status`, a throw logs `error` with the error's kind and reaches the caller. — _proved by:_
-- **B2.** A query leaves no log line of its own. — _proved by:_
+- **B1.** A command leaves exactly one log line with its outcome, whatever its subclass does: a result logs its `status`, a throw logs `error` with the error's kind and reaches the caller. — _proved by:_ `src/shared/building-blocks/application/command.test.ts`, "answers what it handled and logs one line with its status and how long it took" and "logs a throw as an error with the error's kind only, and lets it reach the caller"
+- **B2.** A query leaves no log line of its own. — _proved by:_ `src/shared/building-blocks/application/query.test.ts`, "answers what it handled, with no logger to write a line to"
 - **B3.** Every accounts use case answers, stores, sends and logs exactly as before the move: the acceptance tests keep their assertions and change only how they build the use case. — _proved by:_
 
 ## Context
@@ -54,26 +54,26 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 | 2   | The `Command` base can't stop a subclass overriding `execute` and skipping its line: TypeScript has no `final`. Review catches it ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md)). | 0022     | Phase 2 | Open                                                                                        |
 | 3   | Wiring with diod, the per-request container and the container test                                                                                                                                          | 0022     | —       | Deferred: plan 02, where the first production adapters exist; here it would wire only fakes |
 
-## Phase 1: Add the shared building blocks
+## Phase 1: Add the shared building blocks ✅
 
 **Description:** The `@/shared/building-blocks` module with the `Command` and `Query` bases, `Repository`, `SaveResult` and `Clock` moved into it, and `Logger` as an abstract class. The accounts slice only changes its imports here.
 
 **Outside-in TDD checklist:**
 
-- [ ] Unit test (B1): `command.test.ts`, a command answering a status and one throwing, each logging one line through the in-memory logger with the fixed clock's duration
-- [ ] Unit test (B2): `query.test.ts`, a query answering with nothing logged
+- [x] Unit test (B1): `command.test.ts`, a command answering a status and one throwing, each logging one line through the in-memory logger with the fixed clock's duration
+- [x] Unit test (B2): `query.test.ts`, a query answering with nothing logged
 
 **To-do:**
 
-- [ ] `src/shared/building-blocks/` with `application/` (`command.ts`, `query.ts`, `repository.ts`, `clock.ts`) and `index.ts`; `infrastructure/system-clock.ts` and `fixed-clock.ts`
-- [ ] Delete `src/shared/persistence/`; move `src/accounts/application/clock.ts` and `src/accounts/infrastructure/fixed-clock.ts`; update every import
-- [ ] `Logger` to an abstract class; `InMemoryLogger` and `ConsoleLogger` `implements` it
-- [ ] [AGENTS.md](../../../AGENTS.md) tree: the building-blocks module beside observability
+- [x] `src/shared/building-blocks/` with `application/` (`command.ts`, `query.ts`, `repository.ts`, `clock.ts`) and `index.ts`; `infrastructure/system-clock.ts` and `fixed-clock.ts`
+- [x] Delete `src/shared/persistence/`; move `src/accounts/application/clock.ts` and `src/accounts/infrastructure/fixed-clock.ts`; update every import
+- [x] `Logger` to an abstract class; `InMemoryLogger` and `ConsoleLogger` `implements` it
+- [x] [AGENTS.md](../../../AGENTS.md) tree: the building-blocks module beside observability
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] No file imports `@/shared/persistence`.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] No file imports `@/shared/persistence`.
 
 ## Phase 2: Move the accounts use cases to classes
 
@@ -98,4 +98,4 @@ Move the accounts slice to the shape [0022](../../../docs/decisions/0022-command
 
 ## Next step
 
-Phase 1: the building-blocks module and the `Command` and `Query` bases. Run `/execute-plan .agents/plans/accounts` once PR #88 has merged.
+Phase 2: the accounts ports to abstract classes and the use cases to `Command` and `Query` classes, starting with risk 1 (`appOrigin`). Run `/execute-plan .agents/plans/accounts` once phase 1's pull request has merged.

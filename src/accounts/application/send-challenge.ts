@@ -1,9 +1,9 @@
+import type { Clock } from "@/shared/building-blocks";
 import { uuidv7 } from "@/shared/db/uuidv7";
 import type { Logger } from "@/shared/observability";
 
 import type { EmailAddress } from "../domain/email-address";
 import { EmailChallenge } from "../domain/email-challenge";
-import type { Clock } from "./clock";
 import type { EmailChallengeRepository } from "./email-challenge-repository";
 import type { EmailMessage, EmailSender } from "./email-sender";
 import { confirmLink, signUpLink } from "./links";

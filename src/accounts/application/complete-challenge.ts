@@ -1,8 +1,8 @@
+import type { Clock } from "@/shared/building-blocks";
 import type { Logger } from "@/shared/observability";
 
 import type { ChallengeFailure } from "../domain/email-challenge";
 import type { AccountRepository } from "./account-repository";
-import type { Clock } from "./clock";
 import type { EmailChallengeRepository } from "./email-challenge-repository";
 import type { SecretHasher } from "./secret-hasher";
 import type { SessionRepository } from "./session-repository";
