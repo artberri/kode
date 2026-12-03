@@ -43,9 +43,8 @@ export async function currentSession(
 	if (account === undefined) {
 		return undefined;
 	}
-	const renewed = session.renew(now);
-	if (renewed !== session) {
-		await sessions.save(renewed);
+	if (session.isDueForRenewal(now)) {
+		await sessions.save(session.renew(now));
 	}
 	return { accountId: account.id, email: account.email, signedInAt: session.signedInAt };
 }

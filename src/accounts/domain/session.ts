@@ -83,14 +83,13 @@ export class Session implements SessionProps {
 		return now.getTime() >= this.expiresAt.getTime();
 	}
 
-	/**
-	 * The session used at `now`: lasting 14 days from then, up to its 90-day cap, when it was last
-	 * used a day or more ago, and this same session otherwise, so the caller saves only a change.
-	 */
+	/** Whether a use at `now` renews the session: it was last used a day or more ago. */
+	isDueForRenewal(now: Date): boolean {
+		return now.getTime() - this.lastUsedAt.getTime() >= RENEWAL_INTERVAL_MS;
+	}
+
+	/** The session used at `now`: lasting 14 days from then, up to its 90-day cap. */
 	renew(now: Date): Session {
-		if (now.getTime() - this.lastUsedAt.getTime() < RENEWAL_INTERVAL_MS) {
-			return this;
-		}
 		return new Session({
 			id: this.id,
 			idHash: this.idHash,

@@ -51,10 +51,11 @@ describe("Session", () => {
 		expect(session.isExpired(at(SESSION_IDLE_MS))).toBe(true);
 	});
 
-	it("stays as it is when renewed less than a day after its last use", () => {
+	it("is due for renewal a day after its last use, not before", () => {
 		const session = created();
 
-		expect(session.renew(at(DAY_MS - 1))).toBe(session);
+		expect(session.isDueForRenewal(at(DAY_MS - 1))).toBe(false);
+		expect(session.isDueForRenewal(at(DAY_MS))).toBe(true);
 	});
 
 	it("lasts 14 days from its last use once renewed a day or more after it", () => {
