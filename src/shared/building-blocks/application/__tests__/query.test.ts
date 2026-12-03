@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { Query } from "./query";
+import { Query } from "../query";
 
 /** A query that answers twice what it's given. */
 class Double extends Query<number, number> {

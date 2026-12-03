@@ -1,7 +1,7 @@
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { owners } from "../testing/fixture";
+import { owners } from "../../__testing__/fixture";
 
 // Drizzle calls each column's default on its own, so a clock that ticks between the two calls
 // must not give a new row an updated_at after its created_at.

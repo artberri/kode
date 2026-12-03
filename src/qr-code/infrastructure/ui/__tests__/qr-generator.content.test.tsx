@@ -10,7 +10,7 @@ import {
 	TEXT_FIELD,
 	TYPES,
 	typeLink,
-} from "./qr-generator.harness";
+} from "../__testing__/qr-generator.harness";
 
 /** The "Eskaneatzean:" line on the download side, if it shows. */
 function scanLine(): HTMLElement | null {

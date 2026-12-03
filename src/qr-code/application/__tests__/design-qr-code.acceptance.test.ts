@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import type { QrContent } from "../domain/qr-content";
-import { defaultDesign, type FrameStyle, type QrDesign } from "../domain/qr-design";
-import { BoxFrameTextOutliner } from "../infrastructure/box-frame-text-outliner";
-import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
-import { type DesignQrCodeResult, designQrCode } from "./design-qr-code";
+import type { QrContent } from "../../domain/qr-content";
+import { defaultDesign, type FrameStyle, type QrDesign } from "../../domain/qr-design";
+import { BoxFrameTextOutliner } from "../../infrastructure/__testing__/box-frame-text-outliner";
+import { FixedMatrixEncoder } from "../../infrastructure/__testing__/fixed-matrix-encoder";
+import { type DesignQrCodeResult, designQrCode } from "../design-qr-code";
 
 const FRAMES: readonly FrameStyle[] = ["none", "label", "stamp", "clipboard", "ticket"];
 

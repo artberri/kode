@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { Session, SESSION_IDLE_MS, SESSION_MAX_MS, type SessionProps } from "./session";
+import { Session, SESSION_IDLE_MS, SESSION_MAX_MS, type SessionProps } from "../session";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;

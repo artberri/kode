@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { drawChallengeCode, normalizeChallengeCode } from "./challenge-code";
+import { drawChallengeCode, normalizeChallengeCode } from "../challenge-code";
 
 /** A random source that hands out these values, in order. */
 function values(...queue: number[]): () => number {

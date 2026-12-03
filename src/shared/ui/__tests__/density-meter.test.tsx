@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { DensityMeter } from "./density-meter";
+import { DensityMeter } from "../density-meter";
 
 const ARINA = "Arina: edozein mugikorrek erraz irakurriko du.";
 const ERTAINA = "Ertaina: inprimatu gutxienez 3 cm-ko zabaleran.";

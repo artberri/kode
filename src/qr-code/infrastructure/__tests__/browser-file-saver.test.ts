@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { BrowserFileSaver } from "./browser-file-saver";
+import { BrowserFileSaver } from "../browser-file-saver";
 
 function clickedLinks(): HTMLAnchorElement[] {
 	const links: HTMLAnchorElement[] = [];

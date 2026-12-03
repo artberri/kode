@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { TextField } from "./text-field";
+import { TextField } from "../text-field";
 
 const LABEL = "Markoaren testua";
 

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import type { QrContent } from "../domain/qr-content";
-import { defaultDesign, type QrDesign } from "../domain/qr-design";
-import { BoxFrameTextOutliner } from "../infrastructure/box-frame-text-outliner";
-import { FakeImageRasterizer } from "../infrastructure/fake-image-rasterizer";
-import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
-import { InMemoryFileSaver } from "../infrastructure/in-memory-file-saver";
-import { exportQrCode, type ExportFormat } from "./export-qr-code";
+import type { QrContent } from "../../domain/qr-content";
+import { defaultDesign, type QrDesign } from "../../domain/qr-design";
+import { BoxFrameTextOutliner } from "../../infrastructure/__testing__/box-frame-text-outliner";
+import { FakeImageRasterizer } from "../../infrastructure/__testing__/fake-image-rasterizer";
+import { FixedMatrixEncoder } from "../../infrastructure/__testing__/fixed-matrix-encoder";
+import { InMemoryFileSaver } from "../../infrastructure/__testing__/in-memory-file-saver";
+import { exportQrCode, type ExportFormat } from "../export-qr-code";
 
 const CONTENT: QrContent = { type: "link", link: "kode.eus/menua" };
 

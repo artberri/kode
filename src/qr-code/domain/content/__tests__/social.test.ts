@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { ContentOf, SocialNetwork } from "../qr-content";
-import { encodeSocial, splitMastodonAddress } from "./social";
+import type { ContentOf, SocialNetwork } from "../../qr-content";
+import { encodeSocial, splitMastodonAddress } from "../social";
 
 function social(network: SocialNetwork, username: string, server = "") {
 	return encodeSocial({ type: "social", network, username, server });

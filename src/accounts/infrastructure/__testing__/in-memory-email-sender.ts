@@ -1,4 +1,4 @@
-import type { EmailMessage, EmailSender, EmailSendResult } from "../application/email-sender";
+import type { EmailMessage, EmailSender, EmailSendResult } from "../../application/email-sender";
 
 /** An email sender that keeps the messages instead of sending them, and can be told to fail. */
 export class InMemoryEmailSender implements EmailSender {

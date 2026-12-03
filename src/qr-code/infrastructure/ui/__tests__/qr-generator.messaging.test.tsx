@@ -10,7 +10,7 @@ import {
 	preview,
 	setup,
 	WHATSAPP_FIELD,
-} from "./qr-generator.harness";
+} from "../__testing__/qr-generator.harness";
 
 function field(name: string): HTMLElement {
 	return screen.getByRole("textbox", { name });

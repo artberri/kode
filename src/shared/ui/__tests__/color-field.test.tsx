@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { ColorField } from "./color-field";
+import { ColorField } from "../color-field";
 
 describe("ColorField", () => {
 	it("is a colour input named by its label alone", () => {

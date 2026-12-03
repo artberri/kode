@@ -1,10 +1,10 @@
 import jsQR from "jsqr";
 import { describe, expect, it } from "vitest";
 
-import type { QrMatrixEncoder } from "../application/qr-matrix-encoder";
-import type { QrMatrix } from "../domain/qr-matrix";
-import { FixedMatrixEncoder } from "./fixed-matrix-encoder";
-import { QrcodeGeneratorEncoder } from "./qrcode-generator-encoder";
+import type { QrMatrixEncoder } from "../../application/qr-matrix-encoder";
+import type { QrMatrix } from "../../domain/qr-matrix";
+import { FixedMatrixEncoder } from "../__testing__/fixed-matrix-encoder";
+import { QrcodeGeneratorEncoder } from "../qrcode-generator-encoder";
 
 const SHORT_LINK = "https://kode.eus/";
 const LINKS = [

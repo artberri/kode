@@ -1,13 +1,13 @@
-import { FixedClock } from "@/shared/building-blocks/infrastructure/fixed-clock";
-import { InMemoryLogger } from "@/shared/observability/infrastructure/in-memory-logger";
+import { FixedClock } from "@/shared/building-blocks/infrastructure/__testing__/fixed-clock";
+import { InMemoryLogger } from "@/shared/observability/infrastructure/__testing__/in-memory-logger";
 
-import type { EmailMessage } from "../application/email-sender";
-import { type EmailAddress, parseEmailAddress } from "../domain/email-address";
+import type { EmailMessage } from "../../application/email-sender";
+import { type EmailAddress, parseEmailAddress } from "../../domain/email-address";
+import { WebCryptoSecretHasher } from "../web-crypto-secret-hasher";
 import { InMemoryAccountRepository } from "./in-memory-account-repository";
 import { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
 import { InMemoryEmailSender } from "./in-memory-email-sender";
 import { InMemorySessionRepository } from "./in-memory-session-repository";
-import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
 
 // Helpers for the accounts slice's tests: the fakes wired together, and readers that fail loudly
 // instead of branching inside a test.

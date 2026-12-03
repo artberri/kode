@@ -2,9 +2,9 @@ import { count } from "drizzle-orm";
 import { migrate } from "drizzle-orm/d1/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import appJournal from "../../../../migrations/meta/_journal.json";
-import { FIXTURE_MIGRATIONS, owners } from "./fixture";
-import { type LocalD1, startLocalD1 } from "./local-d1";
+import appJournal from "../../../../../migrations/meta/_journal.json";
+import { FIXTURE_MIGRATIONS, owners } from "../fixture";
+import { type LocalD1, startLocalD1 } from "../local-d1";
 
 describe("startLocalD1", () => {
 	let local: LocalD1;

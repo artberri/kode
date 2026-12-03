@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { downloadButton, pickType, preview, setup } from "./qr-generator.harness";
+import { downloadButton, pickType, preview, setup } from "../__testing__/qr-generator.harness";
 
 const NETWORK = "Sare soziala";
 const USERNAME = "Erabiltzaile-izena";

@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { UrlField } from "./url-field";
+import { UrlField } from "../url-field";
 
 const LABEL = "Nora eraman behar du zure QRak?";
 

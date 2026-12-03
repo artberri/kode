@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { escapeText } from "./escape-text";
+import { escapeText } from "../escape-text";
 
 describe("escapeText", () => {
 	it.each([

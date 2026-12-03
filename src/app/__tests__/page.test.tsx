@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import Home, { generateMetadata } from "./page";
+import Home, { generateMetadata } from "../page";
 
 describe("the home page", () => {
 	it("opens with the headline, the lead and a link to the generator", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { contrastOf } from "./contrast";
+import { contrastOf } from "../contrast";
 
 describe("contrastOf", () => {
 	it("is ok for a dark QR on a light background", () => {

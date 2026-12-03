@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { ContentOf } from "../qr-content";
-import { encodeContact } from "./contact";
+import type { ContentOf } from "../../qr-content";
+import { encodeContact } from "../contact";
 
 const EMPTY: ContentOf<"contact"> = {
 	type: "contact",

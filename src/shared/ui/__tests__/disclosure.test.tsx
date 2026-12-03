@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
-import { Disclosure } from "./disclosure";
-import { TextField } from "./text-field";
+import { Disclosure } from "../disclosure";
+import { TextField } from "../text-field";
 
 function Harness({ defaultOpen = false }: { readonly defaultOpen?: boolean }) {
 	const [organisation, setOrganisation] = useState("");

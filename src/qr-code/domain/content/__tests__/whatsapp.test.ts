@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { encodeWhatsApp } from "./whatsapp";
+import { encodeWhatsApp } from "../whatsapp";
 
 describe("encodeWhatsApp", () => {
 	it("holds a wa.me link with the number in international format, without the plus", () => {

@@ -2,12 +2,12 @@ import { readFile } from "node:fs/promises";
 
 import { describe, expect, it, vi } from "vitest";
 
-import type { FrameTextOutliner } from "../application/frame-text-outliner";
-import type { LabelSlot } from "../domain/qr-frames";
-import { BoxFrameTextOutliner } from "./box-frame-text-outliner";
-import { OpentypeFrameTextOutliner } from "./opentype-frame-text-outliner";
+import type { FrameTextOutliner } from "../../application/frame-text-outliner";
+import type { LabelSlot } from "../../domain/qr-frames";
+import { BoxFrameTextOutliner } from "../__testing__/box-frame-text-outliner";
+import { OpentypeFrameTextOutliner } from "../opentype-frame-text-outliner";
 
-const FONT_FILE = new URL("../../../public/fonts/unbounded-800-latin.ttf", import.meta.url);
+const FONT_FILE = new URL("../../../../public/fonts/unbounded-800-latin.ttf", import.meta.url);
 
 async function fontBytes(): Promise<ArrayBuffer> {
 	const bytes = await readFile(FONT_FILE);

@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { encodeContent } from "./encode-content";
-import type { QrContent } from "./qr-content";
+import { encodeContent } from "../encode-content";
+import type { QrContent } from "../qr-content";
 
 const DOC = "see docs/SCANNER_COMPATIBILITY.md";
 

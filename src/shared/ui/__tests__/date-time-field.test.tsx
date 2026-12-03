@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { DateTimeField } from "./date-time-field";
+import { DateTimeField } from "../date-time-field";
 
 function noop() {
 	// Not called in these tests.

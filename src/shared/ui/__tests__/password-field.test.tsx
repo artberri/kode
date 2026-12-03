@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { PasswordField } from "./password-field";
+import { PasswordField } from "../password-field";
 
 const LABEL = "Pasahitza";
 

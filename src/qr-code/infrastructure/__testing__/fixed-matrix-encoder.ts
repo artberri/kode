@@ -1,5 +1,5 @@
-import type { QrMatrixEncoder } from "../application/qr-matrix-encoder";
-import { FINDER_SIZE, isInFinder, type QrMatrix } from "../domain/qr-matrix";
+import type { QrMatrixEncoder } from "../../application/qr-matrix-encoder";
+import { FINDER_SIZE, isInFinder, type QrMatrix } from "../../domain/qr-matrix";
 
 const SIZE = 21;
 

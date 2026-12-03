@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { TextArea, type TextAreaProps } from "./text-area";
+import { TextArea, type TextAreaProps } from "../text-area";
 
 const LABEL = "Zure testua";
 const HINT = "Testua bera gordetzen da QRan: ez du ezer irekitzen.";

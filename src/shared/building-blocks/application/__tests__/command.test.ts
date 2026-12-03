@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { InMemoryLogger } from "@/shared/observability/infrastructure/in-memory-logger";
+import { InMemoryLogger } from "@/shared/observability/infrastructure/__testing__/in-memory-logger";
 
-import { FixedClock } from "../infrastructure/fixed-clock";
-import { Command } from "./command";
+import { FixedClock } from "../../infrastructure/__testing__/fixed-clock";
+import { Command } from "../command";
 
 interface Order {
 	readonly takes: number;

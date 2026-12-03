@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultDesign } from "./qr-design";
+import { defaultDesign } from "../qr-design";
 
 describe("defaultDesign", () => {
 	it("is the A2 sticker in the KODE colours", () => {

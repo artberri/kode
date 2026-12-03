@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { Button } from "./button";
+import { Button } from "../button";
 
 describe("Button", () => {
 	it("is a button that acts on click", async () => {

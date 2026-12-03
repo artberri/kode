@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parsePhoneNumber, splitInternational } from "./phone-number";
+import { parsePhoneNumber, splitInternational } from "../phone-number";
 
 describe("parsePhoneNumber", () => {
 	it("strips spaces, dashes, dots and brackets, and gives the number in international format", () => {

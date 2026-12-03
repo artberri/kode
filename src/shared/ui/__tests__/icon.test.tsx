@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Icon } from "./icon";
+import { Icon } from "../icon";
 
 function strokeOf(element: HTMLElement): string | null {
 	return element.querySelector("svg")?.getAttribute("stroke-width") ?? null;

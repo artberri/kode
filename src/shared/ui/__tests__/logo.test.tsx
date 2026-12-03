@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Logo } from "./logo";
+import { Logo } from "../logo";
 
 describe("Logo", () => {
 	it("links to the home page with the mark and the KODE.eus wordmark, named as such", () => {

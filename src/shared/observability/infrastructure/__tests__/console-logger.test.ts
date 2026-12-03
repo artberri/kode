@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { runWithContext, setContextAccountId } from "../application/request-context";
-import { ConsoleLogger, type LogConsole } from "./console-logger";
+import { runWithContext, setContextAccountId } from "../../application/request-context";
+import { ConsoleLogger, type LogConsole } from "../console-logger";
 
 /** A console that keeps what is written to each stream. */
 function recordingConsole(): LogConsole & { readonly logs: string[]; readonly errors: string[] } {

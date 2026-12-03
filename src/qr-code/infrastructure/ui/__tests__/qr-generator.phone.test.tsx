@@ -8,7 +8,7 @@ import {
 	pickType,
 	preview,
 	setup,
-} from "./qr-generator.harness";
+} from "../__testing__/qr-generator.harness";
 
 /** The browser's languages, as `navigator.languages` gives them. */
 function browserLanguages(languages: readonly string[]) {

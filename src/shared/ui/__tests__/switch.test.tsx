@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
-import { Switch } from "./switch";
+import { Switch } from "../switch";
 
 const LABEL = "Sare ezkutua da";
 

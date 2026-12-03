@@ -1,7 +1,7 @@
 import type { SaveResult } from "@/shared/building-blocks";
 
-import type { SessionRepository } from "../application/session-repository";
-import type { Session } from "../domain/session";
+import type { SessionRepository } from "../../application/session-repository";
+import type { Session } from "../../domain/session";
 
 /** Sessions kept in memory, for tests. They are immutable, so the instances are kept as given. */
 export class InMemorySessionRepository implements SessionRepository {

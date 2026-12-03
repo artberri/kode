@@ -6,7 +6,7 @@ import type { Redirect, Rewrite } from "next/dist/lib/load-custom-routes";
 import { matchHas } from "next/dist/shared/lib/router/utils/prepare-destination";
 import { describe, expect, it } from "vitest";
 
-import { appHostFor, hostRouting } from "./host-routing";
+import { appHostFor, hostRouting } from "../host-routing";
 
 const PUBLIC_ENTRIES = ["favicon.ico", "fonts", "icon.svg", "manifest.webmanifest"];
 

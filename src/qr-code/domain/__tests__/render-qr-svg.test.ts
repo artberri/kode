@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultDesign, type FrameStyle, type QrDesign } from "./qr-design";
-import { FRAME_LAYOUTS, type LabelSlot, type OutlineFrameText } from "./qr-frames";
-import type { QrMatrix } from "./qr-matrix";
-import { renderQrSvg } from "./render-qr-svg";
+import { defaultDesign, type FrameStyle, type QrDesign } from "../qr-design";
+import { FRAME_LAYOUTS, type LabelSlot, type OutlineFrameText } from "../qr-frames";
+import type { QrMatrix } from "../qr-matrix";
+import { renderQrSvg } from "../render-qr-svg";
 
 const FRAMES: readonly FrameStyle[] = ["none", "label", "stamp", "clipboard", "ticket"];
 

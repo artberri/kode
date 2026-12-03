@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Notice } from "./notice";
+import { Notice } from "../notice";
 
 describe("Notice", () => {
 	it("announces a warning politely, as a status", () => {

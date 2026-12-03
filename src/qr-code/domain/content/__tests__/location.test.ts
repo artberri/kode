@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { ContentOf } from "../qr-content";
-import { encodeLocation } from "./location";
+import type { ContentOf } from "../../qr-content";
+import { encodeLocation } from "../location";
 
 function location(overrides: Partial<ContentOf<"location">>) {
 	return encodeLocation({

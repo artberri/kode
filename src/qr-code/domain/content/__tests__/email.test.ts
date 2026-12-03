@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { encodeEmail } from "./email";
+import { encodeEmail } from "../email";
 
 function email(to: string, subject = "", message = "") {
 	return encodeEmail({ type: "email", to, subject, message });

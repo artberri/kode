@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { CornerStyle } from "./qr-design";
-import { dotsPath, finderCentrePath, finderPath, finderRingPath } from "./qr-shapes";
+import type { CornerStyle } from "../qr-design";
+import { dotsPath, finderCentrePath, finderPath, finderRingPath } from "../qr-shapes";
 
 const DIAGONAL = [
 	[true, false],

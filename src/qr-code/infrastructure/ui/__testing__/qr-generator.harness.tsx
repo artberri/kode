@@ -2,11 +2,11 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import type { FrameTextOutliner } from "../../application/frame-text-outliner";
-import type { RasterizeOptions } from "../../application/image-rasterizer";
-import { FakeImageRasterizer } from "../fake-image-rasterizer";
-import { InMemoryFileSaver } from "../in-memory-file-saver";
-import { QrGenerator } from "./qr-generator";
+import type { FrameTextOutliner } from "../../../application/frame-text-outliner";
+import type { RasterizeOptions } from "../../../application/image-rasterizer";
+import { FakeImageRasterizer } from "../../__testing__/fake-image-rasterizer";
+import { InMemoryFileSaver } from "../../__testing__/in-memory-file-saver";
+import { QrGenerator } from "../qr-generator";
 
 export const FIELD = "Nora eraman behar du zure QRak?";
 export const TEXT_FIELD = "Zure testua";

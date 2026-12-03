@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isHexColor } from "./colour";
+import { isHexColor } from "../colour";
 
 describe("isHexColor", () => {
 	it.each(["#2A1740", "#2a1740", "#FFFFFF"])("accepts %s", (text) => {

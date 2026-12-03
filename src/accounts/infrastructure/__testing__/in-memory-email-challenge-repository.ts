@@ -1,8 +1,8 @@
 import type { SaveResult } from "@/shared/building-blocks";
 
-import type { EmailChallengeRepository } from "../application/email-challenge-repository";
-import type { EmailAddress } from "../domain/email-address";
-import type { EmailChallenge } from "../domain/email-challenge";
+import type { EmailChallengeRepository } from "../../application/email-challenge-repository";
+import type { EmailAddress } from "../../domain/email-address";
+import type { EmailChallenge } from "../../domain/email-challenge";
 
 /** Email challenges kept in memory, for tests. They are immutable, so the instances are kept as given. */
 export class InMemoryEmailChallengeRepository implements EmailChallengeRepository {

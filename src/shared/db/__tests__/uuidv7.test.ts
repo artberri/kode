@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { uuidv7 } from "./uuidv7";
+import { uuidv7 } from "../uuidv7";
 
 const UUID_V7 = /^[\da-f]{8}-[\da-f]{4}-7[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/u;
 

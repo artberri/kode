@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { encodeText } from "./text";
+import { encodeText } from "../text";
 
 describe("encodeText", () => {
 	it("holds the text itself as the payload", () => {

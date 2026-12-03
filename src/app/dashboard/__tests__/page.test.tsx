@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import Dashboard, { generateMetadata } from "./page";
+import Dashboard, { generateMetadata } from "../page";
 
 describe("the placeholder dashboard", () => {
 	it("names the dashboard and says what it will hold", () => {

@@ -6,8 +6,8 @@ import {
 	sessionIdOf,
 	signInDependencies,
 	tokenOf,
-} from "../infrastructure/testing";
-import { signInUseCases } from "../infrastructure/testing-use-cases";
+} from "../../infrastructure/__testing__/helpers";
+import { signInUseCases } from "../../infrastructure/__testing__/use-cases";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");

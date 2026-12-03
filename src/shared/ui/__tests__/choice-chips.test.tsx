@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { ChoiceChips, type ChoiceChipsProps } from "./choice-chips";
+import { ChoiceChips, type ChoiceChipsProps } from "../choice-chips";
 
 type Kind = "link" | "text" | "wifi";
 

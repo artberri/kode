@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { ContentOf } from "../domain/qr-content";
-import { defaultDesign } from "../domain/qr-design";
-import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
-import { designQrCode } from "./design-qr-code";
+import type { ContentOf } from "../../domain/qr-content";
+import { defaultDesign } from "../../domain/qr-design";
+import { FixedMatrixEncoder } from "../../infrastructure/__testing__/fixed-matrix-encoder";
+import { designQrCode } from "../design-qr-code";
 
 function contact(overrides: Partial<ContentOf<"contact">>): ContentOf<"contact"> {
 	return {

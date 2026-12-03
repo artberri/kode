@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { parseLink } from "./parse-link";
+import { parseLink } from "../parse-link";
 
 describe("parseLink", () => {
 	it("treats an empty or blank field as empty", () => {

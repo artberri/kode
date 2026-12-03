@@ -2,7 +2,7 @@ import type {
 	ImageRasterizer,
 	RasterFormat,
 	RasterizeOptions,
-} from "../application/image-rasterizer";
+} from "../../application/image-rasterizer";
 
 export interface RasterizeCall extends RasterizeOptions {
 	readonly svg: string;

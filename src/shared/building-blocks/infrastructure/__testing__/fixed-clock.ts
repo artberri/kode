@@ -1,4 +1,4 @@
-import type { Clock } from "../application/clock";
+import type { Clock } from "../../application/clock";
 
 /** A clock that stands still until a test moves it. */
 export class FixedClock implements Clock {

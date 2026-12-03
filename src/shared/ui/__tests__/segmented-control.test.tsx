@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
-import { SegmentedControl } from "./segmented-control";
+import { SegmentedControl } from "../segmented-control";
 
 type Format = "png" | "svg" | "webp";
 

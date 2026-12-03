@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { type EmailAddress, parseEmailAddress } from "./email-address";
-import { EmailChallenge, type EmailChallengeProps } from "./email-challenge";
+import { type EmailAddress, parseEmailAddress } from "../email-address";
+import { EmailChallenge, type EmailChallengeProps } from "../email-challenge";
 
 /** An address the test knows is valid. */
 function address(input: string): EmailAddress {

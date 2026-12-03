@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { encodeSms } from "./sms";
+import { encodeSms } from "../sms";
 
 describe("encodeSms", () => {
 	it("holds SMSTO with the number in international format, and a colon after it", () => {

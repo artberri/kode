@@ -1,6 +1,6 @@
-import type { FrameTextOutliner, FrameTextOutlines } from "../application/frame-text-outliner";
-import type { LabelSlot } from "../domain/qr-frames";
-import { num } from "../domain/svg-path";
+import type { FrameTextOutliner, FrameTextOutlines } from "../../application/frame-text-outliner";
+import type { LabelSlot } from "../../domain/qr-frames";
+import { num } from "../../domain/svg-path";
 
 /** Every character is this many em wide, and its box this many em tall. */
 const ADVANCE = 0.6;

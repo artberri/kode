@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseEmailAddress } from "./email-address";
+import { parseEmailAddress } from "../email-address";
 
 describe("parseEmailAddress", () => {
 	it("trims and lowercases the address", () => {

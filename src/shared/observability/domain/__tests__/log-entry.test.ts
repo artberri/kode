@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatLogLine } from "./log-entry";
+import { formatLogLine } from "../log-entry";
 
 function parseLine(line: string): Record<string, unknown> {
 	const value: unknown = JSON.parse(line);

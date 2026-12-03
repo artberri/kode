@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { ContentOf } from "../qr-content";
-import { encodeWifi } from "./wifi";
+import type { ContentOf } from "../../qr-content";
+import { encodeWifi } from "../wifi";
 
 function wifi(overrides: Partial<ContentOf<"wifi">>) {
 	return encodeWifi({

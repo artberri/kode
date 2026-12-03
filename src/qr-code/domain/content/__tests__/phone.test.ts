@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { encodePhone } from "./phone";
+import { encodePhone } from "../phone";
 
 describe("encodePhone", () => {
 	it("holds a tel: link with the number in international format", () => {

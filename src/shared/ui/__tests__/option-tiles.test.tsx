@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { OptionTiles, type OptionTilesProps } from "./option-tiles";
+import { OptionTiles, type OptionTilesProps } from "../option-tiles";
 
 type Shape = "karratua" | "borobildua" | "zirkulua";
 

@@ -8,8 +8,8 @@ import {
 	onlyMessage,
 	requestDependencies,
 	tokenOf,
-} from "../infrastructure/testing";
-import { RequestSignUp } from "./request-sign-up";
+} from "../../infrastructure/__testing__/helpers";
+import { RequestSignUp } from "../request-sign-up";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");

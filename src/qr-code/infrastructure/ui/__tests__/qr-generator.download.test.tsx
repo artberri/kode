@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { BoxFrameTextOutliner } from "../box-frame-text-outliner";
+import { BoxFrameTextOutliner } from "../../__testing__/box-frame-text-outliner";
 import {
 	BrokenRasterizer,
 	downloadButton,
@@ -10,7 +10,7 @@ import {
 	setup,
 	TEXT_FIELD,
 	typeLink,
-} from "./qr-generator.harness";
+} from "../__testing__/qr-generator.harness";
 
 describe("QrGenerator's download step", () => {
 	it("downloads kode-esteka.png, and the button follows the chosen format", async () => {

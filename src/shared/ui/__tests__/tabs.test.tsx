@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
-import { TabPanel, Tabs } from "./tabs";
+import { TabPanel, Tabs } from "../tabs";
 
 type Id = "frame" | "shape" | "colours";
 

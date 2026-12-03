@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { ContentOf } from "../qr-content";
-import { encodeEvent, moveStart } from "./event";
+import type { ContentOf } from "../../qr-content";
+import { encodeEvent, moveStart } from "../event";
 
 const EVENT: ContentOf<"event"> = {
 	type: "event",

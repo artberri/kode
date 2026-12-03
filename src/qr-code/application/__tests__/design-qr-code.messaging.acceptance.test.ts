@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultDesign } from "../domain/qr-design";
-import { FixedMatrixEncoder } from "../infrastructure/fixed-matrix-encoder";
-import { designQrCode } from "./design-qr-code";
+import { defaultDesign } from "../../domain/qr-design";
+import { FixedMatrixEncoder } from "../../infrastructure/__testing__/fixed-matrix-encoder";
+import { designQrCode } from "../design-qr-code";
 
 /** The types that write to someone: WhatsApp, SMSa and E-maila. */
 describe("designQrCode's messaging types", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { contextAccountId, runWithContext, setContextAccountId } from "./request-context";
+import { contextAccountId, runWithContext, setContextAccountId } from "../request-context";
 
 const ACCOUNT_A = "0193a1b2-0000-7000-8000-00000000000a";
 const ACCOUNT_B = "0193a1b2-0000-7000-8000-00000000000b";

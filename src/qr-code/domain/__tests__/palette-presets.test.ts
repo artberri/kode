@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { contrastOf } from "./contrast";
-import { PALETTE_PRESETS, presetMatching } from "./palette-presets";
-import { defaultDesign } from "./qr-design";
+import { contrastOf } from "../contrast";
+import { PALETTE_PRESETS, presetMatching } from "../palette-presets";
+import { defaultDesign } from "../qr-design";
 
 describe("PALETTE_PRESETS", () => {
 	it("offers the six design-system palettes, in order", () => {

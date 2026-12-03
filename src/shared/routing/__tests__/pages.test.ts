@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pages, SITE_LANGUAGES, slugsOf } from "./pages";
+import { pages, SITE_LANGUAGES, slugsOf } from "../pages";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 

@@ -1,10 +1,10 @@
-import { CompleteChallengeByCode } from "../application/complete-challenge-by-code";
-import { CompleteChallengeByLink } from "../application/complete-challenge-by-link";
-import { CurrentSession } from "../application/current-session";
-import { RequestSignIn } from "../application/request-sign-in";
-import { RequestSignUp } from "../application/request-sign-up";
-import { SignOut } from "../application/sign-out";
-import type { signInDependencies } from "./testing";
+import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
+import { CompleteChallengeByLink } from "../../application/complete-challenge-by-link";
+import { CurrentSession } from "../../application/current-session";
+import { RequestSignIn } from "../../application/request-sign-in";
+import { RequestSignUp } from "../../application/request-sign-up";
+import { SignOut } from "../../application/sign-out";
+import type { signInDependencies } from "./helpers";
 
 // For the accounts slice's tests, beside the helpers in `testing.ts`.
 

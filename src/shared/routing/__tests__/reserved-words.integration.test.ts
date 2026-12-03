@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { isReservedWord } from "./reserved-words";
+import { isReservedWord } from "../reserved-words";
 
 // A top-level name in public/ or src/app/ is a path on kode.eus, so a username must never take it.
 // A route group `(x)` adds no segment, so its children are top-level names too. Private folders
@@ -14,7 +14,7 @@ import { isReservedWord } from "./reserved-words";
 const USERNAME_SHAPED = /^[a-z0-9-]+$/iu;
 const ROUTE_GROUP = /^\(.+\)$/u;
 
-const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 
 async function publicNames(folder: string): Promise<string[]> {
 	const names = await readdir(folder);

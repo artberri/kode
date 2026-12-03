@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import type userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import { BoxFrameTextOutliner } from "../box-frame-text-outliner";
+import { BoxFrameTextOutliner } from "../../__testing__/box-frame-text-outliner";
 import {
 	downloadButton,
 	FIELD,
@@ -10,7 +10,7 @@ import {
 	preview,
 	setup,
 	typeLink,
-} from "./qr-generator.harness";
+} from "../__testing__/qr-generator.harness";
 
 /** The colour tab's live region, which holds the contrast warning. */
 function contrastStatus(): HTMLElement {

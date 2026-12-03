@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultCountry } from "./default-country";
+import { defaultCountry } from "../default-country";
 
 describe("defaultCountry", () => {
 	it.each([

@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { downloadButton, pickType, preview, setup } from "./qr-generator.harness";
+import { downloadButton, pickType, preview, setup } from "../__testing__/qr-generator.harness";
 
 const TITLE = "Izenburua";
 const START = "Hasiera";

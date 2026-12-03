@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { encodeContent, limitPayload, MAX_PAYLOAD_BYTES } from "./encode-content";
-import { MAX_LINK_LENGTH } from "./parse-link";
-import type { ContentEncoding } from "./qr-content";
+import { encodeContent, limitPayload, MAX_PAYLOAD_BYTES } from "../encode-content";
+import { MAX_LINK_LENGTH } from "../parse-link";
+import type { ContentEncoding } from "../qr-content";
 
 function encoded(payload: string) {
 	return { type: "link", payload, link: payload, schemeAdded: false } as const;

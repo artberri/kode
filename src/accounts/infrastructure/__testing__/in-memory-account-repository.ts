@@ -1,9 +1,9 @@
 import type { SaveResult } from "@/shared/building-blocks";
 import { uuidv7 } from "@/shared/db/uuidv7";
 
-import type { AccountRepository } from "../application/account-repository";
-import { Account } from "../domain/account";
-import type { EmailAddress } from "../domain/email-address";
+import type { AccountRepository } from "../../application/account-repository";
+import { Account } from "../../domain/account";
+import type { EmailAddress } from "../../domain/email-address";
 
 /** Accounts kept in memory, for tests. They are immutable, so the instances are kept as given. */
 export class InMemoryAccountRepository implements AccountRepository {

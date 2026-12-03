@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { pages } from "./pages";
-import { isReservedWord } from "./reserved-words";
+import { pages } from "../pages";
+import { isReservedWord } from "../reserved-words";
 
 describe("isReservedWord", () => {
 	it.each(["prezioak", "precios", "pricing", "nola-erabili", "como-funciona", "how-it-works"])(
