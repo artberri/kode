@@ -22,7 +22,7 @@ Set up how KODE logs (one line per command, no personal data, the account's id o
 - **B10.** Completing a sign-up challenge creates the account; completing a sign-in challenge for an address whose account has since been deleted fails. Completing a sign-up challenge for an address that got an account in the meantime signs into that account; when two complete at the same instant, one of them fails and asking again works ([0020](../../../docs/decisions/0020-immutable-aggregates-and-repositories.md)). — _proved by:_
 - **B11.** Completing a challenge starts a new session with a fresh, unguessable id; nothing about the challenge or an earlier session is reused. — _proved by:_
 - **B12.** Neither the link token, the code nor the session id is stored as given: the store holds only their hash (the code's an HMAC under a secret), so reading the store doesn't let anyone sign in. — _proved by:_ `src/accounts/application/request-sign-up.acceptance.test.ts` › "stores only the token's hash and the code's HMAC, never the token or the code"; `src/accounts/application/request-sign-in.acceptance.test.ts` › "stores only the token's hash and the code's HMAC" (the session id: phase 4)
-- **B13.** A session lasts 14 days from its last use and is renewed when used, at most once a day, and never lasts more than 90 days after sign-in. — _proved by:_
+- **B13.** A session lasts 14 days from its last use and is renewed when used, at most once a day, and never lasts more than 90 days after sign-in. — _proved by:_ `src/accounts/domain/session.test.ts` › "is expired from the instant it expires", "stays as it is when renewed less than a day after its last use", "lasts 14 days from its last use once renewed a day or more after it", "never lasts past 90 days after sign-in, however recently renewed"
 - **B14.** An expired or unknown session id gives no account. — _proved by:_
 - **B15.** Signing out ends that session only; the account's other sessions keep working. — _proved by:_
 - **B16.** A session knows when it signed in, so later plans can tell a sign-in within the last 10 minutes. — _proved by:_
@@ -187,16 +187,16 @@ None. Plan 02 needs this plan's ports and fakes.
 - [ ] Acceptance test (B7, B8, B9, B10, B11, B18, B19, B24): `src/accounts/application/complete-challenge-by-code.acceptance.test.ts`, the same by code, with a missing challenge id, wrong codes up to the 6th, and spaces and dashes; each failure's reason in the fake `Logger`, and no code or session id
 - [ ] Acceptance test (B13, B14, B16, B20): `src/accounts/application/current-session.acceptance.test.ts`, with the clock at 13 days, 14 days and a day, 89 and 91 days; a session found expired is logged, a valid one isn't
 - [ ] Acceptance test (B15): `src/accounts/application/sign-out.acceptance.test.ts`
-- [ ] Unit test (B13): `src/accounts/domain/session.test.ts`, the renewal rule (`renew`) from signed-in at, last used at and now
+- [x] Unit test (B13): `src/accounts/domain/session.test.ts`, the renewal rule (`renew`) from signed-in at, last used at and now
 
 **To-do:**
 
-- [ ] `src/accounts/domain/session.ts`: `Session`, an immutable class with `create`, `restore` and `renew(now)`; `SESSION_IDLE_MS` (14 days), `SESSION_MAX_MS` (90 days)
+- [x] `src/accounts/domain/session.ts`: `Session`, an immutable class with `create`, `restore` and `renew(now)`; `SESSION_IDLE_MS` (14 days), `SESSION_MAX_MS` (90 days)
 - [ ] `src/accounts/application/`: the `SessionRepository` port; `complete-challenge-by-link.ts`, `complete-challenge-by-code.ts` and the helper they share (`start-session.ts`, which deletes the completed challenge, ends the browser's earlier session, and finds the account by email or creates it with `Account.create` and `save`); `current-session.ts`; `sign-out.ts`
 - [ ] Code comparison in constant time (compare the HMACs, not the digits)
 - [ ] The completions log why a challenge failed (B24), and `currentSession` a session it finds expired, through the shared `Logger` port
-- [ ] `src/accounts/infrastructure/in-memory-session-repository.ts`
-- [ ] Write **Session** to the glossary's `## Terms`
+- [x] `src/accounts/infrastructure/in-memory-session-repository.ts`
+- [x] Write **Session** to the glossary's `## Terms`
 
 **Verify:**
 

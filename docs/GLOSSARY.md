@@ -64,6 +64,10 @@ A number in international format: a country (ISO 3166-1 alpha-2), whose calling 
 
 A name no username can take, because a site page, a language, a system path, a top-level file or folder of the site, or a planned path uses it. It is computed from the slug table and fixed lists, never kept by hand, and checked ignoring case and surrounding spaces. Code: `reservedWords` and `isReservedWord` ([src/shared/routing/reserved-words.ts](../src/shared/routing/reserved-words.ts)). Basque: _Hitz erreserbatua_.
 
+### Session
+
+One browser signed in to one account, from sign-in until it expires or signs out: 14 days from its last use, renewed on use at most once a day, and never more than 90 days from sign-in. It remembers when it signed in. The browser's cookie holds its secret, which is stored only as a hash. Code: `Session`, an immutable class, with `SESSION_IDLE_MS` and `SESSION_MAX_MS` ([src/accounts/domain/session.ts](../src/accounts/domain/session.ts)), kept through `SessionRepository` ([src/accounts/application/session-repository.ts](../src/accounts/application/session-repository.ts)). Basque: _Saioa_.
+
 ### Site page
 
 A page of KODE's own website (home, features, how to use it, legal pages, the QR generator), as opposed to a bio page. Each has an `id` and a slug per language, its path segment there (`prezioak`, `precios`, `pricing`); a page can also reserve alternate slugs it doesn't serve. Code: `pages` and `slugsOf` ([src/shared/routing/pages.ts](../src/shared/routing/pages.ts)). Basque: none.
@@ -85,10 +89,6 @@ One person counted once per day on one short link or bio page, through the daily
 ### Hit
 
 One visit to a short link or bio page, recorded once. Its kinds are `click` (a short link reached at `/k/`), `qr` (a short link reached at `/q/`, through a QR code) and `view` (a bio page). Basque: none for now; #40 names it when the dashboard shows it.
-
-### Session
-
-One browser signed in to one account, from sign-in until it expires or signs out: 14 days from its last use, 90 at most. Basque: _Saioa_.
 
 ### Short link
 
