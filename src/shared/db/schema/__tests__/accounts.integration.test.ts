@@ -38,6 +38,20 @@ describe("the accounts tables", () => {
 		).toEqual([{ tokenHash: "j" }]);
 	});
 
+	it.each(["sessions", "email_challenges"])(
+		"find the %s the daily clean-up deletes through an index on expires_at, not a scan",
+		async (table) => {
+			const { results } = await local.binding
+				.prepare(`EXPLAIN QUERY PLAN DELETE FROM ${table} WHERE expires_at <= ?`)
+				.bind(NOW.getTime())
+				.all<{ detail: string }>();
+
+			expect(results.map((row) => row.detail)).toEqual([
+				`SEARCH ${table} USING COVERING INDEX ${table}_expires_at_idx (expires_at<?)`,
+			]);
+		},
+	);
+
 	/** Inserts an account for an address, and gives its id. */
 	async function insertAccount(email: string): Promise<string> {
 		const [row] = await local.db

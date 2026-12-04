@@ -27,8 +27,12 @@ export const sessions = sqliteTable(
 		expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
 		...timestamps(),
 	},
-	// Deleting an account looks its sessions up by owner.
-	(table) => [index("sessions_account_id_idx").on(table.accountId)],
+	(table) => [
+		// Deleting an account looks its sessions up by owner.
+		index("sessions_account_id_idx").on(table.accountId),
+		// The daily clean-up deletes the expired ones (docs/decisions/0024-jobs-worker.md).
+		index("sessions_expires_at_idx").on(table.expiresAt),
+	],
 );
 
 /**
@@ -55,6 +59,10 @@ export const emailChallenges = sqliteTable(
 		expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
 		...timestamps(),
 	},
-	// Deleting an account looks its challenges up by owner.
-	(table) => [index("email_challenges_account_id_idx").on(table.accountId)],
+	(table) => [
+		// Deleting an account looks its challenges up by owner.
+		index("email_challenges_account_id_idx").on(table.accountId),
+		// The daily clean-up deletes the day-old ones (docs/decisions/0024-jobs-worker.md).
+		index("email_challenges_expires_at_idx").on(table.expiresAt),
+	],
 );
