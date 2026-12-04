@@ -1,7 +1,7 @@
-# The kode.eus zone setup: the www record and its redirect, HTTPS, minimum TLS and HSTS. The
-# Custom Domains' records for kode.eus and app.kode.eus belong to Wrangler (wrangler.jsonc), not
-# here. These were made by hand first and imported; the import blocks stay so that a lost state is
-# rebuilt by planning again (docs/DEPLOYMENT.md, Losing the state).
+# The kode.eus zone setup: the www record and its redirect, the apex's SPF and ownership
+# verification records, HTTPS, minimum TLS and HSTS. The Custom Domains' records for kode.eus and
+# app.kode.eus belong to Wrangler (wrangler.jsonc), not here. These were made by hand first and
+# imported; the import blocks stay so that a lost state is rebuilt by planning again (docs/DEPLOYMENT.md, Losing the state).
 
 data "cloudflare_zone" "kode" {
   filter = {
@@ -69,6 +69,35 @@ resource "cloudflare_dns_record" "apex_spf" {
   name    = var.zone_name
   type    = "TXT"
   content = "\"v=spf1 -all\""
+  ttl     = 1
+}
+
+# Proves to Google that we own kode.eus. Google checks it again from time to time, so it stays.
+import {
+  to = cloudflare_dns_record.google_site_verification
+  id = "${local.zone_id}/4ec209825d77c8f4ccd242f49a607c1c"
+}
+
+resource "cloudflare_dns_record" "google_site_verification" {
+  zone_id = local.zone_id
+  name    = var.zone_name
+  type    = "TXT"
+  content = "\"google-site-verification=ETSfbJufCnoGUWc1BjX61Kxx63Eh1msElfY5UtoOS4Y\""
+  ttl     = 1
+}
+
+# Proves to Zoho Mail that we own kode.eus. The code ends in zoho.eu: the account is in Zoho's EU
+# data centre.
+import {
+  to = cloudflare_dns_record.zoho_verification
+  id = "${local.zone_id}/6830e3c347883239dc2074d30d94a419"
+}
+
+resource "cloudflare_dns_record" "zoho_verification" {
+  zone_id = local.zone_id
+  name    = var.zone_name
+  type    = "TXT"
+  content = "\"zoho-verification=zb60425115.zmverify.zoho.eu\""
   ttl     = 1
 }
 
