@@ -8,7 +8,7 @@ const KINDS = ["sign-up", "sign-in", "sign-in-existing", "no-account"] as const;
 
 function messageOf(kind: (typeof KINDS)[number], to: EmailAddress): EmailMessage {
 	if (kind === "no-account") {
-		return { kind, to, link: "/izena-eman" };
+		return { kind, to, link: "/sortu-kontua" };
 	}
 	return { kind, to, code: "482913" };
 }

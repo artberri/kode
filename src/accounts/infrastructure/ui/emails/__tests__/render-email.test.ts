@@ -11,7 +11,7 @@ const signUp: EmailMessage = { kind: "sign-up", to: TO, code: CODE };
 const signIn: EmailMessage = { kind: "sign-in", to: TO, code: CODE };
 const signInExisting: EmailMessage = { kind: "sign-in-existing", to: TO, code: CODE };
 const withCode: readonly EmailMessage[] = [signUp, signIn, signInExisting];
-const noAccount: EmailMessage = { kind: "no-account", to: TO, link: "/izena-eman" };
+const noAccount: EmailMessage = { kind: "no-account", to: TO, link: "/sortu-kontua" };
 const every: readonly EmailMessage[] = [...withCode, noAccount];
 
 /** The text a reader sees in the HTML part: no tags, entities decoded, whitespace collapsed. */
@@ -92,8 +92,8 @@ describe("renderEmail", () => {
 	it("links a no-account email to the sign-up page, with no code", () => {
 		const email = renderEmail(noAccount, ORIGIN);
 
-		expect(email.html).toContain(`href="${ORIGIN}/izena-eman"`);
-		expect(email.text).toContain(`${ORIGIN}/izena-eman`);
+		expect(email.html).toContain(`href="${ORIGIN}/sortu-kontua"`);
+		expect(email.text).toContain(`${ORIGIN}/sortu-kontua`);
 		expect(email.text).not.toContain("egiaztapen-kode");
 		expect(email.text).toContain("Zu izan bazara, kontu bat sortu dezakezu botoia sakatzen.");
 	});
@@ -112,7 +112,7 @@ describe("renderEmail", () => {
 		expect(html).not.toMatch(/<img|<script|<link|<iframe|url\(|src=/iu);
 		// The only address any email links to is the sign-up page, which only the no-account one has.
 		const hrefs = [...html.matchAll(/href="([^"]*)"/gu)].map(([, href]) => href);
-		expect(hrefs.filter((href) => href !== `${ORIGIN}/izena-eman`)).toEqual([]);
+		expect(hrefs.filter((href) => href !== `${ORIGIN}/sortu-kontua`)).toEqual([]);
 	});
 
 	it.each(every)("previews the $kind email with its opening line", (message) => {
@@ -122,10 +122,10 @@ describe("renderEmail", () => {
 	});
 
 	it("escapes the link where it lands in the HTML", () => {
-		const email = renderEmail({ ...noAccount, link: "/izena-eman?a=1&b=2" }, ORIGIN);
+		const email = renderEmail({ ...noAccount, link: "/sortu-kontua?a=1&b=2" }, ORIGIN);
 
-		expect(email.html).toContain(`href="${ORIGIN}/izena-eman?a=1&amp;b=2"`);
-		expect(email.text).toContain(`${ORIGIN}/izena-eman?a=1&b=2`);
+		expect(email.html).toContain(`href="${ORIGIN}/sortu-kontua?a=1&amp;b=2"`);
+		expect(email.text).toContain(`${ORIGIN}/sortu-kontua?a=1&b=2`);
 	});
 
 	it.each(["https://evil.example/hasi-saioa", "//evil.example/hasi-saioa", "hasi-saioa"])(
