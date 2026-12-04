@@ -5,5 +5,10 @@
 	"sortTailwindcss": {
 		"stylesheet": "./src/app/globals.css"
 	},
-	"ignorePatterns": ["next-env.d.ts", "cloudflare-env.d.ts", "src/shared/i18n/paraglide"]
+	"ignorePatterns": [
+		"next-env.d.ts",
+		"cloudflare-env.d.ts",
+		"cloudflare-jobs-env.d.ts",
+		"src/shared/i18n/paraglide"
+	]
 }

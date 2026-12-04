@@ -14,6 +14,7 @@ export default defineConfig({
 						"src/**/*.test.ts",
 						".claude/hooks/*.test.ts",
 						"scripts/**/*.test.ts",
+						"workers/**/*.test.ts",
 					],
 					environment: "node",
 				},

@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { eq, lte, sql } from "drizzle-orm";
 import { type DrizzleD1Database, drizzle } from "drizzle-orm/d1";
 
 import type { SaveResult } from "@/shared/building-blocks";
@@ -85,6 +85,13 @@ export class D1EmailChallengeRepository implements EmailChallengeRepository {
 
 	async deleteByEmail(email: EmailAddress): Promise<void> {
 		await this.#db.delete(emailChallenges).where(eq(emailChallenges.email, email));
+	}
+
+	async deleteExpiredBy(instant: Date): Promise<number> {
+		const result = await this.#db
+			.delete(emailChallenges)
+			.where(lte(emailChallenges.expiresAt, instant));
+		return result.meta.changes;
 	}
 }
 

@@ -17,6 +17,12 @@ export type ChallengeFailure = "expired" | "dead";
 export const CHALLENGE_LIFETIME_MS = 15 * 60 * 1000;
 
 /**
+ * A challenge's row, with the address it holds, is deleted a day after the challenge was made,
+ * whether or not anyone completed it (a completed one is already gone).
+ */
+export const CHALLENGE_KEPT_MS = 24 * 60 * 60 * 1000;
+
+/**
  * A challenge compares at most this many typed codes; once it has had them all, it is dead: neither
  * its code nor its link works.
  */

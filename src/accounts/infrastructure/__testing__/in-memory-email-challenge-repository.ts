@@ -72,4 +72,13 @@ export class InMemoryEmailChallengeRepository implements EmailChallengeRepositor
 		this.#challenges = this.#challenges.filter((stored) => stored.email !== email);
 		await Promise.resolve();
 	}
+
+	async deleteExpiredBy(instant: Date): Promise<number> {
+		const kept = this.#challenges.filter(
+			(stored) => stored.expiresAt.getTime() > instant.getTime(),
+		);
+		const deleted = this.#challenges.length - kept.length;
+		this.#challenges = kept;
+		return await Promise.resolve(deleted);
+	}
 }

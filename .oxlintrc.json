@@ -72,6 +72,7 @@
 		".wrangler",
 		"next-env.d.ts",
 		"cloudflare-env.d.ts",
+		"cloudflare-jobs-env.d.ts",
 		"src/shared/i18n/paraglide"
 	],
 	// oxlint applies a `!` negation in one pattern to every pattern of the rule, so the slice
@@ -82,7 +83,7 @@
 	// to lift it.
 	"overrides": [
 		{
-			"files": ["src/**"],
+			"files": ["src/**", "workers/**"],
 			"rules": {
 				"no-restricted-imports": [
 					"error",
@@ -315,6 +316,15 @@
 			],
 			"rules": {
 				"import/max-dependencies": "off"
+			}
+		},
+		// A Worker's entry is a composition root, as a route in src/app/ is: it and its tests wire
+		// any slice (docs/decisions/0024-jobs-worker.md), and its tests may use their fakes.
+		{
+			"files": ["workers/**/*.test.ts"],
+			"rules": {
+				"max-lines-per-function": "off",
+				"no-restricted-imports": "off"
 			}
 		}
 	]

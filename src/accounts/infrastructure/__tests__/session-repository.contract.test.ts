@@ -81,4 +81,27 @@ describe.each(REPOSITORY_BACKENDS)("SessionRepository, $name", (backend) => {
 		expect(await sessions.findByIdHash(deleted.idHash)).toBeUndefined();
 		expect(await sessions.findByIdHash(kept.idHash)).toEqual(kept);
 	});
+
+	it("deletes the sessions expired by an instant, says how many, and keeps the live ones", async () => {
+		const expired = newSession("a".repeat(64));
+		const live = Session.create({
+			id: uuidv7(),
+			idHash: "b".repeat(64),
+			accountId,
+			now: new Date(NOW.getTime() + 1),
+		});
+		await sessions.save(expired);
+		await sessions.save(live);
+
+		expect(await sessions.deleteExpiredBy(expired.expiresAt)).toBe(1);
+
+		expect(await sessions.findByIdHash(expired.idHash)).toBeUndefined();
+		expect(await sessions.findByIdHash(live.idHash)).toEqual(live);
+	});
+
+	it("deletes nothing, and says so, when no session has expired", async () => {
+		await sessions.save(newSession());
+
+		expect(await sessions.deleteExpiredBy(NOW)).toBe(0);
+	});
 });

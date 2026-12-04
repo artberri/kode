@@ -17,4 +17,6 @@ export abstract class EmailChallengeRepository extends Repository<EmailChallenge
 	abstract countGuess(id: string): Promise<number | undefined>;
 	/** Deletes every challenge for an address. */
 	abstract deleteByEmail(email: EmailAddress): Promise<void>;
+	/** Deletes every challenge that expired at or before `instant`, and answers how many it deleted. */
+	abstract deleteExpiredBy(instant: Date): Promise<number>;
 }

@@ -12,6 +12,8 @@ import { AccountRepository } from "../../application/account-repository";
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
 import { CompleteChallengeByLink } from "../../application/complete-challenge-by-link";
 import { CurrentSession } from "../../application/current-session";
+import { DeleteExpiredChallenges } from "../../application/delete-expired-challenges";
+import { DeleteExpiredSessions } from "../../application/delete-expired-sessions";
 import { EmailChallengeRepository } from "../../application/email-challenge-repository";
 import { EmailSender } from "../../application/email-sender";
 import { RequestSignIn } from "../../application/request-sign-in";
@@ -21,7 +23,7 @@ import { SessionRepository } from "../../application/session-repository";
 import { SignOut } from "../../application/sign-out";
 import { Account } from "../../domain/account";
 import { emailAddress } from "../__testing__/helpers";
-import { registerAccounts } from "../register-accounts";
+import { registerAccounts, registerAccountsJobs } from "../register-accounts";
 
 describe("registerAccounts", () => {
 	let local: LocalD1;
@@ -42,8 +44,8 @@ describe("registerAccounts", () => {
 	function container() {
 		const builder = new ContainerBuilder();
 		// What the composition roots register for every slice.
-		builder.register(Clock).useInstance(new SystemClock());
-		builder.register(Logger).useInstance(new ConsoleLogger());
+		builder.register(Clock).use(SystemClock);
+		builder.register(Logger).use(ConsoleLogger);
 		registerAccounts(builder, {
 			DB: local.binding,
 			EMAIL: email,
@@ -87,5 +89,34 @@ describe("registerAccounts", () => {
 		await container().get(AccountRepository).save(account);
 
 		expect(await container().get(AccountRepository).findById(account.id)).toEqual(account);
+	});
+});
+
+describe("registerAccountsJobs", () => {
+	let local: LocalD1;
+
+	beforeAll(async () => {
+		local = await startLocalD1();
+	});
+
+	afterAll(async () => {
+		await local.dispose();
+	});
+
+	/** The jobs Worker's container, which has the database and nothing else of the slice's bindings. */
+	function container() {
+		const builder = new ContainerBuilder();
+		builder.register(Clock).use(SystemClock);
+		builder.register(Logger).use(ConsoleLogger);
+		registerAccountsJobs(builder, { DB: local.binding });
+		return builder.build({ autowire: false });
+	}
+
+	it("builds the daily jobs over the D1 repositories, with no email binding or secret", () => {
+		const built = container();
+
+		expect(built.get(DeleteExpiredChallenges)).toBeInstanceOf(DeleteExpiredChallenges);
+		expect(built.get(DeleteExpiredSessions)).toBeInstanceOf(DeleteExpiredSessions);
+		expect(built.get(SessionRepository).constructor.name).toBe("D1SessionRepository");
 	});
 });

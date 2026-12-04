@@ -144,4 +144,30 @@ describe.each(REPOSITORY_BACKENDS)("EmailChallengeRepository, $name", (backend) 
 		expect(await challenges.findById(deleted.id)).toBeUndefined();
 		expect(await challenges.findById(kept.id)).toEqual(kept);
 	});
+
+	it("deletes the challenges expired by an instant, says how many, and keeps the others", async () => {
+		const expired = signUp();
+		const live = EmailChallenge.create({
+			id: uuidv7(),
+			purpose: "sign-in",
+			accountId,
+			email: ANE,
+			tokenHash: "b".repeat(64),
+			codeHmac: "d".repeat(64),
+			now: new Date(NOW.getTime() + 1),
+		});
+		await challenges.save(expired);
+		await challenges.save(live);
+
+		expect(await challenges.deleteExpiredBy(expired.expiresAt)).toBe(1);
+
+		expect(await challenges.findById(expired.id)).toBeUndefined();
+		expect(await challenges.findById(live.id)).toEqual(live);
+	});
+
+	it("deletes nothing, and says so, when no challenge has expired", async () => {
+		await challenges.save(signUp());
+
+		expect(await challenges.deleteExpiredBy(NOW)).toBe(0);
+	});
 });

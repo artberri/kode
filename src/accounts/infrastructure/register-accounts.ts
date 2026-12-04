@@ -7,6 +7,8 @@ import { AccountRepository } from "../application/account-repository";
 import { CompleteChallengeByCode } from "../application/complete-challenge-by-code";
 import { CompleteChallengeByLink } from "../application/complete-challenge-by-link";
 import { CurrentSession } from "../application/current-session";
+import { DeleteExpiredChallenges } from "../application/delete-expired-challenges";
+import { DeleteExpiredSessions } from "../application/delete-expired-sessions";
 import { EmailChallengeRepository } from "../application/email-challenge-repository";
 import { EmailSender } from "../application/email-sender";
 import { RequestSignIn } from "../application/request-sign-in";
@@ -26,23 +28,40 @@ export type AccountsBindings = Pick<
 	"DB" | "EMAIL" | "APP_ORIGIN" | "CHALLENGE_SECRET"
 >;
 
+/** The bindings the jobs Worker gives the accounts slice: the database only. */
+export type AccountsJobsBindings = Pick<AccountsBindings, "DB">;
+
 /**
- * Adds the accounts slice's use cases and adapters to a container built for one request or job run,
- * from that run's bindings (docs/decisions/0022-command-query-classes-and-diod.md). The composition
- * root registers what every slice shares, `Clock` and `Logger`.
+ * Adds the accounts slice's sign-in use cases and adapters to a container built for one request,
+ * from that request's bindings (docs/decisions/0022-command-query-classes-and-diod.md). The
+ * composition root registers what every slice shares, `Clock` and `Logger`.
  */
 export function registerAccounts(builder: ContainerBuilder, env: AccountsBindings): void {
-	registerAdapters(builder, env);
-	registerUseCases(builder);
+	registerRepositories(builder, env);
+	registerServices(builder, env);
+	registerSignInUseCases(builder);
 }
 
-/** The adapters, each over the binding or secret it needs. */
-function registerAdapters(builder: ContainerBuilder, env: AccountsBindings): void {
+/**
+ * Adds the accounts slice's scheduled jobs and the repositories they use to a container built for
+ * one run of the jobs Worker, which has no email binding or secret (docs/decisions/0024-jobs-worker.md).
+ */
+export function registerAccountsJobs(builder: ContainerBuilder, env: AccountsJobsBindings): void {
+	registerRepositories(builder, env);
+	registerCleanUpUseCases(builder);
+}
+
+/** The D1 repositories, over the database binding. */
+function registerRepositories(builder: ContainerBuilder, env: AccountsJobsBindings): void {
 	builder.register(AccountRepository).useFactory(() => new D1AccountRepository(env.DB));
 	builder.register(SessionRepository).useFactory(() => new D1SessionRepository(env.DB));
 	builder
 		.register(EmailChallengeRepository)
 		.useFactory(() => new D1EmailChallengeRepository(env.DB));
+}
+
+/** The adapters over the email binding and the secret. */
+function registerServices(builder: ContainerBuilder, env: AccountsBindings): void {
 	builder
 		.register(EmailSender)
 		.useFactory(() => new CloudflareEmailSender(env.EMAIL, env.APP_ORIGIN));
@@ -51,8 +70,8 @@ function registerAdapters(builder: ContainerBuilder, env: AccountsBindings): voi
 		.useFactory(() => new WebCryptoSecretHasher(env.CHALLENGE_SECRET));
 }
 
-/** The use cases, with their ports in constructor order, which diod checks when it compiles. */
-function registerUseCases(builder: ContainerBuilder): void {
+/** The sign-in use cases, with their ports in constructor order, which diod checks when it compiles. */
+function registerSignInUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(RequestSignUp)
 		.withDependencies([
@@ -99,4 +118,14 @@ function registerUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(CurrentSession)
 		.withDependencies([SessionRepository, AccountRepository, SecretHasher, Clock, Logger]);
+}
+
+/** The daily job's commands, which delete the rows nobody needs any more. */
+function registerCleanUpUseCases(builder: ContainerBuilder): void {
+	builder
+		.registerAndUse(DeleteExpiredChallenges)
+		.withDependencies([EmailChallengeRepository, Clock, Logger]);
+	builder
+		.registerAndUse(DeleteExpiredSessions)
+		.withDependencies([SessionRepository, Clock, Logger]);
 }

@@ -62,6 +62,7 @@ src/
 - **Domain events** are plain data in a shared module: the use case saves, then publishes the aggregate's `pendingEvents` through `EventPublisher`, which awaits each handler, a use case in another slice wired in `src/app/` ([0021](docs/decisions/0021-in-process-domain-events.md)).
 - One use case per file, named for it (`export-qr-code.ts`), with its acceptance test in `__tests__/` beside it. Steps several use cases share go to a helper or an application service in `application/`, or to a function in `domain/` when they are pure; never merge two use cases into one file to share them.
 - **A use case is a class** from `@/shared/building-blocks`: a command (one that changes something) extends `Command`, names its `event` and implements `handle`, and its `execute` logs one line with the outcome; never override `execute` or call `runCommand` yourself. A query extends `Query` and logs nothing. Its ports go in through its own constructor, one positional parameter per port, none optional; a setting that is no port goes in the input ([0022](docs/decisions/0022-command-query-classes-and-diod.md)). A log line holds only the closed fields of `LogEntry`: never an email address, an IP, a token, a code, a session id or text a person typed ([0017](docs/decisions/0017-logging.md)).
+- **Register in the container without a lifetime:** diod then builds a new instance each time something needs one. A class with no binding goes in with `.use(X)` (`register(Clock).use(SystemClock)`), with `.withDependencies([...])` only when its constructor takes ports; one that takes a binding or a secret goes in with `useFactory`. Make something a singleton (`useInstance`, `.asSingleton()`) only when it must be shared, because it holds state or is costly to build, and say why in a comment. A container lasts one request or job run, so a singleton saves little and can carry state from one use to the next.
 
 ## Testing
 
@@ -128,12 +129,13 @@ Plans and boards marked `**Autopilot:** on` run unattended in GitHub Actions, on
 
 Run `scripts/worktree-setup.sh` inside a new worktree, and again after a branch changes a lockfile. It copies the files `.worktreeinclude` lists from the main checkout and installs what CI installs.
 
-| Server                    | Start             | Port | Move it with                                      | Also listens on                                                             |
-| ------------------------- | ----------------- | ---- | ------------------------------------------------- | --------------------------------------------------------------------------- |
-| Next.js dev               | `bun run dev`     | 3000 | `PORT=<port> bun run dev`                         | -                                                                           |
-| Worker preview (Wrangler) | `bun run preview` | 8787 | `bun run preview -- --port <port>` _(unverified)_ | inspector 9229 (`bun run preview -- --inspector-port <port>`, _unverified_) |
+| Server                    | Start              | Port | Move it with                                      | Also listens on                                                              |
+| ------------------------- | ------------------ | ---- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Next.js dev               | `bun run dev`      | 3000 | `PORT=<port> bun run dev`                         | -                                                                            |
+| Worker preview (Wrangler) | `bun run preview`  | 8787 | `bun run preview -- --port <port>` _(unverified)_ | inspector 9229 (`bun run preview -- --inspector-port <port>`, _unverified_)  |
+| Jobs Worker (Wrangler)    | `bun run dev:jobs` | 8787 | `bun run dev:jobs -- --port <port>`               | inspector 9229 (`bun run dev:jobs -- --inspector-port <port>`, _unverified_) |
 
-Both servers move to a free port on their own when the default is taken.
+The servers move to a free port on their own when the default is taken. `bun run dev:jobs` runs the jobs Worker on the same local D1 as `bun run dev`; `curl "http://localhost:<port>/__scheduled?cron=0+3+*+*+*"` fires its daily cron ([0024](docs/decisions/0024-jobs-worker.md)).
 
 The dashboard is served on its own host (`app.kode.eus`, [0008](docs/decisions/0008-app-subdomain-same-app.md)): under `bun run dev` open it at `http://app.localhost:<port>/`, and the site stays on `localhost`. `bun run check:hosts` builds the Worker and checks both hosts on its preview, as CI does; to request the app host on a preview by hand, start it with `--infer-origin-from-routes=false`, or Wrangler answers every host as `kode.eus`.
 

@@ -2,24 +2,61 @@ import process from "node:process";
 
 import { unstable_readConfig } from "wrangler";
 
-// Fails the deploy when the bindings in wrangler.jsonc don't point at the resources OpenTofu
+// Fails the deploy when the bindings in a Worker's config don't point at the resources OpenTofu
 // manages: an id copied wrong, or a binding missing, would deploy a Worker bound to nothing.
-// Reads `tofu output -json` on stdin and wrangler.jsonc as Wrangler reads it; exit code 1 stops the
-// deploy.
+// Reads `tofu output -json` on stdin and each config in CHECKED_CONFIGS as Wrangler reads it; exit
+// code 1 stops the deploy.
 
 const NOT_OUTPUTS = "not the outputs from `tofu output -json`";
 
-/** Each binding the app needs: where wrangler.jsonc lists it, its id field, and the output with it. */
-const EXPECTED = [
-	{ binding: "DB", list: "d1_databases", field: "database_id", output: "d1_database_id" },
-	{ binding: "LINKS", list: "kv_namespaces", field: "id", output: "kv_namespace_id" },
-	{ binding: "UPLOADS", list: "r2_buckets", field: "bucket_name", output: "r2_bucket_name" },
-] as const;
+/** A binding a Worker needs: where its config lists it, its id field, and the output with it. */
+interface ExpectedBinding {
+	readonly binding: string;
+	readonly list: string;
+	readonly field: string;
+	readonly output: string;
+}
 
-/** Each binding whose id differs from the output, or that is missing, as one line naming it. */
-export function bindingMismatches(outputs: unknown, config: unknown): string[] {
+const DB: ExpectedBinding = {
+	binding: "DB",
+	list: "d1_databases",
+	field: "database_id",
+	output: "d1_database_id",
+};
+
+/** A Worker's config and the bindings it must have. */
+export interface CheckedConfig {
+	readonly file: string;
+	readonly bindings: readonly ExpectedBinding[];
+}
+
+const APP: CheckedConfig = {
+	file: "wrangler.jsonc",
+	bindings: [
+		DB,
+		{ binding: "LINKS", list: "kv_namespaces", field: "id", output: "kv_namespace_id" },
+		{ binding: "UPLOADS", list: "r2_buckets", field: "bucket_name", output: "r2_bucket_name" },
+	],
+};
+
+/** Every Worker that binds a resource OpenTofu manages: the app, and the jobs Worker. */
+export const CHECKED_CONFIGS: readonly CheckedConfig[] = [
+	APP,
+	{ file: "wrangler.jobs.jsonc", bindings: [DB] },
+];
+
+/**
+ * Each binding of `checked` (the app's by default) whose id in `config` differs from the output,
+ * or that is missing, as one line naming it.
+ */
+export function bindingMismatches(
+	outputs: unknown,
+	config: unknown,
+	checked: CheckedConfig = APP,
+): string[] {
 	const values = outputValues(outputs);
-	return EXPECTED.flatMap(({ binding, list, field, output }) => {
+	const { file } = checked;
+	return checked.bindings.flatMap(({ binding, list, field, output }) => {
 		const expected = values.get(output);
 		if (expected === undefined) {
 			return [`${binding}: tofu output has no ${output}`];
@@ -28,13 +65,13 @@ export function bindingMismatches(outputs: unknown, config: unknown): string[] {
 			(candidate) => candidate["binding"] === binding,
 		);
 		if (entry === undefined) {
-			return [`${binding}: missing from wrangler.jsonc`];
+			return [`${binding}: missing from ${file}`];
 		}
 		const actual = entry[field];
 		return actual === expected
 			? []
 			: [
-					`${binding}: wrangler.jsonc has ${JSON.stringify(actual)}, tofu output ${output} has ${JSON.stringify(expected)}`,
+					`${binding}: ${file} has ${JSON.stringify(actual)}, tofu output ${output} has ${JSON.stringify(expected)}`,
 				];
 	});
 }
@@ -74,15 +111,18 @@ async function main(): Promise<void> {
 	for await (const chunk of process.stdin) {
 		input += String(chunk);
 	}
-	// Wrangler's Config type comes from a package it bundles, so the type checker can't see it.
-	const config: unknown = unstable_readConfig(
-		{ config: "wrangler.jsonc" },
-		{ hideWarnings: true },
-	);
-	const mismatches = bindingMismatches(JSON.parse(input), config);
+	const outputs: unknown = JSON.parse(input);
+	const mismatches = CHECKED_CONFIGS.flatMap((checked) => {
+		// Wrangler's Config type comes from a package it bundles, so the type checker can't see it.
+		const config: unknown = unstable_readConfig(
+			{ config: checked.file },
+			{ hideWarnings: true },
+		);
+		return bindingMismatches(outputs, config, checked);
+	});
 	if (mismatches.length > 0) {
 		process.stderr.write(
-			`The bindings in wrangler.jsonc don't match the infrastructure, so the deploy is stopped:\n${mismatches.map((line) => `  - ${line}\n`).join("")}`,
+			`The bindings in the Wrangler configs don't match the infrastructure, so the deploy is stopped:\n${mismatches.map((line) => `  - ${line}\n`).join("")}`,
 		);
 		process.exitCode = 1;
 	}
