@@ -11,6 +11,7 @@ import {
 	setChallengeCookie,
 	setSessionCookie,
 } from "./cookie-jar";
+import { CODE_PAGE, DASHBOARD_PAGE, SIGN_IN_PAGE } from "./paths";
 
 // What the sign-up, sign-in and code forms post to, behind their Server Actions. A handler takes
 // the request's cookies and headers as plain interfaces, so tests drive it with fakes; the action
@@ -27,9 +28,6 @@ export interface HandlerContext {
 	/** The app host's name, without a port: `appHostFor(isDev)`. */
 	readonly appHost: string;
 }
-
-export const CODE_PAGE = "/hasi-saioa/kodea";
-export const DASHBOARD_PAGE = "/";
 
 /** What the sign-up and sign-in forms show after a post: what was typed, and what went wrong. */
 export interface RequestFormState {
@@ -104,4 +102,12 @@ export async function handleCode(
 	setSessionCookie(cookies, result.sessionId);
 	clearCookie(cookies, CHALLENGE_COOKIE);
 	return { status: "signed-in", redirectTo: DASHBOARD_PAGE };
+}
+
+/**
+ * Where the code page sends a browser instead of showing it: to the sign-in page when the browser
+ * asked for no code, since there is nothing to type a code for.
+ */
+export function codePageRedirect(cookies: Pick<CookieJar, "get">): string | undefined {
+	return cookies.get(CHALLENGE_COOKIE) === undefined ? SIGN_IN_PAGE : undefined;
 }
