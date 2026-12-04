@@ -7,17 +7,9 @@ import { renderEmail } from "../render-email";
 const ORIGIN = "http://app.localhost:3000";
 const TO = emailAddress("ane@kode.eus");
 const CODE = "482913";
-const CONFIRM = "/hasi-saioa/egiaztatu?token=Zm9v-YmFy_baz";
-const CONFIRM_URL = `${ORIGIN}${CONFIRM}`;
-
-const signUp: EmailMessage = { kind: "sign-up", to: TO, link: CONFIRM, code: CODE };
-const signIn: EmailMessage = { kind: "sign-in", to: TO, link: CONFIRM, code: CODE };
-const signInExisting: EmailMessage = {
-	kind: "sign-in-existing",
-	to: TO,
-	link: CONFIRM,
-	code: CODE,
-};
+const signUp: EmailMessage = { kind: "sign-up", to: TO, code: CODE };
+const signIn: EmailMessage = { kind: "sign-in", to: TO, code: CODE };
+const signInExisting: EmailMessage = { kind: "sign-in-existing", to: TO, code: CODE };
 const withCode: readonly EmailMessage[] = [signUp, signIn, signInExisting];
 const noAccount: EmailMessage = { kind: "no-account", to: TO, link: "/izena-eman" };
 const every: readonly EmailMessage[] = [...withCode, noAccount];
@@ -66,13 +58,36 @@ describe("renderEmail", () => {
 		},
 	);
 
-	it.each(withCode)("puts the $kind email's link on the app origin, unchanged", (message) => {
+	it.each(withCode)("gives the $kind email no button and no link", (message) => {
 		const email = renderEmail(message, ORIGIN);
 
-		expect(email.text).toContain(CONFIRM_URL);
-		expect(email.html).toContain(`href="${CONFIRM_URL}"`);
-		expect(visibleText(email.html)).toContain(CONFIRM_URL);
+		expect(email.html).not.toMatch(/<a\b|href=/u);
+		expect(email.text).not.toContain(ORIGIN);
+		expect(visibleText(email.html)).not.toContain(ORIGIN);
 	});
+
+	it.each([
+		{
+			message: signUp,
+			intro: "Idatzi egiaztapen-kode hau kontua sortzeko eskatu duzun nabigatzailean",
+		},
+		{
+			message: signIn,
+			intro: "Idatzi egiaztapen-kode hau saioa hasteko eskatu duzun nabigatzailean",
+		},
+		{
+			message: signInExisting,
+			intro: "Idatzi egiaztapen-kode hau saioa hasteko eskatu duzun nabigatzailean",
+		},
+	])(
+		"tells the $message.kind email's reader to type the code in the browser that asked",
+		({ message, intro }) => {
+			const email = renderEmail(message, ORIGIN);
+
+			expect(email.text).toContain(`${intro}\n${CODE}`);
+			expect(visibleText(email.html)).toContain(intro);
+		},
+	);
 
 	it("links a no-account email to the sign-up page, with no code", () => {
 		const email = renderEmail(noAccount, ORIGIN);
@@ -95,10 +110,9 @@ describe("renderEmail", () => {
 		const { html } = renderEmail(message, ORIGIN);
 
 		expect(html).not.toMatch(/<img|<script|<link|<iframe|url\(|src=/iu);
-		// The only address it links to is the one the message carries.
-		expect([...html.matchAll(/href="([^"]*)"/gu)].map(([, href]) => href)).toEqual([
-			`${ORIGIN}${message.link}`,
-		]);
+		// The only address any email links to is the sign-up page, which only the no-account one has.
+		const hrefs = [...html.matchAll(/href="([^"]*)"/gu)].map(([, href]) => href);
+		expect(hrefs.filter((href) => href !== `${ORIGIN}/izena-eman`)).toEqual([]);
 	});
 
 	it.each(every)("previews the $kind email with its opening line", (message) => {

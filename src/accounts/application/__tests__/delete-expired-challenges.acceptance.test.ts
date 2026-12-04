@@ -16,7 +16,6 @@ function challengeMade(hoursAgo: number, address: string): EmailChallenge {
 		purpose: "sign-up",
 		accountId: null,
 		email: emailAddress(address),
-		tokenHash: address.padEnd(64, "0"),
 		codeHmac: "c".repeat(64),
 		now: new Date(NOW.getTime() - hoursAgo * HOUR_MS),
 	});

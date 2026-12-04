@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+	challengeIdOf,
+	codeOf,
 	emailAddress,
 	onlyMessage,
 	sessionIdOf,
 	signInDependencies,
-	tokenOf,
 } from "../../infrastructure/__testing__/helpers";
 import { signInUseCases } from "../../infrastructure/__testing__/use-cases";
 
@@ -18,9 +19,13 @@ const DAY_MS = 24 * HOUR_MS;
 async function signedIn() {
 	const dependencies = signInDependencies(NOW);
 	const useCases = signInUseCases(dependencies);
-	await useCases.requestSignUp.execute({ email: ADDRESS });
-	const token = tokenOf(onlyMessage(dependencies.sender));
-	const sessionId = sessionIdOf(await useCases.completeChallengeByLink.execute({ token }));
+	const requested = await useCases.requestSignUp.execute({ email: ADDRESS });
+	const sessionId = sessionIdOf(
+		await useCases.completeChallengeByCode.execute({
+			challengeId: challengeIdOf(requested),
+			code: codeOf(onlyMessage(dependencies.sender)),
+		}),
+	);
 	dependencies.logger.entries.length = 0;
 	const account = await dependencies.accounts.findByEmail(ADDRESS);
 	const read = async (id: string = sessionId) => await useCases.currentSession.execute(id);

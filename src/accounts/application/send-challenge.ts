@@ -6,8 +6,8 @@ import type { EmailAddress } from "../domain/email-address";
 import { EmailChallenge } from "../domain/email-challenge";
 import type { EmailChallengeRepository } from "./email-challenge-repository";
 import type { EmailMessage, EmailSender } from "./email-sender";
-import { confirmLink, signUpLink } from "./links";
-import { newChallengeSecrets } from "./random";
+import { signUpLink } from "./links";
+import { newChallengeCode } from "./random";
 import type { SecretHasher } from "./secret-hasher";
 
 export interface SendChallengeDependencies {
@@ -34,7 +34,7 @@ export type ChallengeEmail =
 	  };
 
 /**
- * Deletes the address's earlier challenges, makes a new one and emails its link and code. An address
+ * Deletes the address's earlier challenges, makes a new one and emails its code. An address
  * with no account to sign in to gets no challenge, only an email saying so, but the answer carries
  * a challenge id all the same, so it reads like any other. A request that loses a race for the
  * address to another sends nothing and answers `send-failed`.
@@ -51,14 +51,13 @@ export async function sendChallenge(
 	if (request.kind === "no-account") {
 		message = { kind: "no-account", to: request.email, link: signUpLink() };
 	} else {
-		const { token, code } = newChallengeSecrets();
+		const code = newChallengeCode();
 		const challenge = EmailChallenge.create({
 			id,
 			...(request.kind === "sign-up"
 				? { purpose: "sign-up", accountId: null }
 				: { purpose: "sign-in", accountId: request.accountId }),
 			email: request.email,
-			tokenHash: await hasher.hashToken(token),
 			codeHmac: await hasher.hmacCode(code),
 			now,
 		});
@@ -68,12 +67,7 @@ export async function sendChallenge(
 			logger.log({ event: "accounts.send_challenge", outcome: "failed", reason: "conflict" });
 			return { status: "send-failed" };
 		}
-		message = {
-			kind: request.kind,
-			to: request.email,
-			link: confirmLink(token),
-			code,
-		};
+		message = { kind: request.kind, to: request.email, code };
 	}
 	const sent = await sender.send(message);
 	if (sent.status === "failed") {

@@ -1,6 +1,6 @@
 # 0018: Accounts in their own slice, signing in with an emailed link or code
 
-**Status:** Accepted
+**Status:** Accepted; superseded in part by [0025](0025-sign-in-by-code-only.md) (the link)
 
 ## Context
 

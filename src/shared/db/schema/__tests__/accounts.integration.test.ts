@@ -26,7 +26,7 @@ describe("the accounts tables", () => {
 			.values([session(ane, "a1"), session(ane, "a2"), session(jon, "j1")]);
 		await local.db
 			.insert(emailChallenges)
-			.values([challenge(ane, "ane@kode.eus", "a"), challenge(jon, "jon@kode.eus", "j")]);
+			.values([challenge(ane, "ane@kode.eus"), challenge(jon, "jon@kode.eus")]);
 
 		await local.db.delete(accounts).where(eq(accounts.id, ane));
 
@@ -34,8 +34,8 @@ describe("the accounts tables", () => {
 			{ idHash: "j1" },
 		]);
 		expect(
-			await local.db.select({ tokenHash: emailChallenges.tokenHash }).from(emailChallenges),
-		).toEqual([{ tokenHash: "j" }]);
+			await local.db.select({ email: emailChallenges.email }).from(emailChallenges),
+		).toEqual([{ email: "jon@kode.eus" }]);
 	});
 
 	it.each(["sessions", "email_challenges"])(
@@ -69,10 +69,6 @@ function session(accountId: string, idHash: string): typeof sessions.$inferInser
 	return { accountId, idHash, signedInAt: NOW, lastUsedAt: NOW, expiresAt: NOW };
 }
 
-function challenge(
-	accountId: string,
-	email: string,
-	tokenHash: string,
-): typeof emailChallenges.$inferInsert {
-	return { purpose: "sign-in", accountId, email, tokenHash, codeHmac: "hmac", expiresAt: NOW };
+function challenge(accountId: string, email: string): typeof emailChallenges.$inferInsert {
+	return { purpose: "sign-in", accountId, email, codeHmac: "hmac", expiresAt: NOW };
 }

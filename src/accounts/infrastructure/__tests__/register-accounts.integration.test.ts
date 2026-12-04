@@ -10,7 +10,6 @@ import { ConsoleLogger } from "@/shared/observability/infrastructure/console-log
 
 import { AccountRepository } from "../../application/account-repository";
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
-import { CompleteChallengeByLink } from "../../application/complete-challenge-by-link";
 import { CurrentSession } from "../../application/current-session";
 import { DeleteExpiredChallenges } from "../../application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "../../application/delete-expired-sessions";
@@ -77,7 +76,6 @@ describe("registerAccounts", () => {
 
 		expect(built.get(RequestSignUp)).toBeInstanceOf(RequestSignUp);
 		expect(built.get(RequestSignIn)).toBeInstanceOf(RequestSignIn);
-		expect(built.get(CompleteChallengeByLink)).toBeInstanceOf(CompleteChallengeByLink);
 		expect(built.get(CompleteChallengeByCode)).toBeInstanceOf(CompleteChallengeByCode);
 		expect(built.get(SignOut)).toBeInstanceOf(SignOut);
 		expect(built.get(CurrentSession)).toBeInstanceOf(CurrentSession);

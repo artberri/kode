@@ -24,7 +24,7 @@ function errorCode(error: unknown): string {
 
 /**
  * Sends the sign-in emails through Cloudflare Email Sending's `send_email` binding
- * (docs/decisions/0009-cloudflare-email-sending.md), with their links on the dashboard's origin it
+ * (docs/decisions/0009-cloudflare-email-sending.md), with any link on the dashboard's origin it
  * is given, read from the Worker's config, never from a request.
  */
 export class CloudflareEmailSender implements EmailSender {

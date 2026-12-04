@@ -20,7 +20,7 @@ export function newSessionSecret(): string {
 	return randomToken();
 }
 
-/** The two secrets a new email challenge sends: its link's token and its 6-digit code. */
-export function newChallengeSecrets(): { readonly token: string; readonly code: string } {
-	return { token: randomToken(), code: drawChallengeCode(randomUint32) };
+/** The secret a new email challenge sends: its 6-digit code. */
+export function newChallengeCode(): string {
+	return drawChallengeCode(randomUint32);
 }

@@ -7,13 +7,11 @@ import {
 	onlyChallenge,
 	onlyMessage,
 	requestDependencies,
-	tokenOf,
 } from "../../infrastructure/__testing__/helpers";
 import { RequestSignUp } from "../request-sign-up";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
-const CONFIRM_LINK = /^\/hasi-saioa\/egiaztatu\?token=[\w-]{43}$/u;
 const SIX_DIGITS = /^\d{6}$/u;
 
 function setup() {
@@ -25,7 +23,7 @@ function setup() {
 }
 
 describe("requestSignUp", () => {
-	it("sends an address with no account a sign-up email with a link and a 6-digit code", async () => {
+	it("sends an address with no account a sign-up email with a 6-digit code and no link", async () => {
 		const { request, sender, challenges } = setup();
 
 		const result = await request();
@@ -34,7 +32,7 @@ describe("requestSignUp", () => {
 		const challenge = onlyChallenge(challenges);
 		expect(result).toStrictEqual({ status: "sent", challengeId: challenge.id });
 		expect([message.kind, message.to]).toStrictEqual(["sign-up", ADDRESS]);
-		expect(message.link).toMatch(CONFIRM_LINK);
+		expect(message).not.toHaveProperty("link");
 		expect(codeOf(message)).toMatch(SIX_DIGITS);
 		expect(challenge).toMatchObject({
 			purpose: "sign-up",
@@ -55,7 +53,7 @@ describe("requestSignUp", () => {
 		const challenge = onlyChallenge(challenges);
 		expect(result).toStrictEqual({ status: "sent", challengeId: challenge.id });
 		expect([message.kind, message.to]).toStrictEqual(["sign-in-existing", ADDRESS]);
-		expect(message.link).toMatch(CONFIRM_LINK);
+		expect(message).not.toHaveProperty("link");
 		expect(codeOf(message)).toMatch(SIX_DIGITS);
 		expect(challenge).toMatchObject({ purpose: "sign-in", accountId: account.id });
 	});
@@ -95,7 +93,7 @@ describe("requestSignUp", () => {
 		]);
 	});
 
-	it("stores only the token's hash and the code's HMAC, never the token or the code", async () => {
+	it("stores only the code's HMAC, never the code, and no token at all", async () => {
 		const { request, sender, challenges } = setup();
 
 		await request();
@@ -103,9 +101,16 @@ describe("requestSignUp", () => {
 		const message = onlyMessage(sender);
 		const challenge = onlyChallenge(challenges);
 		const stored = JSON.stringify(challenge);
-		expect(stored).not.toContain(tokenOf(message));
 		expect(stored).not.toContain(`"${codeOf(message)}"`);
-		expect(challenge.tokenHash).toMatch(/^[\da-f]{64}$/u);
+		expect(Object.keys(challenge).toSorted()).toStrictEqual([
+			"accountId",
+			"codeHmac",
+			"email",
+			"expiresAt",
+			"guesses",
+			"id",
+			"purpose",
+		]);
 		expect(challenge.codeHmac).toMatch(/^[\da-f]{64}$/u);
 	});
 
@@ -125,7 +130,7 @@ describe("requestSignUp", () => {
 		]);
 	});
 
-	it("logs one line for the command, and no address, token or code", async () => {
+	it("logs one line for the command, and no address or code", async () => {
 		const { request, sender, logger } = setup();
 
 		await request();
@@ -136,7 +141,6 @@ describe("requestSignUp", () => {
 			{ event: "accounts.request_sign_up", outcome: "sent", durationMs: 0 },
 		]);
 		expect(logged).not.toContain("kode.eus");
-		expect(logged).not.toContain(tokenOf(message));
 		expect(logged).not.toContain(codeOf(message));
 	});
 	it("fails the request whose challenge loses a race for the address, and emails only the winner", async () => {

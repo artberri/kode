@@ -7,8 +7,7 @@ import type { EmailChallengeRepository } from "./email-challenge-repository";
 import type { SecretHasher } from "./secret-hasher";
 import type { SessionRepository } from "./session-repository";
 
-// What completing a challenge by link and by code share: the ports their shared steps take, what
-// they answer, and how they fail.
+// What completing a challenge answers and how it fails, and the ports finishing one takes.
 
 /** The ports finishing a completed challenge needs, which each completion passes from its own. */
 export interface CompleteDependencies {

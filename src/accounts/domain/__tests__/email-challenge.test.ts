@@ -20,7 +20,6 @@ const PROPS: EmailChallengeProps = {
 	purpose: "sign-in",
 	email: EMAIL,
 	accountId: "0193a1b2-0000-7000-8000-000000000002",
-	tokenHash: "a".repeat(64),
 	codeHmac: "b".repeat(64),
 	guesses: 2,
 	expiresAt: new Date("2026-12-01T10:15:00Z"),
@@ -33,7 +32,6 @@ describe("EmailChallenge", () => {
 			purpose: "sign-up",
 			accountId: null,
 			email: EMAIL,
-			tokenHash: PROPS.tokenHash,
 			codeHmac: PROPS.codeHmac,
 			now: NOW,
 		});

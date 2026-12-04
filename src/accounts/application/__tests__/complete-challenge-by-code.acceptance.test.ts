@@ -7,7 +7,6 @@ import {
 	onlyMessage,
 	sessionIdOf,
 	signInDependencies,
-	tokenOf,
 } from "../../infrastructure/__testing__/helpers";
 import { signInUseCases } from "../../infrastructure/__testing__/use-cases";
 
@@ -45,7 +44,6 @@ function setup() {
 			challengeId: challengeIdOf(result),
 			code,
 			wrongCode: code === "000000" ? "000001" : "000000",
-			token: tokenOf(message),
 		};
 	};
 	const complete = async (
@@ -53,9 +51,7 @@ function setup() {
 		code: string,
 		currentSessionId?: string,
 	) => await useCases.completeChallengeByCode.execute({ challengeId, code, currentSessionId });
-	const completeByLink = async (token: string) =>
-		await useCases.completeChallengeByLink.execute({ token });
-	return { ...dependencies, ask, complete, completeByLink };
+	return { ...dependencies, ask, complete };
 }
 
 describe("completeChallengeByCode", () => {
@@ -113,19 +109,10 @@ describe("completeChallengeByCode", () => {
 		expect(await complete(challengeId, code)).toStrictEqual({ status: "failed" });
 	});
 
-	it("uses the challenge up, so neither its code nor its link works again", async () => {
-		const { ask, complete, completeByLink } = setup();
-		const { challengeId, code, token } = await ask();
+	it("uses the challenge up, so its code doesn't work again", async () => {
+		const { ask, complete } = setup();
+		const { challengeId, code } = await ask();
 		await complete(challengeId, code);
-
-		expect(await complete(challengeId, code)).toStrictEqual({ status: "failed" });
-		expect(await completeByLink(token)).toStrictEqual({ status: "failed" });
-	});
-
-	it("fails the code once the link has been used", async () => {
-		const { ask, complete, completeByLink } = setup();
-		const { challengeId, code, token } = await ask();
-		await completeByLink(token);
 
 		expect(await complete(challengeId, code)).toStrictEqual({ status: "failed" });
 	});
@@ -139,13 +126,12 @@ describe("completeChallengeByCode", () => {
 		expect(await complete(challengeId, code)).toMatchObject({ status: "signed-in" });
 	});
 
-	it("kills the challenge after 5 wrong codes, so even the right code or the link fails", async () => {
-		const { ask, complete, completeByLink } = setup();
-		const { challengeId, code, wrongCode, token } = await ask();
+	it("kills the challenge after 5 wrong codes, so even the right code fails", async () => {
+		const { ask, complete } = setup();
+		const { challengeId, code, wrongCode } = await ask();
 		await repeat(5, async () => await complete(challengeId, wrongCode));
 
 		expect(await complete(challengeId, code)).toStrictEqual({ status: "failed" });
-		expect(await completeByLink(token)).toStrictEqual({ status: "failed" });
 	});
 
 	it("compares no more than 5 codes, however many arrive at the same time", async () => {

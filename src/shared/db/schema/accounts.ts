@@ -3,8 +3,7 @@ import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { belongsTo, primaryId, timestamps } from "./columns";
 
 // The accounts slice's tables (docs/decisions/0018-accounts-and-sign-in.md). None holds a secret as
-// it was sent: a session keeps its cookie secret's SHA-256, a challenge its link token's SHA-256 and
-// its code's HMAC.
+// it was sent: a session keeps its cookie secret's SHA-256, a challenge its code's HMAC.
 
 /** A person's account, known by one email address. */
 export const accounts = sqliteTable("accounts", {
@@ -36,7 +35,7 @@ export const sessions = sqliteTable(
 );
 
 /**
- * A link and a code sent to an address to prove who owns it. A completed challenge is deleted, so
+ * A code sent to an address to prove who owns it. A completed challenge is deleted, so
  * no column marks one used.
  */
 export const emailChallenges = sqliteTable(
@@ -50,8 +49,6 @@ export const emailChallenges = sqliteTable(
 		accountId: text("account_id").references(() => accounts.id, { onDelete: "cascade" }),
 		/** One live challenge per address: a new request deletes the earlier ones first. */
 		email: text("email").notNull().unique(),
-		/** The SHA-256 of the link's token, in hex. */
-		tokenHash: text("token_hash").notNull().unique(),
 		/** The HMAC-SHA-256 of the code, in hex. */
 		codeHmac: text("code_hmac").notNull(),
 		/** Codes typed so far, counted in one `UPDATE … RETURNING` so parallel guesses each get their own. */

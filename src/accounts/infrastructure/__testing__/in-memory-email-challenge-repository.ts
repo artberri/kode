@@ -14,15 +14,13 @@ export class InMemoryEmailChallengeRepository implements EmailChallengeRepositor
 		return this.#challenges;
 	}
 
-	/** Refuses a challenge whose address or token hash another holds, as the database's unique indexes do. */
+	/** Refuses a challenge whose address another holds, as the database's unique index does. */
 	async save(challenge: EmailChallenge): Promise<SaveResult> {
 		const action = this.#beforeNextSave;
 		this.#beforeNextSave = undefined;
 		await action?.();
 		const clash = this.#challenges.some(
-			(stored) =>
-				stored.id !== challenge.id &&
-				(stored.email === challenge.email || stored.tokenHash === challenge.tokenHash),
+			(stored) => stored.id !== challenge.id && stored.email === challenge.email,
 		);
 		if (clash) {
 			return await Promise.resolve({ status: "conflict" });
@@ -44,12 +42,6 @@ export class InMemoryEmailChallengeRepository implements EmailChallengeRepositor
 
 	async findById(id: string): Promise<EmailChallenge | undefined> {
 		return await Promise.resolve(this.#challenges.find((stored) => stored.id === id));
-	}
-
-	async findByTokenHash(tokenHash: string): Promise<EmailChallenge | undefined> {
-		return await Promise.resolve(
-			this.#challenges.find((stored) => stored.tokenHash === tokenHash),
-		);
 	}
 
 	async delete(id: string): Promise<void> {

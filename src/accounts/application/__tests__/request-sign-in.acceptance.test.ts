@@ -7,13 +7,11 @@ import {
 	onlyChallenge,
 	onlyMessage,
 	requestDependencies,
-	tokenOf,
 } from "../../infrastructure/__testing__/helpers";
 import { RequestSignIn } from "../request-sign-in";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
-const CONFIRM_LINK = /^\/hasi-saioa\/egiaztatu\?token=[\w-]{43}$/u;
 const SIX_DIGITS = /^\d{6}$/u;
 
 function setup() {
@@ -25,7 +23,7 @@ function setup() {
 }
 
 describe("requestSignIn", () => {
-	it("sends an address that has an account a sign-in email with a link and a 6-digit code", async () => {
+	it("sends an address that has an account a sign-in email with a 6-digit code and no link", async () => {
 		const { request, sender, challenges, accounts } = setup();
 		const account = await accounts.seed(ADDRESS);
 
@@ -35,7 +33,7 @@ describe("requestSignIn", () => {
 		const challenge = onlyChallenge(challenges);
 		expect(result).toStrictEqual({ status: "sent", challengeId: challenge.id });
 		expect([message.kind, message.to]).toStrictEqual(["sign-in", ADDRESS]);
-		expect(message.link).toMatch(CONFIRM_LINK);
+		expect(message).not.toHaveProperty("link");
 		expect(codeOf(message)).toMatch(SIX_DIGITS);
 		expect(challenge).toMatchObject({
 			purpose: "sign-in",
@@ -116,16 +114,24 @@ describe("requestSignIn", () => {
 		expect(challenges.all).toStrictEqual([]);
 	});
 
-	it("stores only the token's hash and the code's HMAC", async () => {
+	it("stores only the code's HMAC, and no token at all", async () => {
 		const { request, sender, challenges, accounts } = setup();
 		await accounts.seed(ADDRESS);
 
 		await request();
 
 		const message = onlyMessage(sender);
-		const stored = JSON.stringify(onlyChallenge(challenges));
-		expect(stored).not.toContain(tokenOf(message));
-		expect(stored).not.toContain(`"${codeOf(message)}"`);
+		const challenge = onlyChallenge(challenges);
+		expect(JSON.stringify(challenge)).not.toContain(`"${codeOf(message)}"`);
+		expect(Object.keys(challenge).toSorted()).toStrictEqual([
+			"accountId",
+			"codeHmac",
+			"email",
+			"expiresAt",
+			"guesses",
+			"id",
+			"purpose",
+		]);
 	});
 
 	it("answers send-failed when the email can't be sent, whatever the account state", async () => {
@@ -139,7 +145,7 @@ describe("requestSignIn", () => {
 		expect(await withAccount.request()).toStrictEqual({ status: "send-failed" });
 	});
 
-	it("logs the command and the provider's error code, and no address, token or code", async () => {
+	it("logs the command and the provider's error code, and no address or code", async () => {
 		const { request, sender, logger, accounts } = setup();
 		await accounts.seed(ADDRESS);
 		await request();
@@ -155,7 +161,6 @@ describe("requestSignIn", () => {
 			{ event: "accounts.request_sign_in", outcome: "send-failed", durationMs: 0 },
 		]);
 		expect(logged).not.toContain("kode.eus");
-		expect(logged).not.toContain(tokenOf(message));
 		expect(logged).not.toContain(codeOf(message));
 	});
 });

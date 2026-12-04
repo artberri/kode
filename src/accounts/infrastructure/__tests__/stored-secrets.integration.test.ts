@@ -12,7 +12,6 @@ import {
 	onlyMessage,
 	sessionIdOf,
 	signInDependencies,
-	tokenOf,
 } from "../__testing__/helpers";
 import { d1Repositories } from "../__testing__/repository-backends";
 
@@ -30,7 +29,7 @@ describe("the accounts tables, after signing up and asking to sign in", () => {
 		await local.dispose();
 	});
 
-	it("hold no link token, code or session id as they were given", async () => {
+	it("hold no code or session id as they were given", async () => {
 		// The fakes for the email, the clock and the log, and the D1 repositories in place of theirs.
 		const { accounts, sessions, challenges, sender, hasher, clock, logger } = {
 			...signInDependencies(new Date("2026-12-01T10:00:00Z")),
@@ -59,9 +58,7 @@ describe("the accounts tables, after signing up and asking to sign in", () => {
 
 		const cells = await storedCells();
 		expect(cells.length).toBeGreaterThan(0);
-		for (const secret of [tokenOf(signUpMessage), tokenOf(signInMessage), sessionId]) {
-			expect(cells.filter((cell) => cell.includes(secret))).toEqual([]);
-		}
+		expect(cells.filter((cell) => cell.includes(sessionId))).toEqual([]);
 		for (const code of [codeOf(signUpMessage), codeOf(signInMessage)]) {
 			expect(cells.filter((cell) => cell === code)).toEqual([]);
 		}
