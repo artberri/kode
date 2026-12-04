@@ -11,18 +11,18 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 ## Behaviour
 
 - **B1.** The sign-up and sign-in pages each take an email address and, whatever the account state, show the same "check your email" state, which leads to the page for typing the code. — _proved by:_
-- **B2.** Asking sets a challenge cookie holding the challenge id: `HttpOnly`, `Secure`, `SameSite=Lax`, host-only on the app host, path `/`, lasting as long as the challenge. — _proved by:_
+- **B2.** Asking sets a challenge cookie holding the challenge id: `HttpOnly`, `Secure`, `SameSite=Lax`, host-only on the app host, path `/`, lasting as long as the challenge. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("sign-up: sets the challenge cookie and goes to the code page")
 - **B3.** The right code typed in the browser that asked signs in and lands on the dashboard; a wrong, expired or used code shows the same error, and the page offers to ask again. — _proved by:_
 - **B4.** The code page without a challenge cookie redirects to the sign-in page, and a code posted without one fails like a wrong code. — _proved by:_
 - **B5.** Signing in sets the session cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, host-only on the app host, path `/`, expiring at the session's 90-day cap) and clears the challenge cookie. The cookie never changes after sign-in: the 14-day idle limit is enforced on the server, and a session expired there counts as signed out. — _proved by:_
 - **B6.** No cookie is ever set on `kode.eus`: the site's pages answer with no `Set-Cookie`. — _proved by:_
-- **B7.** Every state-changing request on the app host whose `Origin` is missing or isn't the app host is refused, and nothing changes. (Next.js refuses a foreign `Origin` but lets a missing one through.) — _proved by:_ `src/shared/routing/__tests__/same-origin.test.ts` ("refuses a request with no Origin", "refuses a post from %s")
+- **B7.** Every state-changing request on the app host whose `Origin` is missing or isn't the app host is refused, and nothing changes. (Next.js refuses a foreign `Origin` but lets a missing one through.) — _proved by:_ `src/shared/routing/__tests__/same-origin.test.ts` ("refuses a request with no Origin", "refuses a post from %s"); `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("refuses a request with %s, and nothing changes", "refuses a code posted with %s, and nothing changes")
 - **B8.** A signed-out visit to any dashboard page goes to the sign-in page; a signed-in visit to the sign-up or sign-in page goes to the dashboard. — _proved by:_
 - **B9.** Signing out ends the session, clears the session cookie and lands on the sign-in page; it's a POST, never a link. — _proved by:_
 - **B10.** Every page and email error is in Basque, and the pages say nothing that tells whether an address has an account. Each page has a Basque `<title>`, and form errors are announced (`aria-live`) and tied to their field (`aria-describedby`). — _proved by:_
 - **B11.** The code field accepts a pasted code with spaces or dashes, opens the numeric keyboard (`inputmode="numeric"`) and offers the code from the email (`autocomplete="one-time-code"`). — _proved by:_
 - **B12.** When the email can't be sent, the form says so in Basque and asks to try later. — _proved by:_
-- **B13.** Signing in while signed in to another account ends the earlier session. — _proved by:_
+- **B13.** Signing in while signed in to another account ends the earlier session. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("ends the session of the account the browser was signed in to")
 - **B14.** The deploy stops if a secret the Worker needs isn't set in production. — _proved by:_ `secrets.required` in [wrangler.jsonc](../../../wrangler.jsonc) (plan 02), which makes `wrangler deploy` fail while a listed secret is missing
 - **B15.** Each action runs its command through `runCommand`, so it leaves one log line with its outcome; once the session is read, every line of the request carries the account's id. — _proved by:_
 
@@ -78,7 +78,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B1, B2, B3, B5, B7, B12, B13): the request and code action handlers, with the fake stores, email sender and cookie jar: request, send failure, right and wrong code, no challenge cookie, signed in as another account, a missing and a foreign `Origin`; each run leaves one outcome line (B15)
+- [x] Acceptance test (B1, B2, B3, B5, B7, B12, B13): the request and code action handlers, with the fake stores, email sender and cookie jar: request, send failure, right and wrong code, no challenge cookie, signed in as another account, a missing and a foreign `Origin`; each run leaves one outcome line (B15)
 - [ ] Component test (B1, B10, B12): the sign-up and sign-in forms, by role and label: the email field, the sent state, the Basque errors for an invalid or non-ASCII address and for a send failure, announced
 - [ ] Component test (B3, B11): the code page: 6 digits, a pasted `123 456`, its attributes, the error, ask again
 - [ ] Acceptance test (B4): the code page with no challenge cookie redirects to `/hasi-saioa`
@@ -91,7 +91,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 - [ ] The sign-up, sign-in and code pages under `src/app/dashboard/`, each with `generateMetadata()`; the forms in `src/accounts/infrastructure/ui/`; the `dashboard_…` copy, confirmed with the user
 - [ ] Build a diod container per request from `getCloudflareContext().env` with `registerAccounts` (plan 02), inside `runWithContext`, and get each use case from it ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md))
 - [ ] The action handlers and their thin Server Action shells; the cookies with `cookies()` from `next/headers` (risk 2)
-- [ ] The `Origin` check in one helper, called first by every handler
+- [x] The `Origin` check in one helper, called first by every handler
 - [ ] Add the new paths to [scripts/check-hosts.sh](../../../scripts/check-hosts.sh)
 
 **Verify:**
