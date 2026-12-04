@@ -128,12 +128,13 @@ Plans and boards marked `**Autopilot:** on` run unattended in GitHub Actions, on
 
 Run `scripts/worktree-setup.sh` inside a new worktree, and again after a branch changes a lockfile. It copies the files `.worktreeinclude` lists from the main checkout and installs what CI installs.
 
-| Server                    | Start             | Port | Move it with                                      | Also listens on                                                             |
-| ------------------------- | ----------------- | ---- | ------------------------------------------------- | --------------------------------------------------------------------------- |
-| Next.js dev               | `bun run dev`     | 3000 | `PORT=<port> bun run dev`                         | -                                                                           |
-| Worker preview (Wrangler) | `bun run preview` | 8787 | `bun run preview -- --port <port>` _(unverified)_ | inspector 9229 (`bun run preview -- --inspector-port <port>`, _unverified_) |
+| Server                    | Start              | Port | Move it with                                      | Also listens on                                                              |
+| ------------------------- | ------------------ | ---- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Next.js dev               | `bun run dev`      | 3000 | `PORT=<port> bun run dev`                         | -                                                                            |
+| Worker preview (Wrangler) | `bun run preview`  | 8787 | `bun run preview -- --port <port>` _(unverified)_ | inspector 9229 (`bun run preview -- --inspector-port <port>`, _unverified_)  |
+| Jobs Worker (Wrangler)    | `bun run dev:jobs` | 8787 | `bun run dev:jobs -- --port <port>`               | inspector 9229 (`bun run dev:jobs -- --inspector-port <port>`, _unverified_) |
 
-Both servers move to a free port on their own when the default is taken.
+The servers move to a free port on their own when the default is taken. `bun run dev:jobs` runs the jobs Worker on the same local D1 as `bun run dev`; `curl "http://localhost:<port>/__scheduled?cron=0+3+*+*+*"` fires its daily cron ([0024](docs/decisions/0024-jobs-worker.md)).
 
 The dashboard is served on its own host (`app.kode.eus`, [0008](docs/decisions/0008-app-subdomain-same-app.md)): under `bun run dev` open it at `http://app.localhost:<port>/`, and the site stays on `localhost`. `bun run check:hosts` builds the Worker and checks both hosts on its preview, as CI does; to request the app host on a preview by hand, start it with `--infer-origin-from-routes=false`, or Wrangler answers every host as `kode.eus`.
 

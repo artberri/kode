@@ -120,7 +120,7 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] Each kind, as the renderer writes it, reads well in HTML at a phone and a desktop width and as plain text (screenshots for the user).
 
-## Phase 3: Clean up old rows daily in a jobs Worker
+## Phase 3: Clean up old rows daily in a jobs Worker ✅
 
 > Sign-off: accept the jobs Worker decision record, and see the first scheduled run delete old rows in production (the Worker's logs).
 
@@ -135,20 +135,20 @@ Give the sign-in use cases their real adapters: accounts, sessions and email cha
 
 **To-do:**
 
-- [ ] `docs/decisions/<next number>-jobs-worker.md`: scheduled jobs run in a separate Worker, in this repo, deployed from the same commit; alternatives: a custom entry around OpenNext's worker (every run starts the app's bundle, a failing job shares the site's isolates) and cleaning up on each request (rows wait for the next request); add it to the README
+- [x] `docs/decisions/0024-jobs-worker.md`: scheduled jobs run in a separate Worker, in this repo, deployed from the same commit; alternatives: a custom entry around OpenNext's worker (every run starts the app's bundle, a failing job shares the site's isolates) and cleaning up on each request (rows wait for the next request); add it to the README
 - [x] `runCommand` and `Command` log the result's `count`, when it has one
 - [x] `DeleteExpiredChallenges` and `DeleteExpiredSessions`, `Command`s registered in `registerAccounts`, and `deleteExpiredBy` on both repositories and fakes
 - [x] `workers/jobs.ts` (risk 6): `scheduled()` builds a container from its `env` and runs both commands, each logging its count (B13); no `fetch` handler
 - [x] `wrangler.jobs.jsonc`: `kode-jobs`, `workers_dev: false`, the same compatibility date and flags, `DB` with the same database id, `triggers.crons`, observability; its types with `wrangler types -c wrangler.jobs.jsonc` into their own file (mind the `cf-typegen` footgun in [docs/FOOTGUNS.md](../../../docs/FOOTGUNS.md))
 - [x] `package.json`: `dev:jobs` (`wrangler dev -c wrangler.jobs.jsonc --test-scheduled`, risk 7) and `deploy:jobs`
-- [ ] [.github/workflows/ci.yml](../../../.github/workflows/ci.yml): deploy the jobs Worker after the app; [scripts/check-binding-ids.mts](../../../scripts/check-binding-ids.mts) checks `wrangler.jobs.jsonc` too
-- [ ] Docs: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) (Where the code is today, Components), [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md), and the worktree table in [AGENTS.md](../../../AGENTS.md) (the jobs Worker's command and port)
+- [x] [.github/workflows/ci.yml](../../../.github/workflows/ci.yml): deploy the jobs Worker after the app; [scripts/check-binding-ids.mts](../../../scripts/check-binding-ids.mts) checks `wrangler.jobs.jsonc` too
+- [x] Docs: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) (Where the code is today, Components), [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md), and the worktree table in [AGENTS.md](../../../AGENTS.md) (the jobs Worker's command and port)
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] `bun run dev:jobs` and `/__scheduled` delete old rows locally.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] `bun run dev:jobs` and `/__scheduled` delete old rows locally.
 
 ## Next step
 
-Phase 3: clean up old rows daily in a jobs Worker. Settle open questions 6 and 7 first; its decision record waits for the owner's acceptance. Before phase 2's pull request merges, the owner sets `CHALLENGE_SECRET` with `wrangler secret put` (the deploy fails without it) and gives the deploy token the Email Sending permission. Run `/execute-plan .agents/plans/accounts`.
+Every phase is done. Phase 3's sign-off is the owner's: accept [0024](../../../docs/decisions/0024-jobs-worker.md), and after the merge, see the first 03:00 UTC run of `kode-jobs` log `accounts.delete_expired_challenges` and `accounts.delete_expired_sessions` in Workers Logs. Next on the board: plan 03, sign-in pages.
