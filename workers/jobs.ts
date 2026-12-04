@@ -21,8 +21,8 @@ const DAILY_JOBS: readonly ((jobs: Jobs) => Promise<unknown>)[] = [
 
 function container(env: JobsEnv) {
 	const builder = new ContainerBuilder();
-	builder.register(Clock).useInstance(new SystemClock());
-	builder.register(Logger).useInstance(new ConsoleLogger());
+	builder.register(Clock).use(SystemClock);
+	builder.register(Logger).use(ConsoleLogger);
 	registerAccountsJobs(builder, env);
 	return builder.build({ autowire: false });
 }

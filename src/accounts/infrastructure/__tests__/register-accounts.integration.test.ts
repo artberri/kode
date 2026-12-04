@@ -44,8 +44,8 @@ describe("registerAccounts", () => {
 	function container() {
 		const builder = new ContainerBuilder();
 		// What the composition roots register for every slice.
-		builder.register(Clock).useInstance(new SystemClock());
-		builder.register(Logger).useInstance(new ConsoleLogger());
+		builder.register(Clock).use(SystemClock);
+		builder.register(Logger).use(ConsoleLogger);
 		registerAccounts(builder, {
 			DB: local.binding,
 			EMAIL: email,
@@ -106,8 +106,8 @@ describe("registerAccountsJobs", () => {
 	/** The jobs Worker's container, which has the database and nothing else of the slice's bindings. */
 	function container() {
 		const builder = new ContainerBuilder();
-		builder.register(Clock).useInstance(new SystemClock());
-		builder.register(Logger).useInstance(new ConsoleLogger());
+		builder.register(Clock).use(SystemClock);
+		builder.register(Logger).use(ConsoleLogger);
 		registerAccountsJobs(builder, { DB: local.binding });
 		return builder.build({ autowire: false });
 	}
