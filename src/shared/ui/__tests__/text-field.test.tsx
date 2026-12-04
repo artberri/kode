@@ -40,6 +40,24 @@ describe("TextField", () => {
 		expect(onChange).toHaveBeenCalledExactlyOnceWith("M");
 	});
 
+	it("posts its value under its name, when it has one", () => {
+		render(
+			<form aria-label="Inprimakia">
+				<TextField
+					id="email"
+					name="email"
+					label={LABEL}
+					value="ane@kode.eus"
+					onChange={vi.fn<(value: string) => void>()}
+				/>
+			</form>,
+		);
+
+		expect(screen.getByRole("form", { name: "Inprimakia" })).toHaveFormValues({
+			email: "ane@kode.eus",
+		});
+	});
+
 	it("counts the characters against maxLength", () => {
 		render(<Harness maxLength={16} />);
 
