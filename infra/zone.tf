@@ -1,7 +1,7 @@
 # The kode.eus zone setup: the www record and its redirect, the apex's SPF, Zoho Mail's MX and
 # DKIM, the ownership verification records, HTTPS, minimum TLS and HSTS. The Custom Domains'
-# records for kode.eus and app.kode.eus belong to Wrangler (wrangler.jsonc), not here. These were
-# made by hand first and imported; the import blocks stay so that a lost state is rebuilt by
+# records for kode.eus and app.kode.eus belong to Wrangler (wrangler.jsonc), not here. Resources
+# made by hand first were imported; their import blocks stay so that a lost state is rebuilt by
 # planning again (docs/DEPLOYMENT.md, Losing the state).
 
 data "cloudflare_zone" "kode" {
