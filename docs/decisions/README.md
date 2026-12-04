@@ -45,3 +45,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0022: Use cases are command and query classes, wired by diod with manual registration](0022-command-query-classes-and-diod.md)
 - [0023: Tests in `__tests__/`, fakes and test helpers in `__testing__/`](0023-test-folders.md)
 - [0024: Run scheduled jobs in a separate jobs Worker](0024-jobs-worker.md)
+- [0025: Sign in with an emailed code only](0025-sign-in-by-code-only.md)

@@ -48,7 +48,7 @@ Drop the magic link from sign-in, so every sign-up and sign-in email carries onl
 - **`EmailMessage`:** `{ kind: "sign-up" | "sign-in" | "sign-in-existing"; to; code }` and `{ kind: "no-account"; to; link }`.
 - **`EmailChallengeRepository`:** `findById`, `delete`, `countGuess`, `deleteByEmail`, `deleteExpiredBy`, and `save` from `Repository`; no `findByTokenHash`.
 - **Storage:** `email_challenges` without `token_hash` or `email_challenges_token_hash_unique`, in a migration of its own; no data to keep beyond test rows.
-- **Copy** (proposals, confirmed with the owner when written): `email_code_intro` "Idatzi egiaztapen-kode hau nabigatzailean, kodea eskatu duzun lekuan:"; `email_expiry` "Kodea hurrengo 15 minutuetan bakarrik izango da baliagarria, eta behin bakarrik erabil daiteke."; `email_sign_in_existing_next` "Saioa hasteko, erabili beheko kodea."; `email_button_sign_in` deleted (`email_button_create_account` and `email_link_fallback` stay for the no-account email).
+- **Copy** (confirmed with the owner on 2026-12-04): `email_code_intro` "Idatzi egiaztapen-kode hau saioa hasteko eskatu duzun nabigatzailean"; `email_expiry` "Kodea hurrengo 15 minutuetan bakarrik izango da baliagarria, eta behin bakarrik erabil daiteke."; `email_sign_in_existing_next` "Saioa hasteko, erabili beheko kodea."; `email_button_sign_in` deleted (`email_button_create_account` and `email_link_fallback` stay for the no-account email).
 
 ### Dependencies
 
@@ -75,12 +75,12 @@ Drop the magic link from sign-in, so every sign-up and sign-in email carries onl
 
 **To-do:**
 
-- [ ] Write the decision record, `Proposed`, add it to the README's list and mark 0018 "Superseded in part by"; wait for the owner to accept it
+- [x] Write the decision record, `Proposed`, add it to the README's list and mark 0018 "Superseded in part by"; wait for the owner to accept it ([0025](../../../docs/decisions/0025-sign-in-by-code-only.md), accepted 2026-12-04)
 - [ ] Domain: drop `tokenHash` from `EmailChallenge` and `NewEmailChallenge`, and the link from the comments
 - [ ] Application: delete `CompleteChallengeByLink` and `confirmLink`; `newChallengeSecrets` draws only the code; `sendChallenge` stops hashing a token; the code kinds of `EmailMessage` lose `link`; drop `findByTokenHash` from the port
 - [ ] Infrastructure: the D1 repository, the in-memory fake, `registerAccounts`, `signInUseCases` and the test helpers
 - [ ] Storage: drop `tokenHash` from the schema and generate the migration with `bun run db:generate`
-- [ ] Email: no button and no link to copy for the code kinds; the copy above, confirmed with the owner
+- [ ] Email: no button and no link to copy for the code kinds; the copy above
 - [ ] Docs: MVP, ROADMAP and ARCHITECTURE say sign-in by code; write this phase's **Terms** to the glossary
 
 **Verify:**
@@ -91,4 +91,4 @@ Drop the magic link from sign-in, so every sign-up and sign-in email carries onl
 
 ## Next step
 
-Phase 1: write the decision record and ask the owner to accept it. Run `/execute-plan .agents/plans/accounts`.
+Phase 1: [0025](../../../docs/decisions/0025-sign-in-by-code-only.md) is accepted; remove the link from the domain, starting with the acceptance tests. Run `/execute-plan .agents/plans/accounts`.
