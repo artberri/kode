@@ -9,7 +9,7 @@ function hex(buffer: ArrayBuffer): string {
 }
 
 /**
- * SHA-256 for link tokens and HMAC-SHA-256 for codes, with the Web Crypto API that Node and
+ * SHA-256 for session secrets and HMAC-SHA-256 for codes, with the Web Crypto API that Node and
  * `workerd` both provide. The code's key is a Worker secret.
  */
 export class WebCryptoSecretHasher implements SecretHasher {

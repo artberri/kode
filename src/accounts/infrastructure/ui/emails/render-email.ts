@@ -26,44 +26,57 @@ const BODY_FONT =
 	"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 const MONO_FONT = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
 
+/**
+ * What the email asks the reader to do: type a code in the browser that asked for it, or follow a
+ * link with a button. An email never offers both (docs/decisions/0025-sign-in-by-code-only.md).
+ */
+type Action =
+	| { readonly kind: "code"; readonly intro: string; readonly code: string }
+	| { readonly kind: "link"; readonly button: string; readonly url: string };
+
 interface Content {
 	readonly subject: string;
 	/** The opening paragraphs; the first is also the inbox preview. */
 	readonly opening: readonly [string, ...string[]];
-	readonly button: string;
-	readonly code?: string;
+	readonly action: Action;
 }
 
 type CodeKind = Exclude<EmailMessage["kind"], "no-account">;
 
 /** The copy of each kind that carries a code, called when rendering so it follows the language. */
-const WITH_CODE: Record<CodeKind, () => Omit<Content, "code">> = {
-	"sign-up": () => ({
-		subject: m.email_sign_up_subject(),
-		opening: [m.email_sign_up_opening()],
-		button: m.email_button_create_account(),
-	}),
-	"sign-in": () => ({
-		subject: m.email_sign_in_subject(),
-		opening: [m.email_sign_in_opening()],
-		button: m.email_button_sign_in(),
-	}),
-	"sign-in-existing": () => ({
-		subject: m.email_sign_in_subject(),
-		opening: [m.email_sign_in_existing_opening(), m.email_sign_in_existing_next()],
-		button: m.email_button_sign_in(),
-	}),
-};
+const WITH_CODE: Record<CodeKind, () => Omit<Content, "action"> & { readonly codeIntro: string }> =
+	{
+		"sign-up": () => ({
+			subject: m.email_sign_up_subject(),
+			opening: [m.email_sign_up_opening()],
+			codeIntro: m.email_sign_up_code_intro(),
+		}),
+		"sign-in": () => ({
+			subject: m.email_sign_in_subject(),
+			opening: [m.email_sign_in_opening()],
+			codeIntro: m.email_code_intro(),
+		}),
+		"sign-in-existing": () => ({
+			subject: m.email_sign_in_subject(),
+			opening: [m.email_sign_in_existing_opening(), m.email_sign_in_existing_next()],
+			codeIntro: m.email_code_intro(),
+		}),
+	};
 
-function contentOf(message: EmailMessage): Content {
+function contentOf(message: EmailMessage, appOrigin: string): Content {
 	if (message.kind === "no-account") {
 		return {
 			subject: m.email_no_account_subject(),
 			opening: [m.email_no_account_opening(), m.email_no_account_next()],
-			button: m.email_button_create_account(),
+			action: {
+				kind: "link",
+				button: m.email_button_create_account(),
+				url: absoluteLink(message.link, appOrigin),
+			},
 		};
 	}
-	return { ...WITH_CODE[message.kind](), code: message.code };
+	const { codeIntro, ...content } = WITH_CODE[message.kind]();
+	return { ...content, action: { kind: "code", intro: codeIntro, code: message.code } };
 }
 
 /**
@@ -86,14 +99,13 @@ function escapeHtml(text: string): string {
 		.replaceAll("'", "&#39;");
 }
 
-function renderText(content: Content, url: string): string {
+function renderText({ opening, action }: Content): string {
 	const blocks = [
 		m.email_greeting(),
-		...content.opening,
-		`${content.button}:\n${url}`,
-		...(content.code === undefined
-			? []
-			: [`${m.email_code_intro()}\n${content.code}`, m.email_expiry()]),
+		...opening,
+		...(action.kind === "link"
+			? [`${action.button}:\n${action.url}`]
+			: [`${action.intro}\n${action.code}`, m.email_expiry()]),
 		m.email_ignore(),
 		`--\n${m.email_no_reply()}\nKODE.eus`,
 	];
@@ -104,14 +116,27 @@ function paragraph(text: string, style = `color:${COLOR.ink};`): string {
 	return `<p style="margin:0 0 16px;font-size:16px;line-height:1.5;${style}">${escapeHtml(text)}</p>`;
 }
 
-function renderHtml(content: Content, url: string): string {
-	const href = escapeHtml(url);
-	const code =
-		content.code === undefined
-			? ""
-			: `${paragraph(m.email_code_intro())}
-<p style="margin:0 0 16px;padding:16px;background:${COLOR.surface};border:2px solid ${COLOR.ink};border-radius:22px;text-align:center;font-family:${MONO_FONT};font-size:32px;line-height:1.2;font-weight:700;letter-spacing:0.3em;text-indent:0.3em;color:${COLOR.ink};">${escapeHtml(content.code)}</p>
+/** The code in a box, with what to do with it and how long it lasts. */
+function codeHtml(intro: string, code: string): string {
+	return `${paragraph(intro)}
+<p style="margin:0 0 16px;padding:16px;background:${COLOR.surface};border:2px solid ${COLOR.ink};border-radius:22px;text-align:center;font-family:${MONO_FONT};font-size:32px;line-height:1.2;font-weight:700;letter-spacing:0.3em;text-indent:0.3em;color:${COLOR.ink};">${escapeHtml(code)}</p>
 ${paragraph(m.email_expiry(), `color:${COLOR.inkMuted};`)}`;
+}
+
+/** The button, and the link to copy for a client that won't follow it. */
+function linkHtml(button: string, url: string): string {
+	const href = escapeHtml(url);
+	return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
+<tr><td style="background:${COLOR.lilac};border:2.5px solid ${COLOR.ink};border-radius:999px;">
+<a href="${href}" style="display:inline-block;padding:16px 28px;font-family:${BODY_FONT};font-size:17px;line-height:1.2;font-weight:700;color:${COLOR.ink};text-decoration:none;">${escapeHtml(button)}</a>
+</td></tr>
+</table>
+${paragraph(m.email_link_fallback(), `color:${COLOR.inkMuted};font-size:14px;`)}
+<p style="margin:0 0 24px;font-size:14px;line-height:1.45;color:${COLOR.violet};word-break:break-all;">${href}</p>`;
+}
+
+function renderHtml(content: Content): string {
+	const { action } = content;
 	return `<!doctype html>
 <html lang="eu">
 <head>
@@ -130,17 +155,10 @@ ${paragraph(m.email_expiry(), `color:${COLOR.inkMuted};`)}`;
 <tr><td style="padding:36px 30px;background:${COLOR.raised};border:2.5px solid ${COLOR.ink};border-radius:30px;font-family:${BODY_FONT};">
 <p style="margin:0 0 16px;font-size:22px;line-height:1.2;font-weight:800;color:${COLOR.ink};">${escapeHtml(m.email_greeting())}</p>
 ${content.opening.map((line) => paragraph(line)).join("\n")}
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
-<tr><td style="background:${COLOR.lilac};border:2.5px solid ${COLOR.ink};border-radius:999px;">
-<a href="${href}" style="display:inline-block;padding:16px 28px;font-family:${BODY_FONT};font-size:17px;line-height:1.2;font-weight:700;color:${COLOR.ink};text-decoration:none;">${escapeHtml(content.button)}</a>
+${action.kind === "link" ? linkHtml(action.button, action.url) : codeHtml(action.intro, action.code)}
+<p style="margin:0;padding-top:16px;border-top:2px solid ${COLOR.line};font-size:14px;line-height:1.45;color:${COLOR.inkMuted};text-align:center;">${escapeHtml(m.email_ignore())}</p>
 </td></tr>
-</table>
-${paragraph(m.email_link_fallback(), `color:${COLOR.inkMuted};font-size:14px;`)}
-<p style="margin:0 0 24px;font-size:14px;line-height:1.45;color:${COLOR.violet};word-break:break-all;">${href}</p>
-${code}
-<p style="margin:0;padding-top:16px;border-top:2px solid ${COLOR.line};font-size:14px;line-height:1.45;color:${COLOR.inkMuted};">${escapeHtml(m.email_ignore())}</p>
-</td></tr>
-<tr><td style="padding:16px 8px 0;font-family:${BODY_FONT};font-size:13px;line-height:1.3;color:${COLOR.inkSubtle};">${escapeHtml(m.email_no_reply())}</td></tr>
+<tr><td align="center" style="padding:16px 8px 0;font-family:${BODY_FONT};font-size:13px;line-height:1.3;color:${COLOR.inkSubtle};text-align:center;">${escapeHtml(m.email_no_reply())}</td></tr>
 </table>
 </td></tr>
 </table>
@@ -150,15 +168,14 @@ ${code}
 }
 
 /**
- * Writes an email of the given kind, in Basque, with its link put on the dashboard's origin. The
- * code goes in the body only, never in the subject or the inbox preview.
+ * Writes an email of the given kind, in Basque: a code, in the body only, never in the subject or
+ * the inbox preview, or else a link put on the dashboard's origin.
  */
 export function renderEmail(message: EmailMessage, appOrigin: string): RenderedEmail {
-	const content = contentOf(message);
-	const url = absoluteLink(message.link, appOrigin);
+	const content = contentOf(message, appOrigin);
 	return {
 		subject: content.subject,
-		text: renderText(content, url),
-		html: renderHtml(content, url),
+		text: renderText(content),
+		html: renderHtml(content),
 	};
 }

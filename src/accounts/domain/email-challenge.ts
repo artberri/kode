@@ -23,8 +23,8 @@ export const CHALLENGE_LIFETIME_MS = 15 * 60 * 1000;
 export const CHALLENGE_KEPT_MS = 24 * 60 * 60 * 1000;
 
 /**
- * A challenge compares at most this many typed codes; once it has had them all, it is dead: neither
- * its code nor its link works.
+ * A challenge compares at most this many typed codes; once it has had them all, it is dead: not even
+ * its right code works.
  */
 export const MAX_GUESSES = 5;
 
@@ -36,8 +36,6 @@ export interface EmailChallengeProps {
 	readonly email: EmailAddress;
 	/** The account it signs in to; none for a sign-up. */
 	readonly accountId: string | null;
-	/** The SHA-256 of the link's token, in hex. */
-	readonly tokenHash: string;
 	/** The HMAC-SHA-256 of the code under a secret, in hex. */
 	readonly codeHmac: string;
 	/** How many codes were typed for it, the right one included: each is counted before it is compared. */
@@ -52,15 +50,15 @@ export type NewEmailChallenge = (
 ) & {
 	readonly id: string;
 	readonly email: EmailAddress;
-	readonly tokenHash: string;
 	readonly codeHmac: string;
 	readonly now: Date;
 };
 
 /**
- * A link and a 6-digit code sent to an address to prove who owns it, valid 15 minutes and used
- * once: completing it deletes it. It holds neither as sent, only the token's hash and the code's
- * HMAC (docs/decisions/0018-accounts-and-sign-in.md). It is immutable: frozen once built, and a
+ * A 6-digit code sent to an address to prove who owns it, valid 15 minutes and used once, only in
+ * the browser that asked: completing it deletes it. It holds the code only as its HMAC, never as
+ * sent (docs/decisions/0018-accounts-and-sign-in.md, docs/decisions/0025-sign-in-by-code-only.md).
+ * It is immutable: frozen once built, and a
  * change returns a new challenge (docs/decisions/0020-immutable-aggregates-and-repositories.md).
  */
 export class EmailChallenge implements EmailChallengeProps {
@@ -71,7 +69,6 @@ export class EmailChallenge implements EmailChallengeProps {
 	readonly purpose: ChallengePurpose;
 	readonly email: EmailAddress;
 	readonly accountId: string | null;
-	readonly tokenHash: string;
 	readonly codeHmac: string;
 	/** How many codes were typed for it, the right one included: each is counted before it is compared. */
 	readonly guesses: number;
@@ -83,7 +80,6 @@ export class EmailChallenge implements EmailChallengeProps {
 		this.purpose = props.purpose;
 		this.email = props.email;
 		this.accountId = props.accountId;
-		this.tokenHash = props.tokenHash;
 		this.codeHmac = props.codeHmac;
 		this.guesses = props.guesses;
 		this.expiresAt = new Date(props.expiresAt);
@@ -135,7 +131,6 @@ export class EmailChallenge implements EmailChallengeProps {
 			purpose: this.purpose,
 			email: this.email,
 			accountId: this.accountId,
-			tokenHash: this.tokenHash,
 			codeHmac: this.codeHmac,
 			guesses: this.guesses + 1,
 			expiresAt: this.expiresAt,

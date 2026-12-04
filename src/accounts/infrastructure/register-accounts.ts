@@ -5,7 +5,6 @@ import { Logger } from "@/shared/observability";
 
 import { AccountRepository } from "../application/account-repository";
 import { CompleteChallengeByCode } from "../application/complete-challenge-by-code";
-import { CompleteChallengeByLink } from "../application/complete-challenge-by-link";
 import { CurrentSession } from "../application/current-session";
 import { DeleteExpiredChallenges } from "../application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "../application/delete-expired-sessions";
@@ -88,16 +87,6 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 			AccountRepository,
 			EmailChallengeRepository,
 			EmailSender,
-			SecretHasher,
-			Clock,
-			Logger,
-		]);
-	builder
-		.registerAndUse(CompleteChallengeByLink)
-		.withDependencies([
-			EmailChallengeRepository,
-			AccountRepository,
-			SessionRepository,
 			SecretHasher,
 			Clock,
 			Logger,

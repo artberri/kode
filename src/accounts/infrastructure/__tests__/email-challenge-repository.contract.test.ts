@@ -17,13 +17,12 @@ const ANE = emailAddress("ane@kode.eus");
 const JON = emailAddress("jon@kode.eus");
 
 /** A new sign-up challenge, which has no account. */
-function signUp(email: EmailAddress = JON, tokenHash = "a".repeat(64)): EmailChallenge {
+function signUp(email: EmailAddress = JON): EmailChallenge {
 	return EmailChallenge.create({
 		id: uuidv7(),
 		purpose: "sign-up",
 		accountId: null,
 		email,
-		tokenHash,
 		codeHmac: "c".repeat(64),
 		now: NOW,
 	});
@@ -57,26 +56,23 @@ describe.each(REPOSITORY_BACKENDS)("EmailChallengeRepository, $name", (backend) 
 			purpose: "sign-in",
 			accountId,
 			email: ANE,
-			tokenHash: "b".repeat(64),
 			codeHmac: "d".repeat(64),
 			now: NOW,
 		});
 	}
 
-	it("reads a saved challenge back by id and by the hash of its token, with or without an account", async () => {
+	it("reads a saved challenge back by id, with or without an account", async () => {
 		const [up, inChallenge] = [signUp(), signIn()];
 
 		expect(await challenges.save(up)).toEqual({ status: "saved" });
 		expect(await challenges.save(inChallenge)).toEqual({ status: "saved" });
 
 		expect(await challenges.findById(up.id)).toEqual(up);
-		expect(await challenges.findByTokenHash(up.tokenHash)).toEqual(up);
 		expect(await challenges.findById(inChallenge.id)).toEqual(inChallenge);
 	});
 
-	it("finds nothing for an unknown id or hash", async () => {
+	it("finds nothing for an unknown id", async () => {
 		expect(await challenges.findById(uuidv7())).toBeUndefined();
-		expect(await challenges.findByTokenHash("e".repeat(64))).toBeUndefined();
 	});
 
 	it("saves a challenge again in place", async () => {
@@ -89,11 +85,11 @@ describe.each(REPOSITORY_BACKENDS)("EmailChallengeRepository, $name", (backend) 
 	});
 
 	it("refuses a second challenge for an address that has one", async () => {
-		const first = signUp(JON, "a".repeat(64));
+		const first = signUp(JON);
 		await challenges.save(first);
 
-		expect(await challenges.save(signUp(JON, "f".repeat(64)))).toEqual({ status: "conflict" });
-		expect(await challenges.findByTokenHash(first.tokenHash)).toEqual(first);
+		expect(await challenges.save(signUp(JON))).toEqual({ status: "conflict" });
+		expect(await challenges.findById(first.id)).toEqual(first);
 	});
 
 	it("counts each guess and gives the new count, which the challenge then holds", async () => {
@@ -152,7 +148,6 @@ describe.each(REPOSITORY_BACKENDS)("EmailChallengeRepository, $name", (backend) 
 			purpose: "sign-in",
 			accountId,
 			email: ANE,
-			tokenHash: "b".repeat(64),
 			codeHmac: "d".repeat(64),
 			now: new Date(NOW.getTime() + 1),
 		});

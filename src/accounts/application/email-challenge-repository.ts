@@ -6,8 +6,6 @@ import type { EmailChallenge } from "../domain/email-challenge";
 /** Where email challenges are kept (docs/decisions/0020-immutable-aggregates-and-repositories.md). */
 export abstract class EmailChallengeRepository extends Repository<EmailChallenge> {
 	abstract findById(id: string): Promise<EmailChallenge | undefined>;
-	/** The challenge whose link token hashes to `tokenHash`. */
-	abstract findByTokenHash(tokenHash: string): Promise<EmailChallenge | undefined>;
 	abstract delete(id: string): Promise<void>;
 	/**
 	 * Counts one more typed code for the challenge, atomically, and gives the new count, or

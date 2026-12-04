@@ -16,8 +16,8 @@ import {
 import { storedEmail } from "./stored-email";
 
 /**
- * Email challenges in D1's `email_challenges` table, which holds the token's hash and the code's
- * HMAC, never either as sent, and one challenge per address.
+ * Email challenges in D1's `email_challenges` table, which holds the code's HMAC, never the code
+ * as sent, and one challenge per address.
  */
 export class D1EmailChallengeRepository implements EmailChallengeRepository {
 	readonly #db: DrizzleD1Database;
@@ -35,7 +35,6 @@ export class D1EmailChallengeRepository implements EmailChallengeRepository {
 					purpose: challenge.purpose,
 					accountId: challenge.accountId,
 					email: challenge.email,
-					tokenHash: challenge.tokenHash,
 					codeHmac: challenge.codeHmac,
 					guesses: challenge.guesses,
 					expiresAt: challenge.expiresAt,
@@ -58,14 +57,6 @@ export class D1EmailChallengeRepository implements EmailChallengeRepository {
 			.select()
 			.from(emailChallenges)
 			.where(eq(emailChallenges.id, id));
-		return row === undefined ? undefined : toChallenge(row);
-	}
-
-	async findByTokenHash(tokenHash: string): Promise<EmailChallenge | undefined> {
-		const [row] = await this.#db
-			.select()
-			.from(emailChallenges)
-			.where(eq(emailChallenges.tokenHash, tokenHash));
 		return row === undefined ? undefined : toChallenge(row);
 	}
 
@@ -101,7 +92,6 @@ function toChallenge(row: typeof emailChallenges.$inferSelect): EmailChallenge {
 		purpose: storedPurpose(row.purpose),
 		email: storedEmail(row.email),
 		accountId: row.accountId,
-		tokenHash: row.tokenHash,
 		codeHmac: row.codeHmac,
 		guesses: row.guesses,
 		expiresAt: row.expiresAt,

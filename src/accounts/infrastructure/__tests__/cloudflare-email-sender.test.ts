@@ -9,7 +9,6 @@ const ORIGIN = "http://app.localhost:3000";
 const MESSAGE: EmailMessage = {
 	kind: "sign-in",
 	to: emailAddress("ane@kode.eus"),
-	link: "/hasi-saioa/egiaztatu?token=abc",
 	code: "482913",
 };
 

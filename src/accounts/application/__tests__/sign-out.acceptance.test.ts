@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+	challengeIdOf,
+	codeOf,
 	emailAddress,
 	onlyMessage,
 	sessionIdOf,
 	signInDependencies,
-	tokenOf,
 } from "../../infrastructure/__testing__/helpers";
 import { signInUseCases } from "../../infrastructure/__testing__/use-cases";
 
@@ -19,9 +20,13 @@ async function setup() {
 	/** Signs a new browser in to the account and gives back its session id. */
 	const signIn = async () => {
 		dependencies.sender.sent.length = 0;
-		await useCases.requestSignIn.execute({ email: ADDRESS });
-		const token = tokenOf(onlyMessage(dependencies.sender));
-		return sessionIdOf(await useCases.completeChallengeByLink.execute({ token }));
+		const requested = await useCases.requestSignIn.execute({ email: ADDRESS });
+		return sessionIdOf(
+			await useCases.completeChallengeByCode.execute({
+				challengeId: challengeIdOf(requested),
+				code: codeOf(onlyMessage(dependencies.sender)),
+			}),
+		);
 	};
 	const read = async (sessionId: string) => await useCases.currentSession.execute(sessionId);
 	return { ...dependencies, useCases, signIn, read };

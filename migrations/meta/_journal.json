@@ -15,6 +15,13 @@
 			"when": 1796376484152,
 			"tag": "0001_accounts_expiry_indexes",
 			"breakpoints": true
+		},
+		{
+			"idx": 2,
+			"version": "6",
+			"when": 1796379804267,
+			"tag": "0002_drop_challenge_token_hash",
+			"breakpoints": true
 		}
 	]
 }

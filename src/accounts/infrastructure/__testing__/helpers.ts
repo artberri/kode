@@ -70,15 +70,6 @@ export function onlyChallenge(challenges: InMemoryEmailChallengeRepository) {
 	return challenge;
 }
 
-/** The token in a message's link. */
-export function tokenOf(message: EmailMessage): string {
-	const token = new URL(message.link, "https://app.kode.eus").searchParams.get("token");
-	if (token === null) {
-		throw new Error("The message's link holds no token");
-	}
-	return token;
-}
-
 /** The code a message carries. */
 export function codeOf(message: EmailMessage): string {
 	if (message.kind === "no-account") {
