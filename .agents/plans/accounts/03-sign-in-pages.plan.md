@@ -15,7 +15,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 - **B3.** The right code typed in the browser that asked signs in and lands on the dashboard; a wrong, expired or used code shows the same error, and the page offers to ask again. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("signs in with the right code: sets the session cookie, clears the challenge's, goes to the dashboard", "fails a wrong code, keeping what was typed, and the challenge cookie", "fails a used code the same way"); `src/accounts/infrastructure/ui/__tests__/code-form.test.tsx` ("says the code failed, announced and tied to the field, and offers to ask again")
 - **B4.** The code page without a challenge cookie redirects to the sign-in page, and a code posted without one fails like a wrong code. — _proved by:_ `src/accounts/infrastructure/web/__tests__/code-page-redirect.test.ts` ("sends a browser with no challenge cookie to the sign-in page"); `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("fails like a wrong code in a browser with no challenge cookie")
 - **B5.** Signing in sets the session cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, host-only on the app host, path `/`, expiring at the session's 90-day cap) and clears the challenge cookie. The cookie never changes after sign-in: the 14-day idle limit is enforced on the server, and a session expired there counts as signed out. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("signs in with the right code: sets the session cookie, clears the challenge's, goes to the dashboard") (the idle limit: plan 01's `CurrentSession` tests)
-- **B6.** No cookie is ever set on `kode.eus`: the site's pages answer with no `Set-Cookie`. — _proved by:_
+- **B6.** No cookie is ever set on `kode.eus`: the site's pages answer with no `Set-Cookie`. — _proved by:_ `scripts/check-hosts.sh` (`bun run check:hosts`), which fails on any `Set-Cookie` from either host
 - **B7.** Every state-changing request on the app host whose `Origin` is missing or isn't the app host is refused, and nothing changes. (Next.js refuses a foreign `Origin` but lets a missing one through.) — _proved by:_ `src/shared/routing/__tests__/same-origin.test.ts` ("refuses a request with no Origin", "refuses a post from %s"); `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("refuses a request with %s, and nothing changes", "refuses a code posted with %s, and nothing changes")
 - **B8.** A signed-out visit to any dashboard page goes to the sign-in page; a signed-in visit to the sign-up or sign-in page goes to the dashboard. — _proved by:_
 - **B9.** Signing out ends the session, clears the session cookie and lands on the sign-in page; it's a POST, never a link. — _proved by:_
@@ -84,7 +84,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 - [x] Component test (B3, B11): the code page: 6 digits, a pasted `123 456`, its attributes, the error, ask again
 - [x] Acceptance test (B4): the code page with no challenge cookie redirects to `/hasi-saioa`
 - [x] Unit test (B7): the `Origin` check, against the app host under `next dev` and in production, and with no `Origin`
-- [ ] Integration check (B6): `bun run check:hosts` requests the new paths and still fails on any `Set-Cookie`
+- [x] Integration check (B6): `bun run check:hosts` requests the new paths and still fails on any `Set-Cookie`
 
 **To-do:**
 
@@ -93,7 +93,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 - [x] Build a diod container per request from `getCloudflareContext().env` with `registerAccounts` (plan 02), inside `runWithContext`, and get each use case from it ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md))
 - [x] The action handlers and their thin Server Action shells; the cookies with `cookies()` from `next/headers` (risk 2)
 - [x] The `Origin` check in one helper, called first by every handler
-- [ ] Add the new paths to [scripts/check-hosts.sh](../../../scripts/check-hosts.sh)
+- [x] Add the new paths to [scripts/check-hosts.sh](../../../scripts/check-hosts.sh)
 
 **Verify:**
 
@@ -125,4 +125,4 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 
 ## Next step
 
-Phase 1: add the new paths to `check:hosts`, then sign up and sign in on `bun run preview`, reading the code from the email Wrangler captures. Run `/execute-plan .agents/plans/accounts`.
+Phase 1: sign up and sign in on `bun run preview`, reading the code from the email Wrangler captures, then `bun run qa`. Run `/execute-plan .agents/plans/accounts`.

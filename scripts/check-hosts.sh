@@ -121,6 +121,22 @@ check_app_host() {
 	expect_header_containing Cache-Control no-store
 	expect_header X-Robots-Tag noindex
 
+	request "$APP_HOST" "/sortu-kontua"
+	expect_status 200
+	expect_header Cache-Control "private, no-store"
+	expect_header X-Robots-Tag noindex
+	expect_body "<title>Sortu kontua · KODE</title>"
+
+	request "$APP_HOST" "/hasi-saioa"
+	expect_status 200
+	expect_header Cache-Control "private, no-store"
+	expect_body "<title>Hasi saioa · KODE</title>"
+
+	# The code page needs the challenge cookie, which this request doesn't send.
+	request "$APP_HOST" "/hasi-saioa/kodea"
+	expect_status 307
+	expect_header Location "/hasi-saioa"
+
 	# The internal segment's own name is just another path on the app host.
 	request "$APP_HOST" "/dashboard"
 	expect_status 404
@@ -145,6 +161,10 @@ check_site_host() {
 	request "$SITE_HOST" "/dashboard/links/abc?y=1"
 	expect_status 308
 	expect_header Location "https://$APP_HOST/links/abc?y=1"
+
+	# The sign-in pages live on the app host only.
+	request "$SITE_HOST" "/hasi-saioa"
+	expect_status 404
 
 	request "$SITE_HOST" "/dashboardx"
 	expect_status 404
