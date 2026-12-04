@@ -8,6 +8,14 @@ export function appHostFor(isDev: boolean): string {
 	return isDev ? "app.localhost" : "app.kode.eus";
 }
 
+/**
+ * The site's home page, which the logo on the app host links to: on the app host, `/` is the
+ * dashboard. Under `next dev` it is localhost on the dev server's port.
+ */
+export function siteHomeFor(isDev: boolean, port = "3000"): string {
+	return isDev ? `http://localhost:${port}/` : "https://kode.eus/";
+}
+
 interface HostRoutingOptions {
 	/** The app host's name, without a port. */
 	appHost: string;

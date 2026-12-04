@@ -6,7 +6,7 @@ import type { Redirect, Rewrite } from "next/dist/lib/load-custom-routes";
 import { matchHas } from "next/dist/shared/lib/router/utils/prepare-destination";
 import { describe, expect, it } from "vitest";
 
-import { appHostFor, hostRouting } from "../host-routing";
+import { appHostFor, hostRouting, siteHomeFor } from "../host-routing";
 
 const PUBLIC_ENTRIES = ["favicon.ico", "fonts", "icon.svg", "manifest.webmanifest"];
 
@@ -56,6 +56,14 @@ describe("the app host", () => {
 	it("is app.localhost under next dev and app.kode.eus in a build", () => {
 		expect(appHostFor(true)).toBe("app.localhost");
 		expect(appHostFor(false)).toBe("app.kode.eus");
+	});
+});
+
+describe("siteHomeFor", () => {
+	it("is the site's home page, on the dev server's port under next dev", () => {
+		expect(siteHomeFor(false)).toBe("https://kode.eus/");
+		expect(siteHomeFor(true, "3001")).toBe("http://localhost:3001/");
+		expect(siteHomeFor(true)).toBe("http://localhost:3000/");
 	});
 });
 
