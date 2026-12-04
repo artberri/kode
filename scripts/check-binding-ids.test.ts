@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bindingMismatches } from "./check-binding-ids.mjs";
+import { bindingMismatches, CHECKED_CONFIGS } from "./check-binding-ids.mjs";
 
 /** The outputs as `tofu output -json` prints them. */
 function outputs(values: Record<string, string>): unknown {
@@ -37,6 +37,30 @@ describe("bindingMismatches passes", () => {
 				kv_namespaces: [{ binding: "CACHE", id: "other-id" }, ...CONFIG.kv_namespaces],
 			}),
 		).toStrictEqual([]);
+	});
+});
+
+describe("bindingMismatches for the jobs Worker", () => {
+	const JOBS = CHECKED_CONFIGS.find((checked) => checked.file === "wrangler.jobs.jsonc");
+	if (JOBS === undefined) {
+		throw new Error("wrangler.jobs.jsonc is not checked");
+	}
+	const JOBS_CONFIG = { d1_databases: CONFIG.d1_databases };
+
+	it("passes a config with only the database, when its id matches", () => {
+		expect(bindingMismatches(TOFU, JOBS_CONFIG, JOBS)).toStrictEqual([]);
+	});
+
+	it("fails a database id that differs, naming the jobs config", () => {
+		expect(
+			bindingMismatches(
+				TOFU,
+				{ d1_databases: [{ binding: "DB", database_name: "kode", database_id: "old-id" }] },
+				JOBS,
+			),
+		).toStrictEqual([
+			'DB: wrangler.jobs.jsonc has "old-id", tofu output d1_database_id has "d1-id"',
+		]);
 	});
 });
 
