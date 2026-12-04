@@ -89,7 +89,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 
 - [ ] Read the artboards and the Next.js Server Actions guide; settle the paths (risk 1)
 - [ ] The sign-up, sign-in and code pages under `src/app/dashboard/`, each with `generateMetadata()`; the forms in `src/accounts/infrastructure/ui/`; the `dashboard_…` copy, confirmed with the user
-- [ ] Build a diod container per request from `getCloudflareContext().env` with `registerAccounts` (plan 02), inside `runWithContext`, and get each use case from it ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md))
+- [x] Build a diod container per request from `getCloudflareContext().env` with `registerAccounts` (plan 02), inside `runWithContext`, and get each use case from it ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md))
 - [ ] The action handlers and their thin Server Action shells; the cookies with `cookies()` from `next/headers` (risk 2)
 - [x] The `Origin` check in one helper, called first by every handler
 - [ ] Add the new paths to [scripts/check-hosts.sh](../../../scripts/check-hosts.sh)
@@ -124,4 +124,4 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 
 ## Next step
 
-Phase 1, once plan 02b has merged: the sign-up, sign-in and code pages. Run `/execute-plan .agents/plans/accounts`.
+Phase 1: the pages and forms (once the copy is settled), the code page's redirect, `check:hosts`, and the cookies checked in a browser under `next dev` (risk 2). Run `/execute-plan .agents/plans/accounts`.
