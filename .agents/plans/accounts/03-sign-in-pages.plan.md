@@ -125,4 +125,11 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 
 ## Next step
 
-Phase 1: sign up and sign in on `bun run preview`, reading the code from the email Wrangler captures, then `bun run qa`. Run `/execute-plan .agents/plans/accounts`.
+Phase 1, still open (its pages, forms, handlers and `check:hosts` merged first, in their own pull request):
+
+- [ ] Sign up and sign in end to end on `bun run preview`, reading the code from the email Wrangler captures. On the preview the app host is `app.kode.eus`, and Chrome drops the `__Host-` cookies over HTTP on any host but localhost, so serve it over HTTPS (`opennextjs-cloudflare preview --local-protocol https --infer-origin-from-routes=false`) and point a browser at `app.kode.eus` mapped to 127.0.0.1, or move this check to production after the merge. Run one server and one browser at a time, and stop the preview's `workerd` afterwards.
+- [ ] Under `next dev`, the redirect after a request logged a `404` for `/hasi-saioa/kodea` just before its `200`: check whether the preview does the same.
+- [ ] The owner verifies the test addresses in the Cloudflare dashboard before the sign-off (risk 6).
+- [ ] `bun run qa`, then mark the phase ✅.
+
+Resume on a branch from `origin/main` once this pull request has merged. Run `/execute-plan .agents/plans/accounts`.
