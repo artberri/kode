@@ -36,7 +36,7 @@ Why the split: [decision 0004](decisions/0004-dashboard-on-subdomain.md).
  ┌──────────────────┐     ┌────────────────────────┐     ┌──────────────────────┐
  │ Redirect Worker  │     │ Next.js (OpenNext)     │     │ Next.js (OpenNext)   │
  │ - lookup in KV   │     │ - site pages (eu/es/en)│     │ - dashboard, API     │
- │ - 302 redirect   │     │ - bio pages (SSR,      │     │ - auth (magic link)  │
+ │ - 302 redirect   │     │ - bio pages (SSR,      │     │ - auth (email code)  │
  │ - write event    │     │   cached)              │     │ - writes D1, syncs KV│
  └───────┬──────────┘     └───────────┬────────────┘     └──────────┬───────────┘
          │                            │                             │
@@ -92,7 +92,7 @@ Analytics Engine keeps raw data for three months, which fits the privacy model: 
 
 ### Auth
 
-- How accounts sign in: [decision 0018](decisions/0018-accounts-and-sign-in.md). Separate sign-up and sign-in forms that answer the same for every address; each request emails a link and a 6-digit code, valid 15 minutes and used once, stored hashed in D1.
+- How accounts sign in: [decision 0018](decisions/0018-accounts-and-sign-in.md). Separate sign-up and sign-in forms that answer the same for every address; each request emails a 6-digit code, valid 15 minutes, used once and only in the browser that asked, stored as an HMAC in D1 ([decision 0025](decisions/0025-sign-in-by-code-only.md)).
 - Emails go through Cloudflare Email Sending, with no tracking and message previews off ([decision 0009](decisions/0009-cloudflare-email-sending.md)).
 - Session cookie only on `app.kode.eus` (`HttpOnly`, `Secure`, `SameSite=Lax`, host-only), lasting 14 days from its last use and 90 at most.
 - `kode.eus` is the same site, so `SameSite=Lax` doesn't stop a form there from posting to `app.kode.eus`: every state-changing request checks its `Origin` ([decision 0008](decisions/0008-app-subdomain-same-app.md)).
@@ -110,7 +110,7 @@ Analytics Engine keeps raw data for three months, which fits the privacy model: 
 2. How bio page buttons are counted
 3. ~~D1 schema and migrations tool~~: Drizzle, [decision 0011](decisions/0011-drizzle-d1.md); the stats totals, [decision 0013](decisions/0013-stats-totals-shape.md)
 4. ~~Stats: Analytics Engine + cron vs Queues + D1~~: Analytics Engine and a scheduled job, [decision 0007](decisions/0007-analytics-engine-stats.md)
-5. ~~Email provider for magic links~~: Cloudflare Email Sending, [decision 0009](decisions/0009-cloudflare-email-sending.md)
+5. ~~Email provider for sign-in emails~~: Cloudflare Email Sending, [decision 0009](decisions/0009-cloudflare-email-sending.md)
 6. ~~Whether `app.kode.eus` is the same Next.js app (host-based routing) or a separate deployment~~: the same app, [decision 0008](decisions/0008-app-subdomain-same-app.md)
 7. Where accounts and stats live in the code: slices of their own, or `src/shared/`. Accounts: a slice of their own, `src/accounts/`, [decision 0018](decisions/0018-accounts-and-sign-in.md); stats still open
 8. How bio pages, which serve user content, move to a nonce-based CSP (supersedes [0002](decisions/0002-unsafe-inline-scripts.md) for them)

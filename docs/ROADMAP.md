@@ -23,7 +23,7 @@ The bridge between them is the **dynamic QR code**: a QR that points to a short 
 
 See [MVP.md](MVP.md) for the full scope.
 
-- Sign in with an email magic link
+- Sign in with a code sent by email
 - Short links + dynamic QR codes
 - Bio pages with 4–6 themes
 - Cookie-free stats for links, QR scans and bio page buttons

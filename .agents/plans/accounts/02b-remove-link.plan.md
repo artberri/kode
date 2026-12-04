@@ -61,7 +61,7 @@ Drop the magic link from sign-in, so every sign-up and sign-in email carries onl
 | 1   | The remote D1 may hold challenges from sign-in testing. Dropping `token_hash` keeps their rows, and a code in flight still works (B3); the column's values are lost, which nothing reads any more. | Planning | Phase 1 | Resolved: accepted                                         |
 | 2   | Someone who asks on one device and reads the email on another types the code where they asked.                                                                                                     | Planning | —       | Resolved: accepted by the owner; the code keeps its cookie |
 
-## Phase 1: Sign in with an emailed code only
+## Phase 1: Sign in with an emailed code only ✅
 
 **Description:** Records the decision, then removes the link from every layer in one go: the domain, the use cases, the ports, the adapters, the email, the schema and the docs. About 30 files, past the usual 15, because a removal that ripples through every layer doesn't build halfway.
 
@@ -81,14 +81,14 @@ Drop the magic link from sign-in, so every sign-up and sign-in email carries onl
 - [x] Infrastructure: the D1 repository, the in-memory fake, `registerAccounts`, `signInUseCases` and the test helpers
 - [x] Storage: drop `tokenHash` from the schema and generate the migration with `bun run db:generate`
 - [x] Email: no button and no link to copy for the code kinds; the copy above, and the footer lines centred at the owner's request
-- [ ] Docs: MVP, ROADMAP and ARCHITECTURE say sign-in by code; write this phase's **Terms** to the glossary
+- [x] Docs: MVP, ROADMAP and ARCHITECTURE say sign-in by code; write this phase's **Terms** to the glossary
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] B5: no `confirmLink`, `tokenHash`, `findByTokenHash` or `egiaztatu` left in `src/`, and no "magic link" in `docs/` outside `decisions/` and `research/`.
-- [ ] `bun run db:migrate` applies the new migration to the local D1.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] B5: no `confirmLink`, `tokenHash`, `findByTokenHash` or `egiaztatu` left in `src/`, and no "magic link" in `docs/` outside `decisions/` and `research/`.
+- [x] `bun run db:migrate` applies the new migration to the local D1.
 
 ## Next step
 
-Phase 1: the link is gone from the code; update the docs and the glossary, then Verify. Run `/execute-plan .agents/plans/accounts`.
+Plan complete: every phase is ✅. Plan 03 (sign-in pages) is next on the board. Run `/execute-plan .agents/plans/accounts`.
