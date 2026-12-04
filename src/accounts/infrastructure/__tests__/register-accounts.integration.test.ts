@@ -23,7 +23,7 @@ import { SessionRepository } from "../../application/session-repository";
 import { SignOut } from "../../application/sign-out";
 import { Account } from "../../domain/account";
 import { emailAddress } from "../__testing__/helpers";
-import { registerAccounts } from "../register-accounts";
+import { registerAccounts, registerAccountsJobs } from "../register-accounts";
 
 describe("registerAccounts", () => {
 	let local: LocalD1;
@@ -81,8 +81,6 @@ describe("registerAccounts", () => {
 		expect(built.get(CompleteChallengeByCode)).toBeInstanceOf(CompleteChallengeByCode);
 		expect(built.get(SignOut)).toBeInstanceOf(SignOut);
 		expect(built.get(CurrentSession)).toBeInstanceOf(CurrentSession);
-		expect(built.get(DeleteExpiredChallenges)).toBeInstanceOf(DeleteExpiredChallenges);
-		expect(built.get(DeleteExpiredSessions)).toBeInstanceOf(DeleteExpiredSessions);
 	});
 
 	it("binds the repositories to the database it is given, which outlives each container", async () => {
@@ -91,5 +89,34 @@ describe("registerAccounts", () => {
 		await container().get(AccountRepository).save(account);
 
 		expect(await container().get(AccountRepository).findById(account.id)).toEqual(account);
+	});
+});
+
+describe("registerAccountsJobs", () => {
+	let local: LocalD1;
+
+	beforeAll(async () => {
+		local = await startLocalD1();
+	});
+
+	afterAll(async () => {
+		await local.dispose();
+	});
+
+	/** The jobs Worker's container, which has the database and nothing else of the slice's bindings. */
+	function container() {
+		const builder = new ContainerBuilder();
+		builder.register(Clock).useInstance(new SystemClock());
+		builder.register(Logger).useInstance(new ConsoleLogger());
+		registerAccountsJobs(builder, { DB: local.binding });
+		return builder.build({ autowire: false });
+	}
+
+	it("builds the daily jobs over the D1 repositories, with no email binding or secret", () => {
+		const built = container();
+
+		expect(built.get(DeleteExpiredChallenges)).toBeInstanceOf(DeleteExpiredChallenges);
+		expect(built.get(DeleteExpiredSessions)).toBeInstanceOf(DeleteExpiredSessions);
+		expect(built.get(SessionRepository).constructor.name).toBe("D1SessionRepository");
 	});
 });

@@ -28,24 +28,40 @@ export type AccountsBindings = Pick<
 	"DB" | "EMAIL" | "APP_ORIGIN" | "CHALLENGE_SECRET"
 >;
 
+/** The bindings the jobs Worker gives the accounts slice: the database only. */
+export type AccountsJobsBindings = Pick<AccountsBindings, "DB">;
+
 /**
- * Adds the accounts slice's use cases and adapters to a container built for one request or job run,
- * from that run's bindings (docs/decisions/0022-command-query-classes-and-diod.md). The composition
- * root registers what every slice shares, `Clock` and `Logger`.
+ * Adds the accounts slice's sign-in use cases and adapters to a container built for one request,
+ * from that request's bindings (docs/decisions/0022-command-query-classes-and-diod.md). The
+ * composition root registers what every slice shares, `Clock` and `Logger`.
  */
 export function registerAccounts(builder: ContainerBuilder, env: AccountsBindings): void {
-	registerAdapters(builder, env);
+	registerRepositories(builder, env);
+	registerServices(builder, env);
 	registerSignInUseCases(builder);
+}
+
+/**
+ * Adds the accounts slice's scheduled jobs and the repositories they use to a container built for
+ * one run of the jobs Worker, which has no email binding or secret (docs/decisions/0024-jobs-worker.md).
+ */
+export function registerAccountsJobs(builder: ContainerBuilder, env: AccountsJobsBindings): void {
+	registerRepositories(builder, env);
 	registerCleanUpUseCases(builder);
 }
 
-/** The adapters, each over the binding or secret it needs. */
-function registerAdapters(builder: ContainerBuilder, env: AccountsBindings): void {
+/** The D1 repositories, over the database binding. */
+function registerRepositories(builder: ContainerBuilder, env: AccountsJobsBindings): void {
 	builder.register(AccountRepository).useFactory(() => new D1AccountRepository(env.DB));
 	builder.register(SessionRepository).useFactory(() => new D1SessionRepository(env.DB));
 	builder
 		.register(EmailChallengeRepository)
 		.useFactory(() => new D1EmailChallengeRepository(env.DB));
+}
+
+/** The adapters over the email binding and the secret. */
+function registerServices(builder: ContainerBuilder, env: AccountsBindings): void {
 	builder
 		.register(EmailSender)
 		.useFactory(() => new CloudflareEmailSender(env.EMAIL, env.APP_ORIGIN));

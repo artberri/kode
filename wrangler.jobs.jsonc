@@ -1,0 +1,33 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// The jobs Worker: scheduled work that must never share a failure with the site or the dashboard
+	// (docs/decisions/0024-jobs-worker.md). No routes and no workers.dev URL: only its cron runs it.
+	"name": "kode-jobs",
+	"main": "workers/jobs.ts",
+	// The same date and flags as the app's wrangler.jsonc, so both run the code alike.
+	"compatibility_date": "2026-11-16",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"workers_dev": false,
+	"preview_urls": false,
+	"observability": {
+		"enabled": true,
+	},
+	// Daily at 03:00 UTC: deletes day-old email challenges and expired sessions.
+	"triggers": {
+		"crons": ["0 3 * * *"],
+	},
+	// No secrets: the jobs need none, and declaring the list keeps the app's .dev.vars out of this
+	// Worker's types.
+	"secrets": {
+		"required": [],
+	},
+	// The app's D1, the same id as in wrangler.jsonc, which the deploy job checks against tofu output
+	// (scripts/check-binding-ids.mts). Locally, the same copy in .wrangler/state that `bun run dev` uses.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "kode",
+			"database_id": "5e3d839f-bfb2-44c7-912e-d24dccc6494b",
+		},
+	],
+}
