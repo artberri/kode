@@ -23,7 +23,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 - **B11.** The code field accepts a pasted code with spaces or dashes, opens the numeric keyboard (`inputmode="numeric"`) and offers the code from the email (`autocomplete="one-time-code"`). — _proved by:_
 - **B12.** When the email can't be sent, the form says so in Basque and asks to try later. — _proved by:_
 - **B13.** Signing in while signed in to another account ends the earlier session. — _proved by:_
-- **B14.** The deploy stops if a secret the Worker needs isn't set in production. — _proved by:_
+- **B14.** The deploy stops if a secret the Worker needs isn't set in production. — _proved by:_ `secrets.required` in [wrangler.jsonc](../../../wrangler.jsonc) (plan 02), which makes `wrangler deploy` fail while a listed secret is missing
 - **B15.** Each action runs its command through `runCommand`, so it leaves one log line with its outcome; once the session is read, every line of the request carries the account's id. — _proved by:_
 
 ## Context
@@ -51,7 +51,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 - **Requests:** forms post through Server Actions; each action checks `Origin` itself and reads the session itself, never trusting the layout's check. An action is a thin shell over a handler that takes a cookie jar and the request headers as plain interfaces (`cookies()` and `headers()` from `next/headers` don't run in Vitest), so the acceptance tests drive the handler with fakes; plans 06 and 07 follow the same pattern. Each shell runs its command through `runCommand` from `@/shared/observability`, and reading the session calls `setContextAccountId`.
 - **Copy:** `dashboard_sign_up_…`, `dashboard_sign_in_…`, `dashboard_code_…`.
 - **Test suites:** component tests for the forms; acceptance tests of the action handlers with the fakes; `check:hosts` (which already fails on any `Set-Cookie`) requests the new paths.
-- **Deploy check:** `scripts/check-secrets.mts`, run by the deploy job before deploying, lists each Worker's secrets by name (`wrangler secret list`, never their values) and stops when one the code needs is missing. Plan 04 adds `TURNSTILE_SECRET`.
+- **Deploy check:** `secrets.required` in `wrangler.jsonc` lists every secret the Worker needs, and `wrangler deploy` fails while one is missing (plan 02 added `CHALLENGE_SECRET`). Plan 04 adds `TURNSTILE_SECRET` there.
 
 ### Dependencies
 
@@ -74,7 +74,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 > Design: the `Kontua…` artboards (sign-up, sign-in, the code page and their error states) in <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: the pages match the artboards, and a sign-up and a sign-in by code work end to end on `bun run preview` with a verified address.
 
-**Description:** The sign-up, sign-in and code pages, their action handlers, the two cookies, the `Origin` check and the secrets check, wired to the plan 01 use cases and the plan 02 adapters.
+**Description:** The sign-up, sign-in and code pages, their action handlers, the two cookies and the `Origin` check, wired to the plan 01 use cases and the plan 02 adapters.
 
 **Outside-in TDD checklist:**
 
@@ -84,7 +84,6 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 - [ ] Acceptance test (B4): the code page with no challenge cookie redirects to `/hasi-saioa`
 - [ ] Unit test (B7): the `Origin` check, against the app host under `next dev` and in production, and with no `Origin`
 - [ ] Integration check (B6): `bun run check:hosts` requests the new paths and still fails on any `Set-Cookie`
-- [ ] Unit test (B14): `scripts/check-secrets.test.ts`, a missing secret stops it and the values are never read
 
 **To-do:**
 
@@ -93,7 +92,6 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 - [ ] Build a diod container per request from `getCloudflareContext().env` with `registerAccounts` (plan 02), inside `runWithContext`, and get each use case from it ([0022](../../../docs/decisions/0022-command-query-classes-and-diod.md))
 - [ ] The action handlers and their thin Server Action shells; the cookies with `cookies()` from `next/headers` (risk 2)
 - [ ] The `Origin` check in one helper, called first by every handler
-- [ ] `scripts/check-secrets.mts` and its step in [.github/workflows/ci.yml](../../../.github/workflows/ci.yml), before the deploy
 - [ ] Add the new paths to [scripts/check-hosts.sh](../../../scripts/check-hosts.sh)
 
 **Verify:**
