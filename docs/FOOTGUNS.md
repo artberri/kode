@@ -130,7 +130,7 @@ return await follow(result); // src/app/dashboard/sign-in-actions.ts
 useFullPageRedirect(state); // src/accounts/infrastructure/ui/use-full-page-redirect.ts
 ```
 
-A Route Handler, such as `/irten`, answers with its own 303, so the browser loads the next page in full and the rewrite applies.
+A Route Handler, such as `/amaitu-saioa`, answers with its own 303, so the browser loads the next page in full and the rewrite applies.
 
 ## Wrangler's `d1 migrations` commands rerun every migration
 

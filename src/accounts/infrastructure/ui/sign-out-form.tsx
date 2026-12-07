@@ -4,7 +4,7 @@ import { Button } from "@/shared/ui/button";
 import { SIGN_OUT_PATH } from "../web/paths";
 
 /**
- * Signing out: a form that posts to `/irten`, never a link, so nothing a page links to or
+ * Signing out: a form that posts to `/amaitu-saioa`, never a link, so nothing a page links to or
  * prefetches can sign the browser out. It works without JavaScript.
  */
 export function SignOutForm() {

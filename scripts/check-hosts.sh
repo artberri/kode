@@ -141,10 +141,10 @@ check_app_host() {
 
 	# Signing out is a POST from the app host only: a GET has no handler, and a
 	# post with no Origin is refused before anything changes.
-	request "$APP_HOST" "/irten"
+	request "$APP_HOST" "/amaitu-saioa"
 	expect_status 405
 
-	request "$APP_HOST" "/irten" --request POST
+	request "$APP_HOST" "/amaitu-saioa" --request POST
 	expect_status 403
 
 	# The internal segment's own name is just another path on the app host.

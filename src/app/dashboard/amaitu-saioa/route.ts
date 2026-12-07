@@ -6,8 +6,8 @@ import { runWithContext } from "@/shared/observability";
 import { requestContainer } from "../container";
 import { handlerContext } from "../request-context";
 
-// `/irten` on the app host: the sign-out form posts here. A Route Handler rather than a Server
-// Action, so the form works without JavaScript and the path is the one docs/URLS.md reserves; it
+// `/amaitu-saioa` on the app host: the sign-out form posts here. A Route Handler rather than a
+// Server Action, so the form works without JavaScript and signing out has a path of its own; it
 // answers POST only, and Next.js answers any other method with 405. Next.js checks no `Origin` on
 // a Route Handler, so the handler does.
 
