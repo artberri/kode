@@ -12,8 +12,8 @@ A settings page where people see their account and download all their data as JS
 
 - **B1.** The settings page shows the account's email and when it was created. — _proved by:_
 - **B2.** The export downloads `kode-datuak-<YYYY-MM-DD>.json` holding the account (email, created) and its active sessions (signed in, last used, expires), and nothing secret: no token, code, hash or HMAC. — _proved by:_ `export-account-data.acceptance.test.ts` › "holds the account's address, when it was created, and its live sessions", "leaves out the sessions that have expired", "holds nothing secret: no session id, hash, code or HMAC"
-- **B3.** The export holds only the signed-in account's data, and a signed-out request gets none. — _proved by:_
-- **B4.** The export is assembled from one part per slice, so a later slice adds its data without changing the accounts slice. — _proved by:_
+- **B3.** The export holds only the signed-in account's data, and a signed-out request gets none. — _proved by:_ `export-account-data.acceptance.test.ts` › "holds only that account's data, never another's"; `ezarpenak/esportatu/__tests__/data-export.test.ts` › "sends a browser with … to sign in, with no data"
+- **B4.** The export is assembled from one part per slice, so a later slice adds its data without changing the accounts slice. — _proved by:_ `ezarpenak/esportatu/__tests__/data-export.test.ts` › "puts when it was exported first, then each slice's part, for the account asked", "refuses two parts that hold the same key, so neither hides the other"
 - **B5.** A sensitive action passes the re-authentication check at once when the session signed in within the last 10 minutes. — _proved by:_
 - **B6.** Otherwise the check sends a 6-digit code to the account's current email, valid 15 minutes, 5 guesses, tied to the browser by the challenge cookie, under the same rate limits as sign-in; the right code passes and the session counts as recently signed in. — _proved by:_
 
@@ -62,7 +62,7 @@ A settings page where people see their account and download all their data as JS
 **Outside-in TDD checklist:**
 
 - [x] Acceptance test (B2, B3): `src/accounts/application/__tests__/export-account-data.acceptance.test.ts`, with the fakes and two accounts
-- [ ] Unit test (B4): the function in `src/app/` that puts the parts together
+- [x] Unit test (B4): the function in `src/app/` that puts the parts together
 - [ ] Component test (B1): the settings page
 
 **To-do:**
@@ -98,4 +98,4 @@ A settings page where people see their account and download all their data as JS
 
 ## Next step
 
-Phase 1, to-do 2: the export route handler and the function in `src/app/` that puts the parts together, then the settings page against `ArbelaEzarpenak` and `ArbelaMugikorraEzarpenak`.
+Phase 1, to-do 2: the settings page against `ArbelaEzarpenak` and `ArbelaMugikorraEzarpenak`; the export route is in.
