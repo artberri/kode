@@ -5,6 +5,7 @@ import { type LocalD1, startLocalD1 } from "@/shared/db/__testing__";
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
 import { RequestSignIn } from "../../application/request-sign-in";
 import { RequestSignUp } from "../../application/request-sign-up";
+import { signInDependencies } from "../__testing__/dependencies";
 import { PASSING_BOT_TOKEN } from "../__testing__/fake-bot-check";
 import {
 	challengeIdOf,
@@ -12,9 +13,9 @@ import {
 	emailAddress,
 	onlyMessage,
 	sessionIdOf,
-	signInDependencies,
 } from "../__testing__/helpers";
 import { d1Repositories } from "../__testing__/repository-backends";
+import { requestGate } from "../__testing__/use-cases";
 
 const ADDRESS = emailAddress("ane@kode.eus");
 const TABLES = ["accounts", "sessions", "email_challenges"] as const;
@@ -32,28 +33,14 @@ describe("the accounts tables, after signing up and asking to sign in", () => {
 
 	it("hold no code or session id as they were given", async () => {
 		// The fakes for the email, the clock and the log, and the D1 repositories in place of theirs.
-		const { accounts, sessions, challenges, sender, hasher, botCheck, clock, logger } = {
+		const dependencies = {
 			...signInDependencies(new Date("2026-12-01T10:00:00Z")),
 			...d1Repositories(local.binding),
 		};
-		const signUp = new RequestSignUp(
-			accounts,
-			challenges,
-			sender,
-			hasher,
-			botCheck,
-			clock,
-			logger,
-		);
-		const signIn = new RequestSignIn(
-			accounts,
-			challenges,
-			sender,
-			hasher,
-			botCheck,
-			clock,
-			logger,
-		);
+		const { accounts, sessions, challenges, sender, hasher, clock, logger } = dependencies;
+		const gate = requestGate(dependencies);
+		const signUp = new RequestSignUp(accounts, challenges, sender, hasher, gate, clock, logger);
+		const signIn = new RequestSignIn(accounts, challenges, sender, hasher, gate, clock, logger);
 		const complete = new CompleteChallengeByCode(
 			challenges,
 			accounts,

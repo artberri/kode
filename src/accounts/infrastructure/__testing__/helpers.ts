@@ -1,17 +1,10 @@
-import { FixedClock } from "@/shared/building-blocks/infrastructure/__testing__/fixed-clock";
-import { InMemoryLogger } from "@/shared/observability/infrastructure/__testing__/in-memory-logger";
-
 import type { EmailMessage } from "../../application/email-sender";
 import { type EmailAddress, parseEmailAddress } from "../../domain/email-address";
-import { WebCryptoSecretHasher } from "../web-crypto-secret-hasher";
-import { FakeBotCheck } from "./fake-bot-check";
-import { InMemoryAccountRepository } from "./in-memory-account-repository";
-import { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
-import { InMemoryEmailSender } from "./in-memory-email-sender";
-import { InMemorySessionRepository } from "./in-memory-session-repository";
+import type { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
+import type { InMemoryEmailSender } from "./in-memory-email-sender";
 
-// Helpers for the accounts slice's tests: the fakes wired together, and readers that fail loudly
-// instead of branching inside a test.
+// Helpers for the accounts slice's tests: readers that fail loudly instead of branching inside a
+// test. The fakes wired together are in `dependencies.ts`.
 
 /** An address the tests know is valid. */
 export function emailAddress(input: string): EmailAddress {
@@ -20,27 +13,6 @@ export function emailAddress(input: string): EmailAddress {
 		throw new Error(`${input} is not an email address`);
 	}
 	return address;
-}
-
-/** Every fake a request use case needs, with the clock at `now`. */
-export function requestDependencies(now: Date) {
-	return {
-		accounts: new InMemoryAccountRepository(),
-		challenges: new InMemoryEmailChallengeRepository(),
-		sender: new InMemoryEmailSender(),
-		clock: new FixedClock(now),
-		hasher: new WebCryptoSecretHasher("test-secret"),
-		botCheck: new FakeBotCheck(),
-		logger: new InMemoryLogger(),
-	};
-}
-
-/** Every fake the request, completion and session use cases need, sharing one clock at `now`. */
-export function signInDependencies(now: Date) {
-	return {
-		...requestDependencies(now),
-		sessions: new InMemorySessionRepository(),
-	};
 }
 
 /** The session id a completion answered with. */

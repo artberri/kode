@@ -5,18 +5,22 @@ import { Logger } from "@/shared/observability";
 
 import { AccountRepository } from "../application/account-repository";
 import { BotCheck } from "../application/bot-check";
+import { CodeGuessLimiter } from "../application/code-guess-limiter";
 import { CompleteChallengeByCode } from "../application/complete-challenge-by-code";
 import { CurrentSession } from "../application/current-session";
 import { DeleteExpiredChallenges } from "../application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "../application/delete-expired-sessions";
 import { EmailChallengeRepository } from "../application/email-challenge-repository";
+import { EmailRequestLimiter } from "../application/email-request-limiter";
 import { EmailSender } from "../application/email-sender";
+import { RequestGate } from "../application/request-gate";
 import { RequestSignIn } from "../application/request-sign-in";
 import { RequestSignUp } from "../application/request-sign-up";
 import { SecretHasher } from "../application/secret-hasher";
 import { SessionRepository } from "../application/session-repository";
 import { SignOut } from "../application/sign-out";
 import { CloudflareEmailSender } from "./cloudflare-email-sender";
+import { CloudflareRateLimiter } from "./cloudflare-rate-limiter";
 import { D1AccountRepository } from "./d1-account-repository";
 import { D1EmailChallengeRepository } from "./d1-email-challenge-repository";
 import { D1SessionRepository } from "./d1-session-repository";
@@ -26,7 +30,13 @@ import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
 /** The bindings, vars and secrets the accounts slice's adapters need. */
 export type AccountsBindings = Pick<
 	CloudflareEnv,
-	"DB" | "EMAIL" | "APP_ORIGIN" | "CHALLENGE_SECRET" | "TURNSTILE_SECRET"
+	| "DB"
+	| "EMAIL"
+	| "APP_ORIGIN"
+	| "CHALLENGE_SECRET"
+	| "TURNSTILE_SECRET"
+	| "EMAIL_REQUEST_LIMITER"
+	| "CODE_GUESS_LIMITER"
 >;
 
 /** The bindings the jobs Worker gives the accounts slice: the database only. */
@@ -70,10 +80,17 @@ function registerServices(builder: ContainerBuilder, env: AccountsBindings): voi
 		.register(SecretHasher)
 		.useFactory(() => new WebCryptoSecretHasher(env.CHALLENGE_SECRET));
 	builder.register(BotCheck).useFactory(() => new TurnstileBotCheck(env.TURNSTILE_SECRET));
+	builder
+		.register(EmailRequestLimiter)
+		.useFactory(() => new CloudflareRateLimiter<"email-requests">(env.EMAIL_REQUEST_LIMITER));
+	builder
+		.register(CodeGuessLimiter)
+		.useFactory(() => new CloudflareRateLimiter<"code-guesses">(env.CODE_GUESS_LIMITER));
 }
 
 /** The sign-in use cases, with their ports in constructor order, which diod checks when it compiles. */
 function registerSignInUseCases(builder: ContainerBuilder): void {
+	builder.registerAndUse(RequestGate).withDependencies([BotCheck, EmailRequestLimiter, Logger]);
 	builder
 		.registerAndUse(RequestSignUp)
 		.withDependencies([
@@ -81,7 +98,7 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 			EmailChallengeRepository,
 			EmailSender,
 			SecretHasher,
-			BotCheck,
+			RequestGate,
 			Clock,
 			Logger,
 		]);
@@ -92,7 +109,7 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 			EmailChallengeRepository,
 			EmailSender,
 			SecretHasher,
-			BotCheck,
+			RequestGate,
 			Clock,
 			Logger,
 		]);

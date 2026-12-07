@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { requestDependencies } from "../../infrastructure/__testing__/dependencies";
 import { PASSING_BOT_TOKEN } from "../../infrastructure/__testing__/fake-bot-check";
 import {
 	challengeIdOf,
@@ -7,8 +8,8 @@ import {
 	emailAddress,
 	onlyChallenge,
 	onlyMessage,
-	requestDependencies,
 } from "../../infrastructure/__testing__/helpers";
+import { requestGate } from "../../infrastructure/__testing__/use-cases";
 import { RequestSignIn } from "../request-sign-in";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
@@ -18,13 +19,13 @@ const IP = "203.0.113.7";
 
 function setup() {
 	const dependencies = requestDependencies(NOW);
-	const { accounts, challenges, sender, hasher, botCheck, clock, logger } = dependencies;
+	const { accounts, challenges, sender, hasher, clock, logger } = dependencies;
 	const useCase = new RequestSignIn(
 		accounts,
 		challenges,
 		sender,
 		hasher,
-		botCheck,
+		requestGate(dependencies),
 		clock,
 		logger,
 	);

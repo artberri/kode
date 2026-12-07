@@ -32,7 +32,13 @@ export interface HandlerContext {
 
 /** What the sign-up and sign-in forms show after a post: what was typed, and what went wrong. */
 export interface RequestFormState {
-	readonly status: "idle" | "invalid-email" | "send-failed" | "bot-check-failed" | "refused";
+	readonly status:
+		| "idle"
+		| "invalid-email"
+		| "send-failed"
+		| "bot-check-failed"
+		| "rate-limited"
+		| "refused";
 	readonly email: string;
 }
 

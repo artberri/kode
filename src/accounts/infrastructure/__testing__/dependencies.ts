@@ -1,0 +1,46 @@
+import { FixedClock } from "@/shared/building-blocks/infrastructure/__testing__/fixed-clock";
+import { InMemoryLogger } from "@/shared/observability/infrastructure/__testing__/in-memory-logger";
+
+import {
+	CODE_GUESSES_PER_IP_PER_MINUTE,
+	EMAIL_REQUESTS_PER_IP_PER_MINUTE,
+} from "../../domain/rate-limits";
+import { WebCryptoSecretHasher } from "../web-crypto-secret-hasher";
+import { FakeBotCheck } from "./fake-bot-check";
+import { InMemoryAccountRepository } from "./in-memory-account-repository";
+import { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
+import { InMemoryEmailSender } from "./in-memory-email-sender";
+import { InMemoryRateLimiter } from "./in-memory-rate-limiter";
+import { InMemorySessionRepository } from "./in-memory-session-repository";
+
+// The accounts slice's fakes wired together for its tests, sharing one clock.
+
+/** Every fake a request use case needs, with the clock at `now`. */
+export function requestDependencies(now: Date) {
+	const clock = new FixedClock(now);
+	return {
+		accounts: new InMemoryAccountRepository(),
+		challenges: new InMemoryEmailChallengeRepository(),
+		sender: new InMemoryEmailSender(),
+		clock,
+		hasher: new WebCryptoSecretHasher("test-secret"),
+		botCheck: new FakeBotCheck(),
+		requestLimiter: new InMemoryRateLimiter<"email-requests">(
+			EMAIL_REQUESTS_PER_IP_PER_MINUTE,
+			clock,
+		),
+		guessLimiter: new InMemoryRateLimiter<"code-guesses">(
+			CODE_GUESSES_PER_IP_PER_MINUTE,
+			clock,
+		),
+		logger: new InMemoryLogger(),
+	};
+}
+
+/** Every fake the request, completion and session use cases need, sharing one clock at `now`. */
+export function signInDependencies(now: Date) {
+	return {
+		...requestDependencies(now),
+		sessions: new InMemorySessionRepository(),
+	};
+}

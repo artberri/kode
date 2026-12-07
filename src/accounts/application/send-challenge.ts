@@ -23,7 +23,8 @@ export type RequestResult =
 	| { readonly status: "sent"; readonly challengeId: string }
 	| { readonly status: "send-failed" }
 	| { readonly status: "invalid-email" }
-	| { readonly status: "bot-check-failed" };
+	| { readonly status: "bot-check-failed" }
+	| { readonly status: "rate-limited" };
 
 export type ChallengeEmail =
 	| { readonly kind: "sign-up"; readonly email: EmailAddress }

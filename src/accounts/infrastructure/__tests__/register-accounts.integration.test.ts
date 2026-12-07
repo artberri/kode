@@ -10,11 +10,13 @@ import { ConsoleLogger } from "@/shared/observability/infrastructure/console-log
 
 import { AccountRepository } from "../../application/account-repository";
 import { BotCheck } from "../../application/bot-check";
+import { CodeGuessLimiter } from "../../application/code-guess-limiter";
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
 import { CurrentSession } from "../../application/current-session";
 import { DeleteExpiredChallenges } from "../../application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "../../application/delete-expired-sessions";
 import { EmailChallengeRepository } from "../../application/email-challenge-repository";
+import { EmailRequestLimiter } from "../../application/email-request-limiter";
 import { EmailSender } from "../../application/email-sender";
 import { RequestSignIn } from "../../application/request-sign-in";
 import { RequestSignUp } from "../../application/request-sign-up";
@@ -41,6 +43,11 @@ describe("registerAccounts", () => {
 		send: async () => await Promise.resolve({ messageId: "<1@kode.eus>" }),
 	};
 
+	/** A rate-limiting binding that allows everything: these tests check the wiring, not the limits. */
+	const limiter: RateLimit = {
+		limit: async () => await Promise.resolve({ success: true }),
+	};
+
 	function container() {
 		const builder = new ContainerBuilder();
 		// What the composition roots register for every slice.
@@ -52,6 +59,8 @@ describe("registerAccounts", () => {
 			APP_ORIGIN: "http://app.localhost:3000",
 			CHALLENGE_SECRET: "test-secret",
 			TURNSTILE_SECRET: "test-turnstile-secret",
+			EMAIL_REQUEST_LIMITER: limiter,
+			CODE_GUESS_LIMITER: limiter,
 		});
 		return builder.build({ autowire: false });
 	}
@@ -72,6 +81,13 @@ describe("registerAccounts", () => {
 		expect(built.get(EmailSender).constructor.name).toBe("CloudflareEmailSender");
 		expect(built.get(SecretHasher).constructor.name).toBe("WebCryptoSecretHasher");
 		expect(built.get(BotCheck).constructor.name).toBe("TurnstileBotCheck");
+	});
+
+	it("gives both per-IP limits the rate-limiting binding's adapter", () => {
+		const built = container();
+
+		expect(built.get(EmailRequestLimiter).constructor.name).toBe("CloudflareRateLimiter");
+		expect(built.get(CodeGuessLimiter).constructor.name).toBe("CloudflareRateLimiter");
 	});
 
 	it("builds every use case with the ports it needs", () => {

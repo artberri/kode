@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { uuidv7 } from "@/shared/db/uuidv7";
 
 import { Session, SESSION_IDLE_MS } from "../../domain/session";
-import { signInDependencies } from "../../infrastructure/__testing__/helpers";
+import { signInDependencies } from "../../infrastructure/__testing__/dependencies";
 import { DeleteExpiredSessions } from "../delete-expired-sessions";
 
 const NOW = new Date("2026-12-02T03:00:00Z");

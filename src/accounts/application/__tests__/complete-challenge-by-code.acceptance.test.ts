@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { signInDependencies } from "../../infrastructure/__testing__/dependencies";
 import { PASSING_BOT_TOKEN } from "../../infrastructure/__testing__/fake-bot-check";
 import {
 	challengeIdOf,
@@ -7,7 +8,6 @@ import {
 	emailAddress,
 	onlyMessage,
 	sessionIdOf,
-	signInDependencies,
 } from "../../infrastructure/__testing__/helpers";
 import { signInUseCases } from "../../infrastructure/__testing__/use-cases";
 
