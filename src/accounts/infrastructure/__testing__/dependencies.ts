@@ -1,3 +1,4 @@
+// oxlint-disable import/max-dependencies -- it wires one fake per port, so it grows with every port
 import { FixedClock } from "@/shared/building-blocks/infrastructure/__testing__/fixed-clock";
 import { InMemoryLogger } from "@/shared/observability/infrastructure/__testing__/in-memory-logger";
 
@@ -9,6 +10,7 @@ import { WebCryptoSecretHasher } from "../web-crypto-secret-hasher";
 import { FakeBotCheck } from "./fake-bot-check";
 import { InMemoryAccountRepository } from "./in-memory-account-repository";
 import { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
+import { InMemoryEmailRequestLog } from "./in-memory-email-request-log";
 import { InMemoryEmailSender } from "./in-memory-email-sender";
 import { InMemoryRateLimiter } from "./in-memory-rate-limiter";
 import { InMemorySessionRepository } from "./in-memory-session-repository";
@@ -25,6 +27,7 @@ export function requestDependencies(now: Date) {
 		clock,
 		hasher: new WebCryptoSecretHasher("test-secret"),
 		botCheck: new FakeBotCheck(),
+		requestLog: new InMemoryEmailRequestLog(),
 		requestLimiter: new InMemoryRateLimiter<"email-requests">(
 			EMAIL_REQUESTS_PER_IP_PER_MINUTE,
 			clock,

@@ -18,7 +18,7 @@ import { d1Repositories } from "../__testing__/repository-backends";
 import { requestGate } from "../__testing__/use-cases";
 
 const ADDRESS = emailAddress("ane@kode.eus");
-const TABLES = ["accounts", "sessions", "email_challenges"] as const;
+const TABLES = ["accounts", "sessions", "email_challenges", "email_requests"] as const;
 
 describe("the accounts tables, after signing up and asking to sign in", () => {
 	let local: LocalD1;
@@ -68,12 +68,16 @@ describe("the accounts tables, after signing up and asking to sign in", () => {
 		for (const code of [codeOf(signUpMessage), codeOf(signInMessage)]) {
 			expect(cells.filter((cell) => cell === code)).toEqual([]);
 		}
+		// The request log counts the address by its HMAC, and keeps it in no other form.
+		const logged = await storedCells(["email_requests"]);
+		expect(logged.length).toBeGreaterThan(0);
+		expect(logged.filter((cell) => cell.includes(ADDRESS))).toEqual([]);
 	});
 
-	/** Every value in every row of the slice's tables, as text. */
-	async function storedCells(): Promise<string[]> {
+	/** Every value in every row of the slice's tables, or of `tables`, as text. */
+	async function storedCells(tables: readonly string[] = TABLES): Promise<string[]> {
 		const results = await local.binding.batch<Record<string, unknown>>(
-			TABLES.map((table) => local.binding.prepare(`SELECT * FROM ${table}`)),
+			tables.map((table) => local.binding.prepare(`SELECT * FROM ${table}`)),
 		);
 		return results.flatMap(({ results: rows }) =>
 			rows.flatMap((row) => Object.values(row).map(String)),

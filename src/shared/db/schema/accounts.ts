@@ -3,7 +3,8 @@ import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { belongsTo, primaryId, timestamps } from "./columns";
 
 // The accounts slice's tables (docs/decisions/0018-accounts-and-sign-in.md). None holds a secret as
-// it was sent: a session keeps its cookie secret's SHA-256, a challenge its code's HMAC.
+// it was sent: a session keeps its cookie secret's SHA-256, a challenge its code's HMAC, and the
+// request log an address's HMAC.
 
 /** A person's account, known by one email address. */
 export const accounts = sqliteTable("accounts", {
@@ -61,5 +62,29 @@ export const emailChallenges = sqliteTable(
 		index("email_challenges_account_id_idx").on(table.accountId),
 		// The daily clean-up deletes the day-old ones (docs/decisions/0024-jobs-worker.md).
 		index("email_challenges_expires_at_idx").on(table.expiresAt),
+	],
+);
+
+/**
+ * One email sent from the sign-up or sign-in form, which the per-address limit counts. It belongs
+ * to no account, since an address with none counts too, and holds no address, only its HMAC.
+ */
+export const emailRequests = sqliteTable(
+	"email_requests",
+	{
+		id: primaryId(),
+		/** The HMAC-SHA-256 of the normalised address, in hex. */
+		addressHmac: text("address_hmac").notNull(),
+		requestedAt: integer("requested_at", { mode: "timestamp_ms" }).notNull(),
+		...timestamps(),
+	},
+	(table) => [
+		// Each request counts an address's recent requests.
+		index("email_requests_address_hmac_requested_at_idx").on(
+			table.addressHmac,
+			table.requestedAt,
+		),
+		// The daily clean-up deletes the day-old ones (docs/decisions/0024-jobs-worker.md).
+		index("email_requests_requested_at_idx").on(table.requestedAt),
 	],
 );

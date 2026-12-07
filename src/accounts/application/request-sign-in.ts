@@ -46,7 +46,7 @@ export class RequestSignIn extends Command<RequestInput, RequestResult> {
 			return { status: "invalid-email" };
 		}
 		// After the address, so a typo doesn't spend the token; before anything is looked up or sent.
-		const refusal = await this.#gate.admit(input);
+		const refusal = await this.#gate.admit(input, address);
 		if (refusal !== undefined) {
 			return { status: refusal };
 		}

@@ -17,6 +17,7 @@ import { DeleteExpiredChallenges } from "../../application/delete-expired-challe
 import { DeleteExpiredSessions } from "../../application/delete-expired-sessions";
 import { EmailChallengeRepository } from "../../application/email-challenge-repository";
 import { EmailRequestLimiter } from "../../application/email-request-limiter";
+import { EmailRequestLog } from "../../application/email-request-log";
 import { EmailSender } from "../../application/email-sender";
 import { RequestSignIn } from "../../application/request-sign-in";
 import { RequestSignUp } from "../../application/request-sign-up";
@@ -73,6 +74,7 @@ describe("registerAccounts", () => {
 		expect(built.get(EmailChallengeRepository).constructor.name).toBe(
 			"D1EmailChallengeRepository",
 		);
+		expect(built.get(EmailRequestLog).constructor.name).toBe("D1EmailRequestLog");
 	});
 
 	it("gives the email sender, the secret hasher and the bot check their Cloudflare adapters", () => {

@@ -22,6 +22,13 @@
 			"when": 1796379804267,
 			"tag": "0002_drop_challenge_token_hash",
 			"breakpoints": true
+		},
+		{
+			"idx": 3,
+			"version": "6",
+			"when": 1796660898529,
+			"tag": "0003_email_requests",
+			"breakpoints": true
 		}
 	]
 }

@@ -6,21 +6,32 @@ import { RequestGate } from "../../application/request-gate";
 import { RequestSignIn } from "../../application/request-sign-in";
 import { RequestSignUp } from "../../application/request-sign-up";
 import { SignOut } from "../../application/sign-out";
-import type { requestDependencies, signInDependencies } from "./dependencies";
+import type { signInDependencies } from "./dependencies";
 
 // For the accounts slice's tests, beside the fakes in `dependencies.ts`.
 
-/** What a request use case's gate needs, with any logger. */
-type GateDependencies = Pick<
-	ReturnType<typeof requestDependencies>,
-	"botCheck" | "requestLimiter"
-> & {
-	readonly logger: Logger;
-};
+type GatePorts = ConstructorParameters<typeof RequestGate>;
+
+/** What a request use case's gate needs, fakes or real adapters alike. */
+interface GateDependencies {
+	readonly botCheck: GatePorts[0];
+	readonly requestLimiter: GatePorts[1];
+	readonly requestLog: GatePorts[2];
+	readonly hasher: GatePorts[3];
+	readonly clock: GatePorts[4];
+	readonly logger: GatePorts[5];
+}
 
 /** The gate both request use cases share, built from the fakes, as the container builds it. */
-export function requestGate({ botCheck, requestLimiter, logger }: GateDependencies): RequestGate {
-	return new RequestGate(botCheck, requestLimiter, logger);
+export function requestGate({
+	botCheck,
+	requestLimiter,
+	requestLog,
+	hasher,
+	clock,
+	logger,
+}: GateDependencies): RequestGate {
+	return new RequestGate(botCheck, requestLimiter, requestLog, hasher, clock, logger);
 }
 
 /** Every accounts use case, built by hand from the fakes, as the container will build them. */

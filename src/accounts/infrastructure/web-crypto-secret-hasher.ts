@@ -1,4 +1,5 @@
 import type { SecretHasher } from "../application/secret-hasher";
+import type { EmailAddress } from "../domain/email-address";
 
 const encoder = new TextEncoder();
 
@@ -9,8 +10,8 @@ function hex(buffer: ArrayBuffer): string {
 }
 
 /**
- * SHA-256 for session secrets and HMAC-SHA-256 for codes, with the Web Crypto API that Node and
- * `workerd` both provide. The code's key is a Worker secret.
+ * SHA-256 for session secrets and HMAC-SHA-256 for codes and addresses, with the Web Crypto API
+ * that Node and `workerd` both provide. The key is a Worker secret.
  */
 export class WebCryptoSecretHasher implements SecretHasher {
 	readonly #key: Promise<CryptoKey>;
@@ -30,6 +31,15 @@ export class WebCryptoSecretHasher implements SecretHasher {
 	}
 
 	async hmacCode(code: string): Promise<string> {
-		return hex(await crypto.subtle.sign("HMAC", await this.#key, encoder.encode(code)));
+		return await this.#hmac(code);
+	}
+
+	// An address always holds an @ and a code never does, so the two can't share a hash.
+	async hmacAddress(address: EmailAddress): Promise<string> {
+		return await this.#hmac(address);
+	}
+
+	async #hmac(value: string): Promise<string> {
+		return hex(await crypto.subtle.sign("HMAC", await this.#key, encoder.encode(value)));
 	}
 }

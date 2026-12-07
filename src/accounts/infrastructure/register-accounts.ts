@@ -12,6 +12,7 @@ import { DeleteExpiredChallenges } from "../application/delete-expired-challenge
 import { DeleteExpiredSessions } from "../application/delete-expired-sessions";
 import { EmailChallengeRepository } from "../application/email-challenge-repository";
 import { EmailRequestLimiter } from "../application/email-request-limiter";
+import { EmailRequestLog } from "../application/email-request-log";
 import { EmailSender } from "../application/email-sender";
 import { RequestGate } from "../application/request-gate";
 import { RequestSignIn } from "../application/request-sign-in";
@@ -23,6 +24,7 @@ import { CloudflareEmailSender } from "./cloudflare-email-sender";
 import { CloudflareRateLimiter } from "./cloudflare-rate-limiter";
 import { D1AccountRepository } from "./d1-account-repository";
 import { D1EmailChallengeRepository } from "./d1-email-challenge-repository";
+import { D1EmailRequestLog } from "./d1-email-request-log";
 import { D1SessionRepository } from "./d1-session-repository";
 import { TurnstileBotCheck } from "./turnstile-bot-check";
 import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
@@ -62,13 +64,14 @@ export function registerAccountsJobs(builder: ContainerBuilder, env: AccountsJob
 	registerCleanUpUseCases(builder);
 }
 
-/** The D1 repositories, over the database binding. */
+/** The D1 repositories and the request log, over the database binding. */
 function registerRepositories(builder: ContainerBuilder, env: AccountsJobsBindings): void {
 	builder.register(AccountRepository).useFactory(() => new D1AccountRepository(env.DB));
 	builder.register(SessionRepository).useFactory(() => new D1SessionRepository(env.DB));
 	builder
 		.register(EmailChallengeRepository)
 		.useFactory(() => new D1EmailChallengeRepository(env.DB));
+	builder.register(EmailRequestLog).useFactory(() => new D1EmailRequestLog(env.DB));
 }
 
 /** The adapters over the email binding and the secrets. */
@@ -90,7 +93,16 @@ function registerServices(builder: ContainerBuilder, env: AccountsBindings): voi
 
 /** The sign-in use cases, with their ports in constructor order, which diod checks when it compiles. */
 function registerSignInUseCases(builder: ContainerBuilder): void {
-	builder.registerAndUse(RequestGate).withDependencies([BotCheck, EmailRequestLimiter, Logger]);
+	builder
+		.registerAndUse(RequestGate)
+		.withDependencies([
+			BotCheck,
+			EmailRequestLimiter,
+			EmailRequestLog,
+			SecretHasher,
+			Clock,
+			Logger,
+		]);
 	builder
 		.registerAndUse(RequestSignUp)
 		.withDependencies([

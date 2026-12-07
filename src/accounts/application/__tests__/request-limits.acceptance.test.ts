@@ -11,6 +11,7 @@ const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
 const IP = "203.0.113.7";
 const SECOND_MS = 1000;
+const MINUTE_MS = 60 * SECOND_MS;
 
 type Kind = "sign-up" | "sign-in";
 
@@ -24,7 +25,11 @@ function setup() {
 	const useCases = signInUseCases(dependencies);
 	const request = async (
 		kind: Kind,
-		{ email = ADDRESS, ip = IP, botToken = PASSING_BOT_TOKEN } = {},
+		{
+			email = ADDRESS,
+			ip = IP,
+			botToken = PASSING_BOT_TOKEN,
+		}: { readonly email?: string; readonly ip?: string; readonly botToken?: string } = {},
 	) =>
 		await (kind === "sign-up" ? useCases.requestSignUp : useCases.requestSignIn).execute({
 			email,
@@ -107,5 +112,128 @@ describe.each([
 			{ event: EVENTS[kind], outcome: "rate-limited", durationMs: 0 },
 		]);
 		expect(JSON.stringify(logger.entries)).not.toContain(IP);
+	});
+});
+
+describe.each([
+	["sign-up", "sign-in"],
+	["sign-in", "sign-up"],
+] as const)("%s request, per address", (kind, otherKind) => {
+	/** A request from an IP of its own, so only the address's limit can refuse it. */
+	let nextIp = 0;
+	function fromNewIp() {
+		nextIp += 1;
+		return `198.51.100.${String(nextIp)}`;
+	}
+
+	it("refuses the 4th request for one address in 15 minutes, from either form, and allows one after", async () => {
+		const { request, sender, clock } = setup();
+		await request(kind, { ip: fromNewIp() });
+		await request(otherKind, { ip: fromNewIp() });
+		await request(kind, { ip: fromNewIp() });
+		clock.advance(15 * MINUTE_MS - SECOND_MS);
+
+		expect(await request(otherKind, { ip: fromNewIp() })).toStrictEqual({
+			status: "rate-limited",
+		});
+		expect(sender.sent).toHaveLength(3);
+
+		clock.advance(SECOND_MS);
+		expect((await request(otherKind, { ip: fromNewIp() })).status).toBe("sent");
+	});
+
+	it("refuses the 11th request for one address in a day", async () => {
+		const { request, clock } = setup();
+		for (let index = 0; index < 10; index += 1) {
+			// oxlint-disable-next-line no-await-in-loop -- one after another, a quarter of an hour apart
+			expect((await request(kind, { ip: fromNewIp() })).status).toBe("sent");
+			clock.advance(15 * MINUTE_MS);
+		}
+
+		expect(await request(kind, { ip: fromNewIp() })).toStrictEqual({ status: "rate-limited" });
+	});
+
+	it("leaves other addresses alone", async () => {
+		const { request } = setup();
+		for (let index = 0; index < 3; index += 1) {
+			// oxlint-disable-next-line no-await-in-loop -- one after another, as a person would post
+			await request(kind, { ip: fromNewIp() });
+		}
+
+		expect((await request(kind, { email: "jon@kode.eus", ip: fromNewIp() })).status).toBe(
+			"sent",
+		);
+	});
+
+	it("refuses the same way whether the address has an account or not, and sends nothing", async () => {
+		const withAccount = setup();
+		const without = setup();
+		await withAccount.accounts.seed(ADDRESS);
+		for (const { request } of [withAccount, without]) {
+			for (let index = 0; index < 3; index += 1) {
+				// oxlint-disable-next-line no-await-in-loop -- one after another, as a person would post
+				await request(kind, { ip: fromNewIp() });
+			}
+		}
+
+		expect(await withAccount.request(kind, { ip: fromNewIp() })).toStrictEqual(
+			await without.request(kind, { ip: fromNewIp() }),
+		);
+		expect(withAccount.sender.sent).toHaveLength(3);
+		expect(without.sender.sent).toHaveLength(3);
+	});
+
+	it("counts no request the bot check turned away, so no one can use up another's address", async () => {
+		const { request } = setup();
+		for (let index = 0; index < 3; index += 1) {
+			// oxlint-disable-next-line no-await-in-loop -- one after another, as a bot would post
+			await request(kind, { ip: fromNewIp(), botToken: "forged-token" });
+		}
+
+		expect((await request(kind, { ip: fromNewIp() })).status).toBe("sent");
+	});
+
+	it("counts no refused request, so trying again doesn't push the wait further", async () => {
+		const { request, clock } = setup();
+		for (let index = 0; index < 3; index += 1) {
+			// oxlint-disable-next-line no-await-in-loop -- one after another, as a person would post
+			await request(kind, { ip: fromNewIp() });
+		}
+		clock.advance(10 * MINUTE_MS);
+		await request(kind, { ip: fromNewIp() });
+		clock.advance(5 * MINUTE_MS);
+
+		expect((await request(kind, { ip: fromNewIp() })).status).toBe("sent");
+	});
+
+	it("logs why it refused, and not the address", async () => {
+		const { request, logger } = setup();
+		for (let index = 0; index < 3; index += 1) {
+			// oxlint-disable-next-line no-await-in-loop -- one after another, as a person would post
+			await request(kind, { ip: fromNewIp() });
+		}
+		logger.entries.length = 0;
+
+		await request(kind, { ip: fromNewIp() });
+
+		expect(logger.entries).toStrictEqual([
+			{
+				event: "accounts.check_rate_limit",
+				outcome: "refused",
+				reason: "rate-limit-address",
+			},
+			{ event: EVENTS[kind], outcome: "rate-limited", durationMs: 0 },
+		]);
+		expect(JSON.stringify(logger.entries)).not.toContain("ane");
+	});
+
+	it("keeps no address as it was typed, only a keyed hash of it", async () => {
+		const { request, requestLog } = setup();
+
+		await request(kind, { ip: fromNewIp() });
+
+		expect(JSON.stringify(requestLog.all)).not.toContain("ane");
+		expect(requestLog.all.map(({ requestedAt }) => requestedAt)).toStrictEqual([NOW]);
+		expect(requestLog.all[0]?.addressKey).toMatch(/^[\da-f]{64}$/u);
 	});
 });

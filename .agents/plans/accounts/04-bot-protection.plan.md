@@ -13,7 +13,7 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 - **B1.** A sign-up or sign-in request without a Turnstile token that Cloudflare accepts sends no email and shows a Basque error asking to try again. — _proved by:_ `src/accounts/application/__tests__/request-sign-up.acceptance.test.ts` and `request-sign-in.acceptance.test.ts` › "sends nothing with %s, whatever the account state, and asks to try again"; `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` › "%s: keeps what was typed, sends nothing and sets no cookie when the bot check fails"
 - **B2.** The Turnstile script and frame load only on the sign-up and sign-in pages; every other page keeps its Content Security Policy as it is. — _proved by:_ `src/shared/routing/__tests__/host-routing.test.ts` › "give %s on the app host the bot check's policy, and the rest of the dashboard's headers", "keep the dashboard's policy on %s", "keep the site's policy on the site host's /hasi-saioa"; `scripts/check-hosts.sh` on the real Worker
 - **B3.** More than 5 email requests a minute from one IP are refused; an IPv6 address counts by its /64 prefix, which one connection usually owns whole. — _proved by:_ `src/accounts/application/__tests__/request-limits.acceptance.test.ts` › "%s request, per IP" › "refuses the 6th request in a minute from one IP, sending nothing, and allows one a minute later", "counts the IPv6 addresses of one /64 together, and another /64 apart"; `src/accounts/domain/__tests__/ip-rate-key.test.ts`
-- **B4.** More than 3 requests for one address in 15 minutes, or 10 in a day, are refused, whether or not the address has an account, and whichever form they came from. — _proved by:_
+- **B4.** More than 3 requests for one address in 15 minutes, or 10 in a day, are refused, whether or not the address has an account, and whichever form they came from. — _proved by:_ `src/accounts/application/__tests__/request-limits.acceptance.test.ts` › "%s request, per address" › "refuses the 4th request for one address in 15 minutes, from either form, and allows one after", "refuses the 11th request for one address in a day", "refuses the same way whether the address has an account or not, and sends nothing"; `src/accounts/infrastructure/__tests__/email-request-log.contract.test.ts`
 - **B5.** More than 20 code guesses a minute from one IP are refused before the code is checked, and don't count against the challenge. — _proved by:_
 - **B6.** A refused request sends nothing, creates no challenge and shows the same Basque "too many attempts, try again later", which says nothing about the account. Its log line says why (`bot-check`, `rate-limit-ip`, `rate-limit-address`, `rate-limit-guesses`), never the IP or the address. — _proved by:_
 - **B7.** Development and tests run without Cloudflare: Turnstile's test keys locally, a fake bot check and a fake rate limiter in tests. — _proved by:_ `.dev.vars.example` (Turnstile's test keys); `src/accounts/infrastructure/__testing__/fake-bot-check.ts`, which every accounts test uses; `src/accounts/infrastructure/__tests__/turnstile-bot-check.test.ts` (siteverify stubbed, no network)
@@ -89,14 +89,14 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 **Outside-in TDD checklist:**
 
 - [ ] Acceptance test (B3, B4, B5, B6): the request and completion use cases with the fake `RateLimiter` and the fake clock: the 6th request in a minute, two IPv6 addresses in one /64 sharing a limit, the 4th in 15 minutes for one address across both forms, the 11th in a day, the 21st guess
-- [ ] Contract test: the per-address count (risk 4), fake and D1
+- [x] Contract test: the per-address count (risk 4), fake and D1
 - [ ] Component test (B6): the forms show the refusal
 
 **To-do:**
 
 - [x] Two `ratelimits` bindings in [wrangler.jsonc](../../../wrangler.jsonc); `bun run cf-typegen` with no `.open-next/`
 - [x] `src/accounts/infrastructure/cloudflare-rate-limiter.ts` and `in-memory-rate-limiter.ts` (the fake in `__testing__/`)
-- [ ] The per-address count (risk 4) behind a port, with its two adapters
+- [x] The per-address count (risk 4) behind a port, with its two adapters (`EmailRequestLog`, migration `0003_email_requests`)
 - [ ] The `dashboard_…` refusal copy, confirmed with the user
 
 **Verify:**
