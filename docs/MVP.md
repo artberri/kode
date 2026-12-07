@@ -11,7 +11,7 @@ Related: [ROADMAP.md](ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [URLS
 - Sign up and sign in with a code sent by email (no passwords)
 - Bot protection on sign-up
 - Account settings, data export and account deletion (GDPR)
-- One account = one bio page + its links. No workspaces yet.
+- One account = up to 3 bio pages, each at its own `kode.eus/<name>`, and its links. No workspaces yet.
 
 ### Short links
 
