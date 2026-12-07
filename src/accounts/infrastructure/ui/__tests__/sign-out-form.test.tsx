@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { SignOutForm } from "../sign-out-form";
 
 describe("SignOutForm", () => {
-	it.each(["button", "menu-item"] as const)(
+	it.each(["button", "item"] as const)(
 		"signs out with a button that posts to /amaitu-saioa, never a link (%s)",
 		(appearance) => {
 			render(<SignOutForm appearance={appearance} />);
