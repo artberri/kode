@@ -11,7 +11,7 @@ output "kv_namespace_id" {
 }
 
 output "turnstile_site_key" {
-  description = "Site key of the sign-in forms' Turnstile widget (TURNSTILE_SITE_KEY in wrangler.jsonc)."
+  description = "Site key of the sign-in forms' Turnstile widget, for the Worker to show it with."
   value       = cloudflare_turnstile_widget.sign_in.sitekey
 }
 
