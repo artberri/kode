@@ -50,7 +50,7 @@ describe("requestSignIn", () => {
 		await request();
 
 		expect(sender.sent).toStrictEqual([
-			{ kind: "no-account", to: ADDRESS, link: "/izena-eman" },
+			{ kind: "no-account", to: ADDRESS, link: "/sortu-kontua" },
 		]);
 		expect(challenges.all).toStrictEqual([]);
 	});

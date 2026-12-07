@@ -3,5 +3,5 @@
 
 /** The sign-up page. */
 export function signUpLink(): string {
-	return "/izena-eman";
+	return "/sortu-kontua";
 }

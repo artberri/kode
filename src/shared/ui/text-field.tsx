@@ -5,6 +5,8 @@ import { OptionalMark } from "./optional-mark";
 
 export interface TextFieldProps {
 	readonly id: string;
+	/** What a form posts its value under. */
+	readonly name?: string;
 	readonly label: ReactNode;
 	readonly value: string;
 	readonly onChange: (value: string) => void;
@@ -73,6 +75,7 @@ type InputProps = Omit<
 /** The pill: an optional prefix, the input and, with `maxLength`, the counter. */
 function InputBox({
 	id,
+	name,
 	value,
 	onChange,
 	onBlur,
@@ -99,6 +102,7 @@ function InputBox({
 			{prefix !== undefined && <Prefix text={prefix} />}
 			<input
 				id={id}
+				name={name}
 				type={type}
 				inputMode={inputMode}
 				autoComplete={autoComplete}
