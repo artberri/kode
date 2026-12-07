@@ -30,10 +30,21 @@ export type ChallengeEmail =
 	| { readonly kind: "sign-up"; readonly email: EmailAddress }
 	| { readonly kind: "no-account"; readonly email: EmailAddress }
 	| {
-			readonly kind: "sign-in" | "sign-in-existing";
+			readonly kind: "sign-in" | "sign-in-existing" | "reauthentication";
 			readonly email: EmailAddress;
 			readonly accountId: string;
 	  };
+
+/** The challenge's purpose for each kind of email that carries a code. */
+function purposeOf(request: Exclude<ChallengeEmail, { readonly kind: "no-account" }>) {
+	if (request.kind === "sign-up") {
+		return { purpose: "sign-up", accountId: null } as const;
+	}
+	return {
+		purpose: request.kind === "reauthentication" ? "reauthentication" : "sign-in",
+		accountId: request.accountId,
+	} as const;
+}
 
 /**
  * Deletes the address's earlier challenges, makes a new one and emails its code. An address
@@ -56,9 +67,7 @@ export async function sendChallenge(
 		const code = newChallengeCode();
 		const challenge = EmailChallenge.create({
 			id,
-			...(request.kind === "sign-up"
-				? { purpose: "sign-up", accountId: null }
-				: { purpose: "sign-in", accountId: request.accountId }),
+			...purposeOf(request),
 			email: request.email,
 			codeHmac: await hasher.hmacCode(code),
 			now,

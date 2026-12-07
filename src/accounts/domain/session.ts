@@ -6,6 +6,12 @@ export const SESSION_IDLE_MS = 14 * DAY_MS;
 /** However often it is used, a session ends this long after it signed in. */
 export const SESSION_MAX_MS = 90 * DAY_MS;
 
+/**
+ * A sensitive action passes the re-authentication check at once within this long of the session's
+ * sign-in; after it, the check asks for a code sent to the account's address.
+ */
+export const RECENT_SIGN_IN_MS = 10 * 60 * 1000;
+
 /** A session's use renews it at most this often, so reading it rarely writes it. */
 const RENEWAL_INTERVAL_MS = DAY_MS;
 
@@ -86,6 +92,26 @@ export class Session implements SessionProps {
 	/** Whether a use at `now` renews the session: it was last used a day or more ago. */
 	isDueForRenewal(now: Date): boolean {
 		return now.getTime() - this.lastUsedAt.getTime() >= RENEWAL_INTERVAL_MS;
+	}
+
+	/** Whether the session signed in within the last 10 minutes, so a sensitive action needs no code. */
+	signedInRecently(now: Date): boolean {
+		return now.getTime() - this.signedInAt.getTime() < RECENT_SIGN_IN_MS;
+	}
+
+	/**
+	 * The session after its owner proved it is them again at `now`, by a code sent to the account's
+	 * address: it counts as signed in then, so it lasts 14 days from then and up to 90.
+	 */
+	markSignedIn(now: Date): Session {
+		return new Session({
+			id: this.id,
+			idHash: this.idHash,
+			accountId: this.accountId,
+			signedInAt: now,
+			lastUsedAt: now,
+			expiresAt: expiry(now, now),
+		});
 	}
 
 	/** The session used at `now`: lasting 14 days from then, up to its 90-day cap. */

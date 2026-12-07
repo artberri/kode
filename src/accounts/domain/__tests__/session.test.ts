@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { Session, SESSION_IDLE_MS, SESSION_MAX_MS, type SessionProps } from "../session";
+import {
+	RECENT_SIGN_IN_MS,
+	Session,
+	SESSION_IDLE_MS,
+	SESSION_MAX_MS,
+	type SessionProps,
+} from "../session";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -68,6 +74,32 @@ describe("Session", () => {
 				expiresAt: at(DAY_MS + SESSION_IDLE_MS),
 			}),
 		);
+	});
+
+	it("signed in recently for 10 minutes after sign-in, not from then on", () => {
+		const session = created();
+
+		expect(RECENT_SIGN_IN_MS).toBe(10 * 60 * 1000);
+		expect(session.signedInRecently(at(9 * 60 * 1000))).toBe(true);
+		expect(session.signedInRecently(at(RECENT_SIGN_IN_MS - 1))).toBe(true);
+		expect(session.signedInRecently(at(RECENT_SIGN_IN_MS))).toBe(false);
+		expect(session.signedInRecently(at(11 * 60 * 1000))).toBe(false);
+	});
+
+	it("counts as signed in at the instant it is marked so, lasting 14 days from then", () => {
+		const session = created().renew(at(DAY_MS));
+
+		const marked = session.markSignedIn(at(2 * DAY_MS));
+
+		expect(marked).toStrictEqual(
+			Session.restore({
+				...PROPS,
+				signedInAt: at(2 * DAY_MS),
+				lastUsedAt: at(2 * DAY_MS),
+				expiresAt: at(2 * DAY_MS + SESSION_IDLE_MS),
+			}),
+		);
+		expect(marked.signedInRecently(at(2 * DAY_MS + 9 * 60 * 1000))).toBe(true);
 	});
 
 	it("never lasts past 90 days after sign-in, however recently renewed", () => {

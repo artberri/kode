@@ -6,8 +6,11 @@ import type { EmailAddress } from "../domain/email-address";
  */
 export type EmailMessage =
 	| {
-			/** `sign-in-existing` answers a sign-up for an address that already has an account. */
-			readonly kind: "sign-up" | "sign-in" | "sign-in-existing";
+			/**
+			 * `sign-in-existing` answers a sign-up for an address that already has an account, and
+			 * `reauthentication` asks a signed-in person to prove it is them before a sensitive action.
+			 */
+			readonly kind: "sign-up" | "sign-in" | "sign-in-existing" | "reauthentication";
 			readonly to: EmailAddress;
 			/** The code that completes the challenge, typed in the browser that asked. */
 			readonly code: string;

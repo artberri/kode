@@ -10,7 +10,8 @@ const CODE = "482913";
 const signUp: EmailMessage = { kind: "sign-up", to: TO, code: CODE };
 const signIn: EmailMessage = { kind: "sign-in", to: TO, code: CODE };
 const signInExisting: EmailMessage = { kind: "sign-in-existing", to: TO, code: CODE };
-const withCode: readonly EmailMessage[] = [signUp, signIn, signInExisting];
+const reauthentication: EmailMessage = { kind: "reauthentication", to: TO, code: CODE };
+const withCode: readonly EmailMessage[] = [signUp, signIn, signInExisting, reauthentication];
 const noAccount: EmailMessage = { kind: "no-account", to: TO, link: "/sortu-kontua" };
 const every: readonly EmailMessage[] = [...withCode, noAccount];
 
@@ -38,6 +39,7 @@ describe("renderEmail", () => {
 		{ message: signUp, subject: "Sortu zure KODE kontua" },
 		{ message: signIn, subject: "Hasi saioa KODE webgunean" },
 		{ message: signInExisting, subject: "Hasi saioa KODE webgunean" },
+		{ message: reauthentication, subject: "Egiaztatu aldaketa KODE webgunean" },
 		{
 			message: noAccount,
 			subject: "Ez dago konturik helbide elektroniko honekin KODE webgunean",
@@ -79,6 +81,10 @@ describe("renderEmail", () => {
 			message: signInExisting,
 			intro: "Idatzi egiaztapen-kode hau saioa hasteko eskatu duzun nabigatzailean",
 		},
+		{
+			message: reauthentication,
+			intro: "KODE.eus webgunean eskatu duzun aldaketa egiteko egiaztapen-kode hau idatzi beharko duzu.",
+		},
 	])(
 		"tells the $message.kind email's reader to type the code in the browser that asked",
 		({ message, intro }) => {
@@ -88,6 +94,17 @@ describe("renderEmail", () => {
 			expect(visibleText(email.html)).toContain(intro);
 		},
 	);
+
+	it("opens a reauthentication email with the code at once, after the greeting", () => {
+		const email = renderEmail(reauthentication, ORIGIN);
+
+		expect(email.text).toContain(
+			`Kaixo lagun!\n\nKODE.eus webgunean eskatu duzun aldaketa egiteko egiaztapen-kode hau idatzi beharko duzu.\n${CODE}`,
+		);
+		expect(preheader(email.html)).toBe(
+			"KODE.eus webgunean eskatu duzun aldaketa egiteko egiaztapen-kode hau idatzi beharko duzu.",
+		);
+	});
 
 	it("links a no-account email to the sign-up page, with no code", () => {
 		const email = renderEmail(noAccount, ORIGIN);

@@ -7,6 +7,7 @@ import { AccountRepository } from "../application/account-repository";
 import { BotCheck } from "../application/bot-check";
 import { CodeGuessLimiter } from "../application/code-guess-limiter";
 import { CompleteChallengeByCode } from "../application/complete-challenge-by-code";
+import { CompleteReauthentication } from "../application/complete-reauthentication";
 import { CurrentSession } from "../application/current-session";
 import { DeleteExpiredChallenges } from "../application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "../application/delete-expired-sessions";
@@ -22,6 +23,7 @@ import { RequestSignUp } from "../application/request-sign-up";
 import { SecretHasher } from "../application/secret-hasher";
 import { SessionRepository } from "../application/session-repository";
 import { SignOut } from "../application/sign-out";
+import { StartReauthentication } from "../application/start-reauthentication";
 import { CloudflareEmailSender } from "./cloudflare-email-sender";
 import { CloudflareRateLimiter } from "./cloudflare-rate-limiter";
 import { D1AccountRepository } from "./d1-account-repository";
@@ -138,11 +140,34 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 		.withDependencies([SessionRepository, AccountRepository, SecretHasher, Clock, Logger]);
 }
 
-/** What the settings page uses: the data export, for now. */
+/** What the settings page uses: the data export, and the check in front of its sensitive actions. */
 function registerSettingsUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(ExportAccountData)
 		.withDependencies([AccountRepository, SessionRepository, Clock]);
+	builder
+		.registerAndUse(StartReauthentication)
+		.withDependencies([
+			SessionRepository,
+			AccountRepository,
+			EmailChallengeRepository,
+			EmailSender,
+			SecretHasher,
+			RequestGate,
+			Clock,
+			Logger,
+		]);
+	builder
+		.registerAndUse(CompleteReauthentication)
+		.withDependencies([
+			EmailChallengeRepository,
+			AccountRepository,
+			SessionRepository,
+			SecretHasher,
+			CodeGuessLimiter,
+			Clock,
+			Logger,
+		]);
 }
 
 /** The checks both request use cases share, in front of anything they look up or send. */

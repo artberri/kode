@@ -67,6 +67,16 @@ describe.each(REPOSITORY_BACKENDS)("SessionRepository, $name", (backend) => {
 		expect(await sessions.findByIdHash(session.idHash)).toEqual(renewed);
 	});
 
+	it("saves a session signed in again in place of the old one, with its new sign-in", async () => {
+		const session = newSession();
+		await sessions.save(session);
+		const marked = session.markSignedIn(new Date(NOW.getTime() + DAY_MS));
+
+		expect(await sessions.save(marked)).toEqual({ status: "saved" });
+
+		expect(await sessions.findByIdHash(session.idHash)).toEqual(marked);
+	});
+
 	it("refuses a second session under the same hash", async () => {
 		const first = newSession();
 		await sessions.save(first);
