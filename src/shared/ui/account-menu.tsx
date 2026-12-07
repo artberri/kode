@@ -30,17 +30,19 @@ const PANEL =
 	"lg:absolute lg:inset-x-0 lg:bottom-[calc(100%+10px)] lg:rounded-[24px] lg:border-firm lg:p-4";
 
 /**
- * Calls `close` on a pointer down outside `root`, or on `backdrop`, while `open`. The backdrop
- * sits inside `root` but covers the page, so a tap on it is a tap outside the menu.
+ * Calls `close` on a click outside `root`, or on `backdrop`, while `open`. The backdrop sits
+ * inside `root` but covers the page, so a tap on it is a tap outside the menu. A click, not a
+ * pointer down: the backdrop must still be there to take the tap's click, or the click falls
+ * through to the control under it once the menu has closed.
  */
-function useCloseOnPointerOutside(
+function useCloseOnClickOutside(
 	root: RefObject<HTMLElement | null>,
 	backdrop: RefObject<HTMLElement | null>,
 	open: boolean,
 	close: () => void,
 ): void {
 	useEffect(() => {
-		const closeOutside = (event: PointerEvent) => {
+		const closeOutside = (event: MouseEvent) => {
 			if (
 				open &&
 				event.target instanceof Node &&
@@ -49,9 +51,9 @@ function useCloseOnPointerOutside(
 				close();
 			}
 		};
-		document.addEventListener("pointerdown", closeOutside);
+		document.addEventListener("click", closeOutside);
 		return () => {
-			document.removeEventListener("pointerdown", closeOutside);
+			document.removeEventListener("click", closeOutside);
 		};
 	}, [root, backdrop, open, close]);
 }
@@ -89,7 +91,7 @@ function useMenuState(
 		},
 		[open],
 	);
-	useCloseOnPointerOutside(root, backdrop, open, close);
+	useCloseOnClickOutside(root, backdrop, open, close);
 	return { open, button, toggle, closeOnEscape };
 }
 
@@ -105,7 +107,7 @@ export interface AccountMenuProps {
  * The signed-in account's menu: a button with an avatar (and the email from `lg` up) that opens a
  * panel with the email and the account's actions, after the button so the Tab key goes on into it.
  * Above the button in the sidebar from `lg` up, and a sheet from the bottom of the screen below it.
- * Escape or a pointer down outside closes it.
+ * Escape or a click outside closes it.
  */
 export function AccountMenu({ email, children, className }: AccountMenuProps) {
 	const panelId = useId();
