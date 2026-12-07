@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { PASSING_BOT_TOKEN } from "../../infrastructure/__testing__/fake-bot-check";
 import {
 	challengeIdOf,
 	codeOf,
@@ -13,12 +14,22 @@ import { RequestSignUp } from "../request-sign-up";
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
 const SIX_DIGITS = /^\d{6}$/u;
+const IP = "203.0.113.7";
 
 function setup() {
 	const dependencies = requestDependencies(NOW);
-	const { accounts, challenges, sender, hasher, clock, logger } = dependencies;
-	const useCase = new RequestSignUp(accounts, challenges, sender, hasher, clock, logger);
-	const request = async (email: string = ADDRESS) => await useCase.execute({ email });
+	const { accounts, challenges, sender, hasher, botCheck, clock, logger } = dependencies;
+	const useCase = new RequestSignUp(
+		accounts,
+		challenges,
+		sender,
+		hasher,
+		botCheck,
+		clock,
+		logger,
+	);
+	const request = async (email: string = ADDRESS, botToken: string = PASSING_BOT_TOKEN) =>
+		await useCase.execute({ email, botToken, ip: IP });
 	return { ...dependencies, request };
 }
 
@@ -162,5 +173,65 @@ describe("requestSignUp", () => {
 			outcome: "failed",
 			reason: "conflict",
 		});
+	});
+
+	it.each([
+		["no token", ""],
+		["a token Cloudflare rejects", "forged-token"],
+	])(
+		"sends nothing with %s, whatever the account state, and asks to try again",
+		async (_, token) => {
+			const withoutAccount = setup();
+			const withAccount = setup();
+			await withAccount.accounts.seed(ADDRESS);
+
+			expect(await withoutAccount.request(ADDRESS, token)).toStrictEqual({
+				status: "bot-check-failed",
+			});
+			expect(await withAccount.request(ADDRESS, token)).toStrictEqual({
+				status: "bot-check-failed",
+			});
+
+			for (const { sender, challenges } of [withoutAccount, withAccount]) {
+				expect(sender.sent).toStrictEqual([]);
+				expect(challenges.all).toStrictEqual([]);
+			}
+		},
+	);
+
+	it("checks the token the form posted with the IP the request came from", async () => {
+		const { request, botCheck } = setup();
+
+		await request();
+
+		expect(botCheck.checked).toStrictEqual([{ token: PASSING_BOT_TOKEN, ip: IP }]);
+	});
+
+	it("leaves an earlier challenge for the address alone when the bot check fails", async () => {
+		const { request, challenges } = setup();
+		const earlier = await request();
+
+		await request(ADDRESS, "forged-token");
+
+		expect(challenges.all.map((challenge) => challenge.id)).toStrictEqual([
+			challengeIdOf(earlier),
+		]);
+	});
+
+	it("logs why the bot check failed, with the provider's code, and no address or IP", async () => {
+		const { request, logger } = setup();
+
+		await request(ADDRESS, "forged-token");
+
+		expect(logger.entries).toStrictEqual([
+			{
+				event: "accounts.check_bot",
+				outcome: "failed",
+				reason: "bot-check",
+				code: "invalid-input-response",
+			},
+			{ event: "accounts.request_sign_up", outcome: "bot-check-failed", durationMs: 0 },
+		]);
+		expect(JSON.stringify(logger.entries)).not.toContain(IP);
 	});
 });

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { runWithContext } from "@/shared/observability";
 import { ConsoleLogger } from "@/shared/observability/infrastructure/console-logger";
 
+import { PASSING_BOT_TOKEN } from "../../__testing__/fake-bot-check";
 import {
 	challengeIdOf,
 	codeOf,
@@ -55,7 +56,10 @@ async function signedIn() {
 		}),
 	};
 	const useCases = signInUseCases(dependencies);
-	const requested = await useCases.requestSignUp.execute({ email: emailAddress(ADDRESS) });
+	const requested = await useCases.requestSignUp.execute({
+		email: emailAddress(ADDRESS),
+		botToken: PASSING_BOT_TOKEN,
+	});
 	const sessionId = sessionIdOf(
 		await useCases.completeChallengeByCode.execute({
 			challengeId: challengeIdOf(requested),

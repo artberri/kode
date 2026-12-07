@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { PASSING_BOT_TOKEN } from "../../infrastructure/__testing__/fake-bot-check";
 import {
 	challengeIdOf,
 	codeOf,
@@ -19,7 +20,10 @@ const DAY_MS = 24 * HOUR_MS;
 async function signedIn() {
 	const dependencies = signInDependencies(NOW);
 	const useCases = signInUseCases(dependencies);
-	const requested = await useCases.requestSignUp.execute({ email: ADDRESS });
+	const requested = await useCases.requestSignUp.execute({
+		email: ADDRESS,
+		botToken: PASSING_BOT_TOKEN,
+	});
 	const sessionId = sessionIdOf(
 		await useCases.completeChallengeByCode.execute({
 			challengeId: challengeIdOf(requested),

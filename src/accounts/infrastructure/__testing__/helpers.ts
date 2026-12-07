@@ -4,6 +4,7 @@ import { InMemoryLogger } from "@/shared/observability/infrastructure/__testing_
 import type { EmailMessage } from "../../application/email-sender";
 import { type EmailAddress, parseEmailAddress } from "../../domain/email-address";
 import { WebCryptoSecretHasher } from "../web-crypto-secret-hasher";
+import { FakeBotCheck } from "./fake-bot-check";
 import { InMemoryAccountRepository } from "./in-memory-account-repository";
 import { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
 import { InMemoryEmailSender } from "./in-memory-email-sender";
@@ -29,6 +30,7 @@ export function requestDependencies(now: Date) {
 		sender: new InMemoryEmailSender(),
 		clock: new FixedClock(now),
 		hasher: new WebCryptoSecretHasher("test-secret"),
+		botCheck: new FakeBotCheck(),
 		logger: new InMemoryLogger(),
 	};
 }

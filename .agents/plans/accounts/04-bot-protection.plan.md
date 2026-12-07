@@ -10,13 +10,13 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 
 ## Behaviour
 
-- **B1.** A sign-up or sign-in request without a Turnstile token that Cloudflare accepts sends no email and shows a Basque error asking to try again. — _proved by:_
+- **B1.** A sign-up or sign-in request without a Turnstile token that Cloudflare accepts sends no email and shows a Basque error asking to try again. — _proved by:_ `src/accounts/application/__tests__/request-sign-up.acceptance.test.ts` and `request-sign-in.acceptance.test.ts` › "sends nothing with %s, whatever the account state, and asks to try again"; `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` › "%s: keeps what was typed, sends nothing and sets no cookie when the bot check fails"
 - **B2.** The Turnstile script and frame load only on the sign-up and sign-in pages; every other page keeps its Content Security Policy as it is. — _proved by:_
 - **B3.** More than 5 email requests a minute from one IP are refused; an IPv6 address counts by its /64 prefix, which one connection usually owns whole. — _proved by:_
 - **B4.** More than 3 requests for one address in 15 minutes, or 10 in a day, are refused, whether or not the address has an account, and whichever form they came from. — _proved by:_
 - **B5.** More than 20 code guesses a minute from one IP are refused before the code is checked, and don't count against the challenge. — _proved by:_
 - **B6.** A refused request sends nothing, creates no challenge and shows the same Basque "too many attempts, try again later", which says nothing about the account. Its log line says why (`bot-check`, `rate-limit-ip`, `rate-limit-address`, `rate-limit-guesses`), never the IP or the address. — _proved by:_
-- **B7.** Development and tests run without Cloudflare: Turnstile's test keys locally, a fake bot check and a fake rate limiter in tests. — _proved by:_
+- **B7.** Development and tests run without Cloudflare: Turnstile's test keys locally, a fake bot check and a fake rate limiter in tests. — _proved by:_ `.dev.vars.example` (Turnstile's test keys); `src/accounts/infrastructure/__testing__/fake-bot-check.ts`, which every accounts test uses; `src/accounts/infrastructure/__tests__/turnstile-bot-check.test.ts` (siteverify stubbed, no network)
 - **B8.** "Ask again" on the code page goes back to the form, so it passes the bot check and the rate limits like a first request. — _proved by:_
 - **B9.** The deploy stops if `TURNSTILE_SECRET` isn't set in production. — _proved by:_ `wrangler.jsonc` (`secrets.required`, which Wrangler enforces on deploy, as for `CHALLENGE_SECRET`)
 
@@ -65,15 +65,15 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B1, B7, B8): the request use cases with the fake `BotCheck` refusing and accepting, and "ask again" going through it
+- [x] Acceptance test (B1, B7, B8): the request use cases with the fake `BotCheck` refusing and accepting, and "ask again" going through it
 - [ ] Unit test (B2): `host-routing.test.ts` gives the two pages the Turnstile policy and every other app page the current one
 - [ ] Component test (B1): the forms render the widget's container and post its token
 
 **To-do:**
 
 - [x] [`docs/decisions/0026-turnstile-bot-check.md`](../../../docs/decisions/0026-turnstile-bot-check.md): why Turnstile (Cloudflare already processes every request), why it can't be self-hosted, the two pages only; alternatives ALTCHA (self-hosted proof of work, weaker) and none (rate limits only); add it to the README
-- [ ] The widget in `infra/` (risk 1); `TURNSTILE_SECRET` set with `wrangler secret put` and listed in `secrets.required` in `wrangler.jsonc`; Turnstile's test keys in `.dev.vars.example`
-- [ ] `src/accounts/infrastructure/turnstile-bot-check.ts` (calls `siteverify`) and `fake-bot-check.ts`
+- [x] The widget in `infra/` (risk 1); `TURNSTILE_SECRET` set with `wrangler secret put` and listed in `secrets.required` in `wrangler.jsonc`; Turnstile's test keys in `.dev.vars.example` (the `secret put`, and copying the site key into `wrangler.jsonc`, are the owner's once CI has created the widget: `docs/DEPLOYMENT.md`)
+- [x] `src/accounts/infrastructure/turnstile-bot-check.ts` (calls `siteverify`) and `fake-bot-check.ts`
 - [ ] The widget on the two forms, loading Cloudflare's script
 - [ ] The per-path CSP in `host-routing.ts` (risk 2); update [docs/SECURITY_HEADERS.md](../../../docs/SECURITY_HEADERS.md) with a row linking the Turnstile record
 
@@ -106,4 +106,4 @@ Keep bots and floods off the two forms that send email, as [0009](../../../docs/
 
 ## Next step
 
-Phase 1: the Turnstile decision record and Turnstile on both forms. Run `/execute-plan .agents/plans/accounts`.
+Phase 1: the widget on the two forms and the per-path CSP. Run `/execute-plan .agents/plans/accounts`.

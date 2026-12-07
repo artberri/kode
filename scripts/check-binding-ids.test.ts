@@ -16,6 +16,7 @@ const TOFU = outputs({
 	d1_database_id: "d1-id",
 	kv_namespace_id: "kv-id",
 	r2_bucket_name: "kode-uploads",
+	turnstile_site_key: "0x-site-key",
 });
 
 /** The bindings as Wrangler reads them from wrangler.jsonc. */
@@ -23,6 +24,7 @@ const CONFIG = {
 	d1_databases: [{ binding: "DB", database_name: "kode", database_id: "d1-id" }],
 	kv_namespaces: [{ binding: "LINKS", id: "kv-id" }],
 	r2_buckets: [{ binding: "UPLOADS", bucket_name: "kode-uploads", jurisdiction: "eu" }],
+	vars: { APP_ORIGIN: "https://app.kode.eus", TURNSTILE_SITE_KEY: "0x-site-key" },
 };
 
 describe("bindingMismatches passes", () => {
@@ -87,13 +89,18 @@ describe("bindingMismatches fails", () => {
 			"DB: missing from wrangler.jsonc",
 			"LINKS: missing from wrangler.jsonc",
 			"UPLOADS: missing from wrangler.jsonc",
+			"TURNSTILE_SITE_KEY: missing from wrangler.jsonc",
 		]);
 	});
 
 	it("an output missing from tofu output", () => {
 		expect(
 			bindingMismatches(
-				outputs({ d1_database_id: "d1-id", r2_bucket_name: "kode-uploads" }),
+				outputs({
+					d1_database_id: "d1-id",
+					r2_bucket_name: "kode-uploads",
+					turnstile_site_key: "0x-site-key",
+				}),
 				CONFIG,
 			),
 		).toStrictEqual(["LINKS: tofu output has no kv_namespace_id"]);
@@ -105,4 +112,23 @@ describe("bindingMismatches fails", () => {
 			expect(() => bindingMismatches(input, CONFIG)).toThrow(/not the outputs/u);
 		},
 	);
+});
+
+describe("bindingMismatches also fails", () => {
+	it("a var with a different value, naming it and both values", () => {
+		expect(
+			bindingMismatches(TOFU, {
+				...CONFIG,
+				vars: { ...CONFIG.vars, TURNSTILE_SITE_KEY: "" },
+			}),
+		).toStrictEqual([
+			'TURNSTILE_SITE_KEY: wrangler.jsonc has "", tofu output turnstile_site_key has "0x-site-key"',
+		]);
+	});
+
+	it("a missing var", () => {
+		expect(
+			bindingMismatches(TOFU, { ...CONFIG, vars: { APP_ORIGIN: "https://app.kode.eus" } }),
+		).toStrictEqual(["TURNSTILE_SITE_KEY: missing from wrangler.jsonc"]);
+	});
 });

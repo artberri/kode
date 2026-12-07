@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { PASSING_BOT_TOKEN } from "../../infrastructure/__testing__/fake-bot-check";
 import {
 	challengeIdOf,
 	codeOf,
@@ -20,7 +21,10 @@ async function setup() {
 	/** Signs a new browser in to the account and gives back its session id. */
 	const signIn = async () => {
 		dependencies.sender.sent.length = 0;
-		const requested = await useCases.requestSignIn.execute({ email: ADDRESS });
+		const requested = await useCases.requestSignIn.execute({
+			email: ADDRESS,
+			botToken: PASSING_BOT_TOKEN,
+		});
 		return sessionIdOf(
 			await useCases.completeChallengeByCode.execute({
 				challengeId: challengeIdOf(requested),

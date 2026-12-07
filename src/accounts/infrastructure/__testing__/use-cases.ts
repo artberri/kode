@@ -16,12 +16,29 @@ export function signInUseCases({
 	sender,
 	sessions,
 	hasher,
+	botCheck,
 	clock,
 	logger,
 }: Omit<ReturnType<typeof signInDependencies>, "logger"> & { readonly logger: Logger }) {
 	return {
-		requestSignUp: new RequestSignUp(accounts, challenges, sender, hasher, clock, logger),
-		requestSignIn: new RequestSignIn(accounts, challenges, sender, hasher, clock, logger),
+		requestSignUp: new RequestSignUp(
+			accounts,
+			challenges,
+			sender,
+			hasher,
+			botCheck,
+			clock,
+			logger,
+		),
+		requestSignIn: new RequestSignIn(
+			accounts,
+			challenges,
+			sender,
+			hasher,
+			botCheck,
+			clock,
+			logger,
+		),
 		completeChallengeByCode: new CompleteChallengeByCode(
 			challenges,
 			accounts,

@@ -5,6 +5,7 @@ import { type LocalD1, startLocalD1 } from "@/shared/db/__testing__";
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
 import { RequestSignIn } from "../../application/request-sign-in";
 import { RequestSignUp } from "../../application/request-sign-up";
+import { PASSING_BOT_TOKEN } from "../__testing__/fake-bot-check";
 import {
 	challengeIdOf,
 	codeOf,
@@ -31,12 +32,28 @@ describe("the accounts tables, after signing up and asking to sign in", () => {
 
 	it("hold no code or session id as they were given", async () => {
 		// The fakes for the email, the clock and the log, and the D1 repositories in place of theirs.
-		const { accounts, sessions, challenges, sender, hasher, clock, logger } = {
+		const { accounts, sessions, challenges, sender, hasher, botCheck, clock, logger } = {
 			...signInDependencies(new Date("2026-12-01T10:00:00Z")),
 			...d1Repositories(local.binding),
 		};
-		const signUp = new RequestSignUp(accounts, challenges, sender, hasher, clock, logger);
-		const signIn = new RequestSignIn(accounts, challenges, sender, hasher, clock, logger);
+		const signUp = new RequestSignUp(
+			accounts,
+			challenges,
+			sender,
+			hasher,
+			botCheck,
+			clock,
+			logger,
+		);
+		const signIn = new RequestSignIn(
+			accounts,
+			challenges,
+			sender,
+			hasher,
+			botCheck,
+			clock,
+			logger,
+		);
 		const complete = new CompleteChallengeByCode(
 			challenges,
 			accounts,
@@ -46,14 +63,16 @@ describe("the accounts tables, after signing up and asking to sign in", () => {
 			logger,
 		);
 
-		const challengeId = challengeIdOf(await signUp.execute({ email: ADDRESS }));
+		const challengeId = challengeIdOf(
+			await signUp.execute({ email: ADDRESS, botToken: PASSING_BOT_TOKEN }),
+		);
 		const signUpMessage = onlyMessage(sender);
 		const sessionId = sessionIdOf(
 			await complete.execute({ challengeId, code: codeOf(signUpMessage) }),
 		);
 		sender.sent.length = 0;
 		// A challenge still waiting, so its secrets have a row they could leak into.
-		await signIn.execute({ email: ADDRESS });
+		await signIn.execute({ email: ADDRESS, botToken: PASSING_BOT_TOKEN });
 		const signInMessage = onlyMessage(sender);
 
 		const cells = await storedCells();

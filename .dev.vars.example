@@ -6,6 +6,11 @@
 # `openssl rand -base64 32`. Changing it voids the codes already sent.
 CHALLENGE_SECRET=
 
+# Turnstile's test keys (docs/decisions/0026): the widget always passes, and so does the server's
+# check of its token. Neither works in production, nor do production keys here.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+
 # The dashboard's origin, which emailed links point at. Use port 8787 for `bun run preview`, or
 # the port `bun run dev` moved to.
 APP_ORIGIN=http://app.localhost:3000

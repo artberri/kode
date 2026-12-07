@@ -31,7 +31,7 @@ export interface HandlerContext {
 
 /** What the sign-up and sign-in forms show after a post: what was typed, and what went wrong. */
 export interface RequestFormState {
-	readonly status: "idle" | "invalid-email" | "send-failed" | "refused";
+	readonly status: "idle" | "invalid-email" | "send-failed" | "bot-check-failed" | "refused";
 	readonly email: string;
 }
 
@@ -45,6 +45,9 @@ export interface Redirect<Status extends string> {
 	readonly status: Status;
 	readonly redirectTo: string;
 }
+
+/** The field Turnstile's widget adds to the form it sits in, holding its token. */
+export const BOT_TOKEN_FIELD = "cf-turnstile-response";
 
 function field(form: FormData, name: string): string {
 	const value = form.get(name);
@@ -69,7 +72,12 @@ export async function handleRequest(
 	if (!fromAppHost(context)) {
 		return { status: "refused", email };
 	}
-	const result = await useCase.execute({ email });
+	const ip = context.headers.get("cf-connecting-ip");
+	const result = await useCase.execute({
+		email,
+		botToken: field(form, BOT_TOKEN_FIELD),
+		...(ip === null ? {} : { ip }),
+	});
 	if (result.status !== "sent") {
 		return { status: result.status, email };
 	}

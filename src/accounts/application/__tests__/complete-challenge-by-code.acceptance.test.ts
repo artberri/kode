@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { PASSING_BOT_TOKEN } from "../../infrastructure/__testing__/fake-bot-check";
 import {
 	challengeIdOf,
 	codeOf,
@@ -37,7 +38,10 @@ function setup() {
 	const ask = async (kind: "sign-up" | "sign-in" = "sign-up") => {
 		const request = kind === "sign-up" ? useCases.requestSignUp : useCases.requestSignIn;
 		dependencies.sender.sent.length = 0;
-		const result = await request.execute({ email: ADDRESS });
+		const result = await request.execute({
+			email: ADDRESS,
+			botToken: PASSING_BOT_TOKEN,
+		});
 		const message = onlyMessage(dependencies.sender);
 		const code = codeOf(message);
 		return {
