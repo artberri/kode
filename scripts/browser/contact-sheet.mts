@@ -5,6 +5,8 @@
 export interface Shot {
 	/** The state it shows, as the flow named it. */
 	readonly name: string;
+	/** Which `shot()` call took it, from 1: two calls with the same name stay two states. */
+	readonly step: number;
 	readonly width: number;
 	readonly file: string;
 }
@@ -47,13 +49,16 @@ export function displayWidth(width: number): number {
 	return width <= 640 ? width : Math.round(width / 2);
 }
 
-/** Shots grouped by name, in the order each name was first shot, each group by width. */
+/** Shots grouped by the `shot()` call that took them, in order, each group by width. */
 export function groupShots(shots: readonly Shot[]): [string, Shot[]][] {
-	const groups = new Map<string, Shot[]>();
+	const groups = new Map<number, Shot[]>();
 	for (const shot of shots) {
-		groups.set(shot.name, [...(groups.get(shot.name) ?? []), shot]);
+		groups.set(shot.step, [...(groups.get(shot.step) ?? []), shot]);
 	}
-	return [...groups].map(([name, group]) => [name, group.toSorted((a, b) => a.width - b.width)]);
+	return [...groups.values()].map((group) => [
+		group[0]?.name ?? "",
+		group.toSorted((a, b) => a.width - b.width),
+	]);
 }
 
 /** One state's shots, its widths side by side, each linking to the full-size PNG. */

@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { contactSheet, displayWidth, groupShots } from "./contact-sheet.mts";
 
 const shots = [
-	{ name: "sign-in, refused", width: 1280, file: "01-sign-in-refused-1280.png" },
-	{ name: "sign-in, refused", width: 390, file: "01-sign-in-refused-390.png" },
-	{ name: "code page", width: 390, file: "02-code-page-390.png" },
+	{ name: "sign-in, refused", step: 1, width: 1280, file: "01-sign-in-refused-1280.png" },
+	{ name: "sign-in, refused", step: 1, width: 390, file: "01-sign-in-refused-390.png" },
+	{ name: "code page", step: 2, width: 390, file: "02-code-page-390.png" },
 ];
 
 describe("groupShots", () => {
@@ -15,6 +15,20 @@ describe("groupShots", () => {
 		).toStrictEqual([
 			["sign-in, refused", [390, 1280]],
 			["code page", [390]],
+		]);
+	});
+
+	it("keeps two shots with the same name as two states", () => {
+		const again = [
+			{ name: "form", step: 1, width: 390, file: "01-form-390.png" },
+			{ name: "form", step: 2, width: 390, file: "02-form-390.png" },
+		];
+
+		expect(
+			groupShots(again).map(([name, group]) => [name, group.map((shot) => shot.file)]),
+		).toStrictEqual([
+			["form", ["01-form-390.png"]],
+			["form", ["02-form-390.png"]],
 		]);
 	});
 });

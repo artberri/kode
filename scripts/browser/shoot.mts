@@ -122,8 +122,8 @@ function flowIn(loaded: unknown, name: string): (flow: Flow) => Promise<unknown>
 }
 
 const shots: Shot[] = [];
-/** Each state's name in the order it was first shot, which numbers its files. */
-const names: string[] = [];
+/** How many `shot()` calls the run has made, which numbers their files. */
+let steps = 0;
 const errors: string[] = [];
 /** Console errors from Next's dev tools, counted apart from the app's (see `RunInfo`). */
 let devToolsErrors = 0;
@@ -186,8 +186,9 @@ try {
 		},
 		shot: async (name) => {
 			const first = page.viewportSize() ?? { width: 390, height: 900 };
-			if (!names.includes(name)) names.push(name);
-			const number = String(names.indexOf(name) + 1).padStart(2, "0");
+			steps += 1;
+			const step = steps;
+			const number = String(step).padStart(2, "0");
 			for (const width of widths) {
 				const file = `${number}-${slug(name)}-${String(width)}.png`;
 				// oxlint-disable-next-line no-await-in-loop -- one width at a time, on the one page
@@ -196,7 +197,7 @@ try {
 				// still hydrating on `dev`, then reports as a mismatch the app never made.
 				// oxlint-disable-next-line no-await-in-loop -- one width at a time, on the one page
 				await page.screenshot({ path: join(out, file), fullPage: true, caret: "initial" });
-				shots.push({ name, width, file });
+				shots.push({ name, step, width, file });
 			}
 			await page.setViewportSize(first);
 			writeSheet();
