@@ -79,4 +79,17 @@ describe("AccountMenu", () => {
 
 		expect(button).toHaveAttribute("aria-expanded", "false");
 	});
+
+	// Below `lg` the open menu dims the page behind a backdrop that covers everything, its own
+	// button too, and a phone has no Escape key: a tap on the backdrop must close it.
+	it("closes on a tap on the dimmed page behind it", async () => {
+		const user = userEvent.setup();
+		renderMenu();
+
+		const button = screen.getByRole("button", { name: /Kontuaren menua/u });
+		await user.click(button);
+		await user.click(screen.getByTestId("account-menu-backdrop"));
+
+		expect(button).toHaveAttribute("aria-expanded", "false");
+	});
 });

@@ -29,9 +29,13 @@ const PANEL =
 	"bg-surface-raised px-3 pt-4 pb-6 " +
 	"lg:absolute lg:inset-x-0 lg:bottom-[calc(100%+10px)] lg:rounded-[24px] lg:border-firm lg:p-4";
 
-/** Calls `close` on a pointer down outside `root`, while `open`. */
+/**
+ * Calls `close` on a pointer down outside `root`, or on `backdrop`, while `open`. The backdrop
+ * sits inside `root` but covers the page, so a tap on it is a tap outside the menu.
+ */
 function useCloseOnPointerOutside(
 	root: RefObject<HTMLElement | null>,
+	backdrop: RefObject<HTMLElement | null>,
 	open: boolean,
 	close: () => void,
 ): void {
@@ -40,7 +44,7 @@ function useCloseOnPointerOutside(
 			if (
 				open &&
 				event.target instanceof Node &&
-				root.current?.contains(event.target) !== true
+				(event.target === backdrop.current || root.current?.contains(event.target) !== true)
 			) {
 				close();
 			}
@@ -49,7 +53,7 @@ function useCloseOnPointerOutside(
 		return () => {
 			document.removeEventListener("pointerdown", closeOutside);
 		};
-	}, [root, open, close]);
+	}, [root, backdrop, open, close]);
 }
 
 function Avatar({ email }: { readonly email: string }) {
@@ -64,7 +68,10 @@ function Avatar({ email }: { readonly email: string }) {
 }
 
 /** Whether the menu is open, and the handlers that open and close it. */
-function useMenuState(root: RefObject<HTMLElement | null>) {
+function useMenuState(
+	root: RefObject<HTMLElement | null>,
+	backdrop: RefObject<HTMLElement | null>,
+) {
 	const [open, setOpen] = useState(false);
 	const button = useRef<HTMLButtonElement>(null);
 	const close = useCallback(() => {
@@ -82,7 +89,7 @@ function useMenuState(root: RefObject<HTMLElement | null>) {
 		},
 		[open],
 	);
-	useCloseOnPointerOutside(root, open, close);
+	useCloseOnPointerOutside(root, backdrop, open, close);
 	return { open, button, toggle, closeOnEscape };
 }
 
@@ -103,7 +110,8 @@ export interface AccountMenuProps {
 export function AccountMenu({ email, children, className }: AccountMenuProps) {
 	const panelId = useId();
 	const root = useRef<HTMLDivElement>(null);
-	const { open, button, toggle, closeOnEscape } = useMenuState(root);
+	const backdrop = useRef<HTMLDivElement>(null);
+	const { open, button, toggle, closeOnEscape } = useMenuState(root, backdrop);
 
 	return (
 		// The keydown only listens for Escape bubbling up from the button or the menu's items.
@@ -113,7 +121,14 @@ export function AccountMenu({ email, children, className }: AccountMenuProps) {
 			onKeyDown={closeOnEscape}
 			className={["relative", className].filter(Boolean).join(" ")}
 		>
-			{open && <div aria-hidden="true" className="fixed inset-0 z-30 bg-ink/35 lg:hidden" />}
+			{open && (
+				<div
+					ref={backdrop}
+					aria-hidden="true"
+					data-testid="account-menu-backdrop"
+					className="fixed inset-0 z-30 bg-ink/35 lg:hidden"
+				/>
+			)}
 			<button
 				ref={button}
 				type="button"
