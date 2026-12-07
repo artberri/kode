@@ -52,7 +52,7 @@ A settings page where people see their account and download all their data as JS
 | 1   | The export path `/ezarpenak/esportatu` is a proposal. Resolved: the user agreed to it.                                                                                                                                                                                                                                 | Planning | Phase 1 | Resolved |
 | 2   | Short links (#17) and bio pages (#28) must add their part to the export, and remove their KV entries and R2 objects when an account is deleted (D1 cascades, KV and R2 don't). Add a note to those issues in phase 1. Resolved: commented on both, and `AGENTS.md` (Architecture) now makes it a rule for every slice. | Planning | —       | Resolved |
 
-## Phase 1: Show settings and export the data
+## Phase 1: Show settings and export the data ✅
 
 > Design: the settings artboard (to be drawn by the user) in <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: the settings page and a downloaded export.
@@ -75,7 +75,7 @@ A settings page where people see their account and download all their data as JS
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] The downloaded file opens as JSON and holds no secret.
+- [x] The downloaded file opens as JSON and holds no secret.
 
 ## Phase 2: Check it's really you before sensitive actions ✅
 
@@ -98,4 +98,4 @@ A settings page where people see their account and download all their data as JS
 
 ## Next step
 
-Phase 1, Verify: the user checks the settings page and a downloaded export by hand, then phase 1 gets its ✅ and the plan is ticked on the board.
+None: every phase is done and the plan is ticked on the board. Plan 07 is next.
