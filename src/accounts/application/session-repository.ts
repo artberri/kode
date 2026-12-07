@@ -9,6 +9,8 @@ export abstract class SessionRepository extends Repository<Session> {
 	/** The account's sessions still live at `now`, the earliest signed in first. */
 	abstract findActiveByAccount(accountId: string, now: Date): Promise<readonly Session[]>;
 	abstract delete(id: string): Promise<void>;
+	/** Deletes every session of the account but the one whose id is `keepId`, ending them. */
+	abstract deleteAllForAccountExcept(accountId: string, keepId: string): Promise<void>;
 	/** Deletes every session that expired at or before `instant`, and answers how many it deleted. */
 	abstract deleteExpiredBy(instant: Date): Promise<number>;
 }

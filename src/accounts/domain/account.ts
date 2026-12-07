@@ -46,4 +46,9 @@ export class Account implements AccountProps {
 	static restore(props: AccountProps): Account {
 		return new Account(props);
 	}
+
+	/** The account known by another address from now on: the same id, created when it was. */
+	changeEmail(email: EmailAddress): Account {
+		return new Account({ id: this.id, email, createdAt: this.createdAt });
+	}
 }

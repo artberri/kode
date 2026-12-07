@@ -40,6 +40,17 @@ describe("Account", () => {
 		);
 	});
 
+	it("changes its address, keeping its id and when it was created", () => {
+		const account = Account.restore(PROPS);
+
+		const changed = account.changeEmail(address("jon@kode.eus"));
+
+		expect(changed).toStrictEqual(
+			Account.restore({ ...PROPS, email: address("jon@kode.eus") }),
+		);
+		expect(account).toStrictEqual(Account.restore(PROPS));
+	});
+
 	it("is frozen, so nothing can change it in place", () => {
 		expect(Object.isFrozen(Account.restore(PROPS))).toBe(true);
 	});

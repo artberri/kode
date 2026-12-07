@@ -36,7 +36,7 @@ Let people change their account's email and delete their account, both behind th
 - **Use cases** (one file each): `RequestEmailChange` (session, new email, IP) → `sent` with a challenge id, or `reauthentication-needed` when the session didn't sign in within 10 minutes, so the page runs plan 06's check first; `CompleteEmailChange` (session, challenge id, code, IP), with `guessCode` and `failCompletion` from `complete-challenge.ts`; `DeleteAccount` (session, typed email).
 - **Requests:** the actions follow plan 03's pattern: a thin shell over a handler that takes the cookie jar and headers as interfaces, each command through `runCommand`. The deletion's line carries the deleted account's id, so the log shows when it went; neither address of an email change is logged.
 - **Email kinds:** `email-change` (a code, to the new address), `email-change-taken` (no code, to a new address that has an account), `goodbye` (no code, no link).
-- **Domain and ports:** `Account.changeEmail(email, now)` returns the changed account, saved through `AccountRepository.save`; `AccountRepository` gains `delete`; `SessionRepository` gains `deleteAllForAccountExcept(accountId, keepId)` ([0020](../../../docs/decisions/0020-immutable-aggregates-and-repositories.md)).
+- **Domain and ports:** `Account.changeEmail(email)` returns the changed account (no `now`: an account stores no change date), saved through `AccountRepository.save`; `AccountRepository` gains `delete`; `SessionRepository` gains `deleteAllForAccountExcept(accountId, keepId)` ([0020](../../../docs/decisions/0020-immutable-aggregates-and-repositories.md)).
 - **Copy:** `dashboard_settings_email_…`, `dashboard_settings_delete_…`, `email_email_change_…`, `email_goodbye_…`.
 
 ### Dependencies
@@ -63,8 +63,8 @@ Let people change their account's email and delete their account, both behind th
 **Outside-in TDD checklist:**
 
 - [ ] Acceptance tests (B1, B2, B3, B4): `src/accounts/application/__tests__/request-email-change.acceptance.test.ts` and `complete-email-change.acceptance.test.ts`, with the fakes: recent and old sign-ins, a taken address, a wrong code, another account's session, the address taken in between, other sessions ended
-- [ ] Unit test: `Account.changeEmail`
-- [ ] Contract test: `deleteAllForAccountExcept` on `SessionRepository`, fake and D1
+- [x] Unit test: `Account.changeEmail`
+- [x] Contract test: `deleteAllForAccountExcept` on `SessionRepository`, fake and D1
 - [ ] Component test (B1, B2): the email-change form and its states
 
 **To-do:**

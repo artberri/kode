@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, lte } from "drizzle-orm";
+import { and, asc, eq, gt, lte, ne } from "drizzle-orm";
 import { type DrizzleD1Database, drizzle } from "drizzle-orm/d1";
 
 import type { SaveResult } from "@/shared/building-blocks";
@@ -58,6 +58,12 @@ export class D1SessionRepository implements SessionRepository {
 
 	async delete(id: string): Promise<void> {
 		await this.#db.delete(sessions).where(eq(sessions.id, id));
+	}
+
+	async deleteAllForAccountExcept(accountId: string, keepId: string): Promise<void> {
+		await this.#db
+			.delete(sessions)
+			.where(and(eq(sessions.accountId, accountId), ne(sessions.id, keepId)));
 	}
 
 	async deleteExpiredBy(instant: Date): Promise<number> {
