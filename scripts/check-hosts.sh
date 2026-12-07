@@ -13,6 +13,7 @@ cd "$(dirname "$0")/.."
 
 SITE_HOST="kode.eus"
 APP_HOST="app.kode.eus"
+TURNSTILE_ORIGIN="https://challenges.cloudflare.com"
 TMP_DIR="$(mktemp -d)"
 PREVIEW_PID=""
 FAILURES=0
@@ -88,6 +89,12 @@ expect_header_containing() {
 	[[ "$value" == *"$2"* ]] || fail "$1 is '$value', expected it to contain '$2'"
 }
 
+expect_header_not_containing() {
+	local value
+	value="$(header "$1")"
+	[[ "$value" != *"$2"* ]] || fail "$1 is '$value', expected it not to contain '$2'"
+}
+
 expect_header_present() {
 	[[ -n "$(header "$1")" ]] || fail "no $1 header"
 }
@@ -114,6 +121,7 @@ check_app_host() {
 	expect_status 307
 	expect_header Location "/hasi-saioa"
 	expect_header_present Content-Security-Policy
+	expect_header_not_containing Content-Security-Policy "$TURNSTILE_ORIGIN"
 	expect_header Cache-Control "private, no-store"
 	expect_header X-Robots-Tag noindex
 
@@ -128,15 +136,20 @@ check_app_host() {
 	expect_header X-Robots-Tag noindex
 	expect_body "<title>Sortu kontua · KODE</title>"
 	expect_body '<meta name="robots" content="noindex"/>'
+	# Only the sign-up and sign-in pages allow Turnstile (docs/decisions/0026).
+	expect_header_containing Content-Security-Policy "script-src 'self' 'unsafe-inline' $TURNSTILE_ORIGIN;"
+	expect_header_containing Content-Security-Policy "frame-src $TURNSTILE_ORIGIN;"
 
 	request "$APP_HOST" "/hasi-saioa"
 	expect_status 200
 	expect_header Cache-Control "private, no-store"
 	expect_body "<title>Hasi saioa · KODE</title>"
+	expect_header_containing Content-Security-Policy "frame-src $TURNSTILE_ORIGIN;"
 
 	# The code page needs the challenge cookie, which this request doesn't send.
 	request "$APP_HOST" "/hasi-saioa/kodea"
 	expect_status 307
+	expect_header_not_containing Content-Security-Policy "$TURNSTILE_ORIGIN"
 	expect_header Location "/hasi-saioa"
 
 	# Signing out is a POST from the app host only: a GET has no handler, and a
@@ -157,6 +170,7 @@ check_site_host() {
 	request "$SITE_HOST" "/"
 	expect_status 200
 	expect_header_present Content-Security-Policy
+	expect_header_not_containing Content-Security-Policy "$TURNSTILE_ORIGIN"
 	expect_header Referrer-Policy strict-origin-when-cross-origin
 	expect_no_header X-Robots-Tag
 	expect_header_containing Cache-Control s-maxage

@@ -3,6 +3,7 @@ import { readdirSync } from "node:fs";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 
+import { SIGN_IN_PAGE, SIGN_UP_PAGE } from "./src/accounts/infrastructure/web/paths";
 import { appHostFor, hostRouting } from "./src/shared/routing/host-routing";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -27,19 +28,33 @@ const siteContentSecurityPolicy = [
 ].join("; ");
 
 // The dashboard's own allow-list, on app.kode.eus. It starts as the site's, but is kept apart so what
-// the dashboard needs later never loosens the site.
-const dashboardContentSecurityPolicy = [
-	"default-src 'self'",
-	`script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-	"style-src 'self'",
-	"img-src 'self' data: blob:",
-	"font-src 'self'",
-	"connect-src 'self'",
-	"object-src 'none'",
-	"base-uri 'none'",
-	"form-action 'self'",
-	"frame-ancestors 'none'",
-].join("; ");
+// the dashboard needs later never loosens the site. `extraScript` and `frames` are for the pages
+// that load Turnstile.
+function dashboardPolicy({ extraScript = "", frames = "" } = {}): string {
+	return [
+		"default-src 'self'",
+		`script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${extraScript}`,
+		"style-src 'self'",
+		"img-src 'self' data: blob:",
+		"font-src 'self'",
+		"connect-src 'self'",
+		...(frames === "" ? [] : [`frame-src ${frames}`]),
+		"object-src 'none'",
+		"base-uri 'none'",
+		"form-action 'self'",
+		"frame-ancestors 'none'",
+	].join("; ");
+}
+
+const dashboardContentSecurityPolicy = dashboardPolicy();
+
+// The sign-up and sign-in pages load Turnstile's script, which runs its challenge in a frame from
+// the same origin: an exception to 0001, in docs/decisions/0026-turnstile-bot-check.md.
+const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
+const botCheckContentSecurityPolicy = dashboardPolicy({
+	extraScript: ` ${TURNSTILE_ORIGIN}`,
+	frames: TURNSTILE_ORIGIN,
+});
 
 // One app on two hosts, kode.eus and app.kode.eus: see docs/decisions/0008.
 const appHost = appHostFor(isDev);
@@ -50,6 +65,8 @@ const routing = hostRouting({
 	publicEntries: readdirSync("public"),
 	siteContentSecurityPolicy,
 	dashboardContentSecurityPolicy,
+	botCheckPages: [SIGN_UP_PAGE, SIGN_IN_PAGE],
+	botCheckContentSecurityPolicy,
 });
 
 const nextConfig: NextConfig = {

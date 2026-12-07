@@ -11,6 +11,7 @@ import {
 	setChallengeCookie,
 	setSessionCookie,
 } from "./cookie-jar";
+import { BOT_TOKEN_FIELD } from "./form-fields";
 import { CODE_PAGE, DASHBOARD_PAGE, SIGN_IN_PAGE } from "./paths";
 
 // What the sign-up, sign-in and code forms post to, behind their Server Actions. A handler takes
@@ -45,9 +46,6 @@ export interface Redirect<Status extends string> {
 	readonly status: Status;
 	readonly redirectTo: string;
 }
-
-/** The field Turnstile's widget adds to the form it sits in, holding its token. */
-export const BOT_TOKEN_FIELD = "cf-turnstile-response";
 
 function field(form: FormData, name: string): string {
 	const value = form.get(name);

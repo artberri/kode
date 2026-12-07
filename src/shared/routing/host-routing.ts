@@ -26,6 +26,12 @@ interface HostRoutingOptions {
 	/** The Content Security Policy of the site's pages, and of the dashboard's. */
 	siteContentSecurityPolicy: string;
 	dashboardContentSecurityPolicy: string;
+	/**
+	 * The app host's pages that show Turnstile's widget, and their own policy, which allows it
+	 * (docs/decisions/0026-turnstile-bot-check.md).
+	 */
+	botCheckPages: readonly string[];
+	botCheckContentSecurityPolicy: string;
 }
 
 interface HostRouting {
@@ -58,13 +64,8 @@ function appPagesSource(publicEntries: readonly string[]): string {
 	return `/:path((?!(?:${skipped})(?:/|$)).*)`;
 }
 
-export function hostRouting({
-	appHost,
-	appOrigin,
-	publicEntries,
-	siteContentSecurityPolicy,
-	dashboardContentSecurityPolicy,
-}: HostRoutingOptions): HostRouting {
+export function hostRouting(options: HostRoutingOptions): HostRouting {
+	const { appHost, appOrigin, publicEntries } = options;
 	const onAppHost = { type: "host", value: escapeRegExp(appHost) } as const;
 	const appPages = appPagesSource(publicEntries);
 
@@ -82,25 +83,47 @@ export function hostRouting({
 				permanent: true,
 			},
 		],
-		headers: [
-			{
-				source: "/:path*",
-				missing: [onAppHost],
-				headers: [
-					{ key: "Content-Security-Policy", value: siteContentSecurityPolicy },
-					...COMMON_HEADERS,
-				],
-			},
-			{
-				source: appPages,
-				has: [onAppHost],
-				headers: [
-					{ key: "Content-Security-Policy", value: dashboardContentSecurityPolicy },
-					...COMMON_HEADERS,
-					{ key: "Cache-Control", value: "private, no-store" },
-					{ key: "X-Robots-Tag", value: "noindex" },
-				],
-			},
-		],
+		headers: headerRules(onAppHost, appPages, options),
 	};
+}
+
+type HostCondition = NonNullable<Header["has"]>[number];
+
+/** Each host's headers: the site's, the dashboard's, and the bot check pages' own policy. */
+function headerRules(
+	onAppHost: HostCondition,
+	appPages: string,
+	{
+		siteContentSecurityPolicy,
+		dashboardContentSecurityPolicy,
+		botCheckPages,
+		botCheckContentSecurityPolicy,
+	}: HostRoutingOptions,
+): Header[] {
+	return [
+		{
+			source: "/:path*",
+			missing: [onAppHost],
+			headers: [
+				{ key: "Content-Security-Policy", value: siteContentSecurityPolicy },
+				...COMMON_HEADERS,
+			],
+		},
+		{
+			source: appPages,
+			has: [onAppHost],
+			headers: [
+				{ key: "Content-Security-Policy", value: dashboardContentSecurityPolicy },
+				...COMMON_HEADERS,
+				{ key: "Cache-Control", value: "private, no-store" },
+				{ key: "X-Robots-Tag", value: "noindex" },
+			],
+		},
+		// After the dashboard's rule: where two rules set a header, Next.js sends the later one.
+		{
+			source: `/:page(${botCheckPages.map((page) => escapeRegExp(page.slice(1))).join("|")})`,
+			has: [onAppHost],
+			headers: [{ key: "Content-Security-Policy", value: botCheckContentSecurityPolicy }],
+		},
+	];
 }

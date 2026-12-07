@@ -307,6 +307,7 @@
 	"dashboard_email_placeholder": "izena@adibidea.eus",
 	"dashboard_email_invalid": "Helbide hori ez da baliozkoa. Adibidez: izena@adibidea.eus",
 	"dashboard_email_send_failed": "Ezin izan dugu mezua bidali. Saiatu berriro minutu batzuk barru.",
+	"dashboard_bot_check_failed": "Ezin izan dugu egiaztatu pertsona bat zarela. Saiatu berriro.",
 	"dashboard_code_title": "Idatzi kodea",
 	"dashboard_code_heading_lead": "Ireki jaso duzun",
 	"dashboard_code_heading_highlight": "e-maila.",

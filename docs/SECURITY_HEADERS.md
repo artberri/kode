@@ -23,7 +23,14 @@ The CSP is an allow-list of what the pages load today, and nothing more. Everyth
 
 ## The dashboard's headers
 
-The dashboard's policy, `dashboardContentSecurityPolicy` in `next.config.ts`, has the same directives as the site's today. It is a separate list so that what the dashboard needs later never loosens the site: review each one on its own, and add a table here when the dashboard's starts to differ.
+The dashboard's policy, `dashboardContentSecurityPolicy` in `next.config.ts`, has the same directives as the site's. It is a separate list so that what the dashboard needs later never loosens the site: review each one on its own.
+
+The sign-up and sign-in pages (`/sortu-kontua` and `/hasi-saioa` on `app.kode.eus`) load Turnstile, Cloudflare's bot check, so their policy, `botCheckContentSecurityPolicy`, adds two sources to the dashboard's. A rule after the dashboard's in `host-routing.ts` sends it on those two paths only; every other page on the app host, the code page included, keeps the dashboard's policy.
+
+| Directive    | Value                                                      | Why                                                                            | Exception                                     |
+| ------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------- |
+| `script-src` | `'self' 'unsafe-inline' https://challenges.cloudflare.com` | Turnstile's script, `api.js`, which the form loads when it renders the widget. | [0026](decisions/0026-turnstile-bot-check.md) |
+| `frame-src`  | `https://challenges.cloudflare.com`                        | The widget runs its challenge in a frame from the same origin.                 | [0026](decisions/0026-turnstile-bot-check.md) |
 
 The app host's pages also send:
 

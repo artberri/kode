@@ -16,6 +16,8 @@ const routing = hostRouting({
 	publicEntries: PUBLIC_ENTRIES,
 	siteContentSecurityPolicy: "site policy",
 	dashboardContentSecurityPolicy: "dashboard policy",
+	botCheckPages: ["/sortu-kontua", "/hasi-saioa"],
+	botCheckContentSecurityPolicy: "bot check policy",
 });
 
 // Matches a rule as Next.js does: its source compiled to the routes manifest's regex (redirects
@@ -140,6 +142,30 @@ describe("the headers", () => {
 			expect(headers).toHaveProperty("Referrer-Policy", "strict-origin-when-cross-origin");
 		},
 	);
+
+	it.each(["/sortu-kontua", "/hasi-saioa"])(
+		"give %s on the app host the bot check's policy, and the rest of the dashboard's headers",
+		(pathname) => {
+			const headers = headersOf("app.kode.eus", pathname);
+			expect(headers["Content-Security-Policy"]).toBe("bot check policy");
+			expect(headers).toHaveProperty("Cache-Control", "private, no-store");
+			expect(headers).toHaveProperty("X-Robots-Tag", "noindex");
+			expect(headers).toHaveProperty("Referrer-Policy", "strict-origin-when-cross-origin");
+		},
+	);
+
+	it.each(["/hasi-saioa/kodea", "/hasi-saioax", "/x/hasi-saioa"])(
+		"keep the dashboard's policy on %s",
+		(pathname) => {
+			expect(headersOf("app.kode.eus", pathname)["Content-Security-Policy"]).toBe(
+				"dashboard policy",
+			);
+		},
+	);
+
+	it("keep the site's policy on the site host's /hasi-saioa", () => {
+		expect(headersOf("kode.eus", "/hasi-saioa")["Content-Security-Policy"]).toBe("site policy");
+	});
 
 	it.each(["/_next/static/chunks/main.js", "/favicon.ico", "/fonts/unbounded-800-latin.ttf"])(
 		"leave %s on the app host to its normal caching",
