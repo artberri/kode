@@ -10,11 +10,11 @@ Give signed-in people a dashboard to find their way around: navigation to links,
 
 ## Behaviour
 
-- **B1.** Every signed-in page shows the navigation with links, bio page, stats and settings, and marks the current section for assistive technology (`aria-current="page"`). — _proved by:_
-- **B2.** The account menu shows the account's email and a sign-out button that posts. — _proved by:_
-- **B3.** The links, bio page and stats sections each show an empty state in Basque saying what will be there; none links to a page that doesn't exist. — _proved by:_
-- **B4.** The navigation works with the keyboard and on a phone-sized screen. — _proved by:_ a component test for the keyboard; the phone layout by hand at sign-off, since `happy-dom` has no layout
-- **B5.** The shell's shared components appear in the design-system artifact with the same names, variants and tokens as in code. — _proved by:_ review
+- **B1.** Every signed-in page shows the navigation with links, bio page, stats and settings, and marks the current section for assistive technology (`aria-current="page"`). — _proved by:_ `src/shared/ui/__tests__/dashboard-nav.test.tsx`, "links to every section, in order, in a navigation named for the dashboard" and "marks the current section, and only that one, for assistive technology"
+- **B2.** The account menu shows the account's email and a sign-out button that posts. — _proved by:_ `src/shared/ui/__tests__/account-menu.test.tsx`, "opens to show the email, its links and the sign-out button"; `sign-out-form.test.tsx` for both appearances
+- **B3.** Hasiera, Editorea, Estatistikak and Ezarpenak each have a page that shows only its heading until its epic fills it (no empty-state copy: nobody sees the dashboard before the MVP is done); none links to a page that doesn't exist. — _proved by:_ `src/app/dashboard/(signed-in)/__tests__/section-pages.test.tsx`, "shows only its heading, and links nowhere"
+- **B4.** The navigation works with the keyboard and on a phone-sized screen. — _proved by:_ `src/shared/ui/__tests__/dashboard-nav.test.tsx`, "reaches every section with the Tab key, in order", and `src/shared/ui/__tests__/account-menu.test.tsx`, "closes with Escape and gives the focus back to its button"; the phone layout in the 390 px screenshots the user signed off on 2026-12-07
+- **B5.** The shell's shared components appear in the design-system artifact with the same names, variants and tokens as in code. — _proved by:_ review; published 2026-12-07 and read back
 
 ## Context
 
@@ -34,67 +34,54 @@ Give signed-in people a dashboard to find their way around: navigation to links,
 
 ### Contracts
 
-- **Paths on the app host:** `/` (links, the landing section), `/bio-orria`, `/estatistikak`, `/ezarpenak` (settings, built in plan 06; until then it shows an empty state too). Proposals: confirm against the artboards.
-- **Shared components:** the ones the artboards need, probably a dashboard navigation and an empty state, in `src/shared/ui/` and the design system under the same names.
+- **Paths on the app host:** `/` (Hasiera), `/editorea` (the bio page editor), `/estatistikak`, `/ezarpenak` (settings, built in plan 06). Short links get a section of their own later, with their epic.
+- **Shared components:** `DashboardNav` (a sidebar on a desktop, a bottom tab bar on a phone) and `AccountMenu`, in `src/shared/ui/` and the design system under the same names; new icons `home`, `pencil`, `chart`, `settings` and `logout` from Tabler's outline set.
 - **Copy:** `dashboard_nav_…`, `dashboard_empty_…`; the placeholder's messages go when the placeholder does.
 
 ### Dependencies
 
 - Plan 03.
-- **The user's dashboard artboards**: phase 1 waits for them.
+- **The dashboard artboards** ("Arbela · 1" and "Arbela · 2" on the page-designs canvas), drawn 2026-12-07 from the link.bio and Linktree references and approved by the user.
 
 ## Open questions and risks
 
-| #   | Question or risk                 | Source   | Affects | Status |
-| --- | -------------------------------- | -------- | ------- | ------ |
-| 1   | The section paths are proposals. | Planning | Phase 1 | Open   |
+| #   | Question or risk                                                                                                                                            | Source           | Affects     | Status                                                                       |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------- | ---------------------------------------------------------------------------- |
+| 1   | The section paths are proposals.                                                                                                                            | Planning         | Phase 1     | Resolved: `/`, `/editorea`, `/estatistikak`, `/ezarpenak` (user, 2026-12-07) |
+| 2   | Empty states: the user chose to leave the section pages empty until the MVP is done, so phase 2's empty states are dropped and its pages fold into phase 1. | User, 2026-12-07 | Phases 1, 2 | Resolved                                                                     |
 
-## Phase 1: Build the shell
+## Phase 1: Build the shell ✅
 
-> Design: the dashboard shell artboard (to be drawn by the user) in <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
+> Design: the "Arbela · 1" artboards (ArbelaHasiera, ArbelaKontuMenua, ArbelaMugikorra, ArbelaMugikorraMenua) in <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: the shell matches the artboard, and the design-system artifact shows its new components.
 
 **Description:** The navigation and account menu around every signed-in page, with the new shared components mirrored to the design system.
 
 **Outside-in TDD checklist:**
 
-- [ ] Component test (B1, B4): the navigation, by role: its links, the current one, keyboard focus
-- [ ] Component test (B2): the account menu: the email, the sign-out form
+- [x] Component test (B1, B4): the navigation, by role: its links, the current one, keyboard focus
+- [x] Component test (B2): the account menu: the email, the sign-out form
+- [x] Component test (B3): each section page shows its heading and no link
 
 **To-do:**
 
-- [ ] Read the artboard and the design-system READMEs; list the new components and tokens
-- [ ] The new components in `src/shared/ui/`, each with its test
-- [ ] The shell in the signed-in layout; move sign-out from the placeholder into the account menu
-- [ ] The `dashboard_nav_…` copy, confirmed with the user
-- [ ] Publish the new components to the design system (`README.md`, `preview.html`, `bundle.js`, `bundle.css`, `index.d.ts`, `lastChange`) and read them back
+- [x] Read the artboard and the design-system READMEs; list the new components and tokens: `DashboardNav`, `AccountMenu`, five icons; no new tokens
+- [x] The new components in `src/shared/ui/`, each with its test
+- [x] The shell in the signed-in layout; move sign-out from the placeholder into the account menu
+- [x] The four section pages (`/`, `/editorea`, `/estatistikak`, `/ezarpenak`), each with only its heading; the placeholder page and its messages go, and [src/app/dashboard/page.test.tsx](../../../src/app/dashboard/page.test.tsx) follows
+- [x] Close #14 in the commit that finishes this plan (`Closes #14`)
+- [x] The `dashboard_nav_…` copy, confirmed with the user
+- [x] Publish the new components to the design system (`README.md`, `preview.html`, `bundle.js`, `bundle.css`, `index.d.ts`, `lastChange`) and read them back
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] On a 375 px wide screen the navigation is usable.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] On a 375 px wide screen the navigation is usable.
 
-## Phase 2: Show empty sections
+## Phase 2: Show empty sections (dropped)
 
-> Design: the empty-state artboards (to be drawn by the user) in <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
-> Sign-off: the empty states and their Basque copy.
-
-**Description:** The links, bio page, stats and (until plan 06) settings pages, each with its empty state; the placeholder page and its messages go.
-
-**Outside-in TDD checklist:**
-
-- [ ] Component test (B3): each section's page shows its empty state and no link to a missing page
-
-**To-do:**
-
-- [ ] The four section pages under `src/app/dashboard/`
-- [ ] The `dashboard_empty_…` copy, confirmed with the user; remove `dashboard_placeholder_title` and `dashboard_placeholder_lead` and update [src/app/dashboard/page.test.tsx](../../../src/app/dashboard/page.test.tsx)
-- [ ] Close #14 in the commit that finishes this plan (`Closes #14`)
-
-**Verify:**
-
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+Folded into phase 1 on 2026-12-07: the user chose to leave the section pages empty until the MVP is done (open question 2), so there are no empty states to build.
 
 ## Next step
 
-Phase 1, once the artboards exist: the shell. Run `/execute-plan .agents/plans/accounts`.
+The plan is done: phase 1 is ✅ and phase 2 was dropped. Next on the board: `06-settings-and-export.plan.md`.

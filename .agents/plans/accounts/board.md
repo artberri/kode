@@ -10,6 +10,6 @@ Epic #10. Brief: [brief.md](brief.md).
     - [x] **2b.** `02b-remove-link.plan.md` — sign in with an emailed code only: the link, its token and its use case go, with a decision record superseding part of [0018](../../../docs/decisions/0018-accounts-and-sign-in.md) (#11) (depends on: #2) | refactor/remove-sign-in-link-phase-1
 3. [x] `03-sign-in-pages.plan.md` — sign-up, sign-in and code pages, the dashboard guard and sign-out; closes #11 (depends on: #2b, artboards) | feat/accounts-sign-in-pages-phase-2
 4. [x] `04-bot-protection.plan.md` — Turnstile on both forms and rate limits per IP and per address (#12) (depends on: #3) | feat/accounts-bot-protection-phase-2
-5. [ ] `05-dashboard-shell.plan.md` — navigation, account menu and empty states (#14) (depends on: #3, artboards)
+5. [x] `05-dashboard-shell.plan.md` — navigation, account menu and empty states (#14) (depends on: #3, artboards) | feat/accounts-dashboard-shell-phase-1
 6. [ ] `06-settings-and-export.plan.md` — the settings page, the JSON export and the re-authentication check (#13) (depends on: #4, #5)
 7. [ ] `07-email-change-and-deletion.plan.md` — change the email and delete the account; closes #13 (depends on: #6)
