@@ -53,7 +53,7 @@
 	// differ (scripts/check-binding-ids.mts). Locally, .dev.vars sets Turnstile's test keys.
 	"vars": {
 		"APP_ORIGIN": "https://app.kode.eus",
-		"TURNSTILE_SITE_KEY": "",
+		"TURNSTILE_SITE_KEY": "0x4AAAAAAGke-ruf6HLpySq9",
 	},
 	// The HMAC key for sign-in codes, and the Turnstile widget's secret, which checks the tokens the
 	// sign-in forms post: `wrangler secret put` in production (a deploy fails while one is
