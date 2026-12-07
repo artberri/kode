@@ -1,4 +1,4 @@
-import { eq, lte } from "drizzle-orm";
+import { and, asc, eq, gt, lte } from "drizzle-orm";
 import { type DrizzleD1Database, drizzle } from "drizzle-orm/d1";
 
 import type { SaveResult } from "@/shared/building-blocks";
@@ -44,16 +44,16 @@ export class D1SessionRepository implements SessionRepository {
 
 	async findByIdHash(idHash: string): Promise<Session | undefined> {
 		const [row] = await this.#db.select().from(sessions).where(eq(sessions.idHash, idHash));
-		return row === undefined
-			? undefined
-			: Session.restore({
-					id: row.id,
-					idHash: row.idHash,
-					accountId: row.accountId,
-					signedInAt: row.signedInAt,
-					lastUsedAt: row.lastUsedAt,
-					expiresAt: row.expiresAt,
-				});
+		return row === undefined ? undefined : toSession(row);
+	}
+
+	async findActiveByAccount(accountId: string, now: Date): Promise<readonly Session[]> {
+		const rows = await this.#db
+			.select()
+			.from(sessions)
+			.where(and(eq(sessions.accountId, accountId), gt(sessions.expiresAt, now)))
+			.orderBy(asc(sessions.signedInAt), asc(sessions.id));
+		return rows.map((row) => toSession(row));
 	}
 
 	async delete(id: string): Promise<void> {
@@ -64,4 +64,15 @@ export class D1SessionRepository implements SessionRepository {
 		const result = await this.#db.delete(sessions).where(lte(sessions.expiresAt, instant));
 		return result.meta.changes;
 	}
+}
+
+function toSession(row: typeof sessions.$inferSelect): Session {
+	return Session.restore({
+		id: row.id,
+		idHash: row.idHash,
+		accountId: row.accountId,
+		signedInAt: row.signedInAt,
+		lastUsedAt: row.lastUsedAt,
+		expiresAt: row.expiresAt,
+	});
 }

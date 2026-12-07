@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 
 import { m } from "@/shared/i18n/paraglide/messages";
 
-import { SectionHeading } from "../section-heading";
+import { signedInSession } from "../session";
+import { exportFileName } from "./esportatu/data-export";
+import { SettingsView } from "./settings-view";
 
-// /ezarpenak: the account's settings. Only its heading until plan 06 builds it.
+// /ezarpenak: the account's settings. Plan 07 adds changing the address and deleting the account.
 
 export function generateMetadata(): Metadata {
 	return {
@@ -14,6 +16,13 @@ export function generateMetadata(): Metadata {
 	};
 }
 
-export default function Settings() {
-	return <SectionHeading>{m.dashboard_nav_settings()}</SectionHeading>;
+export default async function Settings() {
+	const session = await signedInSession();
+	return (
+		<SettingsView
+			email={session.email}
+			createdAt={session.accountCreatedAt}
+			exportFileName={exportFileName(new Date())}
+		/>
+	);
 }

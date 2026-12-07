@@ -28,7 +28,7 @@ async function accountFor(
 	if (existing !== undefined) {
 		return existing;
 	}
-	const account = Account.create({ id: uuidv7(now.getTime()), email: challenge.email });
+	const account = Account.create({ id: uuidv7(now.getTime()), email: challenge.email, now });
 	return (await accounts.save(account)).status === "saved" ? account : "email-taken";
 }
 

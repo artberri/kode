@@ -36,6 +36,10 @@ The kind of content a code holds, which decides how it is encoded and what scann
 
 The signed-in part of KODE, where a person will manage their short links, bio page and stats. It has its own host, `app.kode.eus` (`app.localhost` under `next dev`), which serves every path from the internal `dashboard` segment; `/dashboard/…` on the site redirects there. Code: the `src/app/dashboard/` segment, and `appHostFor` and `hostRouting` ([src/shared/routing/host-routing.ts](../src/shared/routing/host-routing.ts)). Basque: _Arbela_.
 
+### Data export
+
+A copy of everything personal KODE holds about one account, downloaded as JSON from its settings: what the person gave and what was observed about them, never a secret, and never visit stats. Each slice gives its own part under a key of its own, `ExportPart`, put together by `assembleExport` ([src/app/dashboard/(signed-in)/ezarpenak/esportatu/data-export.ts](<../src/app/dashboard/(signed-in)/ezarpenak/esportatu/data-export.ts>)); the accounts slice's part is `ExportAccountData` ([src/accounts/application/export-account-data.ts](../src/accounts/application/export-account-data.ts)). Basque: _Zure datuak_; the file is `kode-datuak-<YYYY-MM-DD>.json`.
+
 ### Density
 
 How many modules a side a code has, and the level that says how easily it scans: light up to 45 modules, medium up to 69, dense above. Code: `DensityMeter` and its `LEVELS` ([src/shared/ui/density-meter.tsx](../src/shared/ui/density-meter.tsx)). Basque: _Dentsitatea_; a module is a _modulu_; the levels _Arina_, _Ertaina_ and _Trinkoa_.

@@ -20,6 +20,7 @@ import { EmailChallengeRepository } from "../../application/email-challenge-repo
 import { EmailRequestLimiter } from "../../application/email-request-limiter";
 import { EmailRequestLog } from "../../application/email-request-log";
 import { EmailSender } from "../../application/email-sender";
+import { ExportAccountData } from "../../application/export-account-data";
 import { RequestSignIn } from "../../application/request-sign-in";
 import { RequestSignUp } from "../../application/request-sign-up";
 import { SecretHasher } from "../../application/secret-hasher";
@@ -98,13 +99,18 @@ describe("registerAccounts", () => {
 
 		expect(built.get(RequestSignUp)).toBeInstanceOf(RequestSignUp);
 		expect(built.get(RequestSignIn)).toBeInstanceOf(RequestSignIn);
+		expect(built.get(ExportAccountData)).toBeInstanceOf(ExportAccountData);
 		expect(built.get(CompleteChallengeByCode)).toBeInstanceOf(CompleteChallengeByCode);
 		expect(built.get(SignOut)).toBeInstanceOf(SignOut);
 		expect(built.get(CurrentSession)).toBeInstanceOf(CurrentSession);
 	});
 
 	it("binds the repositories to the database it is given, which outlives each container", async () => {
-		const account = Account.create({ id: uuidv7(), email: emailAddress("ane@kode.eus") });
+		const account = Account.create({
+			id: uuidv7(),
+			email: emailAddress("ane@kode.eus"),
+			now: new Date(),
+		});
 
 		await container().get(AccountRepository).save(account);
 

@@ -45,7 +45,7 @@ describe.each(REPOSITORY_BACKENDS)("EmailChallengeRepository, $name", (backend) 
 		const repositories = await store.empty();
 		({ challenges } = repositories);
 		// A sign-in's challenge belongs to an account, which the database insists exists.
-		const account = Account.create({ id: uuidv7(), email: ANE });
+		const account = Account.create({ id: uuidv7(), email: ANE, now: new Date() });
 		await repositories.accounts.save(account);
 		accountId = account.id;
 	});

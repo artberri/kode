@@ -74,7 +74,11 @@ describe("the jobs Worker", () => {
 
 	it("deletes day-old challenges and expired sessions on its daily cron, and keeps the rest", async () => {
 		const now = Date.now();
-		const account = Account.create({ id: uuidv7(), email: emailAddress("ane@kode.eus") });
+		const account = Account.create({
+			id: uuidv7(now),
+			email: emailAddress("ane@kode.eus"),
+			now: new Date(now),
+		});
 		await repositories.accounts.save(account);
 		// Minutes either side, so the seconds the run takes can't move a row across the line.
 		const recent = challengeMade(now, 23, "jon@kode.eus");

@@ -42,10 +42,15 @@ async function signedIn() {
 }
 
 describe("currentSession", () => {
-	it("gives the account's id and address, and when the session signed in", async () => {
+	it("gives the account's id, address and creation, and when the session signed in", async () => {
 		const { read, accountId } = await signedIn();
 
-		expect(await read()).toStrictEqual({ accountId, email: ADDRESS, signedInAt: NOW });
+		expect(await read()).toStrictEqual({
+			accountId,
+			email: ADDRESS,
+			accountCreatedAt: NOW,
+			signedInAt: NOW,
+		});
 	});
 
 	it("gives no account for a session id it doesn't know", async () => {
