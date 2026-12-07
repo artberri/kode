@@ -183,6 +183,20 @@ describe("RequestForm", () => {
 		expect(screen.getByRole("textbox", { name: "Helbide elektronikoa" })).toBeValid();
 	});
 
+	it.each(["sign-up", "sign-in"] as const)(
+		"%s: says there were too many attempts and to try later, announced, keeping the address",
+		async (kind) => {
+			await submit("ane@kode.eus", kind, answering("rate-limited"));
+
+			expect(await screen.findByRole("alert")).toHaveTextContent(
+				"Saiakera gehiegi. Saiatu berriro geroago.",
+			);
+			expect(screen.getByRole("textbox", { name: "Helbide elektronikoa" })).toHaveValue(
+				"ane@kode.eus",
+			);
+		},
+	);
+
 	it("goes to the page the action names with a full page load, so the app host's routing applies", async () => {
 		const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
 		const action = vi.fn<Action>(

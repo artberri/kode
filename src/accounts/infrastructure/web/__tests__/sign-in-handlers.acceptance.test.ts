@@ -117,6 +117,24 @@ describe("asking to sign up or in", () => {
 		},
 	);
 
+	it.each(["sign-up", "sign-in"] as const)(
+		"%s: keeps what was typed, sends nothing and sets no cookie when the IP is over its limit",
+		async (kind) => {
+			const { request, sender } = setup();
+			const from = { ...FROM_APP, ip: "203.0.113.7" };
+			for (let index = 0; index < 5; index += 1) {
+				// oxlint-disable-next-line no-await-in-loop -- one after another, as a person would post
+				await request(kind, `person${String(index)}@kode.eus`, { from });
+			}
+
+			const { result, cookies } = await request(kind, ADDRESS, { from });
+
+			expect(result).toStrictEqual({ status: "rate-limited", email: ADDRESS });
+			expect(cookies.written).toStrictEqual([]);
+			expect(sender.sent).toHaveLength(5);
+		},
+	);
+
 	it("logs one line with its outcome", async () => {
 		const { request, logger } = setup();
 
@@ -182,6 +200,25 @@ describe("typing the code", () => {
 
 		expect(result).toStrictEqual({ status: "failed", code: wrong });
 		expect(cookies.written).toStrictEqual([]);
+	});
+
+	it("refuses a code from an IP over its limit, keeping what was typed and the challenge cookie", async () => {
+		const { ask, typeCode } = setup();
+		const { cookies, code } = await ask();
+		cookies.written.length = 0;
+		const from = { ...FROM_APP, ip: "203.0.113.7" };
+		for (let index = 0; index < 20; index += 1) {
+			// oxlint-disable-next-line no-await-in-loop -- one after another, as someone guessing would
+			await typeCode(wrongCodeFor(code), { from });
+		}
+
+		const { result } = await typeCode(code, { cookies, from });
+
+		expect(result).toStrictEqual({ status: "rate-limited", code });
+		expect(cookies.written).toStrictEqual([]);
+		expect(
+			(await typeCode(code, { cookies, from: { ...FROM_APP, ip: "198.51.100.1" } })).result,
+		).toMatchObject({ status: "signed-in" });
 	});
 
 	it("fails a used code the same way", async () => {

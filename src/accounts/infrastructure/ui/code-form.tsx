@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 
 import { m } from "@/shared/i18n/paraglide/messages";
 import { Button } from "@/shared/ui/button";
+import { Notice } from "@/shared/ui/notice";
 
 import { SIGN_IN_PAGE } from "../web/paths";
 import type { CodeFormState, Redirect } from "../web/sign-in-handlers";
@@ -40,6 +41,9 @@ export function CodeForm({ action }: CodeFormProps) {
 					onChange={setCode}
 					error={failed ? m.dashboard_code_failed() : undefined}
 				/>
+				{state.status === "rate-limited" && (
+					<Notice tone="error">{m.dashboard_rate_limited()}</Notice>
+				)}
 				<Button type="submit" size="lg" block>
 					{m.dashboard_code_submit()}
 				</Button>
