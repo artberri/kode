@@ -1,0 +1,11 @@
+# The Turnstile widget on the sign-up and sign-in forms (docs/decisions/0026-turnstile-bot-check.md),
+# on the app host only. Its site key is public: wrangler.jsonc carries it as TURNSTILE_SITE_KEY,
+# and CI checks the two agree. Its secret is the Worker secret TURNSTILE_SECRET, set by hand with
+# `wrangler secret put` (docs/DEPLOYMENT.md), so it never leaves the state.
+resource "cloudflare_turnstile_widget" "sign_in" {
+  account_id = var.account_id
+  name       = "KODE sign-in"
+  domains    = ["app.${var.zone_name}"]
+  mode       = "managed"
+  region     = "world"
+}
