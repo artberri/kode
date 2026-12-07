@@ -22,7 +22,7 @@ It doesn't replace the formatters, linters, type checks and tests. Run `bun run 
 
 ## When the diff changes how the UI looks
 
-- **Someone has seen it rendered, at a phone and a desktop width, before it was committed.** A wrap onto a second line or an icon that suggests the wrong action passes every test. Render it on `bun run dev` (the `run-app` skill) and show the user the screenshots, before publishing the change to the design-system artifact too.
+- **Someone has seen it rendered, at a phone and a desktop width, before it was committed.** A wrap onto a second line or an icon that suggests the wrong action passes every test. Ask the user whether they want screenshots (the `run-app` skill, on `bun run dev`) or will check it by hand, and wait for their OK, before publishing the change to the design-system artifact too.
 
 ## When the diff touches Cloudflare, caching, middleware, headers or bindings
 
