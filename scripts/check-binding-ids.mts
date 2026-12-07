@@ -3,7 +3,8 @@ import process from "node:process";
 import { unstable_readConfig } from "wrangler";
 
 // Fails the deploy when the bindings in a Worker's config don't point at the resources OpenTofu
-// manages: an id copied wrong, or a binding missing, would deploy a Worker bound to nothing.
+// manages: an id copied wrong, or a binding missing, would deploy a Worker bound to nothing. The
+// same goes for a var copied from an output, such as the Turnstile widget's site key.
 // Reads `tofu output -json` on stdin and each config in CHECKED_CONFIGS as Wrangler reads it; exit
 // code 1 stops the deploy.
 
@@ -24,10 +25,17 @@ const DB: ExpectedBinding = {
 	output: "d1_database_id",
 };
 
-/** A Worker's config and the bindings it must have. */
+/** A var a Worker needs, copied from an output. */
+interface ExpectedVar {
+	readonly name: string;
+	readonly output: string;
+}
+
+/** A Worker's config and the bindings and vars it must have. */
 export interface CheckedConfig {
 	readonly file: string;
 	readonly bindings: readonly ExpectedBinding[];
+	readonly vars?: readonly ExpectedVar[];
 }
 
 const APP: CheckedConfig = {
@@ -37,6 +45,7 @@ const APP: CheckedConfig = {
 		{ binding: "LINKS", list: "kv_namespaces", field: "id", output: "kv_namespace_id" },
 		{ binding: "UPLOADS", list: "r2_buckets", field: "bucket_name", output: "r2_bucket_name" },
 	],
+	vars: [{ name: "TURNSTILE_SITE_KEY", output: "turnstile_site_key" }],
 };
 
 /** Every Worker that binds a resource OpenTofu manages: the app, and the jobs Worker. */
@@ -46,8 +55,8 @@ export const CHECKED_CONFIGS: readonly CheckedConfig[] = [
 ];
 
 /**
- * Each binding of `checked` (the app's by default) whose id in `config` differs from the output,
- * or that is missing, as one line naming it.
+ * Each binding or var of `checked` (the app's by default) whose id or value in `config` differs
+ * from the output, or that is missing, as one line naming it.
  */
 export function bindingMismatches(
 	outputs: unknown,
@@ -56,7 +65,7 @@ export function bindingMismatches(
 ): string[] {
 	const values = outputValues(outputs);
 	const { file } = checked;
-	return checked.bindings.flatMap(({ binding, list, field, output }) => {
+	const bindings = checked.bindings.flatMap(({ binding, list, field, output }) => {
 		const expected = values.get(output);
 		if (expected === undefined) {
 			return [`${binding}: tofu output has no ${output}`];
@@ -74,6 +83,32 @@ export function bindingMismatches(
 					`${binding}: ${file} has ${JSON.stringify(actual)}, tofu output ${output} has ${JSON.stringify(expected)}`,
 				];
 	});
+	const vars = (checked.vars ?? []).flatMap(({ name, output }) => {
+		const expected = values.get(output);
+		if (expected === undefined) {
+			return [`${name}: tofu output has no ${output}`];
+		}
+		const declared = varsIn(config);
+		if (!Object.hasOwn(declared, name)) {
+			return [`${name}: missing from ${file}`];
+		}
+		const actual = declared[name];
+		return actual === expected
+			? []
+			: [
+					`${name}: ${file} has ${JSON.stringify(actual)}, tofu output ${output} has ${JSON.stringify(expected)}`,
+				];
+	});
+	return [...bindings, ...vars];
+}
+
+/** The vars in the config, or none when it has none. */
+function varsIn(config: unknown): Record<string, unknown> {
+	if (typeof config !== "object" || config === null || !("vars" in config)) {
+		return {};
+	}
+	const { vars } = config;
+	return typeof vars === "object" && vars !== null ? { ...vars } : {};
 }
 
 /** The value of each output; throws on input that isn't from `tofu output -json`. */

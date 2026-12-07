@@ -22,7 +22,8 @@ export interface SendChallengeDependencies {
 export type RequestResult =
 	| { readonly status: "sent"; readonly challengeId: string }
 	| { readonly status: "send-failed" }
-	| { readonly status: "invalid-email" };
+	| { readonly status: "invalid-email" }
+	| { readonly status: "bot-check-failed" };
 
 export type ChallengeEmail =
 	| { readonly kind: "sign-up"; readonly email: EmailAddress }

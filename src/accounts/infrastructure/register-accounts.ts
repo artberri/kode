@@ -4,6 +4,7 @@ import { Clock } from "@/shared/building-blocks";
 import { Logger } from "@/shared/observability";
 
 import { AccountRepository } from "../application/account-repository";
+import { BotCheck } from "../application/bot-check";
 import { CompleteChallengeByCode } from "../application/complete-challenge-by-code";
 import { CurrentSession } from "../application/current-session";
 import { DeleteExpiredChallenges } from "../application/delete-expired-challenges";
@@ -19,12 +20,13 @@ import { CloudflareEmailSender } from "./cloudflare-email-sender";
 import { D1AccountRepository } from "./d1-account-repository";
 import { D1EmailChallengeRepository } from "./d1-email-challenge-repository";
 import { D1SessionRepository } from "./d1-session-repository";
+import { TurnstileBotCheck } from "./turnstile-bot-check";
 import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
 
 /** The bindings, vars and secrets the accounts slice's adapters need. */
 export type AccountsBindings = Pick<
 	CloudflareEnv,
-	"DB" | "EMAIL" | "APP_ORIGIN" | "CHALLENGE_SECRET"
+	"DB" | "EMAIL" | "APP_ORIGIN" | "CHALLENGE_SECRET" | "TURNSTILE_SECRET"
 >;
 
 /** The bindings the jobs Worker gives the accounts slice: the database only. */
@@ -59,7 +61,7 @@ function registerRepositories(builder: ContainerBuilder, env: AccountsJobsBindin
 		.useFactory(() => new D1EmailChallengeRepository(env.DB));
 }
 
-/** The adapters over the email binding and the secret. */
+/** The adapters over the email binding and the secrets. */
 function registerServices(builder: ContainerBuilder, env: AccountsBindings): void {
 	builder
 		.register(EmailSender)
@@ -67,6 +69,7 @@ function registerServices(builder: ContainerBuilder, env: AccountsBindings): voi
 	builder
 		.register(SecretHasher)
 		.useFactory(() => new WebCryptoSecretHasher(env.CHALLENGE_SECRET));
+	builder.register(BotCheck).useFactory(() => new TurnstileBotCheck(env.TURNSTILE_SECRET));
 }
 
 /** The sign-in use cases, with their ports in constructor order, which diod checks when it compiles. */
@@ -78,6 +81,7 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 			EmailChallengeRepository,
 			EmailSender,
 			SecretHasher,
+			BotCheck,
 			Clock,
 			Logger,
 		]);
@@ -88,6 +92,7 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 			EmailChallengeRepository,
 			EmailSender,
 			SecretHasher,
+			BotCheck,
 			Clock,
 			Logger,
 		]);

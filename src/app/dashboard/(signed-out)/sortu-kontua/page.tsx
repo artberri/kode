@@ -1,3 +1,4 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { Metadata } from "next";
 
 import { RequestForm } from "@/accounts/infrastructure/ui/request-form";
@@ -56,7 +57,11 @@ export default async function SignUp() {
 			}
 			stamp={m.dashboard_sign_up_stamp()}
 		>
-			<RequestForm kind="sign-up" action={requestSignUp} />
+			<RequestForm
+				kind="sign-up"
+				action={requestSignUp}
+				siteKey={getCloudflareContext().env.TURNSTILE_SITE_KEY}
+			/>
 			<OtherPage
 				question={m.dashboard_sign_up_have_account()}
 				link={m.dashboard_sign_up_sign_in_link()}

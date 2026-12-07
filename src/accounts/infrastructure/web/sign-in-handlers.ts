@@ -11,6 +11,7 @@ import {
 	setChallengeCookie,
 	setSessionCookie,
 } from "./cookie-jar";
+import { BOT_TOKEN_FIELD } from "./form-fields";
 import { CODE_PAGE, DASHBOARD_PAGE, SIGN_IN_PAGE } from "./paths";
 
 // What the sign-up, sign-in and code forms post to, behind their Server Actions. A handler takes
@@ -31,7 +32,7 @@ export interface HandlerContext {
 
 /** What the sign-up and sign-in forms show after a post: what was typed, and what went wrong. */
 export interface RequestFormState {
-	readonly status: "idle" | "invalid-email" | "send-failed" | "refused";
+	readonly status: "idle" | "invalid-email" | "send-failed" | "bot-check-failed" | "refused";
 	readonly email: string;
 }
 
@@ -69,7 +70,12 @@ export async function handleRequest(
 	if (!fromAppHost(context)) {
 		return { status: "refused", email };
 	}
-	const result = await useCase.execute({ email });
+	const ip = context.headers.get("cf-connecting-ip");
+	const result = await useCase.execute({
+		email,
+		botToken: field(form, BOT_TOKEN_FIELD),
+		...(ip === null ? {} : { ip }),
+	});
 	if (result.status !== "sent") {
 		return { status: result.status, email };
 	}

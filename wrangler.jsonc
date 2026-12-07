@@ -48,13 +48,18 @@
 	],
 	// The dashboard's origin, which emailed links point at: never a request's host. Locally,
 	// .dev.vars overrides it (see .dev.vars.example).
+	// TURNSTILE_SITE_KEY is the sign-in forms' Turnstile widget (docs/decisions/0026), public by
+	// design: copy it from `tofu output turnstile_site_key`, and the deploy job fails when they
+	// differ (scripts/check-binding-ids.mts). Locally, .dev.vars sets Turnstile's test keys.
 	"vars": {
 		"APP_ORIGIN": "https://app.kode.eus",
+		"TURNSTILE_SITE_KEY": "0x4AAAAAAGke-ruf6HLpySq9",
 	},
-	// The HMAC key for sign-in codes: `wrangler secret put CHALLENGE_SECRET` in production (a deploy
-	// fails while it is missing), .dev.vars locally (docs/DEPLOYMENT.md).
+	// The HMAC key for sign-in codes, and the Turnstile widget's secret, which checks the tokens the
+	// sign-in forms post: `wrangler secret put` in production (a deploy fails while one is
+	// missing), .dev.vars locally (docs/DEPLOYMENT.md).
 	"secrets": {
-		"required": ["CHALLENGE_SECRET"],
+		"required": ["CHALLENGE_SECRET", "TURNSTILE_SECRET"],
 	},
 	"r2_buckets": [
 		{

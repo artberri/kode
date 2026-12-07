@@ -9,6 +9,7 @@ import { Logger } from "@/shared/observability";
 import { ConsoleLogger } from "@/shared/observability/infrastructure/console-logger";
 
 import { AccountRepository } from "../../application/account-repository";
+import { BotCheck } from "../../application/bot-check";
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
 import { CurrentSession } from "../../application/current-session";
 import { DeleteExpiredChallenges } from "../../application/delete-expired-challenges";
@@ -50,6 +51,7 @@ describe("registerAccounts", () => {
 			EMAIL: email,
 			APP_ORIGIN: "http://app.localhost:3000",
 			CHALLENGE_SECRET: "test-secret",
+			TURNSTILE_SECRET: "test-turnstile-secret",
 		});
 		return builder.build({ autowire: false });
 	}
@@ -64,11 +66,12 @@ describe("registerAccounts", () => {
 		);
 	});
 
-	it("gives the email sender and the secret hasher their Cloudflare adapters", () => {
+	it("gives the email sender, the secret hasher and the bot check their Cloudflare adapters", () => {
 		const built = container();
 
 		expect(built.get(EmailSender).constructor.name).toBe("CloudflareEmailSender");
 		expect(built.get(SecretHasher).constructor.name).toBe("WebCryptoSecretHasher");
+		expect(built.get(BotCheck).constructor.name).toBe("TurnstileBotCheck");
 	});
 
 	it("builds every use case with the ports it needs", () => {
