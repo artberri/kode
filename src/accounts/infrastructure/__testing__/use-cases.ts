@@ -40,7 +40,8 @@ export function signInUseCases(
 		readonly logger: Logger;
 	},
 ) {
-	const { accounts, challenges, sender, sessions, hasher, clock, logger } = dependencies;
+	const { accounts, challenges, sender, sessions, hasher, guessLimiter, clock, logger } =
+		dependencies;
 	const gate = requestGate(dependencies);
 	return {
 		requestSignUp: new RequestSignUp(accounts, challenges, sender, hasher, gate, clock, logger),
@@ -50,6 +51,7 @@ export function signInUseCases(
 			accounts,
 			sessions,
 			hasher,
+			guessLimiter,
 			clock,
 			logger,
 		),

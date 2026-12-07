@@ -46,6 +46,7 @@ describe("the accounts tables, after signing up and asking to sign in", () => {
 			accounts,
 			sessions,
 			hasher,
+			dependencies.guessLimiter,
 			clock,
 			logger,
 		);

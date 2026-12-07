@@ -45,7 +45,7 @@ describe("dropping the link's token from email challenges", () => {
 
 	it("leaves a challenge saved before it completable by its code", async () => {
 		const { accounts, sessions, challenges } = d1Repositories(local.binding);
-		const { hasher, clock, logger } = signInDependencies(NOW);
+		const { hasher, guessLimiter, clock, logger } = signInDependencies(NOW);
 		// A sign-up challenge in flight, written as the code before this change wrote it.
 		await local.binding
 			.prepare(
@@ -70,6 +70,7 @@ describe("dropping the link's token from email challenges", () => {
 			accounts,
 			sessions,
 			hasher,
+			guessLimiter,
 			clock,
 			logger,
 		);

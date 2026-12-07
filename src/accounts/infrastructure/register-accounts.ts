@@ -93,16 +93,7 @@ function registerServices(builder: ContainerBuilder, env: AccountsBindings): voi
 
 /** The sign-in use cases, with their ports in constructor order, which diod checks when it compiles. */
 function registerSignInUseCases(builder: ContainerBuilder): void {
-	builder
-		.registerAndUse(RequestGate)
-		.withDependencies([
-			BotCheck,
-			EmailRequestLimiter,
-			EmailRequestLog,
-			SecretHasher,
-			Clock,
-			Logger,
-		]);
+	registerRequestGate(builder);
 	builder
 		.registerAndUse(RequestSignUp)
 		.withDependencies([
@@ -132,6 +123,7 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 			AccountRepository,
 			SessionRepository,
 			SecretHasher,
+			CodeGuessLimiter,
 			Clock,
 			Logger,
 		]);
@@ -141,6 +133,20 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(CurrentSession)
 		.withDependencies([SessionRepository, AccountRepository, SecretHasher, Clock, Logger]);
+}
+
+/** The checks both request use cases share, in front of anything they look up or send. */
+function registerRequestGate(builder: ContainerBuilder): void {
+	builder
+		.registerAndUse(RequestGate)
+		.withDependencies([
+			BotCheck,
+			EmailRequestLimiter,
+			EmailRequestLog,
+			SecretHasher,
+			Clock,
+			Logger,
+		]);
 }
 
 /** The daily job's commands, which delete the rows nobody needs any more. */
