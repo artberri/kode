@@ -96,7 +96,7 @@ describe("the dashboard's guard", () => {
 
 		expect(await guardDashboard(useCases.currentSession, cookies)).toStrictEqual({
 			status: "signed-in",
-			session: { accountId, email: ADDRESS, signedInAt: NOW },
+			session: { accountId, email: ADDRESS, accountCreatedAt: NOW, signedInAt: NOW },
 		});
 	});
 

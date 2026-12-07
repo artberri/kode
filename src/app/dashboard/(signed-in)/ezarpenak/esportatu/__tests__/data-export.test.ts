@@ -9,6 +9,7 @@ const ACCOUNT_ID = "0193a1b2-0000-7000-8000-000000000001";
 const SESSION = {
 	accountId: ACCOUNT_ID,
 	email: "ane@kode.eus",
+	accountCreatedAt: NOW,
 	signedInAt: NOW,
 };
 

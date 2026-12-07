@@ -3,14 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import Editor, { generateMetadata as editorMetadata } from "../editorea/page";
 import Stats, { generateMetadata as statsMetadata } from "../estatistikak/page";
-import Settings, { generateMetadata as settingsMetadata } from "../ezarpenak/page";
 import Home, { generateMetadata as homeMetadata } from "../page";
 
 describe.each([
 	{ name: "Hasiera", Page: Home, metadata: homeMetadata },
 	{ name: "Editorea", Page: Editor, metadata: editorMetadata },
 	{ name: "Estatistikak", Page: Stats, metadata: statsMetadata },
-	{ name: "Ezarpenak", Page: Settings, metadata: settingsMetadata },
 ])("the $name section page", ({ name, Page, metadata }) => {
 	it("shows only its heading, and links nowhere", () => {
 		render(<Page />);

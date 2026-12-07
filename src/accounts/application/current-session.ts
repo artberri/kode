@@ -9,6 +9,8 @@ import type { SessionRepository } from "./session-repository";
 export interface CurrentSessionResult {
 	readonly accountId: string;
 	readonly email: string;
+	/** When the account was created, which its settings show. */
+	readonly accountCreatedAt: Date;
 	/** When the session signed in, so a sensitive action can ask for a recent sign-in. */
 	readonly signedInAt: Date;
 }
@@ -57,6 +59,11 @@ export class CurrentSession extends Query<string, CurrentSessionResult | undefin
 		if (session.isDueForRenewal(now)) {
 			await this.#sessions.save(session.renew(now));
 		}
-		return { accountId: account.id, email: account.email, signedInAt: session.signedInAt };
+		return {
+			accountId: account.id,
+			email: account.email,
+			accountCreatedAt: account.createdAt,
+			signedInAt: session.signedInAt,
+		};
 	}
 }

@@ -10,8 +10,11 @@ import type { Clock } from "@/shared/building-blocks";
 /** One slice's part of the export: the top-level keys it adds for an account. */
 export type ExportPart = (accountId: string) => Promise<Readonly<Record<string, unknown>>>;
 
-/** The time zone the file's date is in: KODE's people are in the Basque Country. */
-const TIME_ZONE = "Europe/Madrid";
+/** Where the settings page's download link points, on the app host. */
+export const EXPORT_PATH = "/ezarpenak/esportatu";
+
+/** The time zone dates are shown in: KODE's people are in the Basque Country. */
+export const TIME_ZONE = "Europe/Madrid";
 
 /** The export's file name, for the day it was made: `kode-datuak-2026-12-07.json`. */
 export function exportFileName(exportedAt: Date): string {
