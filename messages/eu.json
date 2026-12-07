@@ -355,5 +355,7 @@
 	"email_sign_in_existing_next": "Saioa hasteko, erabili beheko kodea.",
 	"email_no_account_subject": "Ez dago konturik helbide elektroniko honekin KODE webgunean",
 	"email_no_account_opening": "Norbaitek KODE webgunean saioa hasteko eskatu du helbide elektroniko honekin, baina ez dago gure datu-basean.",
-	"email_no_account_next": "Zu izan bazara, kontu bat sortu dezakezu botoia sakatzen."
+	"email_no_account_next": "Zu izan bazara, kontu bat sortu dezakezu botoia sakatzen.",
+	"email_reauthentication_subject": "Egiaztatu aldaketa KODE webgunean",
+	"email_reauthentication_code_intro": "KODE.eus webgunean eskatu duzun aldaketa egiteko egiaztapen-kode hau idatzi beharko duzu."
 }

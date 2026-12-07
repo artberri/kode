@@ -36,8 +36,11 @@ type Action =
 
 interface Content {
 	readonly subject: string;
-	/** The opening paragraphs; the first is also the inbox preview. */
-	readonly opening: readonly [string, ...string[]];
+	/**
+	 * The paragraphs before the action; the first is also the inbox preview. With none, the action's
+	 * own first line opens the email and previews it.
+	 */
+	readonly opening: readonly string[];
 	readonly action: Action;
 }
 
@@ -61,7 +64,17 @@ const WITH_CODE: Record<CodeKind, () => Omit<Content, "action"> & { readonly cod
 			opening: [m.email_sign_in_existing_opening(), m.email_sign_in_existing_next()],
 			codeIntro: m.email_code_intro(),
 		}),
+		reauthentication: () => ({
+			subject: m.email_reauthentication_subject(),
+			opening: [],
+			codeIntro: m.email_reauthentication_code_intro(),
+		}),
 	};
+
+/** The inbox preview: the first opening paragraph, or the action's first line. */
+function previewOf({ opening, action }: Content): string {
+	return opening[0] ?? (action.kind === "code" ? action.intro : action.button);
+}
 
 function contentOf(message: EmailMessage, appOrigin: string): Content {
 	if (message.kind === "no-account") {
@@ -147,7 +160,7 @@ function renderHtml(content: Content): string {
 <title>${escapeHtml(content.subject)}</title>
 </head>
 <body style="margin:0;padding:0;background:${COLOR.surface};">
-<div data-preheader style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(content.opening[0])}</div>
+<div data-preheader style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(previewOf(content))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${COLOR.surface};">
 <tr><td align="center" style="padding:24px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
