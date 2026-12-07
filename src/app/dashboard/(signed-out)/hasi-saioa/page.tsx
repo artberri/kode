@@ -6,13 +6,15 @@ import { m } from "@/shared/i18n/paraglide/messages";
 
 import { requestSignIn } from "../../sign-in-actions";
 import { AccountHeading, AccountPage, Eyebrow, OtherPage } from "../account-page";
+import { redirectSignedIn } from "../redirect-signed-in";
 
 export function generateMetadata(): Metadata {
 	return { title: m.dashboard_sign_in_title(), robots: { index: false } };
 }
 
-/** Signing in: the account's address, and a code emailed to it. */
-export default function SignIn() {
+/** Signing in: the account's address, and a code emailed to it. A signed-in browser goes to the dashboard. */
+export default async function SignIn() {
+	await redirectSignedIn();
 	return (
 		<AccountPage
 			heading={

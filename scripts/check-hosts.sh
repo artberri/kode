@@ -45,14 +45,15 @@ free_port() {
 
 CURRENT=""
 
-# request <host> <path>: fetches the path on the host, through the preview,
-# into $TMP_DIR/headers and $TMP_DIR/body; redirects are not followed.
+# request <host> <path> [curl options...]: fetches the path on the host,
+# through the preview, into $TMP_DIR/headers and $TMP_DIR/body; redirects are
+# not followed.
 request() {
 	CURRENT="$1$2"
 	curl --silent --show-error --max-time 30 \
 		--resolve "$1:$PORT:127.0.0.1" \
 		--dump-header "$TMP_DIR/headers" --output "$TMP_DIR/body" \
-		"http://$1:$PORT$2"
+		${3+"${@:3}"} "http://$1:$PORT$2"
 	tr -d '\r' <"$TMP_DIR/headers" >"$TMP_DIR/headers.lf"
 	if [[ -n "$(header set-cookie)" ]]; then
 		fail "sets a cookie: $(header set-cookie)"
@@ -108,13 +109,13 @@ expect_no_body() {
 # --- What each host answers ---------------------------------------------
 
 check_app_host() {
+	# The dashboard needs a session cookie, which this request doesn't send.
 	request "$APP_HOST" "/"
-	expect_status 200
+	expect_status 307
+	expect_header Location "/hasi-saioa"
 	expect_header_present Content-Security-Policy
 	expect_header Cache-Control "private, no-store"
 	expect_header X-Robots-Tag noindex
-	expect_body "<title>Arbela · KODE</title>"
-	expect_body '<meta name="robots" content="noindex"/>'
 
 	request "$APP_HOST" "/unknown/path"
 	expect_status 404
@@ -126,6 +127,7 @@ check_app_host() {
 	expect_header Cache-Control "private, no-store"
 	expect_header X-Robots-Tag noindex
 	expect_body "<title>Sortu kontua · KODE</title>"
+	expect_body '<meta name="robots" content="noindex"/>'
 
 	request "$APP_HOST" "/hasi-saioa"
 	expect_status 200
@@ -136,6 +138,14 @@ check_app_host() {
 	request "$APP_HOST" "/hasi-saioa/kodea"
 	expect_status 307
 	expect_header Location "/hasi-saioa"
+
+	# Signing out is a POST from the app host only: a GET has no handler, and a
+	# post with no Origin is refused before anything changes.
+	request "$APP_HOST" "/irten"
+	expect_status 405
+
+	request "$APP_HOST" "/irten" --request POST
+	expect_status 403
 
 	# The internal segment's own name is just another path on the app host.
 	request "$APP_HOST" "/dashboard"

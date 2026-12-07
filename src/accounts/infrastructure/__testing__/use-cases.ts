@@ -1,3 +1,5 @@
+import type { Logger } from "@/shared/observability";
+
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
 import { CurrentSession } from "../../application/current-session";
 import { RequestSignIn } from "../../application/request-sign-in";
@@ -16,7 +18,7 @@ export function signInUseCases({
 	hasher,
 	clock,
 	logger,
-}: ReturnType<typeof signInDependencies>) {
+}: Omit<ReturnType<typeof signInDependencies>, "logger"> & { readonly logger: Logger }) {
 	return {
 		requestSignUp: new RequestSignUp(accounts, challenges, sender, hasher, clock, logger),
 		requestSignIn: new RequestSignIn(accounts, challenges, sender, hasher, clock, logger),

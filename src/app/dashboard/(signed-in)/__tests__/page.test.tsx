@@ -14,6 +14,11 @@ describe("the placeholder dashboard", () => {
 		).toBeInTheDocument();
 	});
 
+	it("offers to sign out", () => {
+		render(<Dashboard />);
+		expect(screen.getByRole("button", { name: "Amaitu saioa" })).toBeInTheDocument();
+	});
+
 	it("is titled Arbela, under the layout's KODE template", () => {
 		expect(generateMetadata().title).toBe("Arbela");
 	});

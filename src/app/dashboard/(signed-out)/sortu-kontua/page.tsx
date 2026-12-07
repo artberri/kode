@@ -7,6 +7,7 @@ import { Icon } from "@/shared/ui/icon";
 
 import { requestSignUp } from "../../sign-in-actions";
 import { AccountHeading, AccountPage, Eyebrow, OtherPage } from "../account-page";
+import { redirectSignedIn } from "../redirect-signed-in";
 
 export function generateMetadata(): Metadata {
 	return { title: m.dashboard_sign_up_title(), robots: { index: false } };
@@ -18,8 +19,9 @@ const POINTS = [
 	m.dashboard_sign_up_point_privacy,
 ] as const;
 
-/** Signing up: an address, and a code emailed to it. */
-export default function SignUp() {
+/** Signing up: an address, and a code emailed to it. A signed-in browser goes to the dashboard. */
+export default async function SignUp() {
+	await redirectSignedIn();
 	return (
 		<AccountPage
 			heading={
