@@ -33,6 +33,8 @@
 	"shared_phone_field_country_label": "Herrialdea eta aurrezenbakia",
 	"shared_url_field_placeholder": "zure-webgunea.eus",
 	"shared_logo_home_label": "kode.eus, hasiera",
+	"shared_account_menu_label": "Kontuaren menua",
+	"shared_account_menu_signed_in_as": "Saioa hasita honekin:",
 	"shared_density_meter_title": "Dentsitatea",
 	"shared_density_meter_size": "{size}×{size} modulu",
 	"shared_density_meter_light": "Arina: edozein mugikorrek erraz irakurriko du.",
