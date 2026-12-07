@@ -47,10 +47,10 @@ A settings page where people see their account and download all their data as JS
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                                                                      | Source   | Affects | Status   |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | -------- |
-| 1   | The export path `/ezarpenak/esportatu` is a proposal. Resolved: the user agreed to it.                                                                                                                                | Planning | Phase 1 | Resolved |
-| 2   | Short links (#17) and bio pages (#28) must add their part to the export, and remove their KV entries and R2 objects when an account is deleted (D1 cascades, KV and R2 don't). Add a note to those issues in phase 1. | Planning | —       | Open     |
+| #   | Question or risk                                                                                                                                                                                                                                                                                                       | Source   | Affects | Status   |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | -------- |
+| 1   | The export path `/ezarpenak/esportatu` is a proposal. Resolved: the user agreed to it.                                                                                                                                                                                                                                 | Planning | Phase 1 | Resolved |
+| 2   | Short links (#17) and bio pages (#28) must add their part to the export, and remove their KV entries and R2 objects when an account is deleted (D1 cascades, KV and R2 don't). Add a note to those issues in phase 1. Resolved: commented on both, and `AGENTS.md` (Architecture) now makes it a rule for every slice. | Planning | —       | Resolved |
 
 ## Phase 1: Show settings and export the data
 
@@ -70,7 +70,7 @@ A settings page where people see their account and download all their data as JS
 - [x] `exportAccountData` and a `findActiveByAccount` on `SessionRepository` (fake, D1, contract test)
 - [x] The settings page in the shell's settings section, and the export route handler
 - [x] The `dashboard_settings_…` copy, confirmed with the user
-- [ ] Comment on #17 and #28 about the export and the deletion cleanup (risk 2)
+- [x] Comment on #17 and #28 about the export and the deletion cleanup (risk 2)
 
 **Verify:**
 
@@ -98,4 +98,4 @@ A settings page where people see their account and download all their data as JS
 
 ## Next step
 
-Phase 1, to-do 4: the comments on #17 and #28, then the Verify items (the user checks the page and a downloaded export by hand).
+Phase 1, Verify: the user checks the settings page and a downloaded export by hand, then the phase gets its ✅.
