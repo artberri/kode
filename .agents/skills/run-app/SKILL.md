@@ -47,8 +47,11 @@ from wherever the one before it left the browser.
 
 Read the PNGs yourself first: a wrap, a cut-off label, a misleading icon, the wrong state. Then give
 the user the **full path to the run's `index.html`**, which the script prints last, and say what each
-state shows. The page lists console errors and uncaught exceptions; on `dev`, Next's dev tooling
-adds inline-style CSP errors and hydration warnings of its own, so judge errors on `preview`.
+state shows. The page lists the app's console errors and uncaught
+exceptions, each once with its count; those of Next's dev tools, which only `dev` loads and the
+policy blocks, are counted apart. Treat every error the page lists as a finding, a hydration
+mismatch on `dev` included: production React doesn't report one, so `dev` is the only place it
+shows.
 
 ## What the app does in a browser
 

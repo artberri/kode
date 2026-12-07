@@ -14,6 +14,20 @@ export interface RunInfo {
 	readonly title: string;
 	readonly target: string;
 	readonly errors: readonly string[];
+	/**
+	 * Console errors from Next's dev tools, which only `next dev` loads: the policy's `style-src
+	 * 'self'` blocks the inline styles of their overlay. Counted apart, since the app made none.
+	 */
+	readonly devToolsErrors: number;
+}
+
+/** Each distinct error once, with how many times it happened, most frequent first. */
+export function countErrors(errors: readonly string[]): [string, number][] {
+	const counts = new Map<string, number>();
+	for (const error of errors) {
+		counts.set(error, (counts.get(error) ?? 0) + 1);
+	}
+	return [...counts].toSorted((a, b) => b[1] - a[1]);
 }
 
 const ESCAPES: Readonly<Record<string, string>> = {
@@ -42,34 +56,38 @@ export function groupShots(shots: readonly Shot[]): [string, Shot[]][] {
 	return [...groups].map(([name, group]) => [name, group.toSorted((a, b) => a.width - b.width)]);
 }
 
-/** The page: a section per state, its widths side by side, each linking to the full-size PNG. */
-export function contactSheet(shots: readonly Shot[], { title, target, errors }: RunInfo): string {
-	const sections = groupShots(shots)
+/** One state's shots, its widths side by side, each linking to the full-size PNG. */
+function stateSection(name: string, group: readonly Shot[]): string {
+	const figures = group
 		.map(
-			([name, group]) => `<section>
-<h2>${escapeHtml(name)}</h2>
-<div class="row">
-${group
-	.map(
-		(shot) =>
-			`<figure><a href="${escapeHtml(shot.file)}"><img src="${escapeHtml(shot.file)}" width="${String(displayWidth(shot.width))}" alt="${escapeHtml(shot.name)}, ${String(shot.width)} px wide" loading="lazy"></a><figcaption>${String(shot.width)} px</figcaption></figure>`,
-	)
-	.join("\n")}
-</div>
-</section>`,
+			(shot) =>
+				`<figure><a href="${escapeHtml(shot.file)}"><img src="${escapeHtml(shot.file)}" width="${String(displayWidth(shot.width))}" alt="${escapeHtml(shot.name)}, ${String(shot.width)} px wide" loading="lazy"></a><figcaption>${String(shot.width)} px</figcaption></figure>`,
 		)
 		.join("\n");
-	const problems =
-		errors.length === 0
-			? '<p class="ok">No console errors or uncaught exceptions.</p>'
-			: `<details open class="errors"><summary>${String(errors.length)} console errors or uncaught exceptions</summary><ul>${errors.map((error) => `<li><code>${escapeHtml(error)}</code></li>`).join("")}</ul></details>`;
-	return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>${escapeHtml(title)}</title>
-<style>
-body { font: 15px/1.4 system-ui, sans-serif; margin: 24px; background: #f4f4f5; color: #18181b; }
+	return `<section>\n<h2>${escapeHtml(name)}</h2>\n<div class="row">\n${figures}\n</div>\n</section>`;
+}
+
+/** What went wrong in the page: the app's errors, each once with its count, then the dev tools'. */
+function errorsSection(errors: readonly string[], devToolsErrors: number): string {
+	const counted = countErrors(errors);
+	const items = counted
+		.map(
+			([error, count]) =>
+				`<li>${count > 1 ? `<strong>×${String(count)}</strong> ` : ""}<code>${escapeHtml(error)}</code></li>`,
+		)
+		.join("");
+	const app =
+		counted.length === 0
+			? '<p class="ok">No console errors or uncaught exceptions from the app.</p>'
+			: `<details open class="errors"><summary>${String(errors.length)} console errors or uncaught exceptions from the app</summary><ul>${items}</ul></details>`;
+	const devTools =
+		devToolsErrors === 0
+			? ""
+			: `\n<p class="note">${String(devToolsErrors)} more from Next's dev tools, left out: under <code>next dev</code> the policy blocks the inline styles of their overlay. The app's own pages make none.</p>`;
+	return app + devTools;
+}
+
+const STYLE = `body { font: 15px/1.4 system-ui, sans-serif; margin: 24px; background: #f4f4f5; color: #18181b; }
 h1 { font-size: 20px; margin: 0 0 4px; }
 .target { color: #52525b; margin: 0 0 16px; }
 section { background: #fff; border: 1px solid #e4e4e7; border-radius: 8px; padding: 16px; margin: 16px 0; }
@@ -80,12 +98,29 @@ img { display: block; height: auto; border: 1px solid #d4d4d8; }
 figcaption { color: #52525b; font-size: 13px; margin-top: 4px; }
 .ok { color: #166534; }
 .errors { color: #991b1b; }
+.note { color: #52525b; }`;
+
+/** The page: what went wrong, then a section per state. */
+export function contactSheet(
+	shots: readonly Shot[],
+	{ title, target, errors, devToolsErrors }: RunInfo,
+): string {
+	const sections = groupShots(shots)
+		.map(([name, group]) => stateSection(name, group))
+		.join("\n");
+	return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(title)}</title>
+<style>
+${STYLE}
 </style>
 </head>
 <body>
 <h1>${escapeHtml(title)}</h1>
 <p class="target">${escapeHtml(target)}</p>
-${problems}
+${errorsSection(errors, devToolsErrors)}
 ${sections}
 </body>
 </html>

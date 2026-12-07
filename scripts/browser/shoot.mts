@@ -125,6 +125,8 @@ const shots: Shot[] = [];
 /** Each state's name in the order it was first shot, which numbers its files. */
 const names: string[] = [];
 const errors: string[] = [];
+/** Console errors from Next's dev tools, counted apart from the app's (see `RunInfo`). */
+let devToolsErrors = 0;
 
 function writeSheet(): void {
 	writeFileSync(
@@ -133,6 +135,7 @@ function writeSheet(): void {
 			title,
 			target: `${target}, ${url("site")} and ${url("app")}`,
 			errors,
+			devToolsErrors,
 		}),
 	);
 }
@@ -165,7 +168,12 @@ try {
 	}
 	const page = await context.newPage();
 	page.on("console", (message) => {
-		if (message.type() === "error") errors.push(message.text());
+		if (message.type() !== "error") return;
+		if (message.location().url.includes("next-devtools")) {
+			devToolsErrors += 1;
+		} else {
+			errors.push(message.text());
+		}
 	});
 	page.on("pageerror", (error) => {
 		errors.push(String(error));
@@ -184,8 +192,10 @@ try {
 				const file = `${number}-${slug(name)}-${String(width)}.png`;
 				// oxlint-disable-next-line no-await-in-loop -- one width at a time, on the one page
 				await page.setViewportSize({ width, height: 900 });
+				// caret "initial": hiding the caret writes a style onto the focused field, which React,
+				// still hydrating on `dev`, then reports as a mismatch the app never made.
 				// oxlint-disable-next-line no-await-in-loop -- one width at a time, on the one page
-				await page.screenshot({ path: join(out, file), fullPage: true });
+				await page.screenshot({ path: join(out, file), fullPage: true, caret: "initial" });
 				shots.push({ name, width, file });
 			}
 			await page.setViewportSize(first);
@@ -213,5 +223,5 @@ try {
 	await browser.close();
 }
 process.stdout.write(
-	`${String(shots.length)} screenshots, ${String(errors.length)} page errors\nReview: ${join(out, "index.html")}\n`,
+	`${String(shots.length)} screenshots, ${String(errors.length)} page errors, ${String(devToolsErrors)} from Next's dev tools left out\nReview: ${join(out, "index.html")}\n`,
 );
