@@ -15,6 +15,7 @@ import { EmailChallengeRepository } from "../application/email-challenge-reposit
 import { EmailRequestLimiter } from "../application/email-request-limiter";
 import { EmailRequestLog } from "../application/email-request-log";
 import { EmailSender } from "../application/email-sender";
+import { ExportAccountData } from "../application/export-account-data";
 import { RequestGate } from "../application/request-gate";
 import { RequestSignIn } from "../application/request-sign-in";
 import { RequestSignUp } from "../application/request-sign-up";
@@ -54,6 +55,7 @@ export function registerAccounts(builder: ContainerBuilder, env: AccountsBinding
 	registerRepositories(builder, env);
 	registerServices(builder, env);
 	registerSignInUseCases(builder);
+	registerSettingsUseCases(builder);
 }
 
 /**
@@ -134,6 +136,13 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(CurrentSession)
 		.withDependencies([SessionRepository, AccountRepository, SecretHasher, Clock, Logger]);
+}
+
+/** What the settings page uses: the data export, for now. */
+function registerSettingsUseCases(builder: ContainerBuilder): void {
+	builder
+		.registerAndUse(ExportAccountData)
+		.withDependencies([AccountRepository, SessionRepository, Clock]);
 }
 
 /** The checks both request use cases share, in front of anything they look up or send. */

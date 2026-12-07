@@ -11,7 +11,7 @@ A settings page where people see their account and download all their data as JS
 ## Behaviour
 
 - **B1.** The settings page shows the account's email and when it was created. — _proved by:_
-- **B2.** The export downloads `kode-datuak-<YYYY-MM-DD>.json` holding the account (email, created) and its active sessions (signed in, last used, expires), and nothing secret: no token, code, hash or HMAC. — _proved by:_
+- **B2.** The export downloads `kode-datuak-<YYYY-MM-DD>.json` holding the account (email, created) and its active sessions (signed in, last used, expires), and nothing secret: no token, code, hash or HMAC. — _proved by:_ `export-account-data.acceptance.test.ts` › "holds the account's address, when it was created, and its live sessions", "leaves out the sessions that have expired", "holds nothing secret: no session id, hash, code or HMAC"
 - **B3.** The export holds only the signed-in account's data, and a signed-out request gets none. — _proved by:_
 - **B4.** The export is assembled from one part per slice, so a later slice adds its data without changing the accounts slice. — _proved by:_
 - **B5.** A sensitive action passes the re-authentication check at once when the session signed in within the last 10 minutes. — _proved by:_
@@ -47,10 +47,10 @@ A settings page where people see their account and download all their data as JS
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                                                                      | Source   | Affects | Status |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | ------ |
-| 1   | The export path `/ezarpenak/esportatu` is a proposal.                                                                                                                                                                 | Planning | Phase 1 | Open   |
-| 2   | Short links (#17) and bio pages (#28) must add their part to the export, and remove their KV entries and R2 objects when an account is deleted (D1 cascades, KV and R2 don't). Add a note to those issues in phase 1. | Planning | —       | Open   |
+| #   | Question or risk                                                                                                                                                                                                      | Source   | Affects | Status   |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | -------- |
+| 1   | The export path `/ezarpenak/esportatu` is a proposal. Resolved: the user agreed to it.                                                                                                                                | Planning | Phase 1 | Resolved |
+| 2   | Short links (#17) and bio pages (#28) must add their part to the export, and remove their KV entries and R2 objects when an account is deleted (D1 cascades, KV and R2 don't). Add a note to those issues in phase 1. | Planning | —       | Open     |
 
 ## Phase 1: Show settings and export the data
 
@@ -61,13 +61,13 @@ A settings page where people see their account and download all their data as JS
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B2, B3): `src/accounts/application/export-account-data.acceptance.test.ts`, with the fakes and two accounts
+- [x] Acceptance test (B2, B3): `src/accounts/application/__tests__/export-account-data.acceptance.test.ts`, with the fakes and two accounts
 - [ ] Unit test (B4): the function in `src/app/` that puts the parts together
 - [ ] Component test (B1): the settings page
 
 **To-do:**
 
-- [ ] `exportAccountData` and a `findActiveByAccount` on `SessionRepository` (fake, D1, contract test)
+- [x] `exportAccountData` and a `findActiveByAccount` on `SessionRepository` (fake, D1, contract test)
 - [ ] The settings page in the shell's settings section, and the export route handler
 - [ ] The `dashboard_settings_…` copy, confirmed with the user
 - [ ] Comment on #17 and #28 about the export and the deletion cleanup (risk 2)
@@ -98,4 +98,4 @@ A settings page where people see their account and download all their data as JS
 
 ## Next step
 
-Phase 1, once the settings artboard exists: settings and export. Run `/execute-plan .agents/plans/accounts`.
+Phase 1, to-do 2: the export route handler and the function in `src/app/` that puts the parts together, then the settings page against `ArbelaEzarpenak` and `ArbelaMugikorraEzarpenak`.

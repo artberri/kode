@@ -20,6 +20,7 @@ import { EmailChallengeRepository } from "../../application/email-challenge-repo
 import { EmailRequestLimiter } from "../../application/email-request-limiter";
 import { EmailRequestLog } from "../../application/email-request-log";
 import { EmailSender } from "../../application/email-sender";
+import { ExportAccountData } from "../../application/export-account-data";
 import { RequestSignIn } from "../../application/request-sign-in";
 import { RequestSignUp } from "../../application/request-sign-up";
 import { SecretHasher } from "../../application/secret-hasher";
@@ -98,6 +99,7 @@ describe("registerAccounts", () => {
 
 		expect(built.get(RequestSignUp)).toBeInstanceOf(RequestSignUp);
 		expect(built.get(RequestSignIn)).toBeInstanceOf(RequestSignIn);
+		expect(built.get(ExportAccountData)).toBeInstanceOf(ExportAccountData);
 		expect(built.get(CompleteChallengeByCode)).toBeInstanceOf(CompleteChallengeByCode);
 		expect(built.get(SignOut)).toBeInstanceOf(SignOut);
 		expect(built.get(CurrentSession)).toBeInstanceOf(CurrentSession);

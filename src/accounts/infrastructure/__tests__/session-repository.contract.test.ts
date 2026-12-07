@@ -17,6 +17,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 describe.each(REPOSITORY_BACKENDS)("SessionRepository, $name", (backend) => {
 	let store: OpenBackend;
 	let sessions: Repositories["sessions"];
+	let accounts: Repositories["accounts"];
 	let accountId: string;
 
 	beforeAll(async () => {
@@ -29,14 +30,14 @@ describe.each(REPOSITORY_BACKENDS)("SessionRepository, $name", (backend) => {
 
 	beforeEach(async () => {
 		const repositories = await store.empty();
-		({ sessions } = repositories);
+		({ sessions, accounts } = repositories);
 		// A session belongs to an account, which the database insists exists.
 		const account = Account.create({
 			id: uuidv7(),
 			email: emailAddress("ane@kode.eus"),
 			now: new Date(),
 		});
-		await repositories.accounts.save(account);
+		await accounts.save(account);
 		accountId = account.id;
 	});
 
@@ -101,6 +102,45 @@ describe.each(REPOSITORY_BACKENDS)("SessionRepository, $name", (backend) => {
 
 		expect(await sessions.findByIdHash(expired.idHash)).toBeUndefined();
 		expect(await sessions.findByIdHash(live.idHash)).toEqual(live);
+	});
+
+	it("finds an account's live sessions, oldest sign-in first, without expired or others'", async () => {
+		const later = Session.create({
+			id: uuidv7(),
+			idHash: "b".repeat(64),
+			accountId,
+			now: new Date(NOW.getTime() + DAY_MS),
+		});
+		const earlier = newSession("a".repeat(64));
+		const expired = Session.create({
+			id: uuidv7(),
+			idHash: "c".repeat(64),
+			accountId,
+			now: new Date(NOW.getTime() - 20 * DAY_MS),
+		});
+		const other = Account.create({
+			id: uuidv7(),
+			email: emailAddress("jon@kode.eus"),
+			now: NOW,
+		});
+		await accounts.save(other);
+		const othersSession = Session.create({
+			id: uuidv7(),
+			idHash: "d".repeat(64),
+			accountId: other.id,
+			now: NOW,
+		});
+		await Promise.all(
+			[later, earlier, expired, othersSession].map(
+				async (session) => await sessions.save(session),
+			),
+		);
+
+		expect(await sessions.findActiveByAccount(accountId, NOW)).toEqual([earlier, later]);
+	});
+
+	it("finds no live sessions for an account with none", async () => {
+		expect(await sessions.findActiveByAccount(accountId, NOW)).toEqual([]);
 	});
 
 	it("deletes nothing, and says so, when no session has expired", async () => {

@@ -29,6 +29,14 @@ export class InMemorySessionRepository implements SessionRepository {
 		return await Promise.resolve(this.#sessions.find((stored) => stored.idHash === idHash));
 	}
 
+	async findActiveByAccount(accountId: string, now: Date): Promise<readonly Session[]> {
+		return await Promise.resolve(
+			this.#sessions
+				.filter((stored) => stored.accountId === accountId && !stored.isExpired(now))
+				.toSorted((a, b) => a.signedInAt.getTime() - b.signedInAt.getTime()),
+		);
+	}
+
 	async delete(id: string): Promise<void> {
 		this.#sessions = this.#sessions.filter((stored) => stored.id !== id);
 		await Promise.resolve();
