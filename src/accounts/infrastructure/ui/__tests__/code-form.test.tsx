@@ -1,11 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { CodeFormState } from "../../web/sign-in-handlers";
+import type { CodeFormState, Redirect } from "../../web/sign-in-handlers";
 import { CodeForm } from "../code-form";
 
-type Action = (previous: CodeFormState, form: FormData) => Promise<CodeFormState>;
+type Action = (
+	previous: CodeFormState | Redirect<"signed-in">,
+	form: FormData,
+) => Promise<CodeFormState | Redirect<"signed-in">>;
 
 const LABEL = "Egiaztapen-kodea";
 const HINT = "Sei zifra. Hutsuneekin edo marratxoekin itsatsi dezakezu.";
@@ -19,6 +22,10 @@ function answering(status: CodeFormState["status"]) {
 }
 
 describe("CodeForm", () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
 	it("asks for the six-digit code with the numeric keyboard, offering the emailed one", () => {
 		render(<CodeForm action={answering("idle")} />);
 
@@ -38,6 +45,25 @@ describe("CodeForm", () => {
 		await user.click(screen.getByRole("button", { name: "Hasi saioa" }));
 
 		expect(action.mock.lastCall?.[1].get("code")).toBe("123 456");
+	});
+
+	it("goes to the dashboard with a full page load once signed in, so the app host's routing applies", async () => {
+		const user = userEvent.setup();
+		const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
+		render(
+			<CodeForm
+				action={vi.fn<Action>(
+					async () => await Promise.resolve({ status: "signed-in", redirectTo: "/" }),
+				)}
+			/>,
+		);
+
+		await user.type(screen.getByRole("textbox", { name: LABEL }), "482019");
+		await user.click(screen.getByRole("button", { name: "Hasi saioa" }));
+
+		await vi.waitFor(() => {
+			expect(assign).toHaveBeenCalledWith("/");
+		});
 	});
 
 	it("offers a new code when none arrived", () => {

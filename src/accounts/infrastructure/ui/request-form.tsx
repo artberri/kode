@@ -7,16 +7,20 @@ import { Button } from "@/shared/ui/button";
 import { Notice } from "@/shared/ui/notice";
 import { TextField } from "@/shared/ui/text-field";
 
-import type { RequestFormState } from "../web/sign-in-handlers";
+import type { Redirect, RequestFormState } from "../web/sign-in-handlers";
+import { useFullPageRedirect } from "./use-full-page-redirect";
 
 export interface RequestFormProps {
 	/** Which form it is: they differ only in their button. */
 	readonly kind: "sign-up" | "sign-in";
 	/** The Server Action it posts to. */
-	readonly action: (previous: RequestFormState, form: FormData) => Promise<RequestFormState>;
+	readonly action: (
+		previous: RequestFormState | Redirect<"sent">,
+		form: FormData,
+	) => Promise<RequestFormState | Redirect<"sent">>;
 }
 
-const INITIAL: RequestFormState = { status: "idle", email: "" };
+const INITIAL: RequestFormState | Redirect<"sent"> = { status: "idle", email: "" };
 
 /**
  * The sign-up or sign-in form: an email address, and the button that emails a code to it. It says
@@ -25,7 +29,8 @@ const INITIAL: RequestFormState = { status: "idle", email: "" };
  */
 export function RequestForm({ kind, action }: RequestFormProps) {
 	const [state, formAction] = useActionState(action, INITIAL);
-	const [email, setEmail] = useState(state.email);
+	const [email, setEmail] = useState("email" in state ? state.email : "");
+	useFullPageRedirect(state);
 	return (
 		<form action={formAction} noValidate className="flex flex-col gap-space-6">
 			<TextField

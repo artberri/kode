@@ -6,15 +6,19 @@ import { m } from "@/shared/i18n/paraglide/messages";
 import { Button } from "@/shared/ui/button";
 
 import { SIGN_IN_PAGE } from "../web/paths";
-import type { CodeFormState } from "../web/sign-in-handlers";
+import type { CodeFormState, Redirect } from "../web/sign-in-handlers";
 import { CodeField } from "./code-field";
+import { useFullPageRedirect } from "./use-full-page-redirect";
 
 export interface CodeFormProps {
 	/** The Server Action it posts to. */
-	readonly action: (previous: CodeFormState, form: FormData) => Promise<CodeFormState>;
+	readonly action: (
+		previous: CodeFormState | Redirect<"signed-in">,
+		form: FormData,
+	) => Promise<CodeFormState | Redirect<"signed-in">>;
 }
 
-const INITIAL: CodeFormState = { status: "idle", code: "" };
+const INITIAL: CodeFormState | Redirect<"signed-in"> = { status: "idle", code: "" };
 
 /**
  * The code page's card: the code field and its button, then a way to ask for a new code, which
@@ -22,7 +26,8 @@ const INITIAL: CodeFormState = { status: "idle", code: "" };
  */
 export function CodeForm({ action }: CodeFormProps) {
 	const [state, formAction] = useActionState(action, INITIAL);
-	const [code, setCode] = useState(state.code);
+	const [code, setCode] = useState("code" in state ? state.code : "");
+	useFullPageRedirect(state);
 	const failed = state.status === "failed";
 	return (
 		<>

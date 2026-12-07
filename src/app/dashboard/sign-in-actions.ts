@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { CompleteChallengeByCode } from "@/accounts/application/complete-challenge-by-code";
@@ -9,6 +10,7 @@ import {
 	type CodeFormState,
 	handleCode,
 	handleRequest,
+	type Redirect,
 	type RequestFormState,
 } from "@/accounts/infrastructure/web/sign-in-handlers";
 import { runWithContext } from "@/shared/observability";
@@ -17,13 +19,29 @@ import { requestContainer } from "./container";
 import { handlerContext } from "./request-context";
 
 // The Server Actions the sign-up, sign-in and code forms post to: each runs its handler in a fresh
-// log context with this request's container and cookies, and redirects where the handler says.
-// `redirect` throws, so it runs last.
+// log context with this request's container and cookies, and goes where the handler says.
+
+/**
+ * Sends the browser where a handler says. A form posted with JavaScript (Next.js's `Next-Action`
+ * header) gets the page back and loads it in full itself (`useFullPageRedirect`): a `redirect()`
+ * would have Next.js fetch that page on the server, which can miss the app host's rewrite
+ * (docs/FOOTGUNS.md). One posted without JavaScript gets a plain 303. `redirect` throws.
+ */
+async function follow<Result extends object>(result: Result): Promise<Result> {
+	if (
+		"redirectTo" in result &&
+		typeof result.redirectTo === "string" &&
+		!(await headers()).has("next-action")
+	) {
+		redirect(result.redirectTo);
+	}
+	return result;
+}
 
 export async function requestSignUp(
-	_previous: RequestFormState,
+	_previous: RequestFormState | Redirect<"sent">,
 	form: FormData,
-): Promise<RequestFormState> {
+): Promise<RequestFormState | Redirect<"sent">> {
 	const result = await runWithContext(
 		async () =>
 			await handleRequest(
@@ -32,16 +50,13 @@ export async function requestSignUp(
 				await handlerContext(),
 			),
 	);
-	if (result.status === "sent") {
-		redirect(result.redirectTo);
-	}
-	return result;
+	return await follow(result);
 }
 
 export async function requestSignIn(
-	_previous: RequestFormState,
+	_previous: RequestFormState | Redirect<"sent">,
 	form: FormData,
-): Promise<RequestFormState> {
+): Promise<RequestFormState | Redirect<"sent">> {
 	const result = await runWithContext(
 		async () =>
 			await handleRequest(
@@ -50,16 +65,13 @@ export async function requestSignIn(
 				await handlerContext(),
 			),
 	);
-	if (result.status === "sent") {
-		redirect(result.redirectTo);
-	}
-	return result;
+	return await follow(result);
 }
 
 export async function completeByCode(
-	_previous: CodeFormState,
+	_previous: CodeFormState | Redirect<"signed-in">,
 	form: FormData,
-): Promise<CodeFormState> {
+): Promise<CodeFormState | Redirect<"signed-in">> {
 	const result = await runWithContext(
 		async () =>
 			await handleCode(
@@ -68,8 +80,5 @@ export async function completeByCode(
 				await handlerContext(),
 			),
 	);
-	if (result.status === "signed-in") {
-		redirect(result.redirectTo);
-	}
-	return result;
+	return await follow(result);
 }
