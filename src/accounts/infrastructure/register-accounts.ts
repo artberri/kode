@@ -10,6 +10,7 @@ import { CompleteChallengeByCode } from "../application/complete-challenge-by-co
 import { CurrentSession } from "../application/current-session";
 import { DeleteExpiredChallenges } from "../application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "../application/delete-expired-sessions";
+import { DeleteOldEmailRequests } from "../application/delete-old-email-requests";
 import { EmailChallengeRepository } from "../application/email-challenge-repository";
 import { EmailRequestLimiter } from "../application/email-request-limiter";
 import { EmailRequestLog } from "../application/email-request-log";
@@ -157,4 +158,7 @@ function registerCleanUpUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(DeleteExpiredSessions)
 		.withDependencies([SessionRepository, Clock, Logger]);
+	builder
+		.registerAndUse(DeleteOldEmailRequests)
+		.withDependencies([EmailRequestLog, Clock, Logger]);
 }

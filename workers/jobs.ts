@@ -3,6 +3,7 @@ import { ContainerBuilder } from "diod";
 
 import { DeleteExpiredChallenges } from "@/accounts/application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "@/accounts/application/delete-expired-sessions";
+import { DeleteOldEmailRequests } from "@/accounts/application/delete-old-email-requests";
 import { registerAccountsJobs } from "@/accounts/infrastructure/register-accounts";
 import { Clock } from "@/shared/building-blocks";
 import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
@@ -16,6 +17,7 @@ import { ConsoleLogger } from "@/shared/observability/infrastructure/console-log
 const DAILY_JOBS: readonly ((container: Container) => Promise<unknown>)[] = [
 	async (container) => await container.get(DeleteExpiredChallenges).execute(),
 	async (container) => await container.get(DeleteExpiredSessions).execute(),
+	async (container) => await container.get(DeleteOldEmailRequests).execute(),
 ];
 
 function buildContainer(env: JobsEnv) {

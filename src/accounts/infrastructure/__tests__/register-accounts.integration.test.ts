@@ -15,6 +15,7 @@ import { CompleteChallengeByCode } from "../../application/complete-challenge-by
 import { CurrentSession } from "../../application/current-session";
 import { DeleteExpiredChallenges } from "../../application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "../../application/delete-expired-sessions";
+import { DeleteOldEmailRequests } from "../../application/delete-old-email-requests";
 import { EmailChallengeRepository } from "../../application/email-challenge-repository";
 import { EmailRequestLimiter } from "../../application/email-request-limiter";
 import { EmailRequestLog } from "../../application/email-request-log";
@@ -136,6 +137,7 @@ describe("registerAccountsJobs", () => {
 
 		expect(built.get(DeleteExpiredChallenges)).toBeInstanceOf(DeleteExpiredChallenges);
 		expect(built.get(DeleteExpiredSessions)).toBeInstanceOf(DeleteExpiredSessions);
+		expect(built.get(DeleteOldEmailRequests)).toBeInstanceOf(DeleteOldEmailRequests);
 		expect(built.get(SessionRepository).constructor.name).toBe("D1SessionRepository");
 	});
 });

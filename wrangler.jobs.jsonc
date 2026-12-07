@@ -12,7 +12,7 @@
 	"observability": {
 		"enabled": true,
 	},
-	// Daily at 03:00 UTC: deletes day-old email challenges and expired sessions.
+	// Daily at 03:00 UTC: deletes day-old email challenges and email requests, and expired sessions.
 	"triggers": {
 		"crons": ["0 3 * * *"],
 	},
