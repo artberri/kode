@@ -1,12 +1,9 @@
-// oxlint-disable import/max-dependencies -- a use case imports each of its five ports, and the steps it shares with the other completions
 import { type Clock, Command } from "@/shared/building-blocks";
 import type { Logger } from "@/shared/observability";
 
-import { normalizeChallengeCode } from "../domain/challenge-code";
-import { MAX_GUESSES } from "../domain/email-challenge";
 import type { AccountRepository } from "./account-repository";
 import type { CodeGuessLimiter } from "./code-guess-limiter";
-import { type CompleteResult, failCompletion } from "./complete-challenge";
+import { type CompleteResult, failCompletion, guessCode } from "./complete-challenge";
 import type { EmailChallengeRepository } from "./email-challenge-repository";
 import { withinIpLimit } from "./ip-limit";
 import type { SecretHasher } from "./secret-hasher";
@@ -69,22 +66,13 @@ export class CompleteChallengeByCode extends Command<CompleteByCodeInput, Comple
 		if (challenge === undefined) {
 			return failCompletion("no-challenge", this.logger);
 		}
-		const failure = challenge.failure(this.clock.now());
+		const failure = await guessCode(challenge, code, {
+			challenges: this.#challenges,
+			hasher: this.#hasher,
+			clock: this.clock,
+		});
 		if (failure !== undefined) {
 			return failCompletion(failure, this.logger);
-		}
-		// The guess is counted before the code is compared, atomically, so codes sent at the same
-		// instant can't all be compared against one count.
-		const guesses = await this.#challenges.countGuess(challenge.id);
-		if (guesses === undefined) {
-			return failCompletion("no-challenge", this.logger);
-		}
-		if (guesses > MAX_GUESSES) {
-			return failCompletion("dead", this.logger);
-		}
-		// The HMACs are compared, never the digits, so the stored value is all the check needs.
-		if (!challenge.matchesCode(await this.#hasher.hmacCode(normalizeChallengeCode(code)))) {
-			return failCompletion("wrong-code", this.logger);
 		}
 		return await startSession(challenge, currentSessionId, {
 			challenges: this.#challenges,

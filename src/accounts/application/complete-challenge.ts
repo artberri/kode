@@ -1,7 +1,8 @@
 import type { Clock } from "@/shared/building-blocks";
 import type { Logger } from "@/shared/observability";
 
-import type { ChallengeFailure } from "../domain/email-challenge";
+import { normalizeChallengeCode } from "../domain/challenge-code";
+import { type ChallengeFailure, type EmailChallenge, MAX_GUESSES } from "../domain/email-challenge";
 import type { AccountRepository } from "./account-repository";
 import type { EmailChallengeRepository } from "./email-challenge-repository";
 import type { SecretHasher } from "./secret-hasher";
@@ -37,8 +38,9 @@ export type CompleteResult =
 /**
  * Why a completion failed, for the log: the challenge's own failures, a code that doesn't match, no
  * challenge (a completed one is deleted, so using it again lands here), a challenge for another
- * purpose than signing up or in, a sign-in whose account is gone, and a sign-up that lost the race
- * for its address.
+ * purpose than the completion's, a sign-in whose account is gone, a sign-up that lost the race
+ * for its address, and a re-authentication in another account's session or for an address the
+ * account no longer has.
  */
 export type CompleteFailure =
 	| ChallengeFailure
@@ -46,10 +48,48 @@ export type CompleteFailure =
 	| "no-challenge"
 	| "wrong-purpose"
 	| "no-account"
-	| "email-taken";
+	| "email-taken"
+	| "wrong-account";
 
 /** Logs why a completion failed, and answers the failure every completion shares. */
-export function failCompletion(reason: CompleteFailure, logger: Logger): CompleteResult {
+export function failCompletion(
+	reason: CompleteFailure,
+	logger: Logger,
+): { readonly status: "failed" } {
 	logger.log({ event: "accounts.complete_challenge", outcome: "failed", reason });
 	return { status: "failed" };
+}
+
+/** What checking a typed code needs. */
+export interface GuessDependencies {
+	readonly challenges: EmailChallengeRepository;
+	readonly hasher: SecretHasher;
+	readonly clock: Clock;
+}
+
+/**
+ * Checks a typed code against a challenge: `undefined` when it is the right one, in time and within
+ * the guesses, or else why not. The guess is counted before the code is compared, atomically, so
+ * codes sent at the same instant can't all be compared against one count.
+ */
+export async function guessCode(
+	challenge: EmailChallenge,
+	code: string,
+	{ challenges, hasher, clock }: GuessDependencies,
+): Promise<CompleteFailure | undefined> {
+	const failure = challenge.failure(clock.now());
+	if (failure !== undefined) {
+		return failure;
+	}
+	const guesses = await challenges.countGuess(challenge.id);
+	if (guesses === undefined) {
+		return "no-challenge";
+	}
+	if (guesses > MAX_GUESSES) {
+		return "dead";
+	}
+	// The HMACs are compared, never the digits, so the stored value is all the check needs.
+	return challenge.matchesCode(await hasher.hmacCode(normalizeChallengeCode(code)))
+		? undefined
+		: "wrong-code";
 }

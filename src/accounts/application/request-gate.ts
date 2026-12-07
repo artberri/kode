@@ -14,9 +14,9 @@ import type { SecretHasher } from "./secret-hasher";
 export type RequestRefusal = "bot-check-failed" | "rate-limited";
 
 /**
- * What a request to sign up or in passes before anything is looked up or sent, whichever form it
+ * What a request for an emailed code passes before anything is looked up or sent, whichever form it
  * came from: the per-IP limit, the bot check, then the per-address limit, which counts the request
- * once it is let through. Each refusal is logged with why, never with the IP or the address
+ * once it is let through. A signed-in person's request skips the bot check. Each refusal is logged with why, never with the IP or the address
  * (docs/decisions/0026-turnstile-bot-check.md).
  */
 export class RequestGate {
@@ -53,6 +53,25 @@ export class RequestGate {
 			return "bot-check-failed";
 		}
 		// After the bot check, so no one can use up someone else's address without passing it.
+		if (!(await this.#withinAddressLimit(address))) {
+			logRateLimited("rate-limit-address", this.#logger);
+			return "rate-limited";
+		}
+		return undefined;
+	}
+
+	/**
+	 * Lets a signed-in person's request for a code to `address` through, answering `undefined`, or
+	 * says why it was refused: the same limits per IP and per address, counted with the sign-up and
+	 * sign-in forms', but no bot check, since the session it comes from stands in for one.
+	 */
+	async admitSignedIn(
+		ip: string | undefined,
+		address: EmailAddress,
+	): Promise<"rate-limited" | undefined> {
+		if (!(await withinIpLimit(ip, this.#requestLimiter, "rate-limit-ip", this.#logger))) {
+			return "rate-limited";
+		}
 		if (!(await this.#withinAddressLimit(address))) {
 			logRateLimited("rate-limit-address", this.#logger);
 			return "rate-limited";

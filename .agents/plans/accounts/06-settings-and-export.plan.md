@@ -14,8 +14,8 @@ A settings page where people see their account and download all their data as JS
 - **B2.** The export downloads `kode-datuak-<YYYY-MM-DD>.json` holding the account (email, created) and its active sessions (signed in, last used, expires), and nothing secret: no token, code, hash or HMAC. — _proved by:_ `export-account-data.acceptance.test.ts` › "holds the account's address, when it was created, and its live sessions", "leaves out the sessions that have expired", "holds nothing secret: no session id, hash, code or HMAC"
 - **B3.** The export holds only the signed-in account's data, and a signed-out request gets none. — _proved by:_ `export-account-data.acceptance.test.ts` › "holds only that account's data, never another's"; `ezarpenak/esportatu/__tests__/data-export.test.ts` › "sends a browser with … to sign in, with no data"
 - **B4.** The export is assembled from one part per slice, so a later slice adds its data without changing the accounts slice. — _proved by:_ `ezarpenak/esportatu/__tests__/data-export.test.ts` › "puts when it was exported first, then each slice's part, for the account asked", "refuses two parts that hold the same key, so neither hides the other"
-- **B5.** A sensitive action passes the re-authentication check at once when the session signed in within the last 10 minutes. — _proved by:_
-- **B6.** Otherwise the check sends a 6-digit code to the account's current email, valid 15 minutes, 5 guesses, tied to the browser by the challenge cookie, under the same rate limits as sign-in; the right code passes and the session counts as recently signed in. — _proved by:_
+- **B5.** A sensitive action passes the re-authentication check at once when the session signed in within the last 10 minutes. — _proved by:_ `start-reauthentication.acceptance.test.ts` › "passes at once 9 minutes after sign-in, sending nothing", "sends a code to the account's address 11 minutes after sign-in, valid 15 minutes"; `session.test.ts` › "signed in recently for 10 minutes after sign-in, not from then on"
+- **B6.** Otherwise the check sends a 6-digit code to the account's current email, valid 15 minutes, 5 guesses, tied to the browser by the challenge cookie, under the same rate limits as sign-in; the right code passes and the session counts as recently signed in. — _proved by:_ `start-reauthentication.acceptance.test.ts` › "sends a code to the account's address 11 minutes after sign-in, valid 15 minutes", "refuses the 4th code for one address in 15 minutes, counted with the sign-in forms", "refuses the 6th request in a minute from one IP, counted with the sign-in forms"; `complete-reauthentication.acceptance.test.ts` › "passes with the right code, uses the challenge up, and counts the session as signed in now", "fails the right code on the 6th guess, once 5 wrong ones were typed", "fails the right code once 15 minutes have passed", "fails in another account's session, and counts no guess against the challenge", "refuses the 21st code in a minute from one IP before anything is looked up"
 
 ## Context
 
@@ -74,28 +74,28 @@ A settings page where people see their account and download all their data as JS
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [ ] The downloaded file opens as JSON and holds no secret.
 
-## Phase 2: Check it's really you before sensitive actions
+## Phase 2: Check it's really you before sensitive actions ✅
 
 **Description:** The re-authentication use cases, reusing email challenges with the `reauthentication` purpose. Plan 07, their first user, builds the page that asks for the code.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B5, B6): `src/accounts/application/reauthenticate.acceptance.test.ts`, with the fake clock at 9 and 11 minutes after sign-in, a wrong code, the 6th guess, the rate limit
+- [x] Acceptance tests (B5, B6): `src/accounts/application/__tests__/start-reauthentication.acceptance.test.ts` and `complete-reauthentication.acceptance.test.ts`, one per use case, with the fake clock at 9 and 11 minutes after sign-in, a wrong code, the 6th guess, the rate limits
 - [x] Unit test (B5): the "recent sign-in" rule as a pure function
 
 **To-do:**
 
-- [ ] `RECENT_SIGN_IN_MS` (10 minutes) in `src/accounts/domain/session.ts`; `startReauthentication` and `completeReauthentication`
+- [x] `RECENT_SIGN_IN_MS` (10 minutes) in `src/accounts/domain/session.ts`; `startReauthentication` and `completeReauthentication`
 - [x] `Session.markSignedIn(now)`, saved through `SessionRepository.save` (unit test on the method)
-- [ ] The `reauthentication` email kind and its `email_reauthentication_…` copy, confirmed with the user
+- [x] The `reauthentication` email kind and its `email_reauthentication_…` copy, confirmed with the user
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
 
 ## Next step
 
-Phase 2: `startReauthentication` and `completeReauthentication`, with their acceptance test, and the `reauthentication` email. Phase 1, Verify: the user checks the settings page and a downloaded export by hand at the end of the plan, then that phase gets its ✅.
+Phase 1, Verify: the user checks the settings page and a downloaded export by hand, then phase 1 gets its ✅ and the plan is ticked on the board.

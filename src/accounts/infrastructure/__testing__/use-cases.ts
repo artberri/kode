@@ -1,11 +1,13 @@
 import type { Logger } from "@/shared/observability";
 
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
+import { CompleteReauthentication } from "../../application/complete-reauthentication";
 import { CurrentSession } from "../../application/current-session";
 import { RequestGate } from "../../application/request-gate";
 import { RequestSignIn } from "../../application/request-sign-in";
 import { RequestSignUp } from "../../application/request-sign-up";
 import { SignOut } from "../../application/sign-out";
+import { StartReauthentication } from "../../application/start-reauthentication";
 import type { signInDependencies } from "./dependencies";
 
 // For the accounts slice's tests, beside the fakes in `dependencies.ts`.
@@ -57,5 +59,24 @@ export function signInUseCases(
 		),
 		signOut: new SignOut(sessions, hasher, clock, logger),
 		currentSession: new CurrentSession(sessions, accounts, hasher, clock, logger),
+		startReauthentication: new StartReauthentication(
+			sessions,
+			accounts,
+			challenges,
+			sender,
+			hasher,
+			gate,
+			clock,
+			logger,
+		),
+		completeReauthentication: new CompleteReauthentication(
+			challenges,
+			accounts,
+			sessions,
+			hasher,
+			guessLimiter,
+			clock,
+			logger,
+		),
 	};
 }

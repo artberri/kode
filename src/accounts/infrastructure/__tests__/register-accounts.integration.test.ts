@@ -12,6 +12,7 @@ import { AccountRepository } from "../../application/account-repository";
 import { BotCheck } from "../../application/bot-check";
 import { CodeGuessLimiter } from "../../application/code-guess-limiter";
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
+import { CompleteReauthentication } from "../../application/complete-reauthentication";
 import { CurrentSession } from "../../application/current-session";
 import { DeleteExpiredChallenges } from "../../application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "../../application/delete-expired-sessions";
@@ -26,6 +27,7 @@ import { RequestSignUp } from "../../application/request-sign-up";
 import { SecretHasher } from "../../application/secret-hasher";
 import { SessionRepository } from "../../application/session-repository";
 import { SignOut } from "../../application/sign-out";
+import { StartReauthentication } from "../../application/start-reauthentication";
 import { Account } from "../../domain/account";
 import { emailAddress } from "../__testing__/helpers";
 import { registerAccounts, registerAccountsJobs } from "../register-accounts";
@@ -103,6 +105,8 @@ describe("registerAccounts", () => {
 		expect(built.get(CompleteChallengeByCode)).toBeInstanceOf(CompleteChallengeByCode);
 		expect(built.get(SignOut)).toBeInstanceOf(SignOut);
 		expect(built.get(CurrentSession)).toBeInstanceOf(CurrentSession);
+		expect(built.get(StartReauthentication)).toBeInstanceOf(StartReauthentication);
+		expect(built.get(CompleteReauthentication)).toBeInstanceOf(CompleteReauthentication);
 	});
 
 	it("binds the repositories to the database it is given, which outlives each container", async () => {
