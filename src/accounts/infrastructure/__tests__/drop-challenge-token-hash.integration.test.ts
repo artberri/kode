@@ -9,7 +9,7 @@ import { type LocalD1, startLocalD1 } from "@/shared/db/__testing__";
 
 import appJournal from "../../../../migrations/meta/_journal.json";
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
-import { sessionIdOf, signInDependencies } from "../__testing__/helpers";
+import { signInDependencies } from "../__testing__/dependencies";
 import { d1Repositories } from "../__testing__/repository-backends";
 
 const APP_MIGRATIONS = fileURLToPath(new URL("../../../../migrations", import.meta.url));
@@ -45,7 +45,7 @@ describe("dropping the link's token from email challenges", () => {
 
 	it("leaves a challenge saved before it completable by its code", async () => {
 		const { accounts, sessions, challenges } = d1Repositories(local.binding);
-		const { hasher, clock, logger } = signInDependencies(NOW);
+		const { hasher, guessLimiter, clock, logger } = signInDependencies(NOW);
 		// A sign-up challenge in flight, written as the code before this change wrote it.
 		await local.binding
 			.prepare(
@@ -70,11 +70,12 @@ describe("dropping the link's token from email challenges", () => {
 			accounts,
 			sessions,
 			hasher,
+			guessLimiter,
 			clock,
 			logger,
 		);
 		const result = await complete.execute({ challengeId: CHALLENGE_ID, code: CODE });
-		expect(sessionIdOf(result)).toBeTruthy();
+		expect(result.status).toBe("signed-in");
 		expect(await challenges.findById(CHALLENGE_ID)).toBeUndefined();
 	});
 });

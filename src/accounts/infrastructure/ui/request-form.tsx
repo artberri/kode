@@ -68,6 +68,9 @@ export function RequestForm({ kind, action, siteKey }: RequestFormProps) {
 			{state.status === "bot-check-failed" && (
 				<Notice tone="error">{m.dashboard_bot_check_failed()}</Notice>
 			)}
+			{state.status === "rate-limited" && (
+				<Notice tone="error">{m.dashboard_rate_limited()}</Notice>
+			)}
 			<Button type="submit" size="lg" block>
 				{kind === "sign-up" ? m.dashboard_sign_up_submit() : m.dashboard_sign_in_submit()}
 			</Button>

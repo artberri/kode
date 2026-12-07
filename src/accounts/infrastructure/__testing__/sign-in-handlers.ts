@@ -1,6 +1,7 @@
 import { handleCode, handleRequest } from "../web/sign-in-handlers";
+import { signInDependencies } from "./dependencies";
 import { PASSING_BOT_TOKEN } from "./fake-bot-check";
-import { codeOf, onlyMessage, signInDependencies } from "./helpers";
+import { codeOf, onlyMessage } from "./helpers";
 import { InMemoryCookieJar } from "./in-memory-cookie-jar";
 import { signInUseCases } from "./use-cases";
 

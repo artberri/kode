@@ -93,4 +93,18 @@ describe("CodeForm", () => {
 			"/hasi-saioa",
 		);
 	});
+
+	it("says there were too many attempts and to try later, announced, keeping the code", async () => {
+		const user = userEvent.setup();
+		render(<CodeForm action={answering("rate-limited")} />);
+
+		await user.type(screen.getByRole("textbox", { name: LABEL }), "123456");
+		await user.click(screen.getByRole("button", { name: "Hasi saioa" }));
+
+		expect(await screen.findByRole("alert")).toHaveTextContent(
+			"Saiakera gehiegi. Saiatu berriro geroago.",
+		);
+		expect(screen.getByRole("textbox", { name: LABEL })).toHaveValue("123456");
+		expect(screen.getByRole("textbox", { name: LABEL })).toBeValid();
+	});
 });

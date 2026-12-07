@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { uuidv7 } from "@/shared/db/uuidv7";
 
 import { EmailChallenge } from "../../domain/email-challenge";
-import { emailAddress, signInDependencies } from "../../infrastructure/__testing__/helpers";
+import { signInDependencies } from "../../infrastructure/__testing__/dependencies";
+import { emailAddress } from "../../infrastructure/__testing__/helpers";
 import { DeleteExpiredChallenges } from "../delete-expired-challenges";
 
 const NOW = new Date("2026-12-02T03:00:00Z");

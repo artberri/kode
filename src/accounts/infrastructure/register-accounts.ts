@@ -5,20 +5,27 @@ import { Logger } from "@/shared/observability";
 
 import { AccountRepository } from "../application/account-repository";
 import { BotCheck } from "../application/bot-check";
+import { CodeGuessLimiter } from "../application/code-guess-limiter";
 import { CompleteChallengeByCode } from "../application/complete-challenge-by-code";
 import { CurrentSession } from "../application/current-session";
 import { DeleteExpiredChallenges } from "../application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "../application/delete-expired-sessions";
+import { DeleteOldEmailRequests } from "../application/delete-old-email-requests";
 import { EmailChallengeRepository } from "../application/email-challenge-repository";
+import { EmailRequestLimiter } from "../application/email-request-limiter";
+import { EmailRequestLog } from "../application/email-request-log";
 import { EmailSender } from "../application/email-sender";
+import { RequestGate } from "../application/request-gate";
 import { RequestSignIn } from "../application/request-sign-in";
 import { RequestSignUp } from "../application/request-sign-up";
 import { SecretHasher } from "../application/secret-hasher";
 import { SessionRepository } from "../application/session-repository";
 import { SignOut } from "../application/sign-out";
 import { CloudflareEmailSender } from "./cloudflare-email-sender";
+import { CloudflareRateLimiter } from "./cloudflare-rate-limiter";
 import { D1AccountRepository } from "./d1-account-repository";
 import { D1EmailChallengeRepository } from "./d1-email-challenge-repository";
+import { D1EmailRequestLog } from "./d1-email-request-log";
 import { D1SessionRepository } from "./d1-session-repository";
 import { TurnstileBotCheck } from "./turnstile-bot-check";
 import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
@@ -26,7 +33,13 @@ import { WebCryptoSecretHasher } from "./web-crypto-secret-hasher";
 /** The bindings, vars and secrets the accounts slice's adapters need. */
 export type AccountsBindings = Pick<
 	CloudflareEnv,
-	"DB" | "EMAIL" | "APP_ORIGIN" | "CHALLENGE_SECRET" | "TURNSTILE_SECRET"
+	| "DB"
+	| "EMAIL"
+	| "APP_ORIGIN"
+	| "CHALLENGE_SECRET"
+	| "TURNSTILE_SECRET"
+	| "EMAIL_REQUEST_LIMITER"
+	| "CODE_GUESS_LIMITER"
 >;
 
 /** The bindings the jobs Worker gives the accounts slice: the database only. */
@@ -52,13 +65,14 @@ export function registerAccountsJobs(builder: ContainerBuilder, env: AccountsJob
 	registerCleanUpUseCases(builder);
 }
 
-/** The D1 repositories, over the database binding. */
+/** The D1 repositories and the request log, over the database binding. */
 function registerRepositories(builder: ContainerBuilder, env: AccountsJobsBindings): void {
 	builder.register(AccountRepository).useFactory(() => new D1AccountRepository(env.DB));
 	builder.register(SessionRepository).useFactory(() => new D1SessionRepository(env.DB));
 	builder
 		.register(EmailChallengeRepository)
 		.useFactory(() => new D1EmailChallengeRepository(env.DB));
+	builder.register(EmailRequestLog).useFactory(() => new D1EmailRequestLog(env.DB));
 }
 
 /** The adapters over the email binding and the secrets. */
@@ -70,10 +84,17 @@ function registerServices(builder: ContainerBuilder, env: AccountsBindings): voi
 		.register(SecretHasher)
 		.useFactory(() => new WebCryptoSecretHasher(env.CHALLENGE_SECRET));
 	builder.register(BotCheck).useFactory(() => new TurnstileBotCheck(env.TURNSTILE_SECRET));
+	builder
+		.register(EmailRequestLimiter)
+		.useFactory(() => new CloudflareRateLimiter<"email-requests">(env.EMAIL_REQUEST_LIMITER));
+	builder
+		.register(CodeGuessLimiter)
+		.useFactory(() => new CloudflareRateLimiter<"code-guesses">(env.CODE_GUESS_LIMITER));
 }
 
 /** The sign-in use cases, with their ports in constructor order, which diod checks when it compiles. */
 function registerSignInUseCases(builder: ContainerBuilder): void {
+	registerRequestGate(builder);
 	builder
 		.registerAndUse(RequestSignUp)
 		.withDependencies([
@@ -81,7 +102,7 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 			EmailChallengeRepository,
 			EmailSender,
 			SecretHasher,
-			BotCheck,
+			RequestGate,
 			Clock,
 			Logger,
 		]);
@@ -92,7 +113,7 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 			EmailChallengeRepository,
 			EmailSender,
 			SecretHasher,
-			BotCheck,
+			RequestGate,
 			Clock,
 			Logger,
 		]);
@@ -103,6 +124,7 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 			AccountRepository,
 			SessionRepository,
 			SecretHasher,
+			CodeGuessLimiter,
 			Clock,
 			Logger,
 		]);
@@ -114,6 +136,20 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 		.withDependencies([SessionRepository, AccountRepository, SecretHasher, Clock, Logger]);
 }
 
+/** The checks both request use cases share, in front of anything they look up or send. */
+function registerRequestGate(builder: ContainerBuilder): void {
+	builder
+		.registerAndUse(RequestGate)
+		.withDependencies([
+			BotCheck,
+			EmailRequestLimiter,
+			EmailRequestLog,
+			SecretHasher,
+			Clock,
+			Logger,
+		]);
+}
+
 /** The daily job's commands, which delete the rows nobody needs any more. */
 function registerCleanUpUseCases(builder: ContainerBuilder): void {
 	builder
@@ -122,4 +158,7 @@ function registerCleanUpUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(DeleteExpiredSessions)
 		.withDependencies([SessionRepository, Clock, Logger]);
+	builder
+		.registerAndUse(DeleteOldEmailRequests)
+		.withDependencies([EmailRequestLog, Clock, Logger]);
 }

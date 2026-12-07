@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { signInDependencies } from "../../infrastructure/__testing__/dependencies";
 import { PASSING_BOT_TOKEN } from "../../infrastructure/__testing__/fake-bot-check";
 import {
 	challengeIdOf,
@@ -7,13 +8,13 @@ import {
 	emailAddress,
 	onlyMessage,
 	sessionIdOf,
-	signInDependencies,
 } from "../../infrastructure/__testing__/helpers";
 import { signInUseCases } from "../../infrastructure/__testing__/use-cases";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ADDRESS = emailAddress("ane@kode.eus");
 const MINUTE_MS = 60 * 1000;
+const IP = "203.0.113.7";
 
 /** Runs `attempt` `times` times, one after the other, as a person typing codes would. */
 async function repeat<T>(times: number, attempt: () => Promise<T>): Promise<T[]> {
@@ -54,7 +55,14 @@ function setup() {
 		challengeId: string | undefined,
 		code: string,
 		currentSessionId?: string,
-	) => await useCases.completeChallengeByCode.execute({ challengeId, code, currentSessionId });
+		ip: string = IP,
+	) =>
+		await useCases.completeChallengeByCode.execute({
+			challengeId,
+			code,
+			currentSessionId,
+			ip,
+		});
 	return { ...dependencies, ask, complete };
 }
 
@@ -180,5 +188,57 @@ describe("completeChallengeByCode", () => {
 		expect(logged).not.toContain("kode.eus");
 		expect(logged).not.toContain(code);
 		expect(logged).not.toContain(wrongCode);
+	});
+});
+
+describe("completeChallengeByCode, per IP", () => {
+	it("refuses the 21st code in a minute from one IP before checking it, and allows one a minute later", async () => {
+		const { ask, complete, challenges, clock } = setup();
+		const { challengeId, code } = await ask();
+		// Codes typed for no challenge, as someone trying codes against other browsers' would.
+		await repeat(20, async () => await complete(undefined, code));
+		clock.advance(MINUTE_MS - 1000);
+
+		expect(await complete(challengeId, code)).toStrictEqual({ status: "rate-limited" });
+		expect((await challenges.findById(challengeId))?.guesses).toBe(0);
+
+		clock.advance(1000);
+		expect((await complete(challengeId, code)).status).toBe("signed-in");
+	});
+
+	it("counts the IPv6 addresses of one /64 together", async () => {
+		const { ask, complete } = setup();
+		const { challengeId, code } = await ask();
+		await repeat(20, async () => await complete(undefined, code, undefined, "2001:db8:1:2::1"));
+
+		expect(await complete(challengeId, code, undefined, "2001:db8:1:2::abcd")).toStrictEqual({
+			status: "rate-limited",
+		});
+		expect((await complete(challengeId, code, undefined, "2001:db8:1:3::1")).status).toBe(
+			"signed-in",
+		);
+	});
+
+	it("logs why it refused, and not the IP", async () => {
+		const { ask, complete, logger } = setup();
+		const { challengeId, code } = await ask();
+		await repeat(20, async () => await complete(undefined, code));
+		logger.entries.length = 0;
+
+		await complete(challengeId, code);
+
+		expect(logger.entries).toStrictEqual([
+			{
+				event: "accounts.check_rate_limit",
+				outcome: "refused",
+				reason: "rate-limit-guesses",
+			},
+			{
+				event: "accounts.complete_challenge_by_code",
+				outcome: "rate-limited",
+				durationMs: 0,
+			},
+		]);
+		expect(JSON.stringify(logger.entries)).not.toContain(IP);
 	});
 });

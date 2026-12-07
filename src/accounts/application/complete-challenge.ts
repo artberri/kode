@@ -21,7 +21,8 @@ export interface CompleteDependencies {
 
 /**
  * What completing a challenge answers. Every failure is the same `failed`, so the page says nothing
- * about why; the log line does (docs/decisions/0018-accounts-and-sign-in.md).
+ * about why; the log line does (docs/decisions/0018-accounts-and-sign-in.md). `rate-limited` is
+ * the per-IP limit, which says nothing about the challenge either.
  */
 export type CompleteResult =
 	| {
@@ -30,7 +31,8 @@ export type CompleteResult =
 			readonly sessionId: string;
 			readonly accountId: string;
 	  }
-	| { readonly status: "failed" };
+	| { readonly status: "failed" }
+	| { readonly status: "rate-limited" };
 
 /**
  * Why a completion failed, for the log: the challenge's own failures, a code that doesn't match, no

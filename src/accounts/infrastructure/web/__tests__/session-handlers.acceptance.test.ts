@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { runWithContext } from "@/shared/observability";
 import { ConsoleLogger } from "@/shared/observability/infrastructure/console-logger";
 
+import { signInDependencies } from "../../__testing__/dependencies";
 import { PASSING_BOT_TOKEN } from "../../__testing__/fake-bot-check";
 import {
 	challengeIdOf,
@@ -10,7 +11,6 @@ import {
 	emailAddress,
 	onlyMessage,
 	sessionIdOf,
-	signInDependencies,
 } from "../../__testing__/helpers";
 import { InMemoryCookieJar } from "../../__testing__/in-memory-cookie-jar";
 import { signInUseCases } from "../../__testing__/use-cases";

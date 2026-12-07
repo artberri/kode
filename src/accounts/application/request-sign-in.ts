@@ -3,10 +3,10 @@ import type { Logger } from "@/shared/observability";
 
 import { parseEmailAddress } from "../domain/email-address";
 import type { AccountRepository } from "./account-repository";
-import type { BotCheck } from "./bot-check";
 import type { EmailChallengeRepository } from "./email-challenge-repository";
 import type { EmailSender } from "./email-sender";
-import { passesBotCheck, type RequestInput } from "./request";
+import type { RequestInput } from "./request";
+import type { RequestGate } from "./request-gate";
 import type { SecretHasher } from "./secret-hasher";
 import { type RequestResult, sendChallenge } from "./send-challenge";
 
@@ -21,14 +21,14 @@ export class RequestSignIn extends Command<RequestInput, RequestResult> {
 	readonly #challenges: EmailChallengeRepository;
 	readonly #sender: EmailSender;
 	readonly #hasher: SecretHasher;
-	readonly #botCheck: BotCheck;
+	readonly #gate: RequestGate;
 
 	constructor(
 		accounts: AccountRepository,
 		challenges: EmailChallengeRepository,
 		sender: EmailSender,
 		hasher: SecretHasher,
-		botCheck: BotCheck,
+		gate: RequestGate,
 		clock: Clock,
 		logger: Logger,
 	) {
@@ -37,7 +37,7 @@ export class RequestSignIn extends Command<RequestInput, RequestResult> {
 		this.#challenges = challenges;
 		this.#sender = sender;
 		this.#hasher = hasher;
-		this.#botCheck = botCheck;
+		this.#gate = gate;
 	}
 
 	protected async handle(input: RequestInput): Promise<RequestResult> {
@@ -46,8 +46,9 @@ export class RequestSignIn extends Command<RequestInput, RequestResult> {
 			return { status: "invalid-email" };
 		}
 		// After the address, so a typo doesn't spend the token; before anything is looked up or sent.
-		if (!(await passesBotCheck(input, this.#botCheck, this.logger))) {
-			return { status: "bot-check-failed" };
+		const refusal = await this.#gate.admit(input, address);
+		if (refusal !== undefined) {
+			return { status: refusal };
 		}
 		const account = await this.#accounts.findByEmail(address);
 		return await sendChallenge(

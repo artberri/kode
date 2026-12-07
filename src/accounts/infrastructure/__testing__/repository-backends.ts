@@ -1,28 +1,33 @@
+// oxlint-disable import/max-dependencies -- one fake and one D1 adapter per store, so it grows with every store
 import { type LocalD1, startLocalD1 } from "@/shared/db/__testing__";
 
 import type { AccountRepository } from "../../application/account-repository";
 import type { EmailChallengeRepository } from "../../application/email-challenge-repository";
+import type { EmailRequestLog } from "../../application/email-request-log";
 import type { SessionRepository } from "../../application/session-repository";
 import { D1AccountRepository } from "../d1-account-repository";
 import { D1EmailChallengeRepository } from "../d1-email-challenge-repository";
+import { D1EmailRequestLog } from "../d1-email-request-log";
 import { D1SessionRepository } from "../d1-session-repository";
 import { InMemoryAccountRepository } from "./in-memory-account-repository";
 import { InMemoryEmailChallengeRepository } from "./in-memory-email-challenge-repository";
+import { InMemoryEmailRequestLog } from "./in-memory-email-request-log";
 import { InMemorySessionRepository } from "./in-memory-session-repository";
 
 // What the repository contract tests run against: the fakes and the D1 repositories, so the fakes
 // the acceptance tests use can't drift from the database.
 
-/** The slice's three repositories, over one store. */
+/** The slice's three repositories and its log of email requests, over one store. */
 export interface Repositories {
 	readonly accounts: AccountRepository;
 	readonly sessions: SessionRepository;
 	readonly challenges: EmailChallengeRepository;
+	readonly requestLog: EmailRequestLog;
 }
 
 /** A store opened for one suite. */
 export interface OpenBackend {
-	/** The three repositories over an empty store. */
+	/** The repositories over an empty store. */
 	empty(): Promise<Repositories>;
 	dispose(): Promise<void>;
 }
@@ -41,6 +46,7 @@ const inMemory: RepositoryBackend = {
 					accounts: new InMemoryAccountRepository(),
 					sessions: new InMemorySessionRepository(),
 					challenges: new InMemoryEmailChallengeRepository(),
+					requestLog: new InMemoryEmailRequestLog(),
 				}),
 			dispose: async () => {
 				await Promise.resolve();
@@ -58,6 +64,7 @@ const d1: RepositoryBackend = {
 				await local.binding.batch([
 					local.binding.prepare("DELETE FROM email_challenges"),
 					local.binding.prepare("DELETE FROM accounts"),
+					local.binding.prepare("DELETE FROM email_requests"),
 				]);
 				return d1Repositories(local.binding);
 			},
@@ -72,6 +79,7 @@ export function d1Repositories(database: D1Database): Repositories {
 		accounts: new D1AccountRepository(database),
 		sessions: new D1SessionRepository(database),
 		challenges: new D1EmailChallengeRepository(database),
+		requestLog: new D1EmailRequestLog(database),
 	};
 }
 

@@ -32,13 +32,19 @@ export interface HandlerContext {
 
 /** What the sign-up and sign-in forms show after a post: what was typed, and what went wrong. */
 export interface RequestFormState {
-	readonly status: "idle" | "invalid-email" | "send-failed" | "bot-check-failed" | "refused";
+	readonly status:
+		| "idle"
+		| "invalid-email"
+		| "send-failed"
+		| "bot-check-failed"
+		| "rate-limited"
+		| "refused";
 	readonly email: string;
 }
 
 /** What the code form shows after a post. */
 export interface CodeFormState {
-	readonly status: "idle" | "failed" | "refused";
+	readonly status: "idle" | "failed" | "rate-limited" | "refused";
 	readonly code: string;
 }
 
@@ -97,14 +103,16 @@ export async function handleCode(
 	if (!fromAppHost(context)) {
 		return { status: "refused", code };
 	}
-	const { cookies } = context;
+	const { cookies, headers } = context;
+	const ip = headers.get("cf-connecting-ip");
 	const result = await useCase.execute({
 		challengeId: cookies.get(CHALLENGE_COOKIE),
 		code,
 		currentSessionId: cookies.get(SESSION_COOKIE),
+		...(ip === null ? {} : { ip }),
 	});
 	if (result.status !== "signed-in") {
-		return { status: "failed", code };
+		return { status: result.status, code };
 	}
 	setSessionCookie(cookies, result.sessionId);
 	clearCookie(cookies, CHALLENGE_COOKIE);
