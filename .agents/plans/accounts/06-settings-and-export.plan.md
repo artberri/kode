@@ -84,12 +84,12 @@ A settings page where people see their account and download all their data as JS
 **Outside-in TDD checklist:**
 
 - [ ] Acceptance test (B5, B6): `src/accounts/application/reauthenticate.acceptance.test.ts`, with the fake clock at 9 and 11 minutes after sign-in, a wrong code, the 6th guess, the rate limit
-- [ ] Unit test (B5): the "recent sign-in" rule as a pure function
+- [x] Unit test (B5): the "recent sign-in" rule as a pure function
 
 **To-do:**
 
 - [ ] `RECENT_SIGN_IN_MS` (10 minutes) in `src/accounts/domain/session.ts`; `startReauthentication` and `completeReauthentication`
-- [ ] `Session.markSignedIn(now)`, saved through `SessionRepository.save` (unit test on the method)
+- [x] `Session.markSignedIn(now)`, saved through `SessionRepository.save` (unit test on the method)
 - [ ] The `reauthentication` email kind and its `email_reauthentication_…` copy, confirmed with the user
 
 **Verify:**
@@ -98,4 +98,4 @@ A settings page where people see their account and download all their data as JS
 
 ## Next step
 
-Phase 1, Verify: the user checks the settings page and a downloaded export by hand, then the phase gets its ✅.
+Phase 2: `startReauthentication` and `completeReauthentication`, with their acceptance test, and the `reauthentication` email. Phase 1, Verify: the user checks the settings page and a downloaded export by hand at the end of the plan, then that phase gets its ✅.
