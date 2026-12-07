@@ -14,17 +14,17 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 - **B2.** Asking sets a challenge cookie holding the challenge id: `HttpOnly`, `Secure`, `SameSite=Lax`, host-only on the app host, path `/`, lasting as long as the challenge. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("sign-up: sets the challenge cookie and goes to the code page")
 - **B3.** The right code typed in the browser that asked signs in and lands on the dashboard; a wrong, expired or used code shows the same error, and the page offers to ask again. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("signs in with the right code: sets the session cookie, clears the challenge's, goes to the dashboard", "fails a wrong code, keeping what was typed, and the challenge cookie", "fails a used code the same way"); `src/accounts/infrastructure/ui/__tests__/code-form.test.tsx` ("says the code failed, announced and tied to the field, and offers to ask again")
 - **B4.** The code page without a challenge cookie redirects to the sign-in page, and a code posted without one fails like a wrong code. — _proved by:_ `src/accounts/infrastructure/web/__tests__/code-page-redirect.test.ts` ("sends a browser with no challenge cookie to the sign-in page"); `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("fails like a wrong code in a browser with no challenge cookie")
-- **B5.** Signing in sets the session cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, host-only on the app host, path `/`, expiring at the session's 90-day cap) and clears the challenge cookie. The cookie never changes after sign-in: the 14-day idle limit is enforced on the server, and a session expired there counts as signed out. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("signs in with the right code: sets the session cookie, clears the challenge's, goes to the dashboard") (the idle limit: plan 01's `CurrentSession` tests)
+- **B5.** Signing in sets the session cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, host-only on the app host, path `/`, expiring at the session's 90-day cap) and clears the challenge cookie. The cookie never changes after sign-in: the 14-day idle limit is enforced on the server, and a session expired there counts as signed out. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("signs in with the right code: sets the session cookie, clears the challenge's, goes to the dashboard") (the idle limit: plan 01's `CurrentSession` tests); `src/accounts/infrastructure/web/__tests__/session-handlers.acceptance.test.ts` ("renews a session used after a day in the store, and leaves its cookie as it was", "sends a browser whose session was idle 15 days to the sign-in page")
 - **B6.** No cookie is ever set on `kode.eus`: the site's pages answer with no `Set-Cookie`. — _proved by:_ `scripts/check-hosts.sh` (`bun run check:hosts`), which fails on any `Set-Cookie` from either host
 - **B7.** Every state-changing request on the app host whose `Origin` is missing or isn't the app host is refused, and nothing changes. (Next.js refuses a foreign `Origin` but lets a missing one through.) — _proved by:_ `src/shared/routing/__tests__/same-origin.test.ts` ("refuses a request with no Origin", "refuses a post from %s"); `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("refuses a request with %s, and nothing changes", "refuses a code posted with %s, and nothing changes")
-- **B8.** A signed-out visit to any dashboard page goes to the sign-in page; a signed-in visit to the sign-up or sign-in page goes to the dashboard. — _proved by:_
-- **B9.** Signing out ends the session, clears the session cookie and lands on the sign-in page; it's a POST, never a link. — _proved by:_
+- **B8.** A signed-out visit to any dashboard page goes to the sign-in page; a signed-in visit to the sign-up or sign-in page goes to the dashboard. — _proved by:_ `src/accounts/infrastructure/web/__tests__/session-handlers.acceptance.test.ts` ("sends a browser with no session cookie to the sign-in page", "sends a browser whose session was idle 15 days to the sign-in page", "send a signed-in browser to the dashboard"); `scripts/check-hosts.sh` (`/` without a cookie redirects to `/hasi-saioa`)
+- **B9.** Signing out ends the session, clears the session cookie and lands on the sign-in page; it's a POST, never a link. — _proved by:_ `src/accounts/infrastructure/web/__tests__/session-handlers.acceptance.test.ts` ("ends the session, clears its cookie and goes to the sign-in page", "refuses a sign-out with %s, and nothing changes"); `src/accounts/infrastructure/ui/__tests__/sign-out-form.test.tsx` ("signs out with a button that posts to /amaitu-saioa, never a link"); `scripts/check-hosts.sh` (`GET /amaitu-saioa` is 405, a `POST` with no `Origin` 403)
 - **B10.** Every page and email error is in Basque, and the pages say nothing that tells whether an address has an account. Each page has a Basque `<title>`, and form errors are announced (`aria-live`) and tied to their field (`aria-describedby`). — _proved by:_ `src/accounts/infrastructure/ui/__tests__/request-form.test.tsx` ("says %s is not a valid address, in Basque, announced and tied to the field", "says the email couldn't be sent and asks to try later, announced"); `src/accounts/infrastructure/ui/__tests__/code-form.test.tsx` ("says the code failed, announced and tied to the field, and offers to ask again"); each page's `generateMetadata()` gives its Basque `<title>`
 - **B11.** The code field accepts a pasted code with spaces or dashes, opens the numeric keyboard (`inputmode="numeric"`) and offers the code from the email (`autocomplete="one-time-code"`). — _proved by:_ `src/accounts/infrastructure/ui/__tests__/code-form.test.tsx` ("asks for the six-digit code with the numeric keyboard, offering the emailed one", "posts a code pasted with a space as it was pasted"); `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("takes a code pasted with spaces")
 - **B12.** When the email can't be sent, the form says so in Basque and asks to try later. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("says the email couldn't be sent, and sets no cookie"); `src/accounts/infrastructure/ui/__tests__/request-form.test.tsx` ("says the email couldn't be sent and asks to try later, announced")
 - **B13.** Signing in while signed in to another account ends the earlier session. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("ends the session of the account the browser was signed in to")
 - **B14.** The deploy stops if a secret the Worker needs isn't set in production. — _proved by:_ `secrets.required` in [wrangler.jsonc](../../../wrangler.jsonc) (plan 02), which makes `wrangler deploy` fail while a listed secret is missing
-- **B15.** Each action runs its command through `runCommand`, so it leaves one log line with its outcome; once the session is read, every line of the request carries the account's id. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("logs one line with its outcome"), in both its `describe`s (the account's id on every line: phase 2, once the dashboard reads the session)
+- **B15.** Each action runs its command through `runCommand`, so it leaves one log line with its outcome; once the session is read, every line of the request carries the account's id. — _proved by:_ `src/accounts/infrastructure/web/__tests__/sign-in-handlers.acceptance.test.ts` ("logs one line with its outcome"), in both its `describe`s; `src/accounts/infrastructure/web/__tests__/session-handlers.acceptance.test.ts` ("logs one line with its outcome, carrying the account's id")
 
 ## Context
 
@@ -46,7 +46,7 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 
 ### Contracts
 
-- **Paths on the app host** (served from `src/app/dashboard/`): `/sortu-kontua` sign-up, `/hasi-saioa` sign-in, `/hasi-saioa/kodea` type the code, `/irten` sign out (POST only), `/` the dashboard. Confirmed by the user.
+- **Paths on the app host** (served from `src/app/dashboard/`): `/sortu-kontua` sign-up, `/hasi-saioa` sign-in, `/hasi-saioa/kodea` type the code, `/amaitu-saioa` sign out (POST only), `/` the dashboard. Confirmed by the user; sign-out moved from `/irten` to `/amaitu-saioa` on 2026-12-07, to match the "Amaitu saioa" button.
 - **Cookies:** `__Host-kode_challenge` (the challenge id) and `__Host-kode_session` (the session secret, which the store keeps only hashed). The `__Host-` prefix makes the browser enforce `Secure`, path `/` and no `Domain`.
 - **Requests:** forms post through Server Actions; each action checks `Origin` itself and reads the session itself, never trusting the layout's check. An action is a thin shell over a handler that takes a cookie jar and the request headers as plain interfaces (`cookies()` and `headers()` from `next/headers` don't run in Vitest), so the acceptance tests drive the handler with fakes; plans 06 and 07 follow the same pattern. Each shell runs its command through `runCommand` from `@/shared/observability`, and reading the session calls `setContextAccountId`.
 - **Copy:** `dashboard_sign_up_…`, `dashboard_sign_in_…`, `dashboard_code_…`.
@@ -69,8 +69,9 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 | 5   | `bun run preview` binds the local `send_email` simulator, which captures emails and delivers none, so the sign-offs' "with a verified address" can't reach a real inbox as written. Either set `"remote": true` on the `EMAIL` binding for local runs (real sends to verified addresses, needs `wrangler login`), or check the captured emails on `preview` and the real inbox on production after the merge. | Plan 02, phase 2 | Phase 1    | Resolved: check the captured emails on `preview`, then the real inbox on production after the merge       |
 | 6   | Before the sign-offs, the owner verifies the destination addresses they test with in the Cloudflare dashboard: until the Workers Paid plan, Email Sending delivers to no other. They stay out of the repository ([DEPLOYMENT.md](../../../docs/DEPLOYMENT.md), Sign-in emails).                                                                                                                               | Plan 02, phase 2 | Phase 1    | Resolved: the owner verifies them before the sign-off                                                     |
 | 7   | The sign-up lead asks for a username, but the form has only the address: the username field comes later, prefilled when the visitor arrives from the home page's claim field and empty otherwise. The copy already mentions it, so it won't change.                                                                                                                                                           | User, phase 1    | Later plan | Deferred                                                                                                  |
+| 8   | The end-to-end sign-up and sign-in on a real inbox are unchecked: an account made now would have no username. The `404` for `/hasi-saioa/kodea` under `next dev` came from Next.js rendering an action's `redirect()` on the server without the app host's rewrite, which also showed the site's home page after sign-in; phase 2 fixed both (docs/FOOTGUNS.md).                                              | User, phase 1    | Later plan | Deferred: check on production once sign-up asks for the username (risk 7), with a verified address        |
 
-## Phase 1: Sign up and sign in with a code
+## Phase 1: Sign up and sign in with a code ✅
 
 > Design: the `Kontua…` artboards (sign-up, sign-in, the code page and their error states) in <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: the pages match the artboards, and a sign-up and a sign-in by code work end to end on `bun run preview` with a verified address.
@@ -97,10 +98,10 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] On `bun run preview`: sign up, read the email, type the code; sign in again the same way.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] On `bun run preview`: sign up, read the email, type the code; sign in again the same way. Deferred to production by the user: risk 8.
 
-## Phase 2: Keep the dashboard for signed-in people, and sign out
+## Phase 2: Keep the dashboard for signed-in people, and sign out ✅
 
 > Sign-off: a signed-out visit and a sign-out behave as B8 and B9 on `bun run preview`.
 
@@ -108,28 +109,21 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B5, B8, B9, B15): the guard and the sign-out handler with the fakes, the account's id on the sign-out line: no cookie, a session idle 15 days, a valid one renewed in the store with the cookie untouched, signing out
-- [ ] Component test (B9): the sign-out button is a form that posts
+- [x] Acceptance test (B5, B8, B9, B15): the guard and the sign-out handler with the fakes, the account's id on the sign-out line: no cookie, a session idle 15 days, a valid one renewed in the store with the cookie untouched, signing out
+- [x] Component test (B9): the sign-out button is a form that posts
 
 **To-do:**
 
-- [ ] A route group for the signed-in pages under `src/app/dashboard/`, so the sign-in pages stay outside it, with a layout that reads `__Host-kode_session`, calls `currentSession` and `redirect`s to `/hasi-saioa` when there is none; it never sets a cookie (Server Components can't)
-- [ ] The sign-in pages send a signed-in visit to `/`
-- [ ] `/irten`: a handler that checks `Origin`, calls `signOut` and clears the cookie
-- [ ] Close #11 in the commit that finishes this plan (`Closes #11`)
+- [x] A route group for the signed-in pages under `src/app/dashboard/`, so the sign-in pages stay outside it, with a layout that reads `__Host-kode_session`, calls `currentSession` and `redirect`s to `/hasi-saioa` when there is none; it never sets a cookie (Server Components can't)
+- [x] The sign-in pages send a signed-in visit to `/`
+- [x] `/amaitu-saioa` (planned as `/irten`): a handler that checks `Origin`, calls `signOut` and clears the cookie
+- [x] Close #11 in the commit that finishes this plan (`Closes #11`)
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] `bun run check:hosts` passes.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] `bun run check:hosts` passes.
 
 ## Next step
 
-Phase 1, still open (its pages, forms, handlers and `check:hosts` merged first, in their own pull request):
-
-- [ ] Sign up and sign in end to end on `bun run preview`, reading the code from the email Wrangler captures. On the preview the app host is `app.kode.eus`, and Chrome drops the `__Host-` cookies over HTTP on any host but localhost, so serve it over HTTPS (`opennextjs-cloudflare preview --local-protocol https --infer-origin-from-routes=false`) and point a browser at `app.kode.eus` mapped to 127.0.0.1, or move this check to production after the merge. Run one server and one browser at a time, and stop the preview's `workerd` afterwards.
-- [ ] Under `next dev`, the redirect after a request logged a `404` for `/hasi-saioa/kodea` just before its `200`: check whether the preview does the same.
-- [ ] The owner verifies the test addresses in the Cloudflare dashboard before the sign-off (risk 6).
-- [ ] `bun run qa`, then mark the phase ✅.
-
-Resume on a branch from `origin/main` once this pull request has merged. Run `/execute-plan .agents/plans/accounts`.
+Plan complete. Still open from it: risk 8, the end-to-end check on production once sign-up asks for the username. Next on the board: plan 04 (bot protection) or plan 05 (dashboard shell).

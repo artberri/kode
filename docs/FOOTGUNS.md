@@ -110,6 +110,28 @@ curl --resolve app.kode.eus:8787:127.0.0.1 http://app.kode.eus:8787/   # the das
 
 `bun run check:hosts` starts its preview with the flag. Production is unaffected: there each Custom Domain receives its own host.
 
+## A Server Action's `redirect()` on the app host can render the site's page
+
+When a form posts to a Server Action with JavaScript, `redirect()` in the action doesn't send a 303: Next.js fetches the next page itself, on the server, from the request's `initURL` origin, and streams it back in the action's answer. Under `next dev` that origin is `localhost`, not the app host, so the host-matched rewrite ([0008](decisions/0008-app-subdomain-same-app.md)) doesn't apply: after signing in, `app.localhost/` showed the site's home page until a reload, and a request for a code logged a `404` for `/hasi-saioa/kodea` before its `200`. A full URL to the same origin changes nothing, as Next.js still treats it as its own. Production wasn't checked.
+
+**Wrong**
+
+```ts
+// In a Server Action on the app host
+redirect(DASHBOARD_PAGE);
+```
+
+**Right**
+
+```ts
+// The action: redirect() only for a post without JavaScript (no `Next-Action` header)
+return await follow(result); // src/app/dashboard/sign-in-actions.ts
+// The form: a full page load to the page the action names
+useFullPageRedirect(state); // src/accounts/infrastructure/ui/use-full-page-redirect.ts
+```
+
+A Route Handler, such as `/amaitu-saioa`, answers with its own 303, so the browser loads the next page in full and the rewrite applies.
+
 ## Wrangler's `d1 migrations` commands rerun every migration
 
 Wrangler's D1 commands look for migrations in `migrations/` by default, the folder drizzle-kit writes to, so they find the files and look like the right tool ([decision 0011](decisions/0011-drizzle-d1.md)).

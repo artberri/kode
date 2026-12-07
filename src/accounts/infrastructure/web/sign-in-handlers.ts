@@ -51,7 +51,8 @@ function field(form: FormData, name: string): string {
 	return typeof value === "string" ? value : "";
 }
 
-function fromAppHost({ headers, appHost }: HandlerContext): boolean {
+/** Whether a state-changing request came from a page on the app host: every handler asks first. */
+export function fromAppHost({ headers, appHost }: HandlerContext): boolean {
 	return isAppHostRequest({ origin: headers.get("origin"), host: headers.get("host"), appHost });
 }
 
