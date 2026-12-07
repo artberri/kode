@@ -10,6 +10,11 @@ output "kv_namespace_id" {
   value       = cloudflare_workers_kv_namespace.links.id
 }
 
+output "turnstile_site_key" {
+  description = "Site key of the sign-in forms' Turnstile widget, for the Worker to show it with."
+  value       = cloudflare_turnstile_widget.sign_in.sitekey
+}
+
 output "r2_bucket_name" {
   description = "Name of the R2 bucket kode-uploads (the UPLOADS binding)."
   value       = cloudflare_r2_bucket.uploads.name
