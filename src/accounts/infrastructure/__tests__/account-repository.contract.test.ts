@@ -29,7 +29,7 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 	});
 
 	it("reads a saved account back by id and by email", async () => {
-		const account = Account.create({ id: uuidv7(), email: ANE });
+		const account = Account.create({ id: uuidv7(), email: ANE, now: new Date() });
 
 		expect(await accounts.save(account)).toEqual({ status: "saved" });
 
@@ -43,7 +43,7 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 	});
 
 	it("saves an account again in place", async () => {
-		const account = Account.create({ id: uuidv7(), email: ANE });
+		const account = Account.create({ id: uuidv7(), email: ANE, now: new Date() });
 		await accounts.save(account);
 
 		expect(await accounts.save(account)).toEqual({ status: "saved" });
@@ -51,10 +51,12 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 	});
 
 	it("refuses a second account for an address that has one, and keeps the first", async () => {
-		const first = Account.create({ id: uuidv7(), email: ANE });
+		const first = Account.create({ id: uuidv7(), email: ANE, now: new Date() });
 		await accounts.save(first);
 
-		const second = await accounts.save(Account.create({ id: uuidv7(), email: ANE }));
+		const second = await accounts.save(
+			Account.create({ id: uuidv7(), email: ANE, now: new Date() }),
+		);
 
 		expect(second).toEqual({ status: "conflict" });
 		expect(await accounts.findByEmail(ANE)).toEqual(first);
@@ -62,8 +64,8 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 
 	it("saves only one of two accounts for one address saved at once", async () => {
 		const both = [
-			Account.create({ id: uuidv7(), email: ANE }),
-			Account.create({ id: uuidv7(), email: ANE }),
+			Account.create({ id: uuidv7(), email: ANE, now: new Date() }),
+			Account.create({ id: uuidv7(), email: ANE, now: new Date() }),
 		];
 
 		const results = await Promise.all(

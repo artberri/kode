@@ -31,7 +31,11 @@ describe.each(REPOSITORY_BACKENDS)("SessionRepository, $name", (backend) => {
 		const repositories = await store.empty();
 		({ sessions } = repositories);
 		// A session belongs to an account, which the database insists exists.
-		const account = Account.create({ id: uuidv7(), email: emailAddress("ane@kode.eus") });
+		const account = Account.create({
+			id: uuidv7(),
+			email: emailAddress("ane@kode.eus"),
+			now: new Date(),
+		});
 		await repositories.accounts.save(account);
 		accountId = account.id;
 	});

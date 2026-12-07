@@ -104,7 +104,11 @@ describe("registerAccounts", () => {
 	});
 
 	it("binds the repositories to the database it is given, which outlives each container", async () => {
-		const account = Account.create({ id: uuidv7(), email: emailAddress("ane@kode.eus") });
+		const account = Account.create({
+			id: uuidv7(),
+			email: emailAddress("ane@kode.eus"),
+			now: new Date(),
+		});
 
 		await container().get(AccountRepository).save(account);
 
