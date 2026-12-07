@@ -99,7 +99,7 @@ describe("renderEmail", () => {
 		const email = renderEmail(reauthentication, ORIGIN);
 
 		expect(email.text).toContain(
-			`Kaixo, lagun!\n\nKODE.eus webgunean eskatu duzun aldaketa egiteko egiaztapen-kode hau idatzi beharko duzu.\n${CODE}`,
+			`Kaixo lagun!\n\nKODE.eus webgunean eskatu duzun aldaketa egiteko egiaztapen-kode hau idatzi beharko duzu.\n${CODE}`,
 		);
 		expect(preheader(email.html)).toBe(
 			"KODE.eus webgunean eskatu duzun aldaketa egiteko egiaztapen-kode hau idatzi beharko duzu.",

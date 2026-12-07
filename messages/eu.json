@@ -339,7 +339,7 @@
 	"dashboard_code_not_arrived": "Ez da mezurik iritsi?",
 	"dashboard_code_ask_again": "Eskatu kode berri bat",
 	"dashboard_code_failed": "Kode horrek ez du balio: oker idatzita dago edo iraungi egin da.",
-	"email_greeting": "Kaixo, lagun!",
+	"email_greeting": "Kaixo lagun!",
 	"email_link_fallback": "Botoiak ez badu funtzionatzen, kopiatu esteka hau eta itsatsi zure nabigatzailean:",
 	"email_code_intro": "Idatzi egiaztapen-kode hau saioa hasteko eskatu duzun nabigatzailean",
 	"email_sign_up_code_intro": "Idatzi egiaztapen-kode hau kontua sortzeko eskatu duzun nabigatzailean",
