@@ -69,8 +69,9 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 | 5   | `bun run preview` binds the local `send_email` simulator, which captures emails and delivers none, so the sign-offs' "with a verified address" can't reach a real inbox as written. Either set `"remote": true` on the `EMAIL` binding for local runs (real sends to verified addresses, needs `wrangler login`), or check the captured emails on `preview` and the real inbox on production after the merge. | Plan 02, phase 2 | Phase 1    | Resolved: check the captured emails on `preview`, then the real inbox on production after the merge       |
 | 6   | Before the sign-offs, the owner verifies the destination addresses they test with in the Cloudflare dashboard: until the Workers Paid plan, Email Sending delivers to no other. They stay out of the repository ([DEPLOYMENT.md](../../../docs/DEPLOYMENT.md), Sign-in emails).                                                                                                                               | Plan 02, phase 2 | Phase 1    | Resolved: the owner verifies them before the sign-off                                                     |
 | 7   | The sign-up lead asks for a username, but the form has only the address: the username field comes later, prefilled when the visitor arrives from the home page's claim field and empty otherwise. The copy already mentions it, so it won't change.                                                                                                                                                           | User, phase 1    | Later plan | Deferred                                                                                                  |
+| 8   | The end-to-end sign-up and sign-in on a real inbox, and whether a request's redirect logs a `404` for `/hasi-saioa/kodea` before its `200` (seen under `next dev`), are unchecked: an account made now would have no username.                                                                                                                                                                                | User, phase 1    | Later plan | Deferred: check on production once sign-up asks for the username (risk 7), with a verified address        |
 
-## Phase 1: Sign up and sign in with a code
+## Phase 1: Sign up and sign in with a code ✅
 
 > Design: the `Kontua…` artboards (sign-up, sign-in, the code page and their error states) in <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: the pages match the artboards, and a sign-up and a sign-in by code work end to end on `bun run preview` with a verified address.
@@ -97,8 +98,8 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] On `bun run preview`: sign up, read the email, type the code; sign in again the same way.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] On `bun run preview`: sign up, read the email, type the code; sign in again the same way. Deferred to production by the user: risk 8.
 
 ## Phase 2: Keep the dashboard for signed-in people, and sign out
 
@@ -125,11 +126,6 @@ Put sign-up and sign-in on `app.kode.eus`: the forms, the page to type the code,
 
 ## Next step
 
-Phase 1, still open (its pages, forms, handlers and `check:hosts` merged first, in their own pull request):
+Phase 2: the signed-in route group and its layout guard, the sign-in pages sending signed-in visits to `/`, and `/irten`. Start with the acceptance test of the guard and the sign-out handler.
 
-- [ ] Sign up and sign in end to end on `bun run preview`, reading the code from the email Wrangler captures. On the preview the app host is `app.kode.eus`, and Chrome drops the `__Host-` cookies over HTTP on any host but localhost, so serve it over HTTPS (`opennextjs-cloudflare preview --local-protocol https --infer-origin-from-routes=false`) and point a browser at `app.kode.eus` mapped to 127.0.0.1, or move this check to production after the merge. Run one server and one browser at a time, and stop the preview's `workerd` afterwards.
-- [ ] Under `next dev`, the redirect after a request logged a `404` for `/hasi-saioa/kodea` just before its `200`: check whether the preview does the same.
-- [ ] The owner verifies the test addresses in the Cloudflare dashboard before the sign-off (risk 6).
-- [ ] `bun run qa`, then mark the phase ✅.
-
-Resume on a branch from `origin/main` once this pull request has merged. Run `/execute-plan .agents/plans/accounts`.
+Run `/execute-plan .agents/plans/accounts` to resume.
