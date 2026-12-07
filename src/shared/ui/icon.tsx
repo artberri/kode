@@ -14,6 +14,8 @@ export type IconName =
 	| "chart"
 	| "settings"
 	| "logout"
+	| "selector"
+	| "external-link"
 	/** QR content types. */
 	| "text"
 	| "phone"
@@ -78,6 +80,12 @@ const PATHS: Record<IconName, readonly string[]> = {
 		"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2",
 		"M9 12h12l-3 -3",
 		"M18 15l3 -3",
+	],
+	selector: ["M8 9l4 -4l4 4", "M16 15l-4 4l-4 -4"],
+	"external-link": [
+		"M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6",
+		"M11 13l9 -9",
+		"M15 4h5v5",
 	],
 	text: ["M5 6 H19", "M5 10 H19", "M5 14 H15", "M5 18 H12"],
 	phone: [
