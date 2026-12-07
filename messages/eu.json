@@ -357,5 +357,11 @@
 	"email_no_account_opening": "Norbaitek KODE webgunean saioa hasteko eskatu du helbide elektroniko honekin, baina ez dago gure datu-basean.",
 	"email_no_account_next": "Zu izan bazara, kontu bat sortu dezakezu botoia sakatzen.",
 	"email_reauthentication_subject": "Egiaztatu aldaketa KODE webgunean",
-	"email_reauthentication_code_intro": "KODE.eus webgunean eskatu duzun aldaketa egiteko egiaztapen-kode hau idatzi beharko duzu."
+	"email_reauthentication_code_intro": "KODE.eus webgunean eskatu duzun aldaketa egiteko egiaztapen-kode hau idatzi beharko duzu.",
+	"email_email_change_subject": "Egiaztatu zure helbide elektroniko berria KODE webgunean",
+	"email_email_change_opening": "Zure KODE kontuak helbide elektroniko hau aurrerantzean erabiltzea eskatu duzu.",
+	"email_email_change_code_intro": "Idatzi egiaztapen-kode hau aldaketa eskatu duzun nabigatzailean",
+	"email_email_change_taken_subject": "Helbide elektroniko honek badu KODE kontu bat",
+	"email_email_change_taken_opening": "Norbaitek KODE kontu bat helbide elektroniko honetara aldatzeko eskatu du, baina helbide honek badu beste KODE kontu bat.",
+	"email_email_change_taken_next": "Zu izan bazara, aukeratu beste helbide bat, edo ezabatu lehenik helbide honen kontua."
 }

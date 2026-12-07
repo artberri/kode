@@ -27,24 +27,26 @@ const BODY_FONT =
 const MONO_FONT = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
 
 /**
- * What the email asks the reader to do: type a code in the browser that asked for it, or follow a
- * link with a button. An email never offers both (docs/decisions/0025-sign-in-by-code-only.md).
+ * What the email asks the reader to do: type a code in the browser that asked for it, follow a
+ * link with a button, or nothing, when it only tells them something. An email never offers both a
+ * code and a link (docs/decisions/0025-sign-in-by-code-only.md).
  */
 type Action =
 	| { readonly kind: "code"; readonly intro: string; readonly code: string }
-	| { readonly kind: "link"; readonly button: string; readonly url: string };
+	| { readonly kind: "link"; readonly button: string; readonly url: string }
+	| { readonly kind: "none" };
 
 interface Content {
 	readonly subject: string;
 	/**
 	 * The paragraphs before the action; the first is also the inbox preview. With none, the action's
-	 * own first line opens the email and previews it.
+	 * own first line opens the email and previews it, so an email with no action has at least one.
 	 */
 	readonly opening: readonly string[];
 	readonly action: Action;
 }
 
-type CodeKind = Exclude<EmailMessage["kind"], "no-account">;
+type CodeKind = Exclude<EmailMessage["kind"], "no-account" | "email-change-taken">;
 
 /** The copy of each kind that carries a code, called when rendering so it follows the language. */
 const WITH_CODE: Record<CodeKind, () => Omit<Content, "action"> & { readonly codeIntro: string }> =
@@ -69,11 +71,19 @@ const WITH_CODE: Record<CodeKind, () => Omit<Content, "action"> & { readonly cod
 			opening: [],
 			codeIntro: m.email_reauthentication_code_intro(),
 		}),
+		"email-change": () => ({
+			subject: m.email_email_change_subject(),
+			opening: [m.email_email_change_opening()],
+			codeIntro: m.email_email_change_code_intro(),
+		}),
 	};
 
 /** The inbox preview: the first opening paragraph, or the action's first line. */
 function previewOf({ opening, action }: Content): string {
-	return opening[0] ?? (action.kind === "code" ? action.intro : action.button);
+	if (opening[0] !== undefined) {
+		return opening[0];
+	}
+	return action.kind === "code" ? action.intro : action.kind === "link" ? action.button : "";
 }
 
 function contentOf(message: EmailMessage, appOrigin: string): Content {
@@ -86,6 +96,13 @@ function contentOf(message: EmailMessage, appOrigin: string): Content {
 				button: m.email_button_create_account(),
 				url: absoluteLink(message.link, appOrigin),
 			},
+		};
+	}
+	if (message.kind === "email-change-taken") {
+		return {
+			subject: m.email_email_change_taken_subject(),
+			opening: [m.email_email_change_taken_opening(), m.email_email_change_taken_next()],
+			action: { kind: "none" },
 		};
 	}
 	const { codeIntro, ...content } = WITH_CODE[message.kind]();
@@ -116,13 +133,27 @@ function renderText({ opening, action }: Content): string {
 	const blocks = [
 		m.email_greeting(),
 		...opening,
-		...(action.kind === "link"
-			? [`${action.button}:\n${action.url}`]
-			: [`${action.intro}\n${action.code}`, m.email_expiry()]),
+		...actionText(action),
 		m.email_ignore(),
 		`--\n${m.email_no_reply()}\nKODE.eus`,
 	];
 	return `${blocks.join("\n\n")}\n`;
+}
+
+/** The action's blocks in the plain-text part. */
+function actionText(action: Action): readonly string[] {
+	if (action.kind === "link") {
+		return [`${action.button}:\n${action.url}`];
+	}
+	return action.kind === "code" ? [`${action.intro}\n${action.code}`, m.email_expiry()] : [];
+}
+
+/** The action's part of the HTML body. */
+function actionHtml(action: Action): string {
+	if (action.kind === "link") {
+		return linkHtml(action.button, action.url);
+	}
+	return action.kind === "code" ? codeHtml(action.intro, action.code) : "";
 }
 
 function paragraph(text: string, style = `color:${COLOR.ink};`): string {
@@ -168,7 +199,7 @@ function renderHtml(content: Content): string {
 <tr><td style="padding:36px 30px;background:${COLOR.raised};border:2.5px solid ${COLOR.ink};border-radius:30px;font-family:${BODY_FONT};">
 <p style="margin:0 0 16px;font-size:22px;line-height:1.2;font-weight:800;color:${COLOR.ink};">${escapeHtml(m.email_greeting())}</p>
 ${content.opening.map((line) => paragraph(line)).join("\n")}
-${action.kind === "link" ? linkHtml(action.button, action.url) : codeHtml(action.intro, action.code)}
+${actionHtml(action)}
 <p style="margin:0;padding-top:16px;border-top:2px solid ${COLOR.line};font-size:14px;line-height:1.45;color:${COLOR.inkMuted};text-align:center;">${escapeHtml(m.email_ignore())}</p>
 </td></tr>
 <tr><td align="center" style="padding:16px 8px 0;font-family:${BODY_FONT};font-size:13px;line-height:1.3;color:${COLOR.inkSubtle};text-align:center;">${escapeHtml(m.email_no_reply())}</td></tr>

@@ -1,8 +1,11 @@
+// oxlint-disable import/max-dependencies -- it builds every use case of the slice, so it grows with every use case
 import type { Logger } from "@/shared/observability";
 
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
+import { CompleteEmailChange } from "../../application/complete-email-change";
 import { CompleteReauthentication } from "../../application/complete-reauthentication";
 import { CurrentSession } from "../../application/current-session";
+import { RequestEmailChange } from "../../application/request-email-change";
 import { RequestGate } from "../../application/request-gate";
 import { RequestSignIn } from "../../application/request-sign-in";
 import { RequestSignUp } from "../../application/request-sign-up";
@@ -59,24 +62,39 @@ export function signInUseCases(
 		),
 		signOut: new SignOut(sessions, hasher, clock, logger),
 		currentSession: new CurrentSession(sessions, accounts, hasher, clock, logger),
-		startReauthentication: new StartReauthentication(
-			sessions,
-			accounts,
-			challenges,
-			sender,
-			hasher,
-			gate,
-			clock,
-			logger,
-		),
-		completeReauthentication: new CompleteReauthentication(
-			challenges,
-			accounts,
-			sessions,
-			hasher,
-			guessLimiter,
-			clock,
-			logger,
-		),
+		...settingsUseCases(dependencies, gate),
+	};
+}
+
+/** The use cases behind the settings page's sensitive actions, built from the same fakes. */
+function settingsUseCases(
+	{
+		accounts,
+		challenges,
+		sender,
+		sessions,
+		hasher,
+		guessLimiter,
+		clock,
+		logger,
+	}: Parameters<typeof signInUseCases>[0],
+	gate: RequestGate,
+) {
+	// Starting a step and completing it take the same ports, in the same order.
+	const toStart = [sessions, accounts, challenges, sender, hasher, gate, clock, logger] as const;
+	const toComplete = [
+		challenges,
+		accounts,
+		sessions,
+		hasher,
+		guessLimiter,
+		clock,
+		logger,
+	] as const;
+	return {
+		startReauthentication: new StartReauthentication(...toStart),
+		completeReauthentication: new CompleteReauthentication(...toComplete),
+		requestEmailChange: new RequestEmailChange(...toStart),
+		completeEmailChange: new CompleteEmailChange(...toComplete),
 	};
 }

@@ -10,10 +10,10 @@ Let people change their account's email and delete their account, both behind th
 
 ## Behaviour
 
-- **B1.** Changing the email needs the re-authentication check: a sign-in within the last 10 minutes, or a code sent to the current address. — _proved by:_
-- **B2.** Then a 6-digit code goes to the new address, as an `email-change` challenge with the same lifetime, guesses and rate limits as sign-in, tied to the browser by the challenge cookie; the email changes only once the code is typed in the session that asked. — _proved by:_
-- **B3.** If the new address already belongs to an account, the page still says "check your email", that inbox is told it already has an account, and nothing changes. If it gets an account between the request and the confirmation, the confirmation fails and nothing changes. — _proved by:_
-- **B4.** Once the email changes, every other session of the account ends; the one that made the change stays signed in. — _proved by:_
+- **B1.** Changing the email needs the re-authentication check: a sign-in within the last 10 minutes, or a code sent to the current address. — _proved by:_ `request-email-change.acceptance.test.ts` › "asks for the re-authentication check 11 minutes after sign-in, and sends nothing", "sends a code to the new address once the check passed, valid 15 minutes", "goes straight on within 10 minutes of sign-in"
+- **B2.** Then a 6-digit code goes to the new address, as an `email-change` challenge with the same lifetime, guesses and rate limits as sign-in, tied to the browser by the challenge cookie; the email changes only once the code is typed in the session that asked. — _proved by:_ `request-email-change.acceptance.test.ts` › "sends a code to the new address once the check passed, valid 15 minutes", "refuses the 4th code for one new address in 15 minutes, counted with the sign-in forms", "refuses the 6th request in a minute from one IP, counted with the sign-in forms"; `complete-email-change.acceptance.test.ts` › "changes the address with the right code, uses the challenge up, and ends every other session", "fails the right code on the 6th guess, once 5 wrong ones were typed", "fails the right code once 15 minutes have passed", "fails in another account's session, and counts no guess against the challenge"
+- **B3.** If the new address already belongs to an account, the page still says "check your email", that inbox is told it already has an account, and nothing changes. If it gets an account between the request and the confirmation, the confirmation fails and nothing changes. — _proved by:_ `request-email-change.acceptance.test.ts` › "tells a new address that has an account so, with no code, and answers as if it sent one"; `complete-email-change.acceptance.test.ts` › "fails once the new address got an account in between, and changes nothing"
+- **B4.** Once the email changes, every other session of the account ends; the one that made the change stays signed in. — _proved by:_ `complete-email-change.acceptance.test.ts` › "changes the address with the right code, uses the challenge up, and ends every other session"; `session-repository.contract.test.ts` › "deletes every session of the account but the one kept, and leaves other accounts' alone"
 - **B5.** Deleting the account needs the re-authentication check and the account's email typed to confirm (trimmed, any case); anything else deletes nothing. — _proved by:_
 - **B6.** Deleting removes the account at once with everything it owns (sessions, challenges), ends every session, clears the session cookie, sends a goodbye email to the address and lands on the site. — _proved by:_
 - **B7.** After deletion, the address can sign up again as a new account. — _proved by:_
@@ -62,7 +62,7 @@ Let people change their account's email and delete their account, both behind th
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance tests (B1, B2, B3, B4): `src/accounts/application/__tests__/request-email-change.acceptance.test.ts` and `complete-email-change.acceptance.test.ts`, with the fakes: recent and old sign-ins, a taken address, a wrong code, another account's session, the address taken in between, other sessions ended
+- [x] Acceptance tests (B1, B2, B3, B4): `src/accounts/application/__tests__/request-email-change.acceptance.test.ts` and `complete-email-change.acceptance.test.ts`, with the fakes: recent and old sign-ins, a taken address, a wrong code, another account's session, the address taken in between, other sessions ended
 - [x] Unit test: `Account.changeEmail`
 - [x] Contract test: `deleteAllForAccountExcept` on `SessionRepository`, fake and D1
 - [ ] Component test (B1, B2): the email-change form and its states
@@ -70,7 +70,7 @@ Let people change their account's email and delete their account, both behind th
 **To-do:**
 
 - [ ] `RequestEmailChange` and `CompleteEmailChange`; `Account.changeEmail`; `deleteAllForAccountExcept` on `SessionRepository`
-- [ ] The two email kinds and their copy, confirmed with the user
+- [x] The two email kinds and their copy, confirmed with the user
 - [ ] The form in settings, the page that asks for the re-authentication code (first used here, and reused by phase 2), and the page that asks for the new address's code
 
 **Verify:**
@@ -104,4 +104,4 @@ Let people change their account's email and delete their account, both behind th
 
 ## Next step
 
-Phase 1: the acceptance test for `RequestEmailChange`.
+Phase 1: the use cases are in (the to-do's first line); next, the form in settings and the two code pages.

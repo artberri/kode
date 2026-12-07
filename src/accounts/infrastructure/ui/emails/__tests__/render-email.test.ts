@@ -11,9 +11,17 @@ const signUp: EmailMessage = { kind: "sign-up", to: TO, code: CODE };
 const signIn: EmailMessage = { kind: "sign-in", to: TO, code: CODE };
 const signInExisting: EmailMessage = { kind: "sign-in-existing", to: TO, code: CODE };
 const reauthentication: EmailMessage = { kind: "reauthentication", to: TO, code: CODE };
-const withCode: readonly EmailMessage[] = [signUp, signIn, signInExisting, reauthentication];
+const emailChange: EmailMessage = { kind: "email-change", to: TO, code: CODE };
+const withCode: readonly EmailMessage[] = [
+	signUp,
+	signIn,
+	signInExisting,
+	reauthentication,
+	emailChange,
+];
 const noAccount: EmailMessage = { kind: "no-account", to: TO, link: "/sortu-kontua" };
-const every: readonly EmailMessage[] = [...withCode, noAccount];
+const emailChangeTaken: EmailMessage = { kind: "email-change-taken", to: TO };
+const every: readonly EmailMessage[] = [...withCode, noAccount, emailChangeTaken];
 
 /** The text a reader sees in the HTML part: no tags, entities decoded, whitespace collapsed. */
 function visibleText(html: string): string {
@@ -40,6 +48,11 @@ describe("renderEmail", () => {
 		{ message: signIn, subject: "Hasi saioa KODE webgunean" },
 		{ message: signInExisting, subject: "Hasi saioa KODE webgunean" },
 		{ message: reauthentication, subject: "Egiaztatu aldaketa KODE webgunean" },
+		{
+			message: emailChange,
+			subject: "Egiaztatu zure helbide elektroniko berria KODE webgunean",
+		},
+		{ message: emailChangeTaken, subject: "Helbide elektroniko honek badu KODE kontu bat" },
 		{
 			message: noAccount,
 			subject: "Ez dago konturik helbide elektroniko honekin KODE webgunean",
@@ -85,6 +98,10 @@ describe("renderEmail", () => {
 			message: reauthentication,
 			intro: "KODE.eus webgunean eskatu duzun aldaketa egiteko egiaztapen-kode hau idatzi beharko duzu.",
 		},
+		{
+			message: emailChange,
+			intro: "Idatzi egiaztapen-kode hau aldaketa eskatu duzun nabigatzailean",
+		},
 	])(
 		"tells the $message.kind email's reader to type the code in the browser that asked",
 		({ message, intro }) => {
@@ -104,6 +121,18 @@ describe("renderEmail", () => {
 		expect(preheader(email.html)).toBe(
 			"KODE.eus webgunean eskatu duzun aldaketa egiteko egiaztapen-kode hau idatzi beharko duzu.",
 		);
+	});
+
+	it("tells a new address that has an account so, with no code and no link", () => {
+		const email = renderEmail(emailChangeTaken, ORIGIN);
+		const opening =
+			"Norbaitek KODE kontu bat helbide elektroniko honetara aldatzeko eskatu du, baina helbide honek badu beste KODE kontu bat.";
+
+		expect(email.text).toContain(`Kaixo lagun!\n\n${opening}`);
+		expect(preheader(email.html)).toBe(opening);
+		expect(email.text).not.toContain("egiaztapen-kode");
+		expect(email.html).not.toMatch(/<a\b|href=/u);
+		expect(email.text).not.toContain(ORIGIN);
 	});
 
 	it("links a no-account email to the sign-up page, with no code", () => {

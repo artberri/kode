@@ -29,27 +29,32 @@ export type RequestResult =
 export type ChallengeEmail =
 	| { readonly kind: "sign-up"; readonly email: EmailAddress }
 	| { readonly kind: "no-account"; readonly email: EmailAddress }
+	| { readonly kind: "email-change-taken"; readonly email: EmailAddress }
 	| {
-			readonly kind: "sign-in" | "sign-in-existing" | "reauthentication";
+			readonly kind: "sign-in" | "sign-in-existing" | "reauthentication" | "email-change";
 			readonly email: EmailAddress;
 			readonly accountId: string;
 	  };
 
 /** The challenge's purpose for each kind of email that carries a code. */
-function purposeOf(request: Exclude<ChallengeEmail, { readonly kind: "no-account" }>) {
+function purposeOf(
+	request: Exclude<ChallengeEmail, { readonly kind: "no-account" | "email-change-taken" }>,
+) {
 	if (request.kind === "sign-up") {
 		return { purpose: "sign-up", accountId: null } as const;
 	}
-	return {
-		purpose: request.kind === "reauthentication" ? "reauthentication" : "sign-in",
-		accountId: request.accountId,
-	} as const;
+	const purpose =
+		request.kind === "reauthentication" || request.kind === "email-change"
+			? request.kind
+			: "sign-in";
+	return { purpose, accountId: request.accountId } as const;
 }
 
 /**
  * Deletes the address's earlier challenges, makes a new one and emails its code. An address
- * with no account to sign in to gets no challenge, only an email saying so, but the answer carries
- * a challenge id all the same, so it reads like any other. A request that loses a race for the
+ * with no account to sign in to, or one an account asked to move to that has an account already,
+ * gets no challenge, only an email saying so, but the answer carries a challenge id all the same,
+ * so it reads like any other. A request that loses a race for the
  * address to another sends nothing and answers `send-failed`.
  */
 export async function sendChallenge(
@@ -61,8 +66,11 @@ export async function sendChallenge(
 	// A new request voids every earlier challenge for the address, whatever it asks for (B6).
 	await challenges.deleteByEmail(request.email);
 	let message: EmailMessage;
-	if (request.kind === "no-account") {
-		message = { kind: "no-account", to: request.email, link: signUpLink() };
+	if (request.kind === "no-account" || request.kind === "email-change-taken") {
+		message =
+			request.kind === "no-account"
+				? { kind: "no-account", to: request.email, link: signUpLink() }
+				: { kind: "email-change-taken", to: request.email };
 	} else {
 		const code = newChallengeCode();
 		const challenge = EmailChallenge.create({
