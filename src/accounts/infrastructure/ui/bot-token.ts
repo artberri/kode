@@ -1,3 +1,5 @@
+import { BOT_TOKEN_FIELD } from "../web/form-fields";
+
 /**
  * The token the bot check's latest challenge gave, which the form posts. The challenge may still
  * be running when someone posts, so the form waits for it, but not forever: with no token, the
@@ -18,6 +20,11 @@ export class BotToken {
 	/** The token is spent, expired or gone: the next post waits for a new one. */
 	clear(): void {
 		this.#value = "";
+	}
+
+	/** Puts the token in `form` under Turnstile's field name, once there is one, or `""` after `timeoutMs`. */
+	async addTo(form: FormData, timeoutMs: number): Promise<void> {
+		form.set(BOT_TOKEN_FIELD, await this.wait(timeoutMs));
 	}
 
 	/** The token, once there is one, or `""` after `timeoutMs`. */

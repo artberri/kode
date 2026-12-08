@@ -12,10 +12,10 @@ Publish KODE's terms of use and its privacy and cookies policy on `kode.eus`, an
 
 - **B1.** The sign-up page's lead asks only for an email address: "Idatzi zure helbide elektronikoa, eta kode bat bidaliko dizugu kontua sortzeko." It mentions no username. — _proved by:_ `src/app/dashboard/(signed-out)/sortu-kontua/__tests__/page.test.tsx`
 - **B2.** `kode.eus/baldintzak` (terms of use) and `kode.eus/pribatutasuna` (privacy and cookies) answer 200, set no cookie, link to each other, and are linked from the site footer. — _proved by:_ `src/app/baldintzak/__tests__/page.test.tsx`, `src/app/pribatutasuna/__tests__/page.test.tsx`, `src/app/__tests__/site-footer.test.tsx`; the 200 and no cookie by `scripts/check-hosts.sh` on the preview
-- **B3.** A sign-up request without the terms checkbox ticked sends no code and says so under the box, whether or not the address already has an account. — _proved by:_ `request-sign-up.acceptance.test.ts` › "sends nothing without the terms accepted, whatever the account state"; `sign-up-terms.acceptance.test.ts` › "sign-up: says the terms must be accepted for a new address, keeps what was typed, and sends nothing", "sign-up: says the same for an address that has an account, and sends nothing"
+- **B3.** A sign-up request without the terms checkbox ticked sends no code and says so under the box, whether or not the address already has an account. — _proved by:_ `request-sign-up.acceptance.test.ts` › "sends nothing without the terms accepted, whatever the account state"; `sign-up-terms.acceptance.test.ts` › "sign-up: says the terms must be accepted for a new address, keeps what was typed, and sends nothing", "sign-up: says the same for an address that has an account, and sends nothing"; `request-form.test.tsx` › "sign-up: says the terms must be accepted, announced and tied to the box, keeping the address"
 - **B4.** An account created through sign-up records when it accepted the terms and which version (`TERMS_VERSION`, the terms' date). — _proved by:_ `complete-challenge-by-code.acceptance.test.ts` › "records on the new account when it accepted the terms, and which version"; `account-repository.contract.test.ts` › "reads back when an account accepted the terms and which version"
 - **B5.** The data export includes both fields. No account existed before this plan, so every account has them. — _proved by:_ `export-account-data.acceptance.test.ts` › "holds the account's address, when it was created, and its live sessions"
-- **B6.** The sign-in form doesn't ask for the terms. — _proved by:_ `sign-up-terms.acceptance.test.ts` › "sign-in: asks for no terms"
+- **B6.** The sign-in form doesn't ask for the terms. — _proved by:_ `sign-up-terms.acceptance.test.ts` › "sign-in: asks for no terms"; `request-form.test.tsx` › "sign-in: asks for no terms"
 
 ## Context
 
@@ -120,8 +120,8 @@ Publish KODE's terms of use and its privacy and cookies policy on `kode.eus`, an
 - [x] Acceptance test (B5): `ExportAccountData` includes both fields
 - [x] Contract test: the account and challenge repositories keep the new fields, against the fakes and D1
 - [x] Acceptance test (B3): `handleRequest` for sign-up reads the checkbox field, and shows the error without it
-- [ ] Component test (B3, B6): the sign-up form has the required checkbox with both links, ticked off by default, with its error tied to it; the sign-in form has none
-- [ ] Component test: `Checkbox`, by role and label
+- [x] Component test (B3, B6): the sign-up form has the required checkbox with both links, ticked off by default, with its error tied to it; the sign-in form has none
+- [x] Component test: `Checkbox`, by role and label
 
 **To-do:**
 
@@ -130,17 +130,17 @@ Publish KODE's terms of use and its privacy and cookies policy on `kode.eus`, an
 - [x] Drizzle schema and migration: the three columns, NOT NULL on `accounts`, with an integration test that a sign-up code sent before it fails and an existing account stops it
 - [x] `RequestSignUp` refuses without the terms
 - [x] `AccountData` and the export
-- [ ] `Checkbox` in `src/shared/ui/`, built to the design system's field styles
-- [ ] The checkbox on the sign-up form, with its copy confirmed by the user: the label, and the error under it. Its links go to the site's pages through `siteHomeFor` (`src/shared/routing/host-routing.ts`): the sign-up page is on the app host, where a bare `/baldintzak` is the dashboard's and answers 404
-- [ ] Screenshots of the sign-up form (unticked, error, ticked) at phone and desktop widths, and the user's OK before committing
+- [x] `Checkbox` in `src/shared/ui/`, built to the design system's field styles
+- [x] The checkbox on the sign-up form, with its copy confirmed by the user: the label, and the error under it. Its links go to the site's pages through `siteHomeFor` (`src/shared/routing/host-routing.ts`): the sign-up page is on the app host, where a bare `/baldintzak` is the dashboard's and answers 404
+- [x] Screenshots of the sign-up form (unticked, error, ticked) at phone and desktop widths, and the user's OK before committing (the user checked it by hand on `bun run dev`, 2026-12-09)
 - [ ] Publish `Checkbox` to the design-system artifact: its `README.md` and `preview.html`, `components/bundle.js`, `bundle.css`, `index.d.ts`, and `lastChange`
 - [x] Write this phase's **Terms** to `docs/GLOSSARY.md`
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] On `bun run dev`, a sign-up with the box ticked creates an account whose row in the local D1 has the date and version.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] On `bun run dev`, a sign-up with the box ticked creates an account whose row in the local D1 has the date and version.
 
 ## Next step
 
-Phase 2, the form: `Checkbox` in `src/shared/ui/` and the checkbox on the sign-up form, with its copy confirmed by the user.
+Phase 2: publish `Checkbox` to the design-system artifact, then close the phase. Before: `Checkbox` in `src/shared/ui/` and the checkbox on the sign-up form, with its copy confirmed by the user.

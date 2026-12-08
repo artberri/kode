@@ -47,4 +47,14 @@ describe("BotToken", () => {
 
 		expect(await waiting).toBe("");
 	});
+
+	it("puts the token in a form under Turnstile's field name", async () => {
+		const token = new BotToken();
+		token.set("the-token");
+		const form = new FormData();
+
+		await token.addTo(form, 1000);
+
+		expect(form.get("cf-turnstile-response")).toBe("the-token");
+	});
 });
