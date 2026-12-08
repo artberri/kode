@@ -156,3 +156,20 @@ The remote D1 is migrated only by the deploy job, with `drizzle-kit migrate`. Ne
 ## A payload that follows its format can still fail on a phone scanner
 
 Scanners don't always follow the formats they read. An event escaped as RFC 5545 asks shows `\,` and `\n` on screen, a UTC time lands an hour early, and a `VCALENDAR` wrapper turns the event into plain text on some phones. Unit tests can't see this. Before changing an encoder, read [SCANNER_COMPATIBILITY.md](./SCANNER_COMPATIBILITY.md); `src/qr-code/domain/scanner-compatibility.test.ts` fails on the traps it lists.
+
+## A server-only import in a module a client component reads crashes Turbopack
+
+A client component can import a value, not just a type, from a module that also holds server code, such as `NEXT_FIELD` from `settings-handlers.ts` into the code form. Everything that module imports then goes into the browser bundle.
+
+**Wrong**
+
+```ts
+// settings-handlers.ts, which code-form.tsx ("use client") imports NEXT_FIELD from
+import { setContextAccountId } from "@/shared/observability";
+```
+
+`@/shared/observability` keeps the log context on `AsyncLocalStorage` from `node:async_hooks`. Lint, the type check and every test passed, but under `next dev` Turbopack panicked on each page that renders the code form ("the chunking context (unknown) does not support external modules (request: node:async_hooks)") and answered 500.
+
+**Right**
+
+Keep server-only imports out of any module a client component imports a value from: put that code in a module only the server imports, as `handleDeleteAccount` sits beside `handleSignOut` in `session-handlers.ts`. A type-only import (`import type`) is erased and carries nothing into the bundle. After moving code between handler modules, load the pages that use it on `bun run dev`.
