@@ -4,6 +4,7 @@ import { uuidv7 } from "@/shared/db/uuidv7";
 import type { AccountRepository } from "../../application/account-repository";
 import { Account } from "../../domain/account";
 import type { EmailAddress } from "../../domain/email-address";
+import { TERMS_VERSION } from "../../domain/terms";
 
 /** A fake that keeps what an account owns, which deleting the account deletes too. */
 export interface OwnedByAccount {
@@ -55,11 +56,16 @@ export class InMemoryAccountRepository implements AccountRepository {
 	}
 
 	/**
-	 * Saves a new account for an address, created at `now`, and gives it back. It records no terms
-	 * acceptance, as an account made before the terms checkbox.
+	 * Saves a new account for an address, created at `now` with the terms in force accepted, as
+	 * signing up does, and gives it back.
 	 */
 	async seed(email: EmailAddress, now: Date = new Date()): Promise<Account> {
-		const account = Account.create({ id: uuidv7(now.getTime()), email, now });
+		const account = Account.create({
+			id: uuidv7(now.getTime()),
+			email,
+			now,
+			termsVersion: TERMS_VERSION,
+		});
 		if ((await this.save(account)).status !== "saved") {
 			throw new Error("The address already has an account");
 		}

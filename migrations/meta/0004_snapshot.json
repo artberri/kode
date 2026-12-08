@@ -1,7 +1,7 @@
 {
 	"version": "6",
 	"dialect": "sqlite",
-	"id": "75df6c28-9d71-4817-b498-bc8f903a8f1d",
+	"id": "33671d4f-d6cb-4c79-b25f-c96f2272f0e0",
 	"prevId": "3cb54da5-0d90-47a8-8dba-8758cd96b963",
 	"tables": {
 		"accounts": {
@@ -25,14 +25,14 @@
 					"name": "terms_accepted_at",
 					"type": "integer",
 					"primaryKey": false,
-					"notNull": false,
+					"notNull": true,
 					"autoincrement": false
 				},
 				"terms_version": {
 					"name": "terms_version",
 					"type": "text",
 					"primaryKey": false,
-					"notNull": false,
+					"notNull": true,
 					"autoincrement": false
 				},
 				"created_at": {

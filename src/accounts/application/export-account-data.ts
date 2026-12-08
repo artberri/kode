@@ -18,9 +18,9 @@ export interface AccountData {
 	readonly account: {
 		readonly email: string;
 		readonly createdAt: Date;
-		/** When it accepted the terms of use, and which version: `null` for an account made before. */
-		readonly termsAcceptedAt: Date | null;
-		readonly termsVersion: string | null;
+		/** When it accepted the terms of use, and which version. */
+		readonly termsAcceptedAt: Date;
+		readonly termsVersion: string;
 	};
 	readonly sessions: readonly ExportedSession[];
 }

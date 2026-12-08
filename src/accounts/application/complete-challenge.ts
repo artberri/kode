@@ -39,7 +39,7 @@ export type CompleteResult =
  * Why a completion failed, for the log: the challenge's own failures, a code that doesn't match, no
  * challenge (a completed one is deleted, so using it again lands here), a challenge for another
  * purpose than the completion's, a sign-in whose account is gone, a sign-up that lost the race
- * for its address, and a re-authentication in another account's session or for an address the
+ * for its address, a sign-up challenge that carries no terms version, and a re-authentication in another account's session or for an address the
  * account no longer has.
  */
 export type CompleteFailure =
@@ -49,6 +49,7 @@ export type CompleteFailure =
 	| "wrong-purpose"
 	| "no-account"
 	| "email-taken"
+	| "no-terms"
 	| "wrong-account";
 
 /** Logs why a completion failed, and answers the failure every completion shares. */

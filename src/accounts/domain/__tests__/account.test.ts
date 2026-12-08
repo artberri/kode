@@ -15,22 +15,23 @@ function address(input: string): EmailAddress {
 
 const CREATED_AT = new Date("2026-12-07T10:00:00.123Z");
 const NEW = { id: "0193a1b2-0000-7000-8000-000000000001", email: address("ane@kode.eus") };
-const PROPS = { ...NEW, createdAt: CREATED_AT, termsAcceptedAt: null, termsVersion: null };
+const PROPS = {
+	...NEW,
+	createdAt: CREATED_AT,
+	termsAcceptedAt: CREATED_AT,
+	termsVersion: TERMS_VERSION,
+};
 
 describe("Account", () => {
-	it("creates an account for an address, under the id it is given, created now", () => {
-		expect(Account.create({ ...NEW, now: CREATED_AT })).toMatchObject(PROPS);
+	it("creates an account for an address, under the id it is given, created now with the terms it accepted", () => {
+		expect(
+			Account.create({ ...NEW, now: CREATED_AT, termsVersion: TERMS_VERSION }),
+		).toMatchObject(PROPS);
 	});
 
 	it("restores an account as it was stored, equal to the one created", () => {
-		expect(Account.restore(PROPS)).toStrictEqual(Account.create({ ...NEW, now: CREATED_AT }));
-	});
-
-	it("records the terms it accepted to be created, accepted now", () => {
-		expect(
+		expect(Account.restore(PROPS)).toStrictEqual(
 			Account.create({ ...NEW, now: CREATED_AT, termsVersion: TERMS_VERSION }),
-		).toStrictEqual(
-			Account.restore({ ...PROPS, termsAcceptedAt: CREATED_AT, termsVersion: TERMS_VERSION }),
 		);
 	});
 

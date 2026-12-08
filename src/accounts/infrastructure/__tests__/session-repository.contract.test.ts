@@ -4,6 +4,7 @@ import { uuidv7 } from "@/shared/db/uuidv7";
 
 import { Account } from "../../domain/account";
 import { Session } from "../../domain/session";
+import { TERMS_VERSION } from "../../domain/terms";
 import { emailAddress } from "../__testing__/helpers";
 import {
 	type OpenBackend,
@@ -33,6 +34,7 @@ describe.each(REPOSITORY_BACKENDS)("SessionRepository, $name", (backend) => {
 		({ sessions, accounts } = repositories);
 		// A session belongs to an account, which the database insists exists.
 		const account = Account.create({
+			termsVersion: TERMS_VERSION,
 			id: uuidv7(),
 			email: emailAddress("ane@kode.eus"),
 			now: new Date(),
@@ -129,6 +131,7 @@ describe.each(REPOSITORY_BACKENDS)("SessionRepository, $name", (backend) => {
 			now: new Date(NOW.getTime() - 20 * DAY_MS),
 		});
 		const other = Account.create({
+			termsVersion: TERMS_VERSION,
 			id: uuidv7(),
 			email: emailAddress("jon@kode.eus"),
 			now: NOW,
@@ -158,6 +161,7 @@ describe.each(REPOSITORY_BACKENDS)("SessionRepository, $name", (backend) => {
 		const ended = newSession("b".repeat(64));
 		const alsoEnded = newSession("c".repeat(64));
 		const other = Account.create({
+			termsVersion: TERMS_VERSION,
 			id: uuidv7(),
 			email: emailAddress("jon@kode.eus"),
 			now: NOW,

@@ -11,10 +11,10 @@ export const accounts = sqliteTable("accounts", {
 	id: primaryId(),
 	/** Normalised by the slice's `parseEmailAddress`, so the unique index compares like with like. */
 	email: text("email").notNull().unique(),
-	/** When the account accepted the terms of use, on sign-up; null for an account made before. */
-	termsAcceptedAt: integer("terms_accepted_at", { mode: "timestamp_ms" }),
+	/** When the account accepted the terms of use, on sign-up. */
+	termsAcceptedAt: integer("terms_accepted_at", { mode: "timestamp_ms" }).notNull(),
 	/** Which version of the terms it accepted: the slice's `TERMS_VERSION` at the time. */
-	termsVersion: text("terms_version"),
+	termsVersion: text("terms_version").notNull(),
 	...timestamps(),
 });
 

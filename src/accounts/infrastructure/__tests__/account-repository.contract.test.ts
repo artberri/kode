@@ -35,7 +35,12 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 	});
 
 	it("reads a saved account back by id and by email", async () => {
-		const account = Account.create({ id: uuidv7(), email: ANE, now: new Date() });
+		const account = Account.create({
+			termsVersion: TERMS_VERSION,
+			id: uuidv7(),
+			email: ANE,
+			now: new Date(),
+		});
 
 		expect(await accounts.save(account)).toEqual({ status: "saved" });
 
@@ -43,7 +48,7 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 		expect(await accounts.findByEmail(ANE)).toEqual(account);
 	});
 
-	it("reads back when an account accepted the terms and which version, or that it didn't", async () => {
+	it("reads back when an account accepted the terms and which version", async () => {
 		const now = new Date("2026-12-09T10:00:00.123Z");
 		const accepted = Account.create({
 			id: uuidv7(),
@@ -51,14 +56,10 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 			now,
 			termsVersion: TERMS_VERSION,
 		});
-		const older = Account.create({ id: uuidv7(), email: JON, now });
 		await accounts.save(accepted);
-		await accounts.save(older);
 
 		expect(await accounts.findById(accepted.id)).toEqual(accepted);
 		expect(accepted).toMatchObject({ termsAcceptedAt: now, termsVersion: TERMS_VERSION });
-		expect(await accounts.findById(older.id)).toEqual(older);
-		expect(older).toMatchObject({ termsAcceptedAt: null, termsVersion: null });
 	});
 
 	it("keeps the terms acceptance when the account changes its address", async () => {
@@ -81,7 +82,12 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 	});
 
 	it("saves an account again in place", async () => {
-		const account = Account.create({ id: uuidv7(), email: ANE, now: new Date() });
+		const account = Account.create({
+			termsVersion: TERMS_VERSION,
+			id: uuidv7(),
+			email: ANE,
+			now: new Date(),
+		});
 		await accounts.save(account);
 
 		expect(await accounts.save(account)).toEqual({ status: "saved" });
@@ -89,11 +95,21 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 	});
 
 	it("refuses a second account for an address that has one, and keeps the first", async () => {
-		const first = Account.create({ id: uuidv7(), email: ANE, now: new Date() });
+		const first = Account.create({
+			termsVersion: TERMS_VERSION,
+			id: uuidv7(),
+			email: ANE,
+			now: new Date(),
+		});
 		await accounts.save(first);
 
 		const second = await accounts.save(
-			Account.create({ id: uuidv7(), email: ANE, now: new Date() }),
+			Account.create({
+				termsVersion: TERMS_VERSION,
+				id: uuidv7(),
+				email: ANE,
+				now: new Date(),
+			}),
 		);
 
 		expect(second).toEqual({ status: "conflict" });
@@ -102,8 +118,18 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 
 	it("saves only one of two accounts for one address saved at once", async () => {
 		const both = [
-			Account.create({ id: uuidv7(), email: ANE, now: new Date() }),
-			Account.create({ id: uuidv7(), email: ANE, now: new Date() }),
+			Account.create({
+				termsVersion: TERMS_VERSION,
+				id: uuidv7(),
+				email: ANE,
+				now: new Date(),
+			}),
+			Account.create({
+				termsVersion: TERMS_VERSION,
+				id: uuidv7(),
+				email: ANE,
+				now: new Date(),
+			}),
 		];
 
 		const results = await Promise.all(
@@ -117,8 +143,8 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 
 	it("deletes an account with its sessions and challenges, and leaves other accounts' alone", async () => {
 		const now = new Date();
-		const ane = Account.create({ id: uuidv7(), email: ANE, now });
-		const jon = Account.create({ id: uuidv7(), email: JON, now });
+		const ane = Account.create({ termsVersion: TERMS_VERSION, id: uuidv7(), email: ANE, now });
+		const jon = Account.create({ termsVersion: TERMS_VERSION, id: uuidv7(), email: JON, now });
 		await accounts.save(ane);
 		await accounts.save(jon);
 		const owned = (account: Account, label: string) => ({
@@ -157,7 +183,12 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 	});
 
 	it("deletes nothing for an unknown id", async () => {
-		const account = Account.create({ id: uuidv7(), email: ANE, now: new Date() });
+		const account = Account.create({
+			termsVersion: TERMS_VERSION,
+			id: uuidv7(),
+			email: ANE,
+			now: new Date(),
+		});
 		await accounts.save(account);
 
 		await accounts.delete(uuidv7());

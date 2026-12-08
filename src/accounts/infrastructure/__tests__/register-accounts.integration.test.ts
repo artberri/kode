@@ -32,6 +32,7 @@ import { SessionRepository } from "../../application/session-repository";
 import { SignOut } from "../../application/sign-out";
 import { StartReauthentication } from "../../application/start-reauthentication";
 import { Account } from "../../domain/account";
+import { TERMS_VERSION } from "../../domain/terms";
 import { emailAddress } from "../__testing__/helpers";
 import { registerAccounts, registerAccountsJobs } from "../register-accounts";
 
@@ -117,6 +118,7 @@ describe("registerAccounts", () => {
 
 	it("binds the repositories to the database it is given, which outlives each container", async () => {
 		const account = Account.create({
+			termsVersion: TERMS_VERSION,
 			id: uuidv7(),
 			email: emailAddress("ane@kode.eus"),
 			now: new Date(),

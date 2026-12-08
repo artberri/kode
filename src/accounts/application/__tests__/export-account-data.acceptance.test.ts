@@ -101,19 +101,6 @@ describe("exportAccountData", () => {
 		});
 	});
 
-	it("holds no terms acceptance for an account made before the terms checkbox", async () => {
-		const { accounts, exportOf } = await twoAccounts();
-		const older = emailAddress("miren@kode.eus");
-		await accounts.seed(older, NOW);
-
-		expect((await exportOf(older))?.account).toStrictEqual({
-			email: older,
-			createdAt: NOW,
-			termsAcceptedAt: null,
-			termsVersion: null,
-		});
-	});
-
 	it("holds only that account's data, never another's", async () => {
 		const { exportOf } = await twoAccounts();
 

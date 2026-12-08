@@ -13,8 +13,8 @@ Publish KODE's terms of use and its privacy and cookies policy on `kode.eus`, an
 - **B1.** The sign-up page's lead asks only for an email address: "Idatzi zure helbide elektronikoa, eta kode bat bidaliko dizugu kontua sortzeko." It mentions no username. — _proved by:_ `src/app/dashboard/(signed-out)/sortu-kontua/__tests__/page.test.tsx`
 - **B2.** `kode.eus/baldintzak` (terms of use) and `kode.eus/pribatutasuna` (privacy and cookies) answer 200, set no cookie, link to each other, and are linked from the site footer. — _proved by:_ `src/app/baldintzak/__tests__/page.test.tsx`, `src/app/pribatutasuna/__tests__/page.test.tsx`, `src/app/__tests__/site-footer.test.tsx`; the 200 and no cookie by `scripts/check-hosts.sh` on the preview
 - **B3.** A sign-up request without the terms checkbox ticked sends no code and says so under the box, whether or not the address already has an account. — _proved by:_ `request-sign-up.acceptance.test.ts` › "sends nothing without the terms accepted, whatever the account state"; `sign-up-terms.acceptance.test.ts` › "sign-up: says the terms must be accepted for a new address, keeps what was typed, and sends nothing", "sign-up: says the same for an address that has an account, and sends nothing"
-- **B4.** An account created through sign-up records when it accepted the terms and which version (`TERMS_VERSION`, the terms' date). — _proved by:_ `complete-challenge-by-code.acceptance.test.ts` › "records on the new account when it accepted the terms, and which version"; `account-repository.contract.test.ts` › "reads back when an account accepted the terms and which version, or that it didn't"
-- **B5.** The data export includes both fields; an account created before this plan has neither. — _proved by:_ `export-account-data.acceptance.test.ts` › "holds the account's address, when it was created, and its live sessions", "holds no terms acceptance for an account made before the terms checkbox"
+- **B4.** An account created through sign-up records when it accepted the terms and which version (`TERMS_VERSION`, the terms' date). — _proved by:_ `complete-challenge-by-code.acceptance.test.ts` › "records on the new account when it accepted the terms, and which version"; `account-repository.contract.test.ts` › "reads back when an account accepted the terms and which version"
+- **B5.** The data export includes both fields. No account existed before this plan, so every account has them. — _proved by:_ `export-account-data.acceptance.test.ts` › "holds the account's address, when it was created, and its live sessions"
 - **B6.** The sign-in form doesn't ask for the terms. — _proved by:_ `sign-up-terms.acceptance.test.ts` › "sign-in: asks for no terms"
 
 ## Context
@@ -62,8 +62,8 @@ Publish KODE's terms of use and its privacy and cookies policy on `kode.eus`, an
 
 - **Pages:** `kode.eus/baldintzak` and `kode.eus/pribatutasuna`, Basque only, indexed, no cookie, the site's Content Security Policy unchanged. Their body comes from an MDX file per language, compiled at build time.
 - **Use case:** `RequestSignUp` takes whether the terms were accepted, and refuses without them (`terms-not-accepted`), before the bot check, the rate limits or any email. A sign-up challenge carries `TERMS_VERSION`; completing it creates the account with `termsAcceptedAt` (the completion time) and `termsVersion`.
-- **Schema:** a migration adds nullable `terms_accepted_at` and `terms_version` to `accounts`, and nullable `terms_version` to `email_challenges`.
-- **Export:** `AccountData.account` gains `termsAcceptedAt` and `termsVersion`, `null` for older accounts.
+- **Schema:** a migration adds `terms_accepted_at` and `terms_version` to `accounts`, NOT NULL, since no account existed yet (decided 2026-12-09), so it rebuilds the table and stops if a row exists; and nullable `terms_version` to `email_challenges`, which only a sign-up carries.
+- **Export:** `AccountData.account` gains `termsAcceptedAt` and `termsVersion`.
 - **Shared UI:** a new `Checkbox` in `src/shared/ui/`, mirrored in the design-system artifact.
 
 ### Dependencies
@@ -117,7 +117,7 @@ Publish KODE's terms of use and its privacy and cookies policy on `kode.eus`, an
 
 - [x] Acceptance test (B3): `RequestSignUp` without the terms sends no code and answers `terms-not-accepted`, for a new address and for one with an account
 - [x] Acceptance test (B4): signing up with the terms, then the code, creates an account with `termsAcceptedAt` and `TERMS_VERSION`
-- [x] Acceptance test (B5): `ExportAccountData` includes both fields, `null` for an account without them
+- [x] Acceptance test (B5): `ExportAccountData` includes both fields
 - [x] Contract test: the account and challenge repositories keep the new fields, against the fakes and D1
 - [x] Acceptance test (B3): `handleRequest` for sign-up reads the checkbox field, and shows the error without it
 - [ ] Component test (B3, B6): the sign-up form has the required checkbox with both links, ticked off by default, with its error tied to it; the sign-in form has none
@@ -127,7 +127,7 @@ Publish KODE's terms of use and its privacy and cookies policy on `kode.eus`, an
 
 - [x] `TERMS_VERSION` in the accounts domain, the same date the terms page shows
 - [x] `Account` gains `termsAcceptedAt` and `termsVersion`; a sign-up `EmailChallenge` carries the version; `startSession` sets them on `Account.create`
-- [x] Drizzle schema and migration: the three nullable columns
+- [x] Drizzle schema and migration: the three columns, NOT NULL on `accounts`, with an integration test that a sign-up code sent before it fails and an existing account stops it
 - [x] `RequestSignUp` refuses without the terms
 - [x] `AccountData` and the export
 - [ ] `Checkbox` in `src/shared/ui/`, built to the design system's field styles

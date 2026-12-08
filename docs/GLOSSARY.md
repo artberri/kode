@@ -82,7 +82,7 @@ A person's profile on one social network, given by its username, which the code 
 
 ### Terms acceptance
 
-When an account accepted the terms of use, and which version, recorded once, when sign-up creates it; an account made before the sign-up form's terms checkbox has none. The version is the day the terms were published, and a sign-up's email challenge carries the version in force when it was asked for. Code: `termsAcceptedAt` and `termsVersion` on `Account` ([src/accounts/domain/account.ts](../src/accounts/domain/account.ts)) and `termsVersion` on `EmailChallenge` ([src/accounts/domain/email-challenge.ts](../src/accounts/domain/email-challenge.ts)), with the version in force in `TERMS_VERSION` ([src/accounts/domain/terms.ts](../src/accounts/domain/terms.ts)). Basque: none.
+When an account accepted the terms of use, and which version, recorded once, when sign-up creates it: every account has one. The version is the day the terms were published, and a sign-up's email challenge carries the version in force when it was asked for. Code: `termsAcceptedAt` and `termsVersion` on `Account` ([src/accounts/domain/account.ts](../src/accounts/domain/account.ts)) and `termsVersion` on `EmailChallenge` ([src/accounts/domain/email-challenge.ts](../src/accounts/domain/email-challenge.ts)), with the version in force in `TERMS_VERSION` ([src/accounts/domain/terms.ts](../src/accounts/domain/terms.ts)). Basque: none.
 
 ### WiFi network
 
