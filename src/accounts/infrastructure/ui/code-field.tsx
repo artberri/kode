@@ -7,7 +7,8 @@ export interface CodeFieldProps {
 	readonly value: string;
 	readonly onChange: (value: string) => void;
 	readonly placeholder: string;
-	readonly hint: string;
+	/** A line under the field on how to type the code; none on the settings page's code pages. */
+	readonly hint?: string | undefined;
 	readonly error?: string | undefined;
 }
 
@@ -46,7 +47,7 @@ export function CodeField({ label, value, onChange, placeholder, hint, error }: 
 					value={value}
 					onChange={handleChange}
 					aria-invalid={invalid ? true : undefined}
-					aria-describedby="code-message"
+					aria-describedby={message === undefined ? undefined : "code-message"}
 					className="min-w-0 flex-1 bg-transparent px-2 py-2 text-center font-display text-[26px] font-bold tracking-[0.18em] text-ink placeholder:text-ink-subtle focus-visible:outline-none"
 				/>
 			</div>

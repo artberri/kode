@@ -12,6 +12,7 @@ import { AccountRepository } from "../../application/account-repository";
 import { BotCheck } from "../../application/bot-check";
 import { CodeGuessLimiter } from "../../application/code-guess-limiter";
 import { CompleteChallengeByCode } from "../../application/complete-challenge-by-code";
+import { CompleteEmailChange } from "../../application/complete-email-change";
 import { CompleteReauthentication } from "../../application/complete-reauthentication";
 import { CurrentSession } from "../../application/current-session";
 import { DeleteExpiredChallenges } from "../../application/delete-expired-challenges";
@@ -22,6 +23,7 @@ import { EmailRequestLimiter } from "../../application/email-request-limiter";
 import { EmailRequestLog } from "../../application/email-request-log";
 import { EmailSender } from "../../application/email-sender";
 import { ExportAccountData } from "../../application/export-account-data";
+import { RequestEmailChange } from "../../application/request-email-change";
 import { RequestSignIn } from "../../application/request-sign-in";
 import { RequestSignUp } from "../../application/request-sign-up";
 import { SecretHasher } from "../../application/secret-hasher";
@@ -107,6 +109,8 @@ describe("registerAccounts", () => {
 		expect(built.get(CurrentSession)).toBeInstanceOf(CurrentSession);
 		expect(built.get(StartReauthentication)).toBeInstanceOf(StartReauthentication);
 		expect(built.get(CompleteReauthentication)).toBeInstanceOf(CompleteReauthentication);
+		expect(built.get(RequestEmailChange)).toBeInstanceOf(RequestEmailChange);
+		expect(built.get(CompleteEmailChange)).toBeInstanceOf(CompleteEmailChange);
 	});
 
 	it("binds the repositories to the database it is given, which outlives each container", async () => {

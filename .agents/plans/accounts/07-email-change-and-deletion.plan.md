@@ -65,17 +65,18 @@ Let people change their account's email and delete their account, both behind th
 - [x] Acceptance tests (B1, B2, B3, B4): `src/accounts/application/__tests__/request-email-change.acceptance.test.ts` and `complete-email-change.acceptance.test.ts`, with the fakes: recent and old sign-ins, a taken address, a wrong code, another account's session, the address taken in between, other sessions ended
 - [x] Unit test: `Account.changeEmail`
 - [x] Contract test: `deleteAllForAccountExcept` on `SessionRepository`, fake and D1
-- [ ] Component test (B1, B2): the email-change form and its states
+- [x] Component test (B1, B2): the email-change form and its states
 
 **To-do:**
 
-- [ ] `RequestEmailChange` and `CompleteEmailChange`; `Account.changeEmail`; `deleteAllForAccountExcept` on `SessionRepository`
+- [x] `RequestEmailChange` and `CompleteEmailChange`; `Account.changeEmail`; `deleteAllForAccountExcept` on `SessionRepository`
 - [x] The two email kinds and their copy, confirmed with the user
-- [ ] The form in settings, the page that asks for the re-authentication code (first used here, and reused by phase 2), and the page that asks for the new address's code
+- [x] The form in settings, the page that asks for the re-authentication code (first used here, and reused by phase 2), and the page that asks for the new address's code
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [ ] The user changes an email end to end on `bun run preview` with two verified addresses (the sign-off).
 
 ## Phase 2: Delete the account
 
@@ -104,4 +105,4 @@ Let people change their account's email and delete their account, both behind th
 
 ## Next step
 
-Phase 1: the use cases are in (the to-do's first line); next, the form in settings and the two code pages.
+Phase 1, Verify: the user changes an email end to end on `bun run preview` with two verified addresses, then phase 1 gets its ✅.

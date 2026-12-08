@@ -12,6 +12,8 @@ type Action = (
 
 const LABEL = "Egiaztapen-kodea";
 const HINT = "Sei zifra. Hutsuneekin edo marratxoekin itsatsi dezakezu.";
+/** What the sign-in code page gives the form. */
+const SIGN_IN = { submitLabel: "Hasi saioa", askAgainHref: "/hasi-saioa", withHint: true } as const;
 const ERROR = "Kode horrek ez du balio: oker idatzita dago edo iraungi egin da.";
 
 function answering(status: CodeFormState["status"]) {
@@ -27,7 +29,7 @@ describe("CodeForm", () => {
 	});
 
 	it("asks for the six-digit code with the numeric keyboard, offering the emailed one", () => {
-		render(<CodeForm action={answering("idle")} />);
+		render(<CodeForm action={answering("idle")} {...SIGN_IN} />);
 
 		const field = screen.getByRole("textbox", { name: LABEL });
 		expect(field).toHaveAttribute("inputmode", "numeric");
@@ -38,7 +40,7 @@ describe("CodeForm", () => {
 	it("posts a code pasted with a space as it was pasted", async () => {
 		const user = userEvent.setup();
 		const action = answering("idle");
-		render(<CodeForm action={action} />);
+		render(<CodeForm action={action} {...SIGN_IN} />);
 
 		await user.click(screen.getByRole("textbox", { name: LABEL }));
 		await user.paste("123 456");
@@ -55,6 +57,7 @@ describe("CodeForm", () => {
 				action={vi.fn<Action>(
 					async () => await Promise.resolve({ status: "signed-in", redirectTo: "/" }),
 				)}
+				{...SIGN_IN}
 			/>,
 		);
 
@@ -67,9 +70,9 @@ describe("CodeForm", () => {
 	});
 
 	it("offers a new code when none arrived", () => {
-		render(<CodeForm action={answering("idle")} />);
+		render(<CodeForm action={answering("idle")} {...SIGN_IN} />);
 
-		expect(screen.getByText("Ez da mezurik iritsi?")).toBeVisible();
+		expect(screen.getByText("Ez duzu e-mailik jaso?")).toBeVisible();
 		expect(screen.getByRole("link", { name: "Eskatu kode berri bat" })).toHaveAttribute(
 			"href",
 			"/hasi-saioa",
@@ -78,7 +81,7 @@ describe("CodeForm", () => {
 
 	it("says the code failed, announced and tied to the field, and offers to ask again", async () => {
 		const user = userEvent.setup();
-		render(<CodeForm action={answering("failed")} />);
+		render(<CodeForm action={answering("failed")} {...SIGN_IN} />);
 
 		await user.type(screen.getByRole("textbox", { name: LABEL }), "482019");
 		await user.click(screen.getByRole("button", { name: "Hasi saioa" }));
@@ -94,9 +97,32 @@ describe("CodeForm", () => {
 		);
 	});
 
+	it("posts the fields it is given with the code, and asks again where it is told", async () => {
+		const user = userEvent.setup();
+		const action = answering("idle");
+		render(
+			<CodeForm
+				action={action}
+				submitLabel="Egiaztatu"
+				askAgainHref="/ezarpenak"
+				nextStep="helbidea"
+			/>,
+		);
+
+		await user.type(screen.getByRole("textbox", { name: LABEL }), "482019");
+		await user.click(screen.getByRole("button", { name: "Egiaztatu" }));
+
+		expect(action.mock.lastCall?.[1].get("ondoren")).toBe("helbidea");
+		expect(screen.getByRole("textbox", { name: LABEL })).not.toHaveAccessibleDescription();
+		expect(screen.getByRole("link", { name: "Eskatu kode berri bat" })).toHaveAttribute(
+			"href",
+			"/ezarpenak",
+		);
+	});
+
 	it("says there were too many attempts and to try later, announced, keeping the code", async () => {
 		const user = userEvent.setup();
-		render(<CodeForm action={answering("rate-limited")} />);
+		render(<CodeForm action={answering("rate-limited")} {...SIGN_IN} />);
 
 		await user.type(screen.getByRole("textbox", { name: LABEL }), "123456");
 		await user.click(screen.getByRole("button", { name: "Hasi saioa" }));

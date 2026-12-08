@@ -7,6 +7,7 @@ import { AccountRepository } from "../application/account-repository";
 import { BotCheck } from "../application/bot-check";
 import { CodeGuessLimiter } from "../application/code-guess-limiter";
 import { CompleteChallengeByCode } from "../application/complete-challenge-by-code";
+import { CompleteEmailChange } from "../application/complete-email-change";
 import { CompleteReauthentication } from "../application/complete-reauthentication";
 import { CurrentSession } from "../application/current-session";
 import { DeleteExpiredChallenges } from "../application/delete-expired-challenges";
@@ -17,6 +18,7 @@ import { EmailRequestLimiter } from "../application/email-request-limiter";
 import { EmailRequestLog } from "../application/email-request-log";
 import { EmailSender } from "../application/email-sender";
 import { ExportAccountData } from "../application/export-account-data";
+import { RequestEmailChange } from "../application/request-email-change";
 import { RequestGate } from "../application/request-gate";
 import { RequestSignIn } from "../application/request-sign-in";
 import { RequestSignUp } from "../application/request-sign-up";
@@ -145,8 +147,21 @@ function registerSettingsUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(ExportAccountData)
 		.withDependencies([AccountRepository, SessionRepository, Clock]);
+	registerSensitiveStep(builder, StartReauthentication, CompleteReauthentication);
+	registerSensitiveStep(builder, RequestEmailChange, CompleteEmailChange);
+}
+
+/**
+ * A sensitive step's two commands: one sends a code, the other takes it. Each pair takes the same
+ * ports, in the same order.
+ */
+function registerSensitiveStep(
+	builder: ContainerBuilder,
+	start: typeof StartReauthentication | typeof RequestEmailChange,
+	complete: typeof CompleteReauthentication | typeof CompleteEmailChange,
+): void {
 	builder
-		.registerAndUse(StartReauthentication)
+		.registerAndUse(start)
 		.withDependencies([
 			SessionRepository,
 			AccountRepository,
@@ -158,7 +173,7 @@ function registerSettingsUseCases(builder: ContainerBuilder): void {
 			Logger,
 		]);
 	builder
-		.registerAndUse(CompleteReauthentication)
+		.registerAndUse(complete)
 		.withDependencies([
 			EmailChallengeRepository,
 			AccountRepository,
