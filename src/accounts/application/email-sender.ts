@@ -7,13 +7,24 @@ import type { EmailAddress } from "../domain/email-address";
 export type EmailMessage =
 	| {
 			/**
-			 * `sign-in-existing` answers a sign-up for an address that already has an account, and
-			 * `reauthentication` asks a signed-in person to prove it is them before a sensitive action.
+			 * `sign-in-existing` answers a sign-up for an address that already has an account,
+			 * `reauthentication` asks a signed-in person to prove it is them before a sensitive action,
+			 * and `email-change` proves a signed-in person owns the address they move their account to.
 			 */
-			readonly kind: "sign-up" | "sign-in" | "sign-in-existing" | "reauthentication";
+			readonly kind:
+				| "sign-up"
+				| "sign-in"
+				| "sign-in-existing"
+				| "reauthentication"
+				| "email-change";
 			readonly to: EmailAddress;
 			/** The code that completes the challenge, typed in the browser that asked. */
 			readonly code: string;
+	  }
+	| {
+			/** Tells an address an account asked to move to that it already has one, with no code. */
+			readonly kind: "email-change-taken";
+			readonly to: EmailAddress;
 	  }
 	| {
 			/** Answers a sign-in for an address with no account, with no code. */

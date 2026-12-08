@@ -153,6 +153,36 @@ describe.each(REPOSITORY_BACKENDS)("SessionRepository, $name", (backend) => {
 		expect(await sessions.findActiveByAccount(accountId, NOW)).toEqual([]);
 	});
 
+	it("deletes every session of the account but the one kept, and leaves other accounts' alone", async () => {
+		const kept = newSession("a".repeat(64));
+		const ended = newSession("b".repeat(64));
+		const alsoEnded = newSession("c".repeat(64));
+		const other = Account.create({
+			id: uuidv7(),
+			email: emailAddress("jon@kode.eus"),
+			now: NOW,
+		});
+		await accounts.save(other);
+		const othersSession = Session.create({
+			id: uuidv7(),
+			idHash: "d".repeat(64),
+			accountId: other.id,
+			now: NOW,
+		});
+		await Promise.all(
+			[kept, ended, alsoEnded, othersSession].map(
+				async (session) => await sessions.save(session),
+			),
+		);
+
+		await sessions.deleteAllForAccountExcept(accountId, kept.id);
+
+		expect(await sessions.findByIdHash(kept.idHash)).toEqual(kept);
+		expect(await sessions.findByIdHash(ended.idHash)).toBeUndefined();
+		expect(await sessions.findByIdHash(alsoEnded.idHash)).toBeUndefined();
+		expect(await sessions.findByIdHash(othersSession.idHash)).toEqual(othersSession);
+	});
+
 	it("deletes nothing, and says so, when no session has expired", async () => {
 		await sessions.save(newSession());
 

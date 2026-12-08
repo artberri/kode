@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 
 import { m } from "@/shared/i18n/paraglide/messages";
 
+import { startEmailChange } from "../../settings-actions";
 import { signedInSession } from "../session";
 import { exportFileName } from "./esportatu/data-export";
 import { SettingsView } from "./settings-view";
 
-// /ezarpenak: the account's settings. Plan 07 adds changing the address and deleting the account.
+// /ezarpenak: the account's settings. Plan 07's phase 2 adds deleting the account.
 
 export function generateMetadata(): Metadata {
 	return {
@@ -16,13 +17,15 @@ export function generateMetadata(): Metadata {
 	};
 }
 
-export default async function Settings() {
+export default async function Settings({ searchParams }: PageProps<"/dashboard/ezarpenak">) {
 	const session = await signedInSession();
 	return (
 		<SettingsView
 			email={session.email}
 			createdAt={session.accountCreatedAt}
 			exportFileName={exportFileName(new Date())}
+			emailChanged={(await searchParams)["helbidea"] === "aldatuta"}
+			changeEmail={startEmailChange}
 		/>
 	);
 }

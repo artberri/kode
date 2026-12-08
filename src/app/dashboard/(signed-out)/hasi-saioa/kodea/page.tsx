@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { CodeForm } from "@/accounts/infrastructure/ui/code-form";
+import { SIGN_IN_PAGE } from "@/accounts/infrastructure/web/paths";
 import { codePageRedirect } from "@/accounts/infrastructure/web/sign-in-handlers";
 import { m } from "@/shared/i18n/paraglide/messages";
 import { Icon } from "@/shared/ui/icon";
@@ -42,7 +43,12 @@ export default async function Code() {
 				</>
 			}
 		>
-			<CodeForm action={completeByCode} />
+			<CodeForm
+				action={completeByCode}
+				submitLabel={m.dashboard_code_submit()}
+				askAgainHref={SIGN_IN_PAGE}
+				withHint
+			/>
 		</AccountPage>
 	);
 }

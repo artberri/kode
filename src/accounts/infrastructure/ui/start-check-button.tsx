@@ -1,0 +1,41 @@
+"use client";
+
+import { useActionState } from "react";
+
+import { m } from "@/shared/i18n/paraglide/messages";
+import { Button } from "@/shared/ui/button";
+import { Notice } from "@/shared/ui/notice";
+
+import type { StartCheckAnswer as Answer } from "../web/settings-handlers";
+import { useFullPageRedirect } from "./use-full-page-redirect";
+
+export interface StartCheckButtonProps {
+	/** The Server Action it posts to, which starts the re-authentication check. */
+	readonly action: (previous: Answer, form: FormData) => Promise<Answer>;
+	/** The button's words. */
+	readonly children: string;
+}
+
+const INITIAL: Answer = { status: "idle" };
+
+/**
+ * A settings row's button for a sensitive action: a form, since pressing it can email a code. It
+ * goes where the check says, and says why when no code could be sent.
+ */
+export function StartCheckButton({ action, children }: StartCheckButtonProps) {
+	const [state, formAction] = useActionState(action, INITIAL);
+	useFullPageRedirect(state);
+	return (
+		<form action={formAction} className="flex flex-col items-start gap-space-2 sm:items-end">
+			<Button type="submit" variant="outline">
+				{children}
+			</Button>
+			{state.status === "send-failed" && (
+				<Notice tone="error">{m.dashboard_email_send_failed()}</Notice>
+			)}
+			{state.status === "rate-limited" && (
+				<Notice tone="error">{m.dashboard_rate_limited()}</Notice>
+			)}
+		</form>
+	);
+}

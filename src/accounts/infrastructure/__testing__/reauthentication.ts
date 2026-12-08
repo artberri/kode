@@ -10,6 +10,8 @@ import { signInUseCases } from "./use-cases";
 export const SIGNED_IN_AT = new Date("2026-12-01T10:00:00Z");
 export const ADDRESS = emailAddress("ane@kode.eus");
 export const OTHER_ADDRESS = emailAddress("jon@kode.eus");
+/** The address an email change moves `ADDRESS`'s account to. */
+export const NEW_ADDRESS = emailAddress("ane.berria@kode.eus");
 export const SESSION_SECRET = "ane-session-secret";
 export const IP = "203.0.113.7";
 export const MINUTE_MS = 60 * 1000;
@@ -20,6 +22,40 @@ export async function repeat<T>(times: number, attempt: () => Promise<T>): Promi
 		async (done) => [...(await done), await attempt()],
 		Promise.resolve([]),
 	);
+}
+
+type Check = (sessionId?: string) => Promise<{ challengeId: string; code: string }>;
+type CompleteCheck = (challengeId: string, code: string, sessionId?: string) => Promise<unknown>;
+
+/** The email change's steps, as the settings page takes them, over the re-authentication's. */
+function emailChangeSteps(
+	useCases: ReturnType<typeof signInUseCases>,
+	sender: ReturnType<typeof signInDependencies>["sender"],
+	ask: Check,
+	complete: CompleteCheck,
+) {
+	const requestChange = async (email: string, sessionId = SESSION_SECRET, ip = IP) =>
+		await useCases.requestEmailChange.execute({ sessionId, email, ip });
+	/** Passes the check, asks to move to `email`, and gives back the code the new address got. */
+	const askChange = async (email: string = NEW_ADDRESS, sessionId = SESSION_SECRET) => {
+		const check = await ask(sessionId);
+		await complete(check.challengeId, check.code, sessionId);
+		sender.sent.length = 0;
+		const result = await requestChange(email, sessionId);
+		const code = codeOf(onlyMessage(sender));
+		return {
+			challengeId: challengeIdOf(result),
+			code,
+			wrongCode: code === "000000" ? "000001" : "000000",
+		};
+	};
+	const completeChange = async (
+		challengeId: string | undefined,
+		code: string,
+		sessionId = SESSION_SECRET,
+		ip = IP,
+	) => await useCases.completeEmailChange.execute({ sessionId, challengeId, code, ip });
+	return { requestChange, askChange, completeChange };
 }
 
 /**
@@ -63,5 +99,15 @@ export async function reauthenticationSetup() {
 		ip = IP,
 	) => await useCases.completeReauthentication.execute({ sessionId, challengeId, code, ip });
 	clock.advance(11 * MINUTE_MS);
-	return { ...dependencies, ...useCases, account, session, signedIn, start, ask, complete };
+	return {
+		...dependencies,
+		...useCases,
+		account,
+		session,
+		signedIn,
+		start,
+		ask,
+		complete,
+		...emailChangeSteps(useCases, sender, ask, complete),
+	};
 }
