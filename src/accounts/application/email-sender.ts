@@ -27,6 +27,11 @@ export type EmailMessage =
 			readonly to: EmailAddress;
 	  }
 	| {
+			/** Tells a deleted account's address that the account is gone, with no code. */
+			readonly kind: "goodbye";
+			readonly to: EmailAddress;
+	  }
+	| {
 			/** Answers a sign-in for an address with no account, with no code. */
 			readonly kind: "no-account";
 			readonly to: EmailAddress;

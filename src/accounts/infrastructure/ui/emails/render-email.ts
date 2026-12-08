@@ -46,7 +46,7 @@ interface Content {
 	readonly action: Action;
 }
 
-type CodeKind = Exclude<EmailMessage["kind"], "no-account" | "email-change-taken">;
+type CodeKind = Exclude<EmailMessage["kind"], "no-account" | "email-change-taken" | "goodbye">;
 
 /** The copy of each kind that carries a code, called when rendering so it follows the language. */
 const WITH_CODE: Record<CodeKind, () => Omit<Content, "action"> & { readonly codeIntro: string }> =
@@ -105,6 +105,13 @@ function contentOf(message: EmailMessage, appOrigin: string): Content {
 			action: { kind: "none" },
 		};
 	}
+	if (message.kind === "goodbye") {
+		return {
+			subject: m.email_goodbye_subject(),
+			opening: [m.email_goodbye_opening(), m.email_goodbye_next()],
+			action: { kind: "none" },
+		};
+	}
 	const { codeIntro, ...content } = WITH_CODE[message.kind]();
 	return { ...content, action: { kind: "code", intro: codeIntro, code: message.code } };
 }
@@ -129,12 +136,20 @@ function escapeHtml(text: string): string {
 		.replaceAll("'", "&#39;");
 }
 
-function renderText({ opening, action }: Content): string {
+/**
+ * The line telling a reader who asked for nothing to ignore the email, for every email but the
+ * goodbye: the account is already gone, so there is nothing left to ignore.
+ */
+function ignoreLines(message: EmailMessage): readonly string[] {
+	return message.kind === "goodbye" ? [] : [m.email_ignore()];
+}
+
+function renderText({ opening, action }: Content, ignore: readonly string[]): string {
 	const blocks = [
 		m.email_greeting(),
 		...opening,
 		...actionText(action),
-		m.email_ignore(),
+		...ignore,
 		`--\n${m.email_no_reply()}\nKODE.eus`,
 	];
 	return `${blocks.join("\n\n")}\n`;
@@ -179,7 +194,7 @@ ${paragraph(m.email_link_fallback(), `color:${COLOR.inkMuted};font-size:14px;`)}
 <p style="margin:0 0 24px;font-size:14px;line-height:1.45;color:${COLOR.violet};word-break:break-all;">${href}</p>`;
 }
 
-function renderHtml(content: Content): string {
+function renderHtml(content: Content, ignore: readonly string[]): string {
 	const { action } = content;
 	return `<!doctype html>
 <html lang="eu">
@@ -200,7 +215,7 @@ function renderHtml(content: Content): string {
 <p style="margin:0 0 16px;font-size:22px;line-height:1.2;font-weight:800;color:${COLOR.ink};">${escapeHtml(m.email_greeting())}</p>
 ${content.opening.map((line) => paragraph(line)).join("\n")}
 ${actionHtml(action)}
-<p style="margin:0;padding-top:16px;border-top:2px solid ${COLOR.line};font-size:14px;line-height:1.45;color:${COLOR.inkMuted};text-align:center;">${escapeHtml(m.email_ignore())}</p>
+${ignore.map((line) => `<p style="margin:0;padding-top:16px;border-top:2px solid ${COLOR.line};font-size:14px;line-height:1.45;color:${COLOR.inkMuted};text-align:center;">${escapeHtml(line)}</p>`).join("\n")}
 </td></tr>
 <tr><td align="center" style="padding:16px 8px 0;font-family:${BODY_FONT};font-size:13px;line-height:1.3;color:${COLOR.inkSubtle};text-align:center;">${escapeHtml(m.email_no_reply())}</td></tr>
 </table>
@@ -217,9 +232,10 @@ ${actionHtml(action)}
  */
 export function renderEmail(message: EmailMessage, appOrigin: string): RenderedEmail {
 	const content = contentOf(message, appOrigin);
+	const ignore = ignoreLines(message);
 	return {
 		subject: content.subject,
-		text: renderText(content),
-		html: renderHtml(content),
+		text: renderText(content, ignore),
+		html: renderHtml(content, ignore),
 	};
 }

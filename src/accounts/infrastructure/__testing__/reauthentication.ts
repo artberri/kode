@@ -59,6 +59,16 @@ function emailChangeSteps(
 }
 
 /**
+ * Deleting the account, as the settings page does, typing `email` to confirm. Spread after the use
+ * cases, which hold the use case under the same name.
+ */
+function deletionSteps(useCases: ReturnType<typeof signInUseCases>) {
+	const deleteAccount = async (email: string, sessionId = SESSION_SECRET) =>
+		await useCases.deleteAccount.execute({ sessionId, email });
+	return { deleteAccount };
+}
+
+/**
  * The fakes and use cases, with `ADDRESS`'s account signed in at `SIGNED_IN_AT` under
  * `SESSION_SECRET` and the clock 11 minutes later; `ask` starts the check and reads the code sent.
  */
@@ -109,5 +119,6 @@ export async function reauthenticationSetup() {
 		ask,
 		complete,
 		...emailChangeSteps(useCases, sender, ask, complete),
+		...deletionSteps(useCases),
 	};
 }

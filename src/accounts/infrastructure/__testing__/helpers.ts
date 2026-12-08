@@ -46,7 +46,11 @@ export function onlyChallenge(challenges: InMemoryEmailChallengeRepository) {
 
 /** The code a message carries. */
 export function codeOf(message: EmailMessage): string {
-	if (message.kind === "no-account" || message.kind === "email-change-taken") {
+	if (
+		message.kind === "no-account" ||
+		message.kind === "email-change-taken" ||
+		message.kind === "goodbye"
+	) {
 		throw new Error(`A ${message.kind} message carries no code`);
 	}
 	return message.code;

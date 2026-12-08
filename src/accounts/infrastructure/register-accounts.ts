@@ -10,6 +10,7 @@ import { CompleteChallengeByCode } from "../application/complete-challenge-by-co
 import { CompleteEmailChange } from "../application/complete-email-change";
 import { CompleteReauthentication } from "../application/complete-reauthentication";
 import { CurrentSession } from "../application/current-session";
+import { DeleteAccount } from "../application/delete-account";
 import { DeleteExpiredChallenges } from "../application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "../application/delete-expired-sessions";
 import { DeleteOldEmailRequests } from "../application/delete-old-email-requests";
@@ -142,13 +143,26 @@ function registerSignInUseCases(builder: ContainerBuilder): void {
 		.withDependencies([SessionRepository, AccountRepository, SecretHasher, Clock, Logger]);
 }
 
-/** What the settings page uses: the data export, and the check in front of its sensitive actions. */
+/**
+ * What the settings page uses: the data export, the check in front of its sensitive actions, and
+ * those actions.
+ */
 function registerSettingsUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(ExportAccountData)
 		.withDependencies([AccountRepository, SessionRepository, Clock]);
 	registerSensitiveStep(builder, StartReauthentication, CompleteReauthentication);
 	registerSensitiveStep(builder, RequestEmailChange, CompleteEmailChange);
+	builder
+		.registerAndUse(DeleteAccount)
+		.withDependencies([
+			SessionRepository,
+			AccountRepository,
+			EmailSender,
+			SecretHasher,
+			Clock,
+			Logger,
+		]);
 }
 
 /**

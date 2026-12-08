@@ -21,7 +21,10 @@ const withCode: readonly EmailMessage[] = [
 ];
 const noAccount: EmailMessage = { kind: "no-account", to: TO, link: "/sortu-kontua" };
 const emailChangeTaken: EmailMessage = { kind: "email-change-taken", to: TO };
-const every: readonly EmailMessage[] = [...withCode, noAccount, emailChangeTaken];
+const goodbye: EmailMessage = { kind: "goodbye", to: TO };
+/** The emails that answer something a person asked for, which they can ignore if it wasn't them. */
+const answering: readonly EmailMessage[] = [...withCode, noAccount, emailChangeTaken];
+const every: readonly EmailMessage[] = [...answering, goodbye];
 
 /** The text a reader sees in the HTML part: no tags, entities decoded, whitespace collapsed. */
 function visibleText(html: string): string {
@@ -53,6 +56,7 @@ describe("renderEmail", () => {
 			subject: "Egiaztatu zure helbide elektroniko berria KODE webgunean",
 		},
 		{ message: emailChangeTaken, subject: "Helbide elektroniko honek badu KODE kontu bat" },
+		{ message: goodbye, subject: "Zure KODE kontua ezabatu da" },
 		{
 			message: noAccount,
 			subject: "Ez dago konturik helbide elektroniko honekin KODE webgunean",
@@ -135,6 +139,19 @@ describe("renderEmail", () => {
 		expect(email.text).not.toContain(ORIGIN);
 	});
 
+	it("says goodbye to a deleted account's address, with no code, no link and nothing to ignore", () => {
+		const email = renderEmail(goodbye, ORIGIN);
+		const opening =
+			"Zure KODE kontua eta haren datu guztiak ezabatu ditugu, eskatu duzun bezala.";
+
+		expect(email.text).toContain(`Kaixo lagun!\n\n${opening}`);
+		expect(preheader(email.html)).toBe(opening);
+		expect(email.text).not.toContain("egiaztapen-kode");
+		expect(email.text).not.toContain("ez egin kasurik");
+		expect(visibleText(email.html)).not.toContain("ez egin kasurik");
+		expect(email.html).not.toMatch(/<a\b|href=/u);
+	});
+
 	it("links a no-account email to the sign-up page, with no code", () => {
 		const email = renderEmail(noAccount, ORIGIN);
 
@@ -144,13 +161,16 @@ describe("renderEmail", () => {
 		expect(email.text).toContain("Zu izan bazara, kontu bat sortu dezakezu botoia sakatzen.");
 	});
 
-	it.each(every)("ends the $kind email, in both parts, with the line to ignore it", (message) => {
-		const email = renderEmail(message, ORIGIN);
-		const ignore = "Mezu hau eskatu ez baduzu, ez egin kasurik.";
+	it.each(answering)(
+		"ends the $kind email, in both parts, with the line to ignore it",
+		(message) => {
+			const email = renderEmail(message, ORIGIN);
+			const ignore = "Mezu hau eskatu ez baduzu, ez egin kasurik.";
 
-		expect(email.text).toContain(ignore);
-		expect(visibleText(email.html)).toContain(ignore);
-	});
+			expect(email.text).toContain(ignore);
+			expect(visibleText(email.html)).toContain(ignore);
+		},
+	);
 
 	it.each(every)("keeps the $kind email free of images, remote styles and scripts", (message) => {
 		const { html } = renderEmail(message, ORIGIN);
