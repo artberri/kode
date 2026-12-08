@@ -88,7 +88,7 @@ Let people change their account's email and delete their account, both behind th
 **Outside-in TDD checklist:**
 
 - [ ] Acceptance test (B5, B6, B7): `src/accounts/application/__tests__/delete-account.acceptance.test.ts`, with the fakes: a wrong typed email, an old sign-in, the deletion, signing up again
-- [ ] Contract test: `delete` on `AccountRepository`, fake and D1, with the cascade
+- [x] Contract test: `delete` on `AccountRepository`, fake and D1, with the cascade
 - [ ] Component test (B5): the delete form says what is lost and needs the email typed
 
 **To-do:**

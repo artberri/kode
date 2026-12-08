@@ -3,6 +3,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { uuidv7 } from "@/shared/db/uuidv7";
 
 import { Account } from "../../domain/account";
+import { EmailChallenge } from "../../domain/email-challenge";
+import { Session } from "../../domain/session";
 import { emailAddress } from "../__testing__/helpers";
 import {
 	type OpenBackend,
@@ -11,10 +13,13 @@ import {
 } from "../__testing__/repository-backends";
 
 const ANE = emailAddress("ane@kode.eus");
+const JON = emailAddress("jon@kode.eus");
 
 describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 	let store: OpenBackend;
 	let accounts: Repositories["accounts"];
+	let sessions: Repositories["sessions"];
+	let challenges: Repositories["challenges"];
 
 	beforeAll(async () => {
 		store = await backend.open();
@@ -25,7 +30,7 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 	});
 
 	beforeEach(async () => {
-		({ accounts } = await store.empty());
+		({ accounts, sessions, challenges } = await store.empty());
 	});
 
 	it("reads a saved account back by id and by email", async () => {
@@ -75,5 +80,55 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 		expect(results.map(({ status }) => status).toSorted()).toEqual(["conflict", "saved"]);
 		const saved = both[results.findIndex(({ status }) => status === "saved")];
 		expect(await accounts.findByEmail(ANE)).toEqual(saved);
+	});
+
+	it("deletes an account with its sessions and challenges, and leaves other accounts' alone", async () => {
+		const now = new Date();
+		const ane = Account.create({ id: uuidv7(), email: ANE, now });
+		const jon = Account.create({ id: uuidv7(), email: JON, now });
+		await accounts.save(ane);
+		await accounts.save(jon);
+		const owned = (account: Account, label: string) => ({
+			session: Session.create({
+				id: uuidv7(),
+				idHash: `${label}-hash`,
+				accountId: account.id,
+				now,
+			}),
+			challenge: EmailChallenge.create({
+				id: uuidv7(),
+				purpose: "reauthentication",
+				accountId: account.id,
+				email: account.email,
+				codeHmac: `${label}-hmac`,
+				now,
+			}),
+		});
+		const [anes, jons] = [owned(ane, "ane"), owned(jon, "jon")];
+		await Promise.all(
+			[anes, jons].flatMap(({ session, challenge }) => [
+				sessions.save(session),
+				challenges.save(challenge),
+			]),
+		);
+
+		await accounts.delete(ane.id);
+
+		expect(await accounts.findById(ane.id)).toBeUndefined();
+		expect(await accounts.findByEmail(ANE)).toBeUndefined();
+		expect(await sessions.findByIdHash("ane-hash")).toBeUndefined();
+		expect(await challenges.findById(anes.challenge.id)).toBeUndefined();
+		expect(await accounts.findById(jon.id)).toEqual(jon);
+		expect(await sessions.findByIdHash("jon-hash")).toEqual(jons.session);
+		expect(await challenges.findById(jons.challenge.id)).toEqual(jons.challenge);
+	});
+
+	it("deletes nothing for an unknown id", async () => {
+		const account = Account.create({ id: uuidv7(), email: ANE, now: new Date() });
+		await accounts.save(account);
+
+		await accounts.delete(uuidv7());
+
+		expect(await accounts.findById(account.id)).toEqual(account);
 	});
 });

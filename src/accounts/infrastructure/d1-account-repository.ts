@@ -11,7 +11,10 @@ import { Account } from "../domain/account";
 import type { EmailAddress } from "../domain/email-address";
 import { storedEmail } from "./stored-email";
 
-/** Accounts in D1's `accounts` table, whose unique index on `email` decides who gets an address. */
+/**
+ * Accounts in D1's `accounts` table, whose unique index on `email` decides who gets an address.
+ * Deleting one deletes its sessions and challenges, which reference it `ON DELETE CASCADE`.
+ */
 export class D1AccountRepository implements AccountRepository {
 	readonly #db: DrizzleD1Database;
 
@@ -35,6 +38,10 @@ export class D1AccountRepository implements AccountRepository {
 			throw error;
 		}
 		return { status: "saved" };
+	}
+
+	async delete(id: string): Promise<void> {
+		await this.#db.delete(accounts).where(eq(accounts.id, id));
 	}
 
 	async findById(id: string): Promise<Account | undefined> {

@@ -119,7 +119,7 @@ describe("requestSignIn", () => {
 		const { request, challenges, accounts } = setup();
 		const account = await accounts.seed(ADDRESS);
 		await request();
-		accounts.delete(account.id);
+		await accounts.delete(account.id);
 
 		await request();
 

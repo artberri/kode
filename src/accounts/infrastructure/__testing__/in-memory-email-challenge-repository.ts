@@ -3,9 +3,10 @@ import type { SaveResult } from "@/shared/building-blocks";
 import type { EmailChallengeRepository } from "../../application/email-challenge-repository";
 import type { EmailAddress } from "../../domain/email-address";
 import type { EmailChallenge } from "../../domain/email-challenge";
+import type { OwnedByAccount } from "./in-memory-account-repository";
 
 /** Email challenges kept in memory, for tests. They are immutable, so the instances are kept as given. */
-export class InMemoryEmailChallengeRepository implements EmailChallengeRepository {
+export class InMemoryEmailChallengeRepository implements EmailChallengeRepository, OwnedByAccount {
 	#challenges: EmailChallenge[] = [];
 	#beforeNextSave: (() => Promise<unknown>) | undefined;
 
@@ -63,6 +64,11 @@ export class InMemoryEmailChallengeRepository implements EmailChallengeRepositor
 	async deleteByEmail(email: EmailAddress): Promise<void> {
 		this.#challenges = this.#challenges.filter((stored) => stored.email !== email);
 		await Promise.resolve();
+	}
+
+	/** Deletes the account's challenges, as deleting the account does in D1. */
+	deleteAllOf(accountId: string): void {
+		this.#challenges = this.#challenges.filter((stored) => stored.accountId !== accountId);
 	}
 
 	async deleteExpiredBy(instant: Date): Promise<number> {
