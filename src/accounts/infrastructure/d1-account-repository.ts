@@ -26,7 +26,13 @@ export class D1AccountRepository implements AccountRepository {
 		try {
 			await this.#db
 				.insert(accounts)
-				.values({ id: account.id, email: account.email, createdAt: account.createdAt })
+				.values({
+					id: account.id,
+					email: account.email,
+					termsAcceptedAt: account.termsAcceptedAt,
+					termsVersion: account.termsVersion,
+					createdAt: account.createdAt,
+				})
 				.onConflictDoUpdate({
 					target: accounts.id,
 					set: excludedColumnsExcept(accounts, ["id", "createdAt"]),
@@ -56,5 +62,11 @@ export class D1AccountRepository implements AccountRepository {
 }
 
 function toAccount(row: typeof accounts.$inferSelect): Account {
-	return Account.restore({ id: row.id, email: storedEmail(row.email), createdAt: row.createdAt });
+	return Account.restore({
+		id: row.id,
+		email: storedEmail(row.email),
+		createdAt: row.createdAt,
+		termsAcceptedAt: row.termsAcceptedAt,
+		termsVersion: row.termsVersion,
+	});
 }

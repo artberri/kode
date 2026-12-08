@@ -100,6 +100,7 @@ describe("requestEmailChange", () => {
 		await requestSignUp.execute({
 			email: NEW_ADDRESS,
 			botToken: PASSING_BOT_TOKEN,
+			termsAccepted: true,
 			ip: "198.51.100.1",
 		});
 		await requestChange(NEW_ADDRESS, SESSION_SECRET, "198.51.100.2");

@@ -54,7 +54,10 @@ export class InMemoryAccountRepository implements AccountRepository {
 		this.#beforeNextSave = action;
 	}
 
-	/** Saves a new account for an address, created at `now`, as signing up does, and gives it back. */
+	/**
+	 * Saves a new account for an address, created at `now`, and gives it back. It records no terms
+	 * acceptance, as an account made before the terms checkbox.
+	 */
 	async seed(email: EmailAddress, now: Date = new Date()): Promise<Account> {
 		const account = Account.create({ id: uuidv7(now.getTime()), email, now });
 		if ((await this.save(account)).status !== "saved") {

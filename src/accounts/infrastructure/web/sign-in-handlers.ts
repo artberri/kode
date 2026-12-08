@@ -11,7 +11,7 @@ import {
 	setChallengeCookie,
 	setSessionCookie,
 } from "./cookie-jar";
-import { BOT_TOKEN_FIELD } from "./form-fields";
+import { BOT_TOKEN_FIELD, TERMS_FIELD } from "./form-fields";
 import { CODE_PAGE, DASHBOARD_PAGE, SIGN_IN_PAGE } from "./paths";
 
 // What the sign-up, sign-in and code forms post to, behind their Server Actions. A handler takes
@@ -38,6 +38,7 @@ export interface RequestFormState {
 		| "send-failed"
 		| "bot-check-failed"
 		| "rate-limited"
+		| "terms-not-accepted"
 		| "refused";
 	readonly email: string;
 }
@@ -64,7 +65,8 @@ export function fromAppHost({ headers, appHost }: HandlerContext): boolean {
 }
 
 /**
- * Asks to sign up or in. Once the email is sent, the browser holds the challenge's id and goes to
+ * Asks to sign up or in, with whether the sign-up form's terms box was ticked, which the sign-in
+ * form has none of and its use case ignores. Once the email is sent, the browser holds the challenge's id and goes to
  * the code page; otherwise the form shows why, with what was typed.
  */
 export async function handleRequest(
@@ -80,6 +82,7 @@ export async function handleRequest(
 	const result = await useCase.execute({
 		email,
 		botToken: field(form, BOT_TOKEN_FIELD),
+		termsAccepted: form.has(TERMS_FIELD),
 		...(ip === null ? {} : { ip }),
 	});
 	if (result.status !== "sent") {

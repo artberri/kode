@@ -34,6 +34,7 @@ function setup() {
 		await (kind === "sign-up" ? useCases.requestSignUp : useCases.requestSignIn).execute({
 			email,
 			botToken,
+			termsAccepted: true,
 			ip,
 		});
 	/** `count` requests from `ip`, one after another, each for its own address. */

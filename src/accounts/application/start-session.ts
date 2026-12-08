@@ -28,7 +28,13 @@ async function accountFor(
 	if (existing !== undefined) {
 		return existing;
 	}
-	const account = Account.create({ id: uuidv7(now.getTime()), email: challenge.email, now });
+	const account = Account.create({
+		id: uuidv7(now.getTime()),
+		email: challenge.email,
+		now,
+		// A sign-up challenge made before the checkbox existed has none: its account records none.
+		...(challenge.termsVersion === null ? {} : { termsVersion: challenge.termsVersion }),
+	});
 	return (await accounts.save(account)).status === "saved" ? account : "email-taken";
 }
 

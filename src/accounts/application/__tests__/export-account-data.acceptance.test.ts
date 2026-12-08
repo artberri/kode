@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { EmailAddress } from "../../domain/email-address";
+import { TERMS_VERSION } from "../../domain/terms";
 import { signInDependencies } from "../../infrastructure/__testing__/dependencies";
 import { PASSING_BOT_TOKEN } from "../../infrastructure/__testing__/fake-bot-check";
 import {
@@ -34,7 +35,11 @@ async function twoAccounts() {
 		email: EmailAddress,
 		request: typeof useCases.requestSignUp | typeof useCases.requestSignIn,
 	) {
-		const requested = await request.execute({ email, botToken: PASSING_BOT_TOKEN });
+		const requested = await request.execute({
+			email,
+			botToken: PASSING_BOT_TOKEN,
+			termsAccepted: true,
+		});
 		const message = dependencies.sender.sent.at(-1);
 		if (message === undefined) {
 			throw new Error("No message was sent");
@@ -75,7 +80,12 @@ describe("exportAccountData", () => {
 		await signInAgain(ANE);
 
 		expect(await exportOf(ANE)).toStrictEqual({
-			account: { email: ANE, createdAt: NOW },
+			account: {
+				email: ANE,
+				createdAt: NOW,
+				termsAcceptedAt: NOW,
+				termsVersion: TERMS_VERSION,
+			},
 			sessions: [
 				{
 					signedInAt: NOW,
@@ -88,6 +98,19 @@ describe("exportAccountData", () => {
 					expiresAt: new Date(NOW.getTime() + 15 * DAY_MS),
 				},
 			],
+		});
+	});
+
+	it("holds no terms acceptance for an account made before the terms checkbox", async () => {
+		const { accounts, exportOf } = await twoAccounts();
+		const older = emailAddress("miren@kode.eus");
+		await accounts.seed(older, NOW);
+
+		expect((await exportOf(older))?.account).toStrictEqual({
+			email: older,
+			createdAt: NOW,
+			termsAcceptedAt: null,
+			termsVersion: null,
 		});
 	});
 

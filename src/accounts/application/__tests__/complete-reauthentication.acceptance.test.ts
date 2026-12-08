@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { Account } from "../../domain/account";
 import { CHALLENGE_LIFETIME_MS } from "../../domain/email-challenge";
 import { PASSING_BOT_TOKEN } from "../../infrastructure/__testing__/fake-bot-check";
 import {
@@ -133,9 +132,7 @@ describe("completeReauthentication", () => {
 	it("fails once the account's address is no longer the one the code went to", async () => {
 		const { ask, complete, accounts, account, logger } = await setup();
 		const { challengeId, code } = await ask();
-		await accounts.save(
-			Account.restore({ id: account.id, email: OTHER_ADDRESS, createdAt: account.createdAt }),
-		);
+		await accounts.save(account.changeEmail(OTHER_ADDRESS));
 		logger.entries.length = 0;
 
 		expect(await complete(challengeId, code)).toStrictEqual({ status: "failed" });

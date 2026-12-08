@@ -23,6 +23,7 @@ async function signedIn() {
 	const requested = await useCases.requestSignUp.execute({
 		email: ADDRESS,
 		botToken: PASSING_BOT_TOKEN,
+		termsAccepted: true,
 	});
 	const sessionId = sessionIdOf(
 		await useCases.completeChallengeByCode.execute({

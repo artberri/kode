@@ -52,7 +52,11 @@ describe("the accounts tables, after signing up and asking to sign in", () => {
 		);
 
 		const challengeId = challengeIdOf(
-			await signUp.execute({ email: ADDRESS, botToken: PASSING_BOT_TOKEN }),
+			await signUp.execute({
+				email: ADDRESS,
+				botToken: PASSING_BOT_TOKEN,
+				termsAccepted: true,
+			}),
 		);
 		const signUpMessage = onlyMessage(sender);
 		const sessionId = sessionIdOf(

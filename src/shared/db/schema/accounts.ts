@@ -11,6 +11,10 @@ export const accounts = sqliteTable("accounts", {
 	id: primaryId(),
 	/** Normalised by the slice's `parseEmailAddress`, so the unique index compares like with like. */
 	email: text("email").notNull().unique(),
+	/** When the account accepted the terms of use, on sign-up; null for an account made before. */
+	termsAcceptedAt: integer("terms_accepted_at", { mode: "timestamp_ms" }),
+	/** Which version of the terms it accepted: the slice's `TERMS_VERSION` at the time. */
+	termsVersion: text("terms_version"),
 	...timestamps(),
 });
 
@@ -50,6 +54,8 @@ export const emailChallenges = sqliteTable(
 		accountId: text("account_id").references(() => accounts.id, { onDelete: "cascade" }),
 		/** One live challenge per address: a new request deletes the earlier ones first. */
 		email: text("email").notNull().unique(),
+		/** The version of the terms a sign-up accepted, for the account it creates; null otherwise. */
+		termsVersion: text("terms_version"),
 		/** The HMAC-SHA-256 of the code, in hex. */
 		codeHmac: text("code_hmac").notNull(),
 		/** Codes typed so far, counted in one `UPDATE … RETURNING` so parallel guesses each get their own. */

@@ -5,6 +5,7 @@ import { uuidv7 } from "@/shared/db/uuidv7";
 import { Account } from "../../domain/account";
 import { EmailChallenge } from "../../domain/email-challenge";
 import { Session } from "../../domain/session";
+import { TERMS_VERSION } from "../../domain/terms";
 import { emailAddress } from "../__testing__/helpers";
 import {
 	type OpenBackend,
@@ -40,6 +41,38 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 
 		expect(await accounts.findById(account.id)).toEqual(account);
 		expect(await accounts.findByEmail(ANE)).toEqual(account);
+	});
+
+	it("reads back when an account accepted the terms and which version, or that it didn't", async () => {
+		const now = new Date("2026-12-09T10:00:00.123Z");
+		const accepted = Account.create({
+			id: uuidv7(),
+			email: ANE,
+			now,
+			termsVersion: TERMS_VERSION,
+		});
+		const older = Account.create({ id: uuidv7(), email: JON, now });
+		await accounts.save(accepted);
+		await accounts.save(older);
+
+		expect(await accounts.findById(accepted.id)).toEqual(accepted);
+		expect(accepted).toMatchObject({ termsAcceptedAt: now, termsVersion: TERMS_VERSION });
+		expect(await accounts.findById(older.id)).toEqual(older);
+		expect(older).toMatchObject({ termsAcceptedAt: null, termsVersion: null });
+	});
+
+	it("keeps the terms acceptance when the account changes its address", async () => {
+		const account = Account.create({
+			id: uuidv7(),
+			email: ANE,
+			now: new Date(),
+			termsVersion: TERMS_VERSION,
+		});
+		await accounts.save(account);
+
+		await accounts.save(account.changeEmail(JON));
+
+		expect(await accounts.findByEmail(JON)).toEqual(account.changeEmail(JON));
 	});
 
 	it("finds nothing for an unknown id or address", async () => {

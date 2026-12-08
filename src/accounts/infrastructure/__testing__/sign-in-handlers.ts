@@ -1,3 +1,4 @@
+import { TERMS_FIELD } from "../web/form-fields";
 import { handleCode, handleRequest } from "../web/sign-in-handlers";
 import { signInDependencies } from "./dependencies";
 import { PASSING_BOT_TOKEN } from "./fake-bot-check";
@@ -24,6 +25,8 @@ interface Browser {
 	readonly from?: From;
 	/** The token the form's bot challenge posted. */
 	readonly botToken?: string;
+	/** Whether the sign-up form's terms box was ticked: it is by default. */
+	readonly termsAccepted?: boolean;
 }
 
 function headers({ origin, host, ip }: From) {
@@ -51,12 +54,18 @@ export function signInHandlers(now: Date) {
 			cookies = new InMemoryCookieJar(),
 			from = FROM_APP,
 			botToken = PASSING_BOT_TOKEN,
+			termsAccepted = true,
 		}: Browser = {},
 	) => ({
 		cookies,
 		result: await handleRequest(
 			kind === "sign-up" ? useCases.requestSignUp : useCases.requestSignIn,
-			form({ email, "cf-turnstile-response": botToken }),
+			form({
+				email,
+				"cf-turnstile-response": botToken,
+				// A ticked checkbox posts "on"; an unticked one posts nothing.
+				...(termsAccepted ? { [TERMS_FIELD]: "on" } : {}),
+			}),
 			{ cookies, headers: headers(from), appHost: APP_HOST },
 		),
 	});
