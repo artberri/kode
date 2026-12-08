@@ -1,6 +1,6 @@
 # 0027: Keep long documents in MDX, one file per language
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
