@@ -30,6 +30,7 @@ User-facing text lives in `messages/eu.json` and reaches the code as `m.<key>()`
 - **One complete message per sentence**, with interpolated values as parameters (`{fileName}`), so another language can reorder its words and make them agree.
 - **Text with markup** splits into one message per styled run (`home_hero_title_line_1` to `_3`); the JSX keeps the markup.
 - **A parameter stands alone:** attach no Basque case ending to it (`{name}k`). Rewrite the sentence, or use a `select` variant.
+- **A long document** (the terms, the privacy policy) is one MDX file per language beside its route, imported by its page; its metadata stays in messages ([0027](docs/decisions/0027-long-copy-in-mdx.md)).
 
 ## Linting and types
 

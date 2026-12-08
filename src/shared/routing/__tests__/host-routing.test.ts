@@ -13,6 +13,8 @@ const PUBLIC_ENTRIES = ["favicon.ico", "fonts", "icon.svg", "manifest.webmanifes
 const routing = hostRouting({
 	appHost: "app.kode.eus",
 	appOrigin: "https://app.kode.eus",
+	siteOrigin: "https://kode.eus",
+	sitePages: ["/baldintzak", "/pribatutasuna"],
 	publicEntries: PUBLIC_ENTRIES,
 	siteContentSecurityPolicy: "site policy",
 	dashboardContentSecurityPolicy: "dashboard policy",
@@ -121,6 +123,29 @@ describe("the dashboard redirect", () => {
 	it("never redirects on the app host", () => {
 		expect(redirectOf("app.kode.eus", "/dashboard")).toBeUndefined();
 	});
+});
+
+describe("the site pages' redirect", () => {
+	it.each(["/baldintzak", "/pribatutasuna"])(
+		"sends %s on the app host permanently to the site",
+		(pathname) => {
+			expect(redirectOf("app.kode.eus", pathname)).toMatchObject({
+				destination: `https://kode.eus${pathname}`,
+				permanent: true,
+			});
+		},
+	);
+
+	it.each(["/baldintzak", "/pribatutasuna"])("leaves %s on the site host alone", (pathname) => {
+		expect(redirectOf("kode.eus", pathname)).toBeUndefined();
+	});
+
+	it.each(["/baldintzakx", "/baldintzak/x", "/ezarpenak"])(
+		"leaves %s on the app host to the dashboard",
+		(pathname) => {
+			expect(redirectOf("app.kode.eus", pathname)).toBeUndefined();
+		},
+	);
 });
 
 describe("the headers", () => {

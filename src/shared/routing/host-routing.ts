@@ -21,6 +21,13 @@ interface HostRoutingOptions {
 	appHost: string;
 	/** Where `/dashboard/…` redirects to, with its scheme and, under `next dev`, its port. */
 	appOrigin: string;
+	/** The site's origin, with its scheme and, under `next dev`, its port. */
+	siteOrigin: string;
+	/**
+	 * Site pages someone may open on the app host by mistake, such as the terms a sign-up page links
+	 * to: there they redirect to the site rather than answer the dashboard's 404.
+	 */
+	sitePages: readonly string[];
 	/** The top-level files and folders of `public/`, which the app host serves as they are. */
 	publicEntries: readonly string[];
 	/** The Content Security Policy of the site's pages, and of the dashboard's. */
@@ -65,7 +72,7 @@ function appPagesSource(publicEntries: readonly string[]): string {
 }
 
 export function hostRouting(options: HostRoutingOptions): HostRouting {
-	const { appHost, appOrigin, publicEntries } = options;
+	const { appHost, appOrigin, siteOrigin, sitePages, publicEntries } = options;
 	const onAppHost = { type: "host", value: escapeRegExp(appHost) } as const;
 	const appPages = appPagesSource(publicEntries);
 
@@ -82,6 +89,12 @@ export function hostRouting(options: HostRoutingOptions): HostRouting {
 				destination: `${appOrigin}/:path*`,
 				permanent: true,
 			},
+			...sitePages.map((page) => ({
+				source: page,
+				has: [onAppHost],
+				destination: `${siteOrigin}${page}`,
+				permanent: true,
+			})),
 		],
 		headers: headerRules(onAppHost, appPages, options),
 	};

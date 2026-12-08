@@ -1,5 +1,6 @@
 import { readdirSync } from "node:fs";
 
+import createMDX from "@next/mdx";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 
@@ -61,6 +62,8 @@ const appHost = appHostFor(isDev);
 const routing = hostRouting({
 	appHost,
 	appOrigin: isDev ? `http://${appHost}:${process.env["PORT"] ?? "3000"}` : `https://${appHost}`,
+	siteOrigin: isDev ? `http://localhost:${process.env["PORT"] ?? "3000"}` : "https://kode.eus",
+	sitePages: ["/baldintzak", "/pribatutasuna"],
 	// Read when the config loads, so a file added to public/ is never rewritten on the app host.
 	publicEntries: readdirSync("public"),
 	siteContentSecurityPolicy,
@@ -90,7 +93,16 @@ const nextConfig: NextConfig = {
 	},
 };
 
-export default nextConfig;
+// Long documents, such as the terms and the privacy policy, are MDX files that their pages import
+// (docs/decisions). Turbopack takes remark and rehype plugins only by name: it can't be handed functions.
+const withMDX = createMDX({
+	options: {
+		remarkPlugins: ["remark-gfm"],
+		rehypePlugins: ["rehype-slug"],
+	},
+});
+
+export default withMDX(nextConfig);
 
 // Exposes Cloudflare bindings to `getCloudflareContext()` while running `next dev`.
 void initOpenNextCloudflareForDev();

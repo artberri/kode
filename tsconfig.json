@@ -23,7 +23,7 @@
 		"verbatimModuleSyntax": true,
 		"jsx": "react-jsx",
 		"incremental": true,
-		"types": ["node"],
+		"types": ["node", "mdx"],
 		"plugins": [
 			{
 				"name": "next"

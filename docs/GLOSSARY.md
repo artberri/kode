@@ -90,6 +90,10 @@ The network a Wifi code joins: its name, how it is secured, its password and whe
 
 One person counted once per day on one short link or bio page, through the daily visitor hash ([STATS_PRIVACY.md](STATS_PRIVACY.md)). Never summed over days: there is no weekly or monthly visitor. Basque: none for now.
 
+### Bio page
+
+A person's public page on `kode.eus/<username>`, a "link in bio" page: their name, picture and bio, and a list of buttons, each a short link. Code: the planned `bio-pages` slice. Basque: _Esteka-orria_, or just _Orria_ where the context makes it clear; never _Bio orria_.
+
 ### Hit
 
 One visit to a short link or bio page, recorded once. Its kinds are `click` (a short link reached at `/k/`), `qr` (a short link reached at `/q/`, through a QR code) and `view` (a bio page). Basque: none for now; #40 names it when the dashboard shows it.

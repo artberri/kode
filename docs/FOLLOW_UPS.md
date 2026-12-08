@@ -20,3 +20,10 @@ Static QR codes hold their content directly. These types need something hosted b
 Editable destinations, scan statistics and named, saved codes are in the MVP.
 
 - **Custom short link** (the competitor's "enlace corto personalizado" switch). Not in the MVP, which uses random codes; [ROADMAP.md](ROADMAP.md) has custom short links tied to a user (`kode.eus/izena/<slug>`) in phase 3.
+
+## Legal
+
+The terms (`/baldintzak`) and the privacy policy (`/pribatutasuna`) describe a free personal project. These wait for something to change.
+
+- **Accept the terms again after a change.** An account stores the version of the terms it accepted. When a change matters, ask each account to accept the new version on its next sign-in. Needs a terms change that calls for it; until then, the terms say changes are announced by email.
+- **If KODE becomes a business.** Rewrite the terms and the privacy policy for the new controller: the LSSI's identification duties (name, tax id, address), any prices, billing and refunds, and the data billing keeps by law. In the same change, move the link check from the Google Safe Browsing API, which is free for non-commercial use only, to Google's paid Web Risk API, and update the privacy policy's processors to match.

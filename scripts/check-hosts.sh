@@ -186,6 +186,26 @@ check_site_host() {
 	expect_status 308
 	expect_header Location "https://$APP_HOST/links/abc?y=1"
 
+	# The terms and privacy pages are site pages, and like every site page they set no cookie.
+	request "$SITE_HOST" "/baldintzak"
+	expect_status 200
+	expect_no_header Set-Cookie
+	expect_body "Erabilera-baldintzak"
+
+	request "$SITE_HOST" "/pribatutasuna"
+	expect_status 200
+	expect_no_header Set-Cookie
+	expect_body "__Host-kode_session"
+
+	# The terms and privacy pages live on the site; the app host sends them there.
+	request "$APP_HOST" "/baldintzak"
+	expect_status 308
+	expect_header Location "https://$SITE_HOST/baldintzak"
+
+	request "$APP_HOST" "/pribatutasuna"
+	expect_status 308
+	expect_header Location "https://$SITE_HOST/pribatutasuna"
+
 	# The sign-in pages live on the app host only.
 	request "$SITE_HOST" "/hasi-saioa"
 	expect_status 404

@@ -5,18 +5,17 @@ import { COLUMN } from "../../column";
 import { SiteFooter } from "../../site-footer";
 
 // The pages someone signed out sees on the app host: sign-up, sign-in and the code page. The logo
-// goes to the site's home page, since `/` here is the dashboard.
+// and the footer's legal links go to the site, since `/` here is the dashboard.
 
 export default function SignedOutLayout({ children }: LayoutProps<"/dashboard">) {
+	const siteHome = siteHomeFor(process.env.NODE_ENV === "development", process.env["PORT"]);
 	return (
 		<div className="flex min-h-screen flex-col">
 			<header className={`${COLUMN} py-[22px]`}>
-				<Logo
-					href={siteHomeFor(process.env.NODE_ENV === "development", process.env["PORT"])}
-				/>
+				<Logo href={siteHome} />
 			</header>
 			{children}
-			<SiteFooter />
+			<SiteFooter siteHome={siteHome} />
 		</div>
 	);
 }
