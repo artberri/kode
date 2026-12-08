@@ -44,8 +44,15 @@ export function generateMetadata(): Metadata {
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+	// data-scroll-behavior: Next.js turns smooth scrolling off while it navigates between pages, so
+	// only in-page anchors, such as a document's table of contents, scroll smoothly; never for someone
+	// who asks for less motion.
 	return (
-		<html lang="eu" className={`${unbounded.variable} ${dmSans.variable}`}>
+		<html
+			lang="eu"
+			data-scroll-behavior="smooth"
+			className={`${unbounded.variable} ${dmSans.variable} motion-safe:scroll-smooth`}
+		>
 			<body>{children}</body>
 		</html>
 	);

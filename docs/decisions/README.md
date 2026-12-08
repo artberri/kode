@@ -47,3 +47,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0024: Run scheduled jobs in a separate jobs Worker](0024-jobs-worker.md)
 - [0025: Sign in with an emailed code only](0025-sign-in-by-code-only.md)
 - [0026: Check for bots with Cloudflare Turnstile on the sign-in forms](0026-turnstile-bot-check.md)
+- [0027: Keep long documents in MDX, one file per language](0027-long-copy-in-mdx.md)

@@ -31,7 +31,7 @@ Related: [ROADMAP.md](ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [URLS
 
 ### Bio pages
 
-- Claim a username → `kode.eus/izena` (rules in [URLS.md](URLS.md))
+- An account can have several bio pages, each with its own username → `kode.eus/izena` (rules in [URLS.md](URLS.md))
 - Avatar, display name, short bio
 - Buttons (title + URL), reorderable; each button is a short link behind the scenes
 - Social icons row (Instagram, TikTok, YouTube, X, Bluesky, Mastodon, Spotify, WhatsApp, email, website)

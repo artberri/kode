@@ -26,8 +26,10 @@ saw. `bun run screenshots -- --help` lists its options.
 Start it in the background and poll its port until a page answers `200`. Both move to a free port
 when theirs is taken: read the port from the server's output and pass it as `--port`. Without
 `--infer-origin-from-routes=false`, the preview answers every host as `kode.eus` and the dashboard
-never shows. Run one server at a time, and stop it when the run is done
-(`lsof -ti:<port> -sTCP:LISTEN | xargs kill`).
+never shows. Run one server at a time, and stop it when the run is done through its background
+task (`TaskStop` on the task id printed when it started): a preview is Wrangler plus several
+`workerd` processes, and killing the port's listener leaves the rest running on other ports.
+The run is stopped when `lsof -nP -iTCP -sTCP:LISTEN` lists nothing you started.
 
 ## 2. Shoot
 
