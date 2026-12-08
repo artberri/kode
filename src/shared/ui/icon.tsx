@@ -17,6 +17,7 @@ export type IconName =
 	| "selector"
 	| "external-link"
 	| "arrow-left"
+	| "trash"
 	/** QR content types. */
 	| "text"
 	| "phone"
@@ -60,7 +61,7 @@ const PATHS: Record<IconName, readonly string[]> = {
 	"chevron-down": ["M6 9 L12 15 L18 9"],
 	plus: ["M12 5 V19", "M5 12 H19"],
 	// Tabler Icons 3.24.0 (MIT, © Paweł Kuna), outline set: home, pencil, chart-bar, settings,
-	// logout, selector, external-link and arrow-left. See ASSETS.md.
+	// logout, selector, external-link, arrow-left and trash. See ASSETS.md.
 	home: [
 		"M5 12l-2 0l9 -9l9 9l-2 0",
 		"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7",
@@ -89,6 +90,13 @@ const PATHS: Record<IconName, readonly string[]> = {
 		"M15 4h5v5",
 	],
 	"arrow-left": ["M5 12l14 0", "M5 12l6 6", "M5 12l6 -6"],
+	trash: [
+		"M4 7l16 0",
+		"M10 11l0 6",
+		"M14 11l0 6",
+		"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12",
+		"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3",
+	],
 	text: ["M5 6 H19", "M5 10 H19", "M5 14 H15", "M5 18 H12"],
 	phone: [
 		"M6.5 3.5h3l1.5 4.5-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z",

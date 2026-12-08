@@ -41,13 +41,18 @@ const inMemory: RepositoryBackend = {
 	name: "in memory",
 	open: async () =>
 		await Promise.resolve({
-			empty: async () =>
-				await Promise.resolve({
-					accounts: new InMemoryAccountRepository(),
-					sessions: new InMemorySessionRepository(),
-					challenges: new InMemoryEmailChallengeRepository(),
+			empty: async () => {
+				const accounts = new InMemoryAccountRepository();
+				const sessions = new InMemorySessionRepository();
+				const challenges = new InMemoryEmailChallengeRepository();
+				accounts.cascadesTo(sessions, challenges);
+				return await Promise.resolve({
+					accounts,
+					sessions,
+					challenges,
 					requestLog: new InMemoryEmailRequestLog(),
-				}),
+				});
+			},
 			dispose: async () => {
 				await Promise.resolve();
 			},

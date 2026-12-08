@@ -20,9 +20,12 @@ import { InMemorySessionRepository } from "./in-memory-session-repository";
 /** Every fake a request use case needs, with the clock at `now`. */
 export function requestDependencies(now: Date) {
 	const clock = new FixedClock(now);
+	const accounts = new InMemoryAccountRepository();
+	const challenges = new InMemoryEmailChallengeRepository();
+	accounts.cascadesTo(challenges);
 	return {
-		accounts: new InMemoryAccountRepository(),
-		challenges: new InMemoryEmailChallengeRepository(),
+		accounts,
+		challenges,
 		sender: new InMemoryEmailSender(),
 		clock,
 		hasher: new WebCryptoSecretHasher("test-secret"),
@@ -42,8 +45,8 @@ export function requestDependencies(now: Date) {
 
 /** Every fake the request, completion and session use cases need, sharing one clock at `now`. */
 export function signInDependencies(now: Date) {
-	return {
-		...requestDependencies(now),
-		sessions: new InMemorySessionRepository(),
-	};
+	const dependencies = requestDependencies(now);
+	const sessions = new InMemorySessionRepository();
+	dependencies.accounts.cascadesTo(sessions);
+	return { ...dependencies, sessions };
 }

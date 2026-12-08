@@ -15,6 +15,7 @@ import { CompleteChallengeByCode } from "../../application/complete-challenge-by
 import { CompleteEmailChange } from "../../application/complete-email-change";
 import { CompleteReauthentication } from "../../application/complete-reauthentication";
 import { CurrentSession } from "../../application/current-session";
+import { DeleteAccount } from "../../application/delete-account";
 import { DeleteExpiredChallenges } from "../../application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "../../application/delete-expired-sessions";
 import { DeleteOldEmailRequests } from "../../application/delete-old-email-requests";
@@ -111,6 +112,7 @@ describe("registerAccounts", () => {
 		expect(built.get(CompleteReauthentication)).toBeInstanceOf(CompleteReauthentication);
 		expect(built.get(RequestEmailChange)).toBeInstanceOf(RequestEmailChange);
 		expect(built.get(CompleteEmailChange)).toBeInstanceOf(CompleteEmailChange);
+		expect(built.get(DeleteAccount)).toBeInstanceOf(DeleteAccount);
 	});
 
 	it("binds the repositories to the database it is given, which outlives each container", async () => {

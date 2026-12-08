@@ -10,6 +10,7 @@ import {
 	setChallengeCookie,
 } from "./cookie-jar";
 import {
+	DELETE_ACCOUNT_PAGE,
 	EMAIL_CHANGE_CODE_PAGE,
 	EMAIL_CHANGE_PAGE,
 	EMAIL_CHANGED_PAGE,
@@ -31,10 +32,13 @@ import {
  * The pages the re-authentication check leads to, by the name the code page's `ondoren` field and
  * query carry: a fixed list, so no post can send the browser anywhere else.
  */
-const NEXT_PAGES: ReadonlyMap<string, string> = new Map([["helbidea", EMAIL_CHANGE_PAGE]]);
+const NEXT_PAGES: ReadonlyMap<string, string> = new Map([
+	["helbidea", EMAIL_CHANGE_PAGE],
+	["ezabatu", DELETE_ACCOUNT_PAGE],
+]);
 
-/** A step the check leads to; phase 2 of the email-change plan adds deleting the account. */
-export type NextStep = "helbidea";
+/** A step the check leads to: changing the address, or deleting the account. */
+export type NextStep = "helbidea" | "ezabatu";
 
 /** The field and query parameter that carry the step after the check. */
 export const NEXT_FIELD = "ondoren";
@@ -62,11 +66,20 @@ export interface EmailChangeFormState {
 	readonly email: string;
 }
 
+/** What the delete form shows after a post: what was typed, and what went wrong. */
+export interface DeleteAccountFormState {
+	readonly status: "idle" | "wrong-email" | "reauthentication-needed" | "refused";
+	readonly email: string;
+}
+
 /** What starting the check answers. */
 export type StartCheckAnswer = StartCheckState | Redirect<"passed" | "code-sent" | "signed-out">;
 
 /** What the new-address form's action answers. */
 export type EmailChangeAnswer = EmailChangeFormState | Redirect<"sent" | "signed-out">;
+
+/** What the delete form's action answers. */
+export type DeleteAccountAnswer = DeleteAccountFormState | Redirect<"deleted" | "signed-out">;
 
 const SIGNED_OUT: Redirect<"signed-out"> = { status: "signed-out", redirectTo: SIGN_IN_PAGE };
 

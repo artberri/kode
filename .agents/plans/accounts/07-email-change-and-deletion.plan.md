@@ -14,9 +14,9 @@ Let people change their account's email and delete their account, both behind th
 - **B2.** Then a 6-digit code goes to the new address, as an `email-change` challenge with the same lifetime, guesses and rate limits as sign-in, tied to the browser by the challenge cookie; the email changes only once the code is typed in the session that asked. — _proved by:_ `request-email-change.acceptance.test.ts` › "sends a code to the new address once the check passed, valid 15 minutes", "refuses the 4th code for one new address in 15 minutes, counted with the sign-in forms", "refuses the 6th request in a minute from one IP, counted with the sign-in forms"; `complete-email-change.acceptance.test.ts` › "changes the address with the right code, uses the challenge up, and ends every other session", "fails the right code on the 6th guess, once 5 wrong ones were typed", "fails the right code once 15 minutes have passed", "fails in another account's session, and counts no guess against the challenge"
 - **B3.** If the new address already belongs to an account, the page still says "check your email", that inbox is told it already has an account, and nothing changes. If it gets an account between the request and the confirmation, the confirmation fails and nothing changes. — _proved by:_ `request-email-change.acceptance.test.ts` › "tells a new address that has an account so, with no code, and answers as if it sent one"; `complete-email-change.acceptance.test.ts` › "fails once the new address got an account in between, and changes nothing"
 - **B4.** Once the email changes, every other session of the account ends; the one that made the change stays signed in. — _proved by:_ `complete-email-change.acceptance.test.ts` › "changes the address with the right code, uses the challenge up, and ends every other session"; `session-repository.contract.test.ts` › "deletes every session of the account but the one kept, and leaves other accounts' alone"
-- **B5.** Deleting the account needs the re-authentication check and the account's email typed to confirm (trimmed, any case); anything else deletes nothing. — _proved by:_
-- **B6.** Deleting removes the account at once with everything it owns (sessions, challenges), ends every session, clears the session cookie, sends a goodbye email to the address and lands on the site. — _proved by:_
-- **B7.** After deletion, the address can sign up again as a new account. — _proved by:_
+- **B5.** Deleting the account needs the re-authentication check and the account's email typed to confirm (trimmed, any case); anything else deletes nothing. — _proved by:_ `delete-account.acceptance.test.ts` › "asks for the re-authentication check 11 minutes after sign-in, and deletes nothing", "refuses any email but the account's, and deletes nothing", "goes on once the re-authentication check passed"; `delete-account-form.test.tsx` › "says the address isn't the account's, tied to the field, keeping what was typed"
+- **B6.** Deleting removes the account at once with everything it owns (sessions, challenges), ends every session, clears the session cookie, sends a goodbye email to the address and lands on the site. — _proved by:_ `delete-account.acceptance.test.ts` › "deletes the account with its sessions and challenges, and says goodbye", "deletes a pending code sent for the account, so it can't be used", "still deletes when the goodbye email can't be sent, and logs why"; `account-repository.contract.test.ts` › "deletes an account with its sessions and challenges, and leaves other accounts' alone"; `settings-handlers.acceptance.test.ts` › "deletes the account, clears its cookies and goes to the site, logging the account's id"
+- **B7.** After deletion, the address can sign up again as a new account. — _proved by:_ `delete-account.acceptance.test.ts` › "lets the address sign up again, as a new account"
 
 ## Context
 
@@ -87,22 +87,23 @@ Let people change their account's email and delete their account, both behind th
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B5, B6, B7): `src/accounts/application/__tests__/delete-account.acceptance.test.ts`, with the fakes: a wrong typed email, an old sign-in, the deletion, signing up again
-- [ ] Contract test: `delete` on `AccountRepository`, fake and D1, with the cascade
-- [ ] Component test (B5): the delete form says what is lost and needs the email typed
+- [x] Acceptance test (B5, B6, B7): `src/accounts/application/__tests__/delete-account.acceptance.test.ts`, with the fakes: a wrong typed email, an old sign-in, the deletion, signing up again
+- [x] Contract test: `delete` on `AccountRepository`, fake and D1, with the cascade
+- [x] Component test (B5): the delete form says what is lost and needs the email typed
 
 **To-do:**
 
-- [ ] `deleteAccount`; `delete` on `AccountRepository`
-- [ ] The `goodbye` email kind and the delete copy, confirmed with the user
-- [ ] The delete form in settings; the action clears the cookie and redirects to `https://kode.eus/` (`http://localhost:<port>/` under `next dev`)
+- [x] `deleteAccount`; `delete` on `AccountRepository`
+- [x] The `goodbye` email kind and the delete copy, confirmed with the user
+- [x] The delete form in settings; the action clears the cookie and redirects to `https://kode.eus/` (`http://localhost:<port>/` under `next dev`)
 - [ ] Close #13 in the commit that finishes this plan (`Closes #13`), and check whether #10 can close
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] After deletion, the local D1 holds no row for the account.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] After deletion, the local D1 holds no row for the account.
+- [ ] The user deletes an account end to end on `bun run preview` (the sign-off).
 
 ## Next step
 
-Phase 1, Verify: the user changes an email end to end on `bun run preview` with two verified addresses, then phase 1 gets its ✅.
+The sign-offs: the user changes an email (phase 1) and deletes an account (phase 2) end to end, on `bun run preview` or in production. Then both phases get their ✅, the closing commit says `Closes #13`, plan 07 is ticked on the board, and #10 is checked for closing.

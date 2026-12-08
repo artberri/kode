@@ -2,11 +2,14 @@ import type { MouseEventHandler, ReactNode } from "react";
 
 import { Icon, type IconName } from "./icon";
 
-export type ButtonVariant = "primary" | "secondary" | "outline";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "danger";
 export type ButtonSize = "md" | "lg";
 
 interface CommonProps {
-	/** `primary` lilac, at most one per view; `secondary` ink; `outline` white. Default `primary`. */
+	/**
+	 * `primary` lilac, at most one per view; `secondary` ink; `outline` white; `danger` white with a
+	 * danger border and text, for what can't be undone. Default `primary`.
+	 */
 	readonly variant?: ButtonVariant;
 	/** `md` 46px tall (default), `lg` 56px. */
 	readonly size?: ButtonSize;
@@ -35,7 +38,7 @@ interface LinkProps extends CommonProps {
 export type ButtonProps = ActionProps | LinkProps;
 
 const BASE =
-	"inline-flex items-center justify-center gap-2.5 rounded-pill border-firm border-ink font-body font-bold " +
+	"inline-flex items-center justify-center gap-2.5 rounded-pill border-firm font-body font-bold " +
 	"no-underline cursor-pointer transition-transform duration-[120ms] " +
 	"not-disabled:hover:-translate-y-px not-disabled:active:translate-y-px " +
 	"motion-reduce:transition-none motion-reduce:transform-none " +
@@ -44,9 +47,10 @@ const BASE =
 	"disabled:bg-surface disabled:text-ink-subtle";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-	primary: "bg-lilac text-ink",
-	secondary: "bg-ink text-on-ink",
-	outline: "bg-surface-raised text-ink",
+	primary: "border-ink bg-lilac text-ink",
+	secondary: "border-ink bg-ink text-on-ink",
+	outline: "border-ink bg-surface-raised text-ink",
+	danger: "border-danger bg-surface-raised text-danger not-disabled:hover:bg-danger-soft",
 };
 
 const SIZES: Record<ButtonSize, { readonly box: string; readonly icon: number }> = {

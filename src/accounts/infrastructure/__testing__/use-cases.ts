@@ -5,6 +5,7 @@ import { CompleteChallengeByCode } from "../../application/complete-challenge-by
 import { CompleteEmailChange } from "../../application/complete-email-change";
 import { CompleteReauthentication } from "../../application/complete-reauthentication";
 import { CurrentSession } from "../../application/current-session";
+import { DeleteAccount } from "../../application/delete-account";
 import { RequestEmailChange } from "../../application/request-email-change";
 import { RequestGate } from "../../application/request-gate";
 import { RequestSignIn } from "../../application/request-sign-in";
@@ -96,5 +97,6 @@ function settingsUseCases(
 		completeReauthentication: new CompleteReauthentication(...toComplete),
 		requestEmailChange: new RequestEmailChange(...toStart),
 		completeEmailChange: new CompleteEmailChange(...toComplete),
+		deleteAccount: new DeleteAccount(sessions, accounts, sender, hasher, clock, logger),
 	};
 }

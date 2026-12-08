@@ -4,10 +4,11 @@ import { InMemoryCookieJar } from "../../__testing__/in-memory-cookie-jar";
 import { NEW_ADDRESS, OTHER_ADDRESS } from "../../__testing__/reauthentication";
 import {
 	APP_HOST,
+	SITE_HOME,
 	settingsHandlers as setup,
 	wrongCodeFor,
 } from "../../__testing__/settings-handlers";
-import { CHALLENGE_COOKIE } from "../cookie-jar";
+import { CHALLENGE_COOKIE, SESSION_COOKIE } from "../cookie-jar";
 
 const MINUTE_MS = 60 * 1000;
 const COOKIE = { httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const;
@@ -182,6 +183,83 @@ describe("changing the address", () => {
 			status: "failed",
 			code: wrong,
 		});
+		expect(await accounts.findById(account.id)).toStrictEqual(account);
+	});
+});
+
+describe("deleting the account from the settings page", () => {
+	it("leads the check to the delete page, at once or after the code", async () => {
+		const { startCheck, typeCheckCode, browser, sentCode, clock } = await setup();
+		const cookies = browser();
+
+		expect(await startCheck(cookies, undefined, "ezabatu")).toStrictEqual({
+			status: "code-sent",
+			redirectTo: "/ezarpenak/kodea?ondoren=ezabatu",
+		});
+		expect(await typeCheckCode(cookies, sentCode(), "ezabatu")).toStrictEqual({
+			status: "passed",
+			redirectTo: "/ezarpenak/ezabatu",
+		});
+		clock.advance(MINUTE_MS);
+		expect(await startCheck(browser(), undefined, "ezabatu")).toStrictEqual({
+			status: "passed",
+			redirectTo: "/ezarpenak/ezabatu",
+		});
+	});
+
+	it("deletes the account, clears its cookies and goes to the site, logging the account's id", async () => {
+		const { confirmDeletion, browser, accounts, account, clock } = await setup();
+		clock.advance(-2 * MINUTE_MS);
+		const cookies = browser();
+
+		expect(await confirmDeletion(cookies, " ANE@kode.eus")).toStrictEqual({
+			answer: { status: "deleted", redirectTo: SITE_HOME },
+			loggedAccountId: account.id,
+		});
+		expect(cookies.written).toStrictEqual([
+			{ name: SESSION_COOKIE, value: "", options: { ...COOKIE, maxAge: 0 } },
+			{ name: CHALLENGE_COOKIE, value: "", options: { ...COOKIE, maxAge: 0 } },
+		]);
+		expect(await accounts.findById(account.id)).toBeUndefined();
+	});
+
+	it("keeps what was typed for an address that isn't the account's, and deletes nothing", async () => {
+		const { confirmDeletion, browser, accounts, account, clock } = await setup();
+		clock.advance(-2 * MINUTE_MS);
+		const cookies = browser();
+
+		expect((await confirmDeletion(cookies, OTHER_ADDRESS)).answer).toStrictEqual({
+			status: "wrong-email",
+			email: OTHER_ADDRESS,
+		});
+		expect(cookies.written).toStrictEqual([]);
+		expect(await accounts.findById(account.id)).toStrictEqual(account);
+	});
+
+	it("says the check expired once 10 minutes have passed since it", async () => {
+		const { confirmDeletion, browser } = await setup();
+
+		expect((await confirmDeletion(browser(), "ane@kode.eus")).answer).toStrictEqual({
+			status: "reauthentication-needed",
+			email: "ane@kode.eus",
+		});
+	});
+
+	it("sends a browser with no live session to sign in, and refuses another origin", async () => {
+		const { confirmDeletion, browser, accounts, account, clock } = await setup();
+		clock.advance(-2 * MINUTE_MS);
+
+		expect(
+			(await confirmDeletion(new InMemoryCookieJar(), "ane@kode.eus")).answer,
+		).toStrictEqual({ status: "signed-out", redirectTo: "/hasi-saioa" });
+		expect(
+			(
+				await confirmDeletion(browser(), "ane@kode.eus", {
+					origin: "https://evil.example",
+					host: APP_HOST,
+				})
+			).answer,
+		).toStrictEqual({ status: "refused", email: "ane@kode.eus" });
 		expect(await accounts.findById(account.id)).toStrictEqual(account);
 	});
 });

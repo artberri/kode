@@ -25,6 +25,8 @@ interface SettingsViewProps {
 	readonly emailChanged: boolean;
 	/** The Server Action the address row's button posts to, which starts the change. */
 	readonly changeEmail: StartCheckButtonProps["action"];
+	/** The Server Action the delete row's button posts to, which starts the deletion. */
+	readonly deleteAccount: StartCheckButtonProps["action"];
 }
 
 /** A date as Basque writes it in figures: 2026/12/07. */
@@ -72,8 +74,11 @@ function AccountGroup({
 	);
 }
 
-/** The account's data: a copy to download. Plan 07 adds deleting it. */
-function DataGroup({ exportFileName }: Pick<SettingsViewProps, "exportFileName">) {
+/** The account's data: a copy to download, or everything deleted with the account. */
+function DataGroup({
+	exportFileName,
+	deleteAccount,
+}: Pick<SettingsViewProps, "exportFileName" | "deleteAccount">) {
 	return (
 		<SettingsGroup
 			id="data"
@@ -95,17 +100,30 @@ function DataGroup({ exportFileName }: Pick<SettingsViewProps, "exportFileName">
 					</Button>
 				</SettingAction>
 			</SettingsRow>
+			<SettingsRow>
+				<SettingText>
+					<SettingDescription>
+						{m.dashboard_settings_delete_description()}
+					</SettingDescription>
+				</SettingText>
+				<SettingAction>
+					<StartCheckButton action={deleteAccount} variant="danger" icon="trash">
+						{m.dashboard_settings_delete_button()}
+					</StartCheckButton>
+				</SettingAction>
+			</SettingsRow>
 		</SettingsGroup>
 	);
 }
 
-/** The settings page: the account, and the data it holds to download. */
+/** The settings page: the account, and the data it holds to download or delete. */
 export function SettingsView({
 	email,
 	createdAt,
 	exportFileName,
 	emailChanged,
 	changeEmail,
+	deleteAccount,
 }: SettingsViewProps) {
 	return (
 		<div className="flex flex-col gap-space-9">
@@ -117,7 +135,7 @@ export function SettingsView({
 			</div>
 			{emailChanged && <Notice tone="success">{m.dashboard_settings_email_changed()}</Notice>}
 			<AccountGroup email={email} createdAt={createdAt} changeEmail={changeEmail} />
-			<DataGroup exportFileName={exportFileName} />
+			<DataGroup exportFileName={exportFileName} deleteAccount={deleteAccount} />
 		</div>
 	);
 }

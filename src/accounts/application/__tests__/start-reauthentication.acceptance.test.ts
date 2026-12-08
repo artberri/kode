@@ -59,7 +59,7 @@ describe("startReauthentication", () => {
 
 	it("sends nothing when the session's account is gone", async () => {
 		const { start, sender, accounts, account } = await setup();
-		accounts.delete(account.id);
+		await accounts.delete(account.id);
 
 		expect(await start()).toStrictEqual({ status: "signed-out" });
 		expect(sender.sent).toStrictEqual([]);

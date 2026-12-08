@@ -11,4 +11,6 @@ import type { EmailAddress } from "../domain/email-address";
 export abstract class AccountRepository extends Repository<Account> {
 	abstract findById(id: string): Promise<Account | undefined>;
 	abstract findByEmail(email: EmailAddress): Promise<Account | undefined>;
+	/** Deletes the account with everything it owns in the slice's store: its sessions and challenges. */
+	abstract delete(id: string): Promise<void>;
 }

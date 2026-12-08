@@ -5,9 +5,19 @@ import type { AccountRepository } from "../../application/account-repository";
 import { Account } from "../../domain/account";
 import type { EmailAddress } from "../../domain/email-address";
 
-/** Accounts kept in memory, for tests. They are immutable, so the instances are kept as given. */
+/** A fake that keeps what an account owns, which deleting the account deletes too. */
+export interface OwnedByAccount {
+	deleteAllOf(accountId: string): void;
+}
+
+/**
+ * Accounts kept in memory, for tests. They are immutable, so the instances are kept as given.
+ * Deleting one deletes what it owns in the fakes wired with `cascadesTo`, as D1's
+ * `ON DELETE CASCADE` does.
+ */
 export class InMemoryAccountRepository implements AccountRepository {
 	readonly #accounts = new Map<string, Account>();
+	readonly #owned: OwnedByAccount[] = [];
 	#beforeNextSave: (() => Promise<unknown>) | undefined;
 
 	async save(account: Account): Promise<SaveResult> {
@@ -53,8 +63,16 @@ export class InMemoryAccountRepository implements AccountRepository {
 		return account;
 	}
 
-	/** Deletes an account, as deleting it from the dashboard will. */
-	delete(id: string): void {
+	async delete(id: string): Promise<void> {
 		this.#accounts.delete(id);
+		for (const owned of this.#owned) {
+			owned.deleteAllOf(id);
+		}
+		await Promise.resolve();
+	}
+
+	/** Wires the fakes whose entries belong to an account, so deleting it deletes them. */
+	cascadesTo(...owned: readonly OwnedByAccount[]): void {
+		this.#owned.push(...owned);
 	}
 }

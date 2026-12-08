@@ -27,7 +27,7 @@ function fieldError(status: Answer["status"]): string | undefined {
 
 /** The message for each answer about anything but the address. */
 const NOTICES: Partial<Record<Answer["status"], () => string>> = {
-	"reauthentication-needed": m.dashboard_settings_email_expired,
+	"reauthentication-needed": m.dashboard_settings_check_expired,
 	"send-failed": m.dashboard_email_send_failed,
 	"rate-limited": m.dashboard_rate_limited,
 };

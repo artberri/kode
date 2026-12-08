@@ -96,7 +96,7 @@ describe("currentSession", () => {
 
 	it("gives no account once the account is gone", async () => {
 		const { read, accounts, accountId = "" } = await signedIn();
-		accounts.delete(accountId);
+		await accounts.delete(accountId);
 
 		expect(await read()).toBeUndefined();
 	});
