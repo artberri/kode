@@ -109,7 +109,7 @@ Publish KODE's terms of use and its privacy and cookies policy on `kode.eus`, an
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] On `bun run preview`, both pages answer 200 on `kode.eus`, render their MDX body, tables included, and set no cookie.
 
-## Phase 2: Accept the terms on sign-up
+## Phase 2: Accept the terms on sign-up ✅
 
 **Description:** The sign-up form's required checkbox, and the account recording what it accepted. About 15 files, more than usual: the use case, the storage and the form only work together, and without the form the use case would refuse every sign-up.
 
@@ -133,7 +133,7 @@ Publish KODE's terms of use and its privacy and cookies policy on `kode.eus`, an
 - [x] `Checkbox` in `src/shared/ui/`, built to the design system's field styles
 - [x] The checkbox on the sign-up form, with its copy confirmed by the user: the label, and the error under it. Its links go to the site's pages through `siteHomeFor` (`src/shared/routing/host-routing.ts`): the sign-up page is on the app host, where a bare `/baldintzak` is the dashboard's and answers 404
 - [x] Screenshots of the sign-up form (unticked, error, ticked) at phone and desktop widths, and the user's OK before committing (the user checked it by hand on `bun run dev`, 2026-12-09)
-- [ ] Publish `Checkbox` to the design-system artifact: its `README.md` and `preview.html`, `components/bundle.js`, `bundle.css`, `index.d.ts`, and `lastChange`
+- [x] Publish `Checkbox` to the design-system artifact: its `README.md` and `preview.html`, `components/bundle.js`, `bundle.css`, `index.d.ts`, and `lastChange`
 - [x] Write this phase's **Terms** to `docs/GLOSSARY.md`
 
 **Verify:**
@@ -143,4 +143,4 @@ Publish KODE's terms of use and its privacy and cookies policy on `kode.eus`, an
 
 ## Next step
 
-Phase 2: publish `Checkbox` to the design-system artifact, then close the phase. Before: `Checkbox` in `src/shared/ui/` and the checkbox on the sign-up form, with its copy confirmed by the user.
+None: both phases are done. Plan 08 is ticked on the board; the board stays open for plan 07.
