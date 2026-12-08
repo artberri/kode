@@ -110,6 +110,7 @@ Walk the user through the proposed phases before writing anything. Each phase is
 - It touches about 15 files at most, so review stays manageable. Going over is fine when the files are tightly coupled (one type change rippling through its consumers); say why in the phase description.
 - It has a single responsibility: a phase that emits something and also handles it is two phases.
 - A phase that stores something an account owns also deletes it with the account and adds its export part, as `AGENTS.md`, Architecture, says ("Account data leaves with its owner").
+- A phase that collects new personal data, keeps data longer, sets a cookie, uses browser storage or adds a third party has a to-do to update the privacy policy, and the terms when it changes what people may do ("The privacy policy follows the code").
 - For feature, behaviour-change and bug-fix phases, it has an **outside-in TDD checklist**: tests ordered from the outermost layer (usually the use case's acceptance test) inward. Each test names the behaviour rules it proves (`B1`, `B2`). Every rule is proved by a test in some phase, or listed as manual with the reason.
 
 When the work is too large for one plan, propose a board: each part gets its own plan, with 1-3 phases inside it if the part is large. Order the plans by their dependencies.
