@@ -58,14 +58,11 @@ function emailChangeSteps(
 	return { requestChange, askChange, completeChange };
 }
 
-/**
- * Deleting the account, as the settings page does, typing `email` to confirm. Spread after the use
- * cases, which hold the use case under the same name.
- */
+/** Deleting the account, as the settings page does, typing `email` to confirm. */
 function deletionSteps(useCases: ReturnType<typeof signInUseCases>) {
-	const deleteAccount = async (email: string, sessionId = SESSION_SECRET) =>
+	const deleteWith = async (email: string, sessionId = SESSION_SECRET) =>
 		await useCases.deleteAccount.execute({ sessionId, email });
-	return { deleteAccount };
+	return { deleteWith };
 }
 
 /**

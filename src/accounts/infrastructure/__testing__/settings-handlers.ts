@@ -1,9 +1,13 @@
+import { contextAccountId, runWithContext } from "@/shared/observability";
+
 import { CHALLENGE_COOKIE, SESSION_COOKIE } from "../web/cookie-jar";
+import { handleDeleteAccount } from "../web/session-handlers";
 import {
 	handleEmailChangeCode,
 	handleEmailChangeRequest,
 	handleReauthenticationCode,
 	handleStartReauthentication,
+	type NextStep,
 } from "../web/settings-handlers";
 import { codeOf, onlyMessage } from "./helpers";
 import { InMemoryCookieJar } from "./in-memory-cookie-jar";
@@ -13,6 +17,7 @@ import { reauthenticationSetup, SESSION_SECRET } from "./reauthentication";
 
 export const APP_HOST = "app.kode.eus";
 export const FROM_APP = { origin: "https://app.kode.eus", host: APP_HOST };
+export const SITE_HOME = "https://kode.eus/";
 
 function headers({ origin, host }: { readonly origin?: string; readonly host?: string }) {
 	const values = new Map<string, string>();
@@ -47,15 +52,36 @@ export function wrongCodeFor(code: string): string {
 }
 
 /**
+ * The delete form's handler, as a browser posts `email` to it: gives back its answer and the
+ * account id its log context held.
+ */
+function deletionHandler(setup: Awaited<ReturnType<typeof reauthenticationSetup>>) {
+	return async (cookies: InMemoryCookieJar, email: string, from: object = FROM_APP) =>
+		await runWithContext(async () => {
+			const answer = await handleDeleteAccount(
+				setup,
+				form({ email }),
+				SITE_HOME,
+				context(cookies, from),
+			);
+			return { answer, loggedAccountId: contextAccountId() };
+		});
+}
+
+/**
  * The re-authentication setup, and its handlers as a browser signed in to the account posts to
  * them: `browser()` holds the session cookie.
  */
 export async function settingsHandlers() {
 	const setup = await reauthenticationSetup();
-	const startCheck = async (cookies = browser(), from: object = FROM_APP) =>
+	const startCheck = async (
+		cookies = browser(),
+		from: object = FROM_APP,
+		step: NextStep = "helbidea",
+	) =>
 		await handleStartReauthentication(
 			setup.startReauthentication,
-			"helbidea",
+			step,
 			context(cookies, from),
 		);
 	const typeCheckCode = async (cookies: InMemoryCookieJar, code: string, next = "helbidea") =>
@@ -80,6 +106,7 @@ export async function settingsHandlers() {
 	const sentCode = () => codeOf(onlyMessage(setup.sender));
 	return {
 		...setup,
+		confirmDeletion: deletionHandler(setup),
 		browser,
 		startCheck,
 		typeCheckCode,

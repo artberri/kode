@@ -9,6 +9,7 @@ const PROPS = {
 	exportFileName: "kode-datuak-2026-12-07.json",
 	emailChanged: false,
 	changeEmail: async () => await Promise.resolve({ status: "idle" } as const),
+	deleteAccount: async () => await Promise.resolve({ status: "idle" } as const),
 };
 
 describe("SettingsView", () => {
@@ -37,6 +38,14 @@ describe("SettingsView", () => {
 
 		const account = screen.getByRole("region", { name: "Kontua" });
 		expect(within(account).getByRole("button", { name: "Aldatu" })).toBeInTheDocument();
+	});
+
+	it("offers to delete the account in the data group, saying it can't be undone", () => {
+		render(<SettingsView {...PROPS} />);
+
+		const data = screen.getByRole("region", { name: "Zure datuak" });
+		expect(within(data).getByRole("button", { name: "Ezabatu kontua…" })).toBeInTheDocument();
+		expect(within(data).getByText(/ezin da desegin/u)).toBeInTheDocument();
 	});
 
 	it("says the address changed only when it just did", () => {

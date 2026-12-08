@@ -8,6 +8,8 @@ export const SETTINGS_PAGE = "/ezarpenak";
 /** Typing the re-authentication code, before a sensitive action. */
 export const REAUTHENTICATION_PAGE = "/ezarpenak/kodea";
 export const EMAIL_CHANGE_PAGE = "/ezarpenak/helbidea";
+/** Typing the account's address to confirm deleting it. */
+export const DELETE_ACCOUNT_PAGE = "/ezarpenak/ezabatu";
 /** Typing the code sent to the new address. */
 export const EMAIL_CHANGE_CODE_PAGE = "/ezarpenak/helbidea/kodea";
 /** The settings page once the address changed, which says so. */
