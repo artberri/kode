@@ -11,7 +11,7 @@
 		"check:hosts": "scripts/check-hosts.sh",
 		"screenshots": "node scripts/browser/shoot.mts",
 		"db:generate": "drizzle-kit generate",
-		"db:migrate": "node scripts/db-migrate.mts",
+		"db:migrate": "wrangler d1 execute DB --local --file scripts/d1-handover.sql && wrangler d1 migrations apply DB --local",
 		"cf-typegen": "wrangler types --env-interface CloudflareEnv --strict-vars=false cloudflare-env.d.ts && bun run cf-typegen:jobs",
 		"cf-typegen:jobs": "wrangler types -c wrangler.jobs.jsonc --env-interface JobsEnv --include-runtime=false --include-main-module=false cloudflare-jobs-env.d.ts",
 		"dev:jobs": "bun run db:migrate && wrangler dev -c wrangler.jobs.jsonc --test-scheduled",
