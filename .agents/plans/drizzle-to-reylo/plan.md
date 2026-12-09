@@ -135,7 +135,7 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 - [x] Write `queries/accounts/*.sql` and `queries/email-challenges/*.sql`, and rewrite `D1AccountRepository` and `D1EmailChallengeRepository` as in phase 2, with `Clock` wired in.
 - [x] Remove `drizzle-orm`, `src/shared/db/schema/` (with `columns.test.ts` and `columns.integration.test.ts`, whose rules B5 now checks), `excluded-columns.ts` and its test, `unique-violation.ts`, and the Drizzle fixture in `src/shared/db/__testing__/fixture/`; drop `db` from `LocalD1`.
 - [x] Once the user has confirmed risk 5: remove `scripts/d1-handover.sql` and its two calls, and the handover test. The PR body tells anyone with a local D1 not migrated since phase 1 to delete `.wrangler/state/v3/d1` (risk 10).
-- [ ] Docs: ARCHITECTURE (the D1 paragraph and open decision 3 point at 0028), amend 0013 (`timestamp_ms` becomes integer milliseconds), 0020 (table definitions live in `reylo/schema.sql`) and 0024 (its mention of 0011), and grep for any `drizzle` left outside superseded records, the research doc and archived plans.
+- [x] Docs: ARCHITECTURE (the D1 paragraph and open decision 3 point at 0028), amend 0013 (`timestamp_ms` becomes integer milliseconds), 0020 (table definitions live in `reylo/schema.sql`) and 0024 (its mention of 0011), and grep for any `drizzle` left outside superseded records, the research doc and archived plans.
 
 **Verify:**
 

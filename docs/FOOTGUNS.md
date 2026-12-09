@@ -134,7 +134,7 @@ A Route Handler, such as `/amaitu-saioa`, answers with its own 303, so the brows
 
 ## A local D1 from before Reylo fails `db:migrate`
 
-Wrangler records what it applied in its own table, `d1_migrations` ([decision 0028](decisions/0028-reylo-d1.md)). A local D1 that Drizzle migrated, and that no `bun run db:migrate` handed over before the handover script was removed, has every table and no `d1_migrations`.
+Wrangler records what it applied in its own table, `d1_migrations` ([decision 0028](decisions/0028-reylo-d1.md)). A local D1 made before the move to Reylo, and not migrated with `bun run db:migrate` between that move and the removal of its one-off handover script, has every table and no `d1_migrations`.
 
 **Wrong**
 

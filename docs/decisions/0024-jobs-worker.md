@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+Amended 2026-12-09: the rule that a migration works with the code already running is 0028's, which superseded 0011 ([0028](0028-reylo-d1.md)).
+
 ## Context
 
 Accounts leave rows behind that nobody needs: an email challenge nobody completed keeps the address it was sent to, and a session past its expiry keeps its row until someone signs out. Both should go on a schedule, not wait for a request that may never come. The stats pipeline ([0007](0007-analytics-engine-stats.md), #39) will need a daily job too, and the redirect Worker ([0006](0006-redirect-worker.md)) will be the repository's second plain Worker beside the app.
@@ -26,5 +28,5 @@ The app is one Worker built by OpenNext from the Next.js app ([0008](0008-app-su
 
 - A failing or slow job never touches a request to the site or the dashboard, and the app's bundle carries no job code.
 - The repository has a second Worker to keep in step: its config (the same compatibility date and flags, the same binding ids), its types (`cloudflare-jobs-env.d.ts`, from `bun run cf-typegen`), a local command (`bun run dev:jobs`) and a deploy step. The redirect Worker and the stats job reuse this setup.
-- The two Workers deploy one after the other, so for a moment the jobs Worker may run the previous commit's code against the new schema: like the app, it must work with the migrations already applied ([0011](0011-drizzle-d1.md)).
+- The two Workers deploy one after the other, so for a moment the jobs Worker may run the previous commit's code against the new schema: like the app, it must work with the migrations already applied ([0028](0028-reylo-d1.md)).
 - Locally, the jobs Worker uses the same D1 copy in `.wrangler/state` as `bun run dev`, because both configs sit in the repository root and share the database id.
