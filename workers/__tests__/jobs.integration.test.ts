@@ -8,6 +8,7 @@ import {
 	d1Repositories,
 	type Repositories,
 } from "@/accounts/infrastructure/__testing__/repository-backends";
+import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
 import { applyMigrations } from "@/shared/db/__testing__";
 import { uuidv7 } from "@/shared/db/uuidv7";
 
@@ -63,7 +64,7 @@ describe("the jobs Worker", () => {
 		await server.listen();
 		const env = await server.getWorker<JobsEnv>().getEnv();
 		await applyMigrations(env.DB);
-		repositories = d1Repositories(env.DB);
+		repositories = d1Repositories(env.DB, new SystemClock());
 	}, 60_000);
 
 	afterAll(async () => {

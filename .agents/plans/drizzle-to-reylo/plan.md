@@ -12,7 +12,7 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 - **B4.** The deploy job applies pending migrations with Wrangler after `tofu apply` and before either Worker deploys; a failed migration stops the deploy. — _proved by:_ manual, on phase 1's deploy (CI only)
 - **B5.** Every table in `schema.sql` has `id`, `created_at` and `updated_at`, and every foreign key deletes with its owner (`ON DELETE CASCADE`). — _proved by:_ `src/shared/db/__tests__/schema-conventions.test.ts`, "gives $name an id, created_at and updated_at" and "deletes the rows of $name with their owner"
 - **B6.** Every repository passes its existing contract tests, against the fake and D1, unchanged. — _proved by:_
-- **B7.** A first save sets `created_at` and `updated_at` to the `Clock`'s instant; a later save of the same aggregate keeps `created_at` and moves `updated_at` to the new instant. — _proved by:_
+- **B7.** A first save sets `created_at` and `updated_at` to the `Clock`'s instant; a later save of the same aggregate keeps `created_at` and moves `updated_at` to the new instant. — _proved by:_ `src/accounts/infrastructure/__tests__/d1-timestamps.integration.test.ts`, "sets both on a session's first save, then moves only updated_at"
 - **B8.** The daily jobs delete the same rows and log the same counts as before; from the end of phase 3 all three run on Reylo. — _proved by:_
 - **B9.** A query naming a column that doesn't exist fails `bun run typecheck`. — _proved by:_ manual, once in phase 2 (a deliberate typo, reverted)
 
@@ -101,7 +101,7 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 **Outside-in TDD checklist:**
 
 - [ ] Contract tests (B6): `session-repository.contract.test.ts` and `email-request-log.contract.test.ts`, unchanged, pass against the Reylo adapters.
-- [ ] Integration test (B7): `src/accounts/infrastructure/__tests__/d1-timestamps.integration.test.ts`, D1 only, since the contract suite also runs against fakes with no timestamp columns. `D1SessionRepository` saves a session at one `Clock` instant and again at a later one; `created_at` and `updated_at` read from the binding show the first save's instant twice, then the first and the second.
+- [x] Integration test (B7): `src/accounts/infrastructure/__tests__/d1-timestamps.integration.test.ts`, D1 only, since the contract suite also runs against fakes with no timestamp columns. `D1SessionRepository` saves a session at one `Clock` instant and again at a later one; `created_at` and `updated_at` read from the binding show the first save's instant twice, then the first and the second.
 - [ ] Integration test (B8): `jobs.integration.test.ts` passes unchanged in what it asserts, with two of its three jobs on Reylo.
 
 **To-do:**
