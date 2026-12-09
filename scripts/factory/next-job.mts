@@ -3,7 +3,7 @@ import { basename, dirname, join, resolve, sep } from "node:path";
 import process from "node:process";
 
 // Node runs this file directly, so it imports its sibling by its real extension.
-import { boardJob, hasAutopilot, planJob, type Job } from "./plans.mts";
+import { boardItems, boardJob, hasAutopilot, planJob, type Job } from "./plans.mts";
 
 // Decides which phase the factory runs next (docs/decisions/0014), so the choice is predictable.
 // Usage: node scripts/factory/next-job.mts [<plan folder or file>]
@@ -67,14 +67,21 @@ function targetJob(plansDir: string, target: string): Job {
 	return planJob(target, text);
 }
 
-/** The job of a plan folder, or undefined when it isn't on autopilot. */
+/**
+ * The job of a plan folder, or undefined when it isn't on autopilot. A board is on autopilot when
+ * it or any of its plans has the marker; boardJob decides which of its plans run.
+ */
 function folderJob(folder: string): Job | undefined {
 	const board = join(folder, BOARD);
 	if (existsSync(board)) {
 		const text = read(board);
-		return hasAutopilot(text)
-			? boardJob(board, text, (file) => read(join(folder, file)))
-			: undefined;
+		const onAutopilot =
+			hasAutopilot(text) ||
+			boardItems(text).some((item) => {
+				const plan = join(folder, item.file);
+				return existsSync(plan) && hasAutopilot(read(plan));
+			});
+		return onAutopilot ? boardJob(board, text, (file) => read(join(folder, file))) : undefined;
 	}
 	const plan = join(folder, PLAN);
 	const text = read(plan);

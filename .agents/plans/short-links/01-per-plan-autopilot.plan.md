@@ -8,12 +8,12 @@ Let a board mix attended and unattended plans: the factory runs a board's plan t
 
 ## Behaviour
 
-- **B1.** A board with no marker of its own, whose next ready plan carries `**Autopilot:** on`, yields that plan's next phase as the factory's next job. — _proved by:_
-- **B2.** A board with no marker whose next ready plan has no marker yields no job, with a reason naming that plan as manual; the factory never skips over it to a later plan. — _proved by:_
-- **B3.** A plan waiting for a dependency that isn't ticked yields nothing, whether it is marked or not, as today. — _proved by:_
-- **B4.** A board with its own marker behaves as today: every plan on it runs. — _proved by:_
-- **B5.** A folder whose board has no marker and none of whose plans has one is not on autopilot, as today. — _proved by:_
-- **B6.** Naming a marked plan file of an unmarked board as the target yields its next phase, as today; naming an unmarked one yields "not on autopilot". — _proved by:_
+- **B1.** A board with no marker of its own, whose next ready plan carries `**Autopilot:** on`, yields that plan's next phase as the factory's next job. — _proved by:_ `scripts/factory/plans.board.test.ts`, "runs the next ready plan when it has its own marker"; `scripts/factory/next-job.test.ts`, "runs a marked plan of an unmarked board, skipping a board with no marker at all"
+- **B2.** A board with no marker whose next ready plan has no marker yields no job, with a reason naming that plan as manual; the factory never skips over it to a later plan. — _proved by:_ `scripts/factory/plans.board.test.ts`, "waits for a session when the next ready plan has no marker, skipping no plan"
+- **B3.** A plan waiting for a dependency that isn't ticked yields nothing, whether it is marked or not, as today. — _proved by:_ `scripts/factory/plans.board.test.ts`, "yields nothing for a plan waiting on a dependency, marked or not"
+- **B4.** A board with its own marker behaves as today: every plan on it runs. — _proved by:_ `scripts/factory/plans.board.test.ts`, "runs every plan once the board has its own marker"
+- **B5.** A folder whose board has no marker and none of whose plans has one is not on autopilot, as today. — _proved by:_ `scripts/factory/next-job.test.ts`, "is none for a board folder where neither the board nor a plan has a marker"
+- **B6.** Naming a marked plan file of an unmarked board as the target yields its next phase, as today; naming an unmarked one yields "not on autopilot". — _proved by:_ `scripts/factory/next-job.test.ts`, "runs a marked plan of an unmarked board named as the target" and "is none for an unmarked plan of an unmarked board named as the target"
 
 ## Context
 
@@ -49,13 +49,13 @@ Let a board mix attended and unattended plans: the factory runs a board's plan t
 
 **Outside-in TDD checklist:**
 
-- [ ] Unit test (B1, B2, B3, B4): `boardJob` with a mixed fixture board (`fixtures/mixed-board/`: a ticked plan, a marked ready plan, an unmarked plan after it, a marked plan waiting on it)
-- [ ] Unit test (B5, B6): `nextJob` over a plans folder holding the mixed board, an unmarked board and a marked board; and with a plan-file target
+- [x] Unit test (B1, B2, B3, B4): `boardJob` with a mixed fixture board (`fixtures/boards/b-mixed/`, in `plans.board.test.ts`: a ticked plan, a marked ready plan, an unmarked plan after it, a marked plan waiting on it)
+- [x] Unit test (B5, B6): `nextJob` over a plans folder holding the mixed board, an unmarked board and a marked board; and with a plan-file target
 
 **To-do:**
 
-- [ ] Change `boardJob` and `folderJob` as in Contracts; keep `hasAutopilot`'s rule (the marker sits above the first section)
-- [ ] Add the fixtures
+- [x] Change `boardJob` and `folderJob` as in Contracts; keep `hasAutopilot`'s rule (the marker sits above the first section)
+- [x] Add the fixtures
 - [ ] Write the decision record and list it in [docs/decisions/README.md](../../../docs/decisions/README.md); its status is Proposed until the user accepts it
 - [ ] Update create-plan (Autopilot plans: a plan on a board may carry its own marker), the board template's marker line and execute-plan's Unattended runs where they mention the board's marker; update the factory paragraph in DEPLOYMENT.md
 
@@ -66,4 +66,4 @@ Let a board mix attended and unattended plans: the factory runs a board's plan t
 
 ## Next step
 
-Phase 1: change the next-job script and its tests. Run `/execute-plan .agents/plans/short-links`.
+Phase 1: write the decision record and update the skills and DEPLOYMENT.md. Run `/execute-plan .agents/plans/short-links`.

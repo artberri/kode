@@ -107,3 +107,42 @@ describe("the next-job CLI", () => {
 		expect(result.stderr).toContain(`Can't read ${join(FIXTURES, "missing")}`);
 	});
 });
+
+describe("nextJob with boards that mark their own plans", () => {
+	const BOARDS = join(FIXTURES, "boards");
+
+	it("runs a marked plan of an unmarked board, skipping a board with no marker at all", () => {
+		expect(nextJob(BOARDS)).toStrictEqual({
+			status: "ready",
+			plan: join(BOARDS, "b-mixed", "02-walls.plan.md"),
+			phase: 1,
+			title: "Raise the walls",
+		});
+	});
+
+	it("is none for a board folder where neither the board nor a plan has a marker", () => {
+		const path = join(BOARDS, "a-unmarked");
+		expect(nextJob(BOARDS, path)).toStrictEqual({
+			status: "none",
+			reason: `${path} is not on autopilot`,
+		});
+	});
+
+	it("runs a marked plan of an unmarked board named as the target", () => {
+		const path = join(BOARDS, "b-mixed", "04-garden.plan.md");
+		expect(nextJob(BOARDS, path)).toStrictEqual({
+			status: "ready",
+			plan: path,
+			phase: 1,
+			title: "Dig the garden",
+		});
+	});
+
+	it("is none for an unmarked plan of an unmarked board named as the target", () => {
+		const path = join(BOARDS, "b-mixed", "03-roof.plan.md");
+		expect(nextJob(BOARDS, path)).toStrictEqual({
+			status: "none",
+			reason: `${path} is not on autopilot`,
+		});
+	});
+});
