@@ -89,9 +89,9 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings.
+- [x] `bun run qa` passes with zero warnings.
 - [ ] `bun run db:migrate` on the existing local D1 records `init`, applies nothing and drops `__drizzle_migrations`; `bun run dev` signs in with an account made before the change.
-- [ ] `bun run check:hosts` passes.
+- [x] `bun run check:hosts` passes.
 - [ ] After merge, the user checks the deploy log and the remote `d1_migrations` (risk 5).
 
 ## Phase 2: Type queries with Reylo; port sessions and the email request log
@@ -144,4 +144,4 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 
 ## Next step
 
-Phase 1: write `reylo/schema.sql`, the `init` migration and the handover, with its tests first. Run `/execute-plan .agents/plans/drizzle-to-reylo`.
+Phase 1: every to-do is done; its Verify waits on signing in under `bun run dev` with an account made before the change, then the PR (`/deliver`). After the merge, the user checks the deploy log and the remote `d1_migrations` (risk 5).
