@@ -39,10 +39,31 @@ describe("the D1 adapters' timestamps", () => {
 			.first<Stamps>();
 	}
 
+	it("sets both on an account's first save, then moves only updated_at", async () => {
+		const clock = new FixedClock(FIRST);
+		const accounts = new D1AccountRepository(local.binding, clock);
+		const account = newAccount(uuidv7(), emailAddress("jon@kode.eus"), FIRST);
+
+		await accounts.save(account);
+
+		expect(await stampsOf("accounts", account.id)).toEqual({
+			created_at: FIRST.getTime(),
+			updated_at: FIRST.getTime(),
+		});
+
+		clock.advance(LATER_MS);
+		await accounts.save(account);
+
+		expect(await stampsOf("accounts", account.id)).toEqual({
+			created_at: FIRST.getTime(),
+			updated_at: FIRST.getTime() + LATER_MS,
+		});
+	});
+
 	it("sets both on a session's first save, then moves only updated_at", async () => {
 		const clock = new FixedClock(FIRST);
 		const account = newAccount(uuidv7(), emailAddress("ane@kode.eus"), FIRST);
-		await new D1AccountRepository(local.binding).save(account);
+		await new D1AccountRepository(local.binding, clock).save(account);
 		const sessions = new D1SessionRepository(local.binding, clock);
 		const session = Session.create({
 			id: uuidv7(),

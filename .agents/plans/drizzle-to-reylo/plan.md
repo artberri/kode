@@ -12,7 +12,7 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 - **B4.** The deploy job applies pending migrations with Wrangler after `tofu apply` and before either Worker deploys; a failed migration stops the deploy. — _proved by:_ manual, on phase 1's deploy (CI only)
 - **B5.** Every table in `schema.sql` has `id`, `created_at` and `updated_at`, and every foreign key deletes with its owner (`ON DELETE CASCADE`). — _proved by:_ `src/shared/db/__tests__/schema-conventions.test.ts`, "gives $name an id, created_at and updated_at" and "deletes the rows of $name with their owner"
 - **B6.** Every repository passes its existing contract tests, against the fake and D1, unchanged. — _proved by:_ `session-repository.contract.test.ts` and `email-request-log.contract.test.ts` in `src/accounts/infrastructure/__tests__/` (phase 2); the account and email-challenge suites follow in phase 3
-- **B7.** A first save sets `created_at` and `updated_at` to the `Clock`'s instant; a later save of the same aggregate keeps `created_at` and moves `updated_at` to the new instant. — _proved by:_ `src/accounts/infrastructure/__tests__/d1-timestamps.integration.test.ts`, "sets both on a session's first save, then moves only updated_at"
+- **B7.** A first save sets `created_at` and `updated_at` to the `Clock`'s instant; a later save of the same aggregate keeps `created_at` and moves `updated_at` to the new instant. An account's `created_at` is its own `createdAt`, which the domain keeps and which is the `Clock`'s instant when it is created. — _proved by:_ `src/accounts/infrastructure/__tests__/d1-timestamps.integration.test.ts`, "sets both on a session's first save, then moves only updated_at" and "sets both on an account's first save, then moves only updated_at"
 - **B8.** The daily jobs delete the same rows and log the same counts as before; from the end of phase 3 all three run on Reylo. — _proved by:_ `workers/__tests__/jobs.integration.test.ts`, "deletes day-old challenges and expired sessions on its daily cron, and keeps the rest" (two of three jobs on Reylo in phase 2)
 - **B9.** A query naming a column that doesn't exist fails `bun run typecheck`. — _proved by:_ manual, once in phase 2 (a deliberate typo, reverted): `bun run typecheck` stopped at `find_session_by_id_hash.sql:3:7: no such column: id_hsh`, in its `queries` step
 
@@ -127,7 +127,7 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 **Outside-in TDD checklist:**
 
 - [ ] Contract tests (B6): `account-repository.contract.test.ts` and `email-challenge-repository.contract.test.ts`, unchanged, pass against the Reylo adapters, including the parallel guesses counted with `update … returning`.
-- [ ] Integration test (B7): the same re-save case for `D1AccountRepository`, in `d1-timestamps.integration.test.ts`.
+- [x] Integration test (B7): the same re-save case for `D1AccountRepository`, in `d1-timestamps.integration.test.ts`.
 - [ ] Integration tests: `stored-secrets.integration`, `register-accounts.integration`, `accounts.integration` and `local-d1.integration` pass on the binding instead of Drizzle (the last on a plain-SQL fixture once the Drizzle fixture schema goes).
 
 **To-do:**
