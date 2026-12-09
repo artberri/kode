@@ -47,7 +47,6 @@ export default async function Code() {
 				action={completeByCode}
 				submitLabel={m.dashboard_code_submit()}
 				askAgainHref={SIGN_IN_PAGE}
-				withHint
 			/>
 		</AccountPage>
 	);

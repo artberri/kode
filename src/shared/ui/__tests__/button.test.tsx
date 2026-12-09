@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { SubmitEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Button } from "../button";
@@ -33,6 +34,27 @@ describe("Button", () => {
 
 		expect(screen.getByRole("button")).toBeDisabled();
 		expect(onClick).not.toHaveBeenCalled();
+	});
+
+	it("while pending, keeps its name, says it is busy and posts nothing more", async () => {
+		const user = userEvent.setup();
+		const onSubmit = vi.fn<(event: SubmitEvent<HTMLFormElement>) => void>((event) => {
+			event.preventDefault();
+		});
+		render(
+			<form onSubmit={onSubmit}>
+				<Button type="submit" icon="download" pending>
+					Hasi saioa
+				</Button>
+			</form>,
+		);
+
+		const button = screen.getByRole("button", { name: "Hasi saioa" });
+		await user.click(button);
+
+		expect(button).toHaveAttribute("aria-disabled", "true");
+		expect(button).toBeEnabled();
+		expect(onSubmit).not.toHaveBeenCalled();
 	});
 
 	it("is a link with href", () => {

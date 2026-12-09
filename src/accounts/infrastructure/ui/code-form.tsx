@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { m } from "@/shared/i18n/paraglide/messages";
 import { Button } from "@/shared/ui/button";
 import { Notice } from "@/shared/ui/notice";
+import { SubmitButton } from "@/shared/ui/submit-button";
 
 import { NEXT_FIELD } from "../web/settings-handlers";
 import type { CodeFormState, Redirect } from "../web/sign-in-handlers";
@@ -26,8 +27,6 @@ export interface CodeFormProps<Done extends string> {
 	readonly askAgainHref: string;
 	/** The step the re-authentication check leads to, posted with the code; none for sign-in. */
 	readonly nextStep?: string;
-	/** Whether the field says how to type the code under it: the sign-in page does. */
-	readonly withHint?: boolean;
 }
 
 const INITIAL: CodeFormState = { status: "idle", code: "" };
@@ -41,7 +40,6 @@ export function CodeForm<Done extends string>({
 	submitLabel,
 	askAgainHref,
 	nextStep,
-	withHint = false,
 }: CodeFormProps<Done>) {
 	const [state, formAction] = useActionState<CodeFormAnswer<Done>, FormData>(action, INITIAL);
 	const [code, setCode] = useState("code" in state ? state.code : "");
@@ -56,7 +54,6 @@ export function CodeForm<Done extends string>({
 				<CodeField
 					label={m.dashboard_code_label()}
 					placeholder={m.dashboard_code_placeholder()}
-					hint={withHint ? m.dashboard_code_hint() : undefined}
 					value={code}
 					onChange={setCode}
 					error={failed ? m.dashboard_code_failed() : undefined}
@@ -64,9 +61,9 @@ export function CodeForm<Done extends string>({
 				{state.status === "rate-limited" && (
 					<Notice tone="error">{m.dashboard_rate_limited()}</Notice>
 				)}
-				<Button type="submit" size="lg" block>
+				<SubmitButton size="lg" block>
 					{submitLabel}
-				</Button>
+				</SubmitButton>
 			</form>
 			{failed ? (
 				<Button href={askAgainHref} variant="outline" size="lg" block>

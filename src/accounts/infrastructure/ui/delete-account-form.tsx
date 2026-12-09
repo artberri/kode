@@ -3,8 +3,8 @@
 import { useActionState, useState } from "react";
 
 import { m } from "@/shared/i18n/paraglide/messages";
-import { Button } from "@/shared/ui/button";
 import { Notice } from "@/shared/ui/notice";
+import { SubmitButton } from "@/shared/ui/submit-button";
 import { TextField } from "@/shared/ui/text-field";
 
 import type { DeleteAccountAnswer as Answer } from "../web/settings-handlers";
@@ -47,9 +47,9 @@ export function DeleteAccountForm({ action }: DeleteAccountFormProps) {
 			{state.status === "reauthentication-needed" && (
 				<Notice tone="error">{m.dashboard_settings_check_expired()}</Notice>
 			)}
-			<Button type="submit" variant="danger" icon="trash" size="lg" block>
+			<SubmitButton variant="danger" icon="trash" size="lg" block>
 				{m.dashboard_settings_delete_submit()}
-			</Button>
+			</SubmitButton>
 		</form>
 	);
 }

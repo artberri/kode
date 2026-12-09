@@ -12,6 +12,11 @@ const PROPS = {
 	deleteAccount: async () => await Promise.resolve({ status: "idle" } as const),
 };
 
+/** What the page's status lines say: each form's submit button has one, empty until it sends. */
+function announced() {
+	return screen.getAllByRole("status").map((status) => status.textContent);
+}
+
 describe("SettingsView", () => {
 	it("shows the account's address, and the day it was created in the Basque Country", () => {
 		render(<SettingsView {...PROPS} />);
@@ -49,12 +54,13 @@ describe("SettingsView", () => {
 	});
 
 	it("says the address changed only when it just did", () => {
+		const changed = "Helbide elektronikoa aldatu da.";
 		const { rerender } = render(<SettingsView {...PROPS} />);
-		expect(screen.queryByRole("status")).not.toBeInTheDocument();
+		expect(announced()).not.toContain(changed);
 
 		rerender(<SettingsView {...PROPS} emailChanged />);
 
-		expect(screen.getByRole("status")).toHaveTextContent("Helbide elektronikoa aldatu da.");
+		expect(announced()).toContain(changed);
 	});
 
 	it("is headed Ezarpenak", () => {

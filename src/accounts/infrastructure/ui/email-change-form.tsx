@@ -3,8 +3,8 @@
 import { useActionState, useState } from "react";
 
 import { m } from "@/shared/i18n/paraglide/messages";
-import { Button } from "@/shared/ui/button";
 import { Notice } from "@/shared/ui/notice";
+import { SubmitButton } from "@/shared/ui/submit-button";
 import { TextField } from "@/shared/ui/text-field";
 
 import type { EmailChangeAnswer as Answer } from "../web/settings-handlers";
@@ -61,9 +61,9 @@ export function EmailChangeForm({ action }: EmailChangeFormProps) {
 				error={fieldError(state.status)}
 			/>
 			{notice !== undefined && <Notice tone="error">{notice}</Notice>}
-			<Button type="submit" size="lg" block>
+			<SubmitButton size="lg" block>
 				{m.dashboard_settings_email_submit()}
-			</Button>
+			</SubmitButton>
 		</form>
 	);
 }
