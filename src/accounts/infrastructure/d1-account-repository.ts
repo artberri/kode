@@ -1,72 +1,68 @@
-import { eq } from "drizzle-orm";
-import { type DrizzleD1Database, drizzle } from "drizzle-orm/d1";
-
-import type { SaveResult } from "@/shared/building-blocks";
-import { excludedColumnsExcept } from "@/shared/db/excluded-columns";
-import { accounts } from "@/shared/db/schema";
-import { isUniqueViolation } from "@/shared/db/unique-violation";
+import type { Clock, SaveResult } from "@/shared/building-blocks";
 
 import type { AccountRepository } from "../application/account-repository";
 import { Account } from "../domain/account";
 import type { EmailAddress } from "../domain/email-address";
+import { deleteAccount, findAccountByEmail, findAccountById, saveAccount } from "./queries";
 import { storedEmail } from "./stored-email";
 
+/** An `accounts` row as the queries read it. */
+type AccountRow = findAccountById.Row;
+
 /**
- * Accounts in D1's `accounts` table, whose unique index on `email` decides who gets an address.
+ * Accounts in D1's `accounts` table, whose unique index on `email` decides who gets an address,
+ * through the slice's Reylo queries (docs/decisions/0028-reylo-d1.md). `created_at` is the
+ * account's own `createdAt`, which the domain keeps; `updated_at` is the `Clock`'s instant.
  * Deleting one deletes its sessions and challenges, which reference it `ON DELETE CASCADE`.
  */
 export class D1AccountRepository implements AccountRepository {
-	readonly #db: DrizzleD1Database;
+	readonly #db: D1Database;
+	readonly #clock: Clock;
 
-	constructor(database: D1Database) {
-		this.#db = drizzle(database);
+	constructor(database: D1Database, clock: Clock) {
+		this.#db = database;
+		this.#clock = clock;
 	}
 
 	async save(account: Account): Promise<SaveResult> {
-		try {
-			await this.#db
-				.insert(accounts)
-				.values({
-					id: account.id,
-					email: account.email,
-					termsAcceptedAt: account.termsAcceptedAt,
-					termsVersion: account.termsVersion,
-					createdAt: account.createdAt,
-				})
-				.onConflictDoUpdate({
-					target: accounts.id,
-					set: excludedColumnsExcept(accounts, ["id", "createdAt"]),
-				});
-		} catch (error) {
-			if (isUniqueViolation(error)) {
-				return { status: "conflict" };
-			}
-			throw error;
+		const result = await saveAccount.try(this.#db, {
+			id: account.id,
+			email: account.email,
+			terms_accepted_at: account.termsAcceptedAt.getTime(),
+			terms_version: account.termsVersion,
+			created_at: account.createdAt.getTime(),
+			updated_at: this.#clock.now().getTime(),
+		});
+		if (result.error === undefined) {
+			return { status: "saved" };
 		}
-		return { status: "saved" };
+		if (result.error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+			return { status: "conflict" };
+		}
+		throw new Error(`Saving an account failed: ${result.error.code}`, { cause: result.error });
 	}
 
 	async delete(id: string): Promise<void> {
-		await this.#db.delete(accounts).where(eq(accounts.id, id));
+		await deleteAccount.run(this.#db, { id });
 	}
 
 	async findById(id: string): Promise<Account | undefined> {
-		const [row] = await this.#db.select().from(accounts).where(eq(accounts.id, id));
-		return row === undefined ? undefined : toAccount(row);
+		const row = await findAccountById.run(this.#db, { id });
+		return row === null ? undefined : toAccount(row);
 	}
 
 	async findByEmail(email: EmailAddress): Promise<Account | undefined> {
-		const [row] = await this.#db.select().from(accounts).where(eq(accounts.email, email));
-		return row === undefined ? undefined : toAccount(row);
+		const row = await findAccountByEmail.run(this.#db, { email });
+		return row === null ? undefined : toAccount(row);
 	}
 }
 
-function toAccount(row: typeof accounts.$inferSelect): Account {
+function toAccount(row: AccountRow): Account {
 	return Account.restore({
 		id: row.id,
 		email: storedEmail(row.email),
-		createdAt: row.createdAt,
-		termsAcceptedAt: row.termsAcceptedAt,
-		termsVersion: row.termsVersion,
+		createdAt: new Date(row.created_at),
+		termsAcceptedAt: new Date(row.terms_accepted_at),
+		termsVersion: row.terms_version,
 	});
 }

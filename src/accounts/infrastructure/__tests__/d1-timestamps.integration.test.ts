@@ -4,9 +4,11 @@ import { FixedClock } from "@/shared/building-blocks/infrastructure/__testing__/
 import { type LocalD1, startLocalD1 } from "@/shared/db/__testing__";
 import { uuidv7 } from "@/shared/db/uuidv7";
 
+import { EmailChallenge } from "../../domain/email-challenge";
 import { Session } from "../../domain/session";
 import { emailAddress, newAccount } from "../__testing__/helpers";
 import { D1AccountRepository } from "../d1-account-repository";
+import { D1EmailChallengeRepository } from "../d1-email-challenge-repository";
 import { D1SessionRepository } from "../d1-session-repository";
 
 // The D1 adapters stamp each row with the `Clock`'s instant (docs/decisions/0028-reylo-d1.md): a
@@ -39,10 +41,31 @@ describe("the D1 adapters' timestamps", () => {
 			.first<Stamps>();
 	}
 
+	it("sets both on an account's first save, then moves only updated_at", async () => {
+		const clock = new FixedClock(FIRST);
+		const accounts = new D1AccountRepository(local.binding, clock);
+		const account = newAccount(uuidv7(), emailAddress("jon@kode.eus"), FIRST);
+
+		await accounts.save(account);
+
+		expect(await stampsOf("accounts", account.id)).toEqual({
+			created_at: FIRST.getTime(),
+			updated_at: FIRST.getTime(),
+		});
+
+		clock.advance(LATER_MS);
+		await accounts.save(account);
+
+		expect(await stampsOf("accounts", account.id)).toEqual({
+			created_at: FIRST.getTime(),
+			updated_at: FIRST.getTime() + LATER_MS,
+		});
+	});
+
 	it("sets both on a session's first save, then moves only updated_at", async () => {
 		const clock = new FixedClock(FIRST);
 		const account = newAccount(uuidv7(), emailAddress("ane@kode.eus"), FIRST);
-		await new D1AccountRepository(local.binding).save(account);
+		await new D1AccountRepository(local.binding, clock).save(account);
 		const sessions = new D1SessionRepository(local.binding, clock);
 		const session = Session.create({
 			id: uuidv7(),
@@ -64,6 +87,36 @@ describe("the D1 adapters' timestamps", () => {
 		expect(await stampsOf("sessions", session.id)).toEqual({
 			created_at: FIRST.getTime(),
 			updated_at: FIRST.getTime() + LATER_MS,
+		});
+	});
+
+	it("sets both on a challenge's first save, then moves only updated_at, also for a guess", async () => {
+		const clock = new FixedClock(FIRST);
+		const challenges = new D1EmailChallengeRepository(local.binding, clock);
+		const challenge = EmailChallenge.create({
+			id: uuidv7(),
+			purpose: "sign-up",
+			accountId: null,
+			email: emailAddress("miren@kode.eus"),
+			codeHmac: "c".repeat(64),
+			now: FIRST,
+		});
+
+		await challenges.save(challenge);
+
+		expect(await stampsOf("email_challenges", challenge.id)).toEqual({
+			created_at: FIRST.getTime(),
+			updated_at: FIRST.getTime(),
+		});
+
+		clock.advance(LATER_MS);
+		await challenges.save(challenge);
+		clock.advance(LATER_MS);
+		await challenges.countGuess(challenge.id);
+
+		expect(await stampsOf("email_challenges", challenge.id)).toEqual({
+			created_at: FIRST.getTime(),
+			updated_at: FIRST.getTime() + 2 * LATER_MS,
 		});
 	});
 });

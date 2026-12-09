@@ -67,7 +67,7 @@ A small dedicated Worker bound to the `kode.eus/k/*` and `kode.eus/q/*` routes, 
 
 ### Data
 
-Cloudflare **D1** (SQLite) for accounts, sessions, bio pages, short links, QR designs, abuse reports and stats totals, with Drizzle ([decision 0011](decisions/0011-drizzle-d1.md)): every table has a UUIDv7 `id`, `created_at` and `updated_at`, and rows that belong to another are deleted with it. **Tables arrive with the code that uses them:** each issue below adds its own table in its own migration, and none exists before. Main tables, roughly:
+Cloudflare **D1** (SQLite) for accounts, sessions, bio pages, short links, QR designs, abuse reports and stats totals, with its schema in `reylo/schema.sql` and typed SQL queries from Reylo ([decision 0028](decisions/0028-reylo-d1.md)): every table has a UUIDv7 `id`, `created_at` and `updated_at`, and rows that belong to another are deleted with it. **Tables arrive with the code that uses them:** each issue below adds its own table in its own migration, and none exists before. Main tables, roughly:
 
 - `accounts` (email), `sessions` and `email_challenges`: #11, shaped by [decision 0018](decisions/0018-accounts-and-sign-in.md)
 - `bio_pages` (account_id, username, display_name, bio, avatar_key, theme, published): #28
@@ -108,7 +108,7 @@ Analytics Engine keeps raw data for three months, which fits the privacy model: 
 
 1. ~~Redirect: dedicated Worker vs a Next.js route~~: a dedicated Worker, [decision 0006](decisions/0006-redirect-worker.md)
 2. How bio page buttons are counted
-3. ~~D1 schema and migrations tool~~: Drizzle, [decision 0011](decisions/0011-drizzle-d1.md); the stats totals, [decision 0013](decisions/0013-stats-totals-shape.md)
+3. ~~D1 schema and migrations tool~~: Reylo, [decision 0028](decisions/0028-reylo-d1.md), which superseded 0011; the stats totals, [decision 0013](decisions/0013-stats-totals-shape.md)
 4. ~~Stats: Analytics Engine + cron vs Queues + D1~~: Analytics Engine and a scheduled job, [decision 0007](decisions/0007-analytics-engine-stats.md)
 5. ~~Email provider for sign-in emails~~: Cloudflare Email Sending, [decision 0009](decisions/0009-cloudflare-email-sending.md)
 6. ~~Whether `app.kode.eus` is the same Next.js app (host-based routing) or a separate deployment~~: the same app, [decision 0008](decisions/0008-app-subdomain-same-app.md)

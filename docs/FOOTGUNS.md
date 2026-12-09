@@ -132,26 +132,24 @@ useFullPageRedirect(state); // src/accounts/infrastructure/ui/use-full-page-redi
 
 A Route Handler, such as `/amaitu-saioa`, answers with its own 303, so the browser loads the next page in full and the rewrite applies.
 
-## A D1 that Drizzle migrated needs the handover before Wrangler applies anything
+## A local D1 from before Reylo fails `db:migrate`
 
-Wrangler records what it applied in its own table, `d1_migrations`, and never read Drizzle's `__drizzle_migrations` ([decision 0028](decisions/0028-reylo-d1.md)). A local D1 made before the move to Reylo has every table and no `d1_migrations`.
+Wrangler records what it applied in its own table, `d1_migrations` ([decision 0028](decisions/0028-reylo-d1.md)). A local D1 made before the move to Reylo, and not migrated with `bun run db:migrate` between that move and the removal of its one-off handover script, has every table and no `d1_migrations`.
 
 **Wrong**
 
 ```sh
-bunx wrangler d1 migrations apply DB --local     # or --remote
+bun run db:migrate   # on such a database: Wrangler runs init, and its first create table fails
 ```
-
-Wrangler sees nothing applied and runs `init` on a database that already has its tables, so the first `create table` fails.
 
 **Right**
 
 ```sh
-bun run db:generate <name>   # Reylo Migrate writes the migration from reylo/schema.sql
-bun run db:migrate           # the handover, then wrangler d1 migrations apply --local
+rm -rf .wrangler/state/v3/d1   # the local D1 holds only test data
+bun run db:migrate
 ```
 
-`scripts/d1-handover.sql` records `init` as applied when Drizzle's history holds exactly its five migrations, and drops that history. On a database with no Drizzle history, or one already handed over, it changes nothing; any other history it drops without recording anything. The deploy job runs it before `--remote` the same way. A local D1 the handover can't record fails the apply: delete `.wrangler/state/v3/d1` and run `bun run db:migrate` again. `db:generate` with no schema change still writes a migration, an empty one for data changes: delete it if you didn't mean one.
+Change the schema in `reylo/schema.sql` and run `bun run db:generate <name>`: Reylo Migrate writes the migration, and `db:migrate` applies it. `db:generate` with no schema change still writes a migration, an empty one for data changes: delete it if you didn't mean one.
 
 ## D1's `exec()` takes each line as a statement
 

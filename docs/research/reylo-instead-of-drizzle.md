@@ -172,16 +172,17 @@ The other breaking changes in 0.11.0 touch ClickHouse, Postgres, Aurora DSQL, li
 
 ## Bundle size on 0.11.0 (2026-12-09)
 
-Measured with `wrangler deploy -c wrangler.jobs.jsonc --dry-run` in phase 2 of the migration, with sessions and the email request log on Reylo, `js.drivers: [d1]` set, and the accounts and email-challenge repositories still on Drizzle:
+Measured with `wrangler deploy -c wrangler.jobs.jsonc --dry-run` in phase 2 of the migration, with sessions and the email request log on Reylo, `js.drivers: [d1]` set, and the accounts and email-challenge repositories still on Drizzle, and again in phase 3, with every repository on Reylo and Drizzle removed:
 
 | Jobs Worker                                 | Total upload | Gzip      |
 | ------------------------------------------- | ------------ | --------- |
 | `main` before the port (Drizzle only)       | 216.19 KiB   | 43.12 KiB |
 | Phase 2 (Reylo and Drizzle, D1 driver only) | 282.05 KiB   | 60.96 KiB |
+| Phase 3 (Reylo only, D1 driver only)        | 115.13 KiB   | 27.32 KiB |
 
 - Reylo adds about 66 KiB, 18 KiB gzipped. The spike, with every driver, added about 71 KiB, 19 KB gzipped, so dropping the other drivers saved only about 5 KiB: almost all of the growth is Reylo's own runtime.
 - The generated module lists only `reylo.d1Driver`, but the other drivers' names still appear in the bundle a handful of times, likely in error messages.
-- Drizzle leaves in phase 3, and the net change gets measured again then. Either way the Worker stays far below the 3 MB compressed size limit of the Workers Free plan.
+- With Drizzle gone in phase 3, the Worker is about 101 KiB smaller than on Drizzle alone, 16 KiB gzipped: Drizzle weighed about 167 KiB, more than twice Reylo's runtime. Either way the Worker stays far below the 3 MB compressed size limit of the Workers Free plan.
 
 - https://reylo.dev/, https://reylo.dev/docs/d1, https://reylo.dev/docs/migrate, https://reylo.dev/docs/sqlite, https://reylo.dev/docs/typescript, https://reylo.dev/docs/inference
 - https://github.com/reylosql/reylo (repository, contributors, releases), https://github.com/reylosql/reylo/tree/main/examples/cloudflare-workers

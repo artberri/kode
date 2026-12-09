@@ -1,14 +1,14 @@
-CREATE TABLE `children` (
-	`id` text PRIMARY KEY NOT NULL,
-	`owner_id` text NOT NULL,
-	`created_at` integer NOT NULL,
-	`updated_at` integer NOT NULL,
-	FOREIGN KEY (`owner_id`) REFERENCES `owners`(`id`) ON UPDATE no action ON DELETE cascade
+create table owners (
+	id text primary key not null,
+	name text not null,
+	created_at integer not null,
+	updated_at integer not null
 );
---> statement-breakpoint
-CREATE TABLE `owners` (
-	`id` text PRIMARY KEY NOT NULL,
-	`name` text NOT NULL,
-	`created_at` integer NOT NULL,
-	`updated_at` integer NOT NULL
+
+create table children (
+	id text primary key not null,
+	owner_id text not null,
+	created_at integer not null,
+	updated_at integer not null,
+	foreign key (owner_id) references owners (id) on delete cascade
 );
