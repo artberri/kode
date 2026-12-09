@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { type EmailAddress, parseEmailAddress } from "../email-address";
 import { EmailChallenge, type EmailChallengeProps } from "../email-challenge";
+import { TERMS_VERSION } from "../terms";
 
 /** An address the test knows is valid. */
 function address(input: string): EmailAddress {
@@ -20,13 +21,14 @@ const PROPS: EmailChallengeProps = {
 	purpose: "sign-in",
 	email: EMAIL,
 	accountId: "0193a1b2-0000-7000-8000-000000000002",
+	termsVersion: null,
 	codeHmac: "b".repeat(64),
 	guesses: 2,
 	expiresAt: new Date("2026-12-01T10:15:00Z"),
 };
 
 describe("EmailChallenge", () => {
-	it("creates a challenge that expires in 15 minutes, with no guesses yet", () => {
+	it("creates a sign-up challenge that expires in 15 minutes, with no guesses yet and the terms in force", () => {
 		const challenge = EmailChallenge.create({
 			id: PROPS.id,
 			purpose: "sign-up",
@@ -41,10 +43,35 @@ describe("EmailChallenge", () => {
 				...PROPS,
 				purpose: "sign-up",
 				accountId: null,
+				termsVersion: TERMS_VERSION,
 				guesses: 0,
 				expiresAt: new Date("2026-12-01T10:15:00Z"),
 			}),
 		);
+	});
+
+	it("carries no terms version for any purpose but sign-up", () => {
+		const challenge = EmailChallenge.create({
+			id: PROPS.id,
+			purpose: "sign-in",
+			accountId: "0193a1b2-0000-7000-8000-000000000002",
+			email: EMAIL,
+			codeHmac: PROPS.codeHmac,
+			now: NOW,
+		});
+
+		expect(challenge.termsVersion).toBeNull();
+	});
+
+	it("keeps its terms version after a guess", () => {
+		const challenge = EmailChallenge.restore({
+			...PROPS,
+			purpose: "sign-up",
+			accountId: null,
+			termsVersion: TERMS_VERSION,
+		});
+
+		expect(challenge.withGuess().termsVersion).toBe(TERMS_VERSION);
 	});
 
 	it("restores a challenge as it was stored", () => {

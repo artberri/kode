@@ -3,10 +3,9 @@ import { migrate } from "drizzle-orm/d1/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestHarness, type TestHarness } from "wrangler";
 
-import { Account } from "@/accounts/domain/account";
 import { EmailChallenge } from "@/accounts/domain/email-challenge";
 import { Session, SESSION_IDLE_MS } from "@/accounts/domain/session";
-import { emailAddress } from "@/accounts/infrastructure/__testing__/helpers";
+import { emailAddress, newAccount } from "@/accounts/infrastructure/__testing__/helpers";
 import {
 	d1Repositories,
 	type Repositories,
@@ -74,11 +73,7 @@ describe("the jobs Worker", () => {
 
 	it("deletes day-old challenges and expired sessions on its daily cron, and keeps the rest", async () => {
 		const now = Date.now();
-		const account = Account.create({
-			id: uuidv7(now),
-			email: emailAddress("ane@kode.eus"),
-			now: new Date(now),
-		});
+		const account = newAccount(uuidv7(now), emailAddress("ane@kode.eus"), new Date(now));
 		await repositories.accounts.save(account);
 		// Minutes either side, so the seconds the run takes can't move a row across the line.
 		const recent = challengeMade(now, 23, "jon@kode.eus");

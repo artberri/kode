@@ -1,4 +1,5 @@
 import type { EmailAddress } from "./email-address";
+import { TERMS_VERSION } from "./terms";
 
 /** What an email challenge proves the address for. */
 export const CHALLENGE_PURPOSES = [
@@ -36,6 +37,8 @@ export interface EmailChallengeProps {
 	readonly email: EmailAddress;
 	/** The account it signs in to; none for a sign-up. */
 	readonly accountId: string | null;
+	/** The version of the terms a sign-up accepted, which the account it creates records; none otherwise. */
+	readonly termsVersion: string | null;
 	/** The HMAC-SHA-256 of the code under a secret, in hex. */
 	readonly codeHmac: string;
 	/** How many codes were typed for it, the right one included: each is counted before it is compared. */
@@ -69,6 +72,7 @@ export class EmailChallenge implements EmailChallengeProps {
 	readonly purpose: ChallengePurpose;
 	readonly email: EmailAddress;
 	readonly accountId: string | null;
+	readonly termsVersion: string | null;
 	readonly codeHmac: string;
 	/** How many codes were typed for it, the right one included: each is counted before it is compared. */
 	readonly guesses: number;
@@ -80,16 +84,21 @@ export class EmailChallenge implements EmailChallengeProps {
 		this.purpose = props.purpose;
 		this.email = props.email;
 		this.accountId = props.accountId;
+		this.termsVersion = props.termsVersion;
 		this.codeHmac = props.codeHmac;
 		this.guesses = props.guesses;
 		this.expiresAt = new Date(props.expiresAt);
 		Object.freeze(this);
 	}
 
-	/** A new challenge, expiring 15 minutes from `now`, with no guesses yet. */
+	/**
+	 * A new challenge, expiring 15 minutes from `now`, with no guesses yet. A sign-up is only asked
+	 * for with the terms accepted, so its challenge carries the version in force.
+	 */
 	static create({ now, ...challenge }: NewEmailChallenge): EmailChallenge {
 		return new EmailChallenge({
 			...challenge,
+			termsVersion: challenge.purpose === "sign-up" ? TERMS_VERSION : null,
 			guesses: 0,
 			expiresAt: new Date(now.getTime() + CHALLENGE_LIFETIME_MS),
 		});
@@ -131,6 +140,7 @@ export class EmailChallenge implements EmailChallengeProps {
 			purpose: this.purpose,
 			email: this.email,
 			accountId: this.accountId,
+			termsVersion: this.termsVersion,
 			codeHmac: this.codeHmac,
 			guesses: this.guesses + 1,
 			expiresAt: this.expiresAt,

@@ -19,7 +19,7 @@ async function accountFor(
 	challenge: EmailChallenge,
 	now: Date,
 	accounts: AccountRepository,
-): Promise<Account | "no-account" | "email-taken"> {
+): Promise<Account | "no-account" | "email-taken" | "no-terms"> {
 	if (challenge.accountId !== null) {
 		const account = await accounts.findById(challenge.accountId);
 		return account?.email === challenge.email ? account : "no-account";
@@ -28,7 +28,16 @@ async function accountFor(
 	if (existing !== undefined) {
 		return existing;
 	}
-	const account = Account.create({ id: uuidv7(now.getTime()), email: challenge.email, now });
+	// Every sign-up challenge carries the terms it accepted; one without them makes no account.
+	if (challenge.termsVersion === null) {
+		return "no-terms";
+	}
+	const account = Account.create({
+		id: uuidv7(now.getTime()),
+		email: challenge.email,
+		now,
+		termsVersion: challenge.termsVersion,
+	});
 	return (await accounts.save(account)).status === "saved" ? account : "email-taken";
 }
 

@@ -56,7 +56,7 @@ describe("the accounts tables", () => {
 	async function insertAccount(email: string): Promise<string> {
 		const [row] = await local.db
 			.insert(accounts)
-			.values({ email })
+			.values({ email, termsAcceptedAt: NOW, termsVersion: "2026-12-08" })
 			.returning({ id: accounts.id });
 		if (row === undefined) {
 			throw new Error("the insert returned no row");

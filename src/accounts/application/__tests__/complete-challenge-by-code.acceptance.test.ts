@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { TERMS_VERSION } from "../../domain/terms";
 import { signInDependencies } from "../../infrastructure/__testing__/dependencies";
 import { PASSING_BOT_TOKEN } from "../../infrastructure/__testing__/fake-bot-check";
 import {
@@ -42,6 +43,7 @@ function setup() {
 		const result = await request.execute({
 			email: ADDRESS,
 			botToken: PASSING_BOT_TOKEN,
+			termsAccepted: true,
 		});
 		const message = onlyMessage(dependencies.sender);
 		const code = codeOf(message);
@@ -80,6 +82,19 @@ describe("completeChallengeByCode", () => {
 			accountId: account?.id,
 		});
 		expect(sessions.all).toMatchObject([{ accountId: account?.id, signedInAt: NOW }]);
+	});
+
+	it("records on the new account when it accepted the terms, and which version", async () => {
+		const { ask, complete, accounts, clock } = setup();
+		const { challengeId, code } = await ask();
+		clock.advance(MINUTE_MS);
+
+		await complete(challengeId, code);
+
+		expect(await accounts.findByEmail(ADDRESS)).toMatchObject({
+			termsAcceptedAt: new Date(NOW.getTime() + MINUTE_MS),
+			termsVersion: TERMS_VERSION,
+		});
 	});
 
 	it("signs in to the account the address has", async () => {

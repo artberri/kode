@@ -5,6 +5,7 @@ import { uuidv7 } from "@/shared/db/uuidv7";
 import { Account } from "../../domain/account";
 import type { EmailAddress } from "../../domain/email-address";
 import { EmailChallenge, MAX_GUESSES } from "../../domain/email-challenge";
+import { TERMS_VERSION } from "../../domain/terms";
 import { emailAddress } from "../__testing__/helpers";
 import {
 	type OpenBackend,
@@ -45,7 +46,12 @@ describe.each(REPOSITORY_BACKENDS)("EmailChallengeRepository, $name", (backend) 
 		const repositories = await store.empty();
 		({ challenges } = repositories);
 		// A sign-in's challenge belongs to an account, which the database insists exists.
-		const account = Account.create({ id: uuidv7(), email: ANE, now: new Date() });
+		const account = Account.create({
+			termsVersion: TERMS_VERSION,
+			id: uuidv7(),
+			email: ANE,
+			now: new Date(),
+		});
 		await repositories.accounts.save(account);
 		accountId = account.id;
 	});
@@ -69,6 +75,15 @@ describe.each(REPOSITORY_BACKENDS)("EmailChallengeRepository, $name", (backend) 
 
 		expect(await challenges.findById(up.id)).toEqual(up);
 		expect(await challenges.findById(inChallenge.id)).toEqual(inChallenge);
+	});
+
+	it("reads back the terms version a sign-up carries, and none for a sign-in", async () => {
+		const [up, inChallenge] = [signUp(), signIn()];
+		await challenges.save(up);
+		await challenges.save(inChallenge);
+
+		expect((await challenges.findById(up.id))?.termsVersion).toBe(TERMS_VERSION);
+		expect((await challenges.findById(inChallenge.id))?.termsVersion).toBeNull();
 	});
 
 	it("finds nothing for an unknown id", async () => {

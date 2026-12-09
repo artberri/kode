@@ -143,6 +143,7 @@ describe("requestSignIn", () => {
 			"guesses",
 			"id",
 			"purpose",
+			"termsVersion",
 		]);
 	});
 

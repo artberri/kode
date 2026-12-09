@@ -60,9 +60,26 @@ async function typeAndPost(email: string, kind: "sign-up" | "sign-in") {
 	);
 }
 
-/** Renders the form and posts `email` with it. */
+const SITE_HOME = "https://kode.eus/";
+const TERMS_LABEL = "Erabilera-baldintzak onartzen ditut, eta pribatutasun-politika irakurri dut.";
+
+/** The form of `kind`, posting to `action`. */
+function renderForm(kind: "sign-up" | "sign-in", action: Action) {
+	return render(
+		kind === "sign-up" ? (
+			<RequestForm kind="sign-up" action={action} siteKey={SITE_KEY} siteHome={SITE_HOME} />
+		) : (
+			<RequestForm kind="sign-in" action={action} siteKey={SITE_KEY} />
+		),
+	);
+}
+
+/** Renders the form and posts `email` with it, with the terms ticked on the sign-up form. */
 async function submit(email: string, kind: "sign-up" | "sign-in", action: Action) {
-	render(<RequestForm kind={kind} action={action} siteKey={SITE_KEY} />);
+	renderForm(kind, action);
+	if (kind === "sign-up") {
+		await userEvent.setup().click(screen.getByRole("checkbox", { name: TERMS_LABEL }));
+	}
 	await typeAndPost(email, kind);
 }
 
@@ -79,7 +96,7 @@ describe("RequestForm", () => {
 	});
 
 	it("shows Turnstile's widget in the form, with the page's site key", async () => {
-		render(<RequestForm kind="sign-up" action={answering("idle")} siteKey={SITE_KEY} />);
+		renderForm("sign-up", answering("idle"));
 
 		await vi.waitFor(() => {
 			expect(turnstile.rendered).toHaveLength(1);
@@ -108,7 +125,7 @@ describe("RequestForm", () => {
 	it("waits for a challenge still running before it posts", async () => {
 		turnstile = fakeTurnstile({ passAtOnce: false });
 		const action = answering("idle");
-		render(<RequestForm kind="sign-up" action={action} siteKey={SITE_KEY} />);
+		renderForm("sign-up", action);
 		await vi.waitFor(() => {
 			expect(turnstile.rendered).toHaveLength(1);
 		});
@@ -135,7 +152,7 @@ describe("RequestForm", () => {
 	});
 
 	it("asks for an email address, which phones and password managers recognise", () => {
-		render(<RequestForm kind="sign-up" action={answering("idle")} siteKey={SITE_KEY} />);
+		renderForm("sign-up", answering("idle"));
 
 		const field = screen.getByRole("textbox", { name: "Helbide elektronikoa" });
 		expect(field).toHaveAttribute("type", "email");
@@ -149,7 +166,7 @@ describe("RequestForm", () => {
 	] as const)("%s: posts the address with the %s button", async (kind, button) => {
 		const user = userEvent.setup();
 		const action = answering("idle");
-		render(<RequestForm kind={kind} action={action} siteKey={SITE_KEY} />);
+		renderForm(kind, action);
 
 		await user.type(
 			screen.getByRole("textbox", { name: "Helbide elektronikoa" }),
@@ -211,10 +228,66 @@ describe("RequestForm", () => {
 	});
 
 	it("leaves the browser's own validation to the server's Basque messages", () => {
-		render(<RequestForm kind="sign-in" action={answering("idle")} siteKey={SITE_KEY} />);
+		renderForm("sign-in", answering("idle"));
 
 		expect(screen.getByRole("button", { name: "Hasi saioa" }).closest("form")).toHaveAttribute(
 			"novalidate",
 		);
+	});
+
+	it("sign-up: asks to accept the terms, unticked and required, linking both pages on the site", () => {
+		renderForm("sign-up", answering("idle"));
+
+		const box = screen.getByRole("checkbox", { name: TERMS_LABEL });
+		expect(box).not.toBeChecked();
+		expect(box).toBeRequired();
+		expect(screen.getByRole("link", { name: "Erabilera-baldintzak" })).toHaveAttribute(
+			"href",
+			"https://kode.eus/baldintzak",
+		);
+		expect(screen.getByRole("link", { name: "pribatutasun-politika" })).toHaveAttribute(
+			"href",
+			"https://kode.eus/pribatutasuna",
+		);
+	});
+
+	it("sign-up: posts the ticked box with the address", async () => {
+		const action = answering("idle");
+
+		await submit("ane@kode.eus", "sign-up", action);
+
+		await vi.waitFor(() => {
+			expect(action.mock.lastCall?.[1].get("terms")).toBe("on");
+		});
+	});
+
+	it("sign-up: says the terms must be accepted, announced and tied to the box, keeping the address", async () => {
+		const action = answering("terms-not-accepted");
+		renderForm("sign-up", action);
+
+		await typeAndPost("ane@kode.eus", "sign-up");
+
+		const error = "Kontua sortzeko, erabilera-baldintzak onartu behar dituzu.";
+		expect(await screen.findByRole("alert")).toHaveTextContent(error);
+		expect(action.mock.lastCall?.[1].has("terms")).toBe(false);
+		const box = screen.getByRole("checkbox", { name: TERMS_LABEL });
+		expect(box).toHaveAccessibleDescription(error);
+		expect(box).toBeInvalid();
+		expect(screen.getByRole("textbox", { name: "Helbide elektronikoa" })).toHaveValue(
+			"ane@kode.eus",
+		);
+	});
+
+	it("sign-up: keeps the box ticked when the post fails for another reason", async () => {
+		await submit("ane@kode.eus", "sign-up", answering("send-failed"));
+
+		await screen.findByRole("alert");
+		expect(screen.getByRole("checkbox", { name: TERMS_LABEL })).toBeChecked();
+	});
+
+	it("sign-in: asks for no terms", () => {
+		renderForm("sign-in", answering("idle"));
+
+		expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
 	});
 });

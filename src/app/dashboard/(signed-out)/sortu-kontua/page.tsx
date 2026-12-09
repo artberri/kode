@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { RequestForm } from "@/accounts/infrastructure/ui/request-form";
 import { SIGN_IN_PAGE } from "@/accounts/infrastructure/web/paths";
 import { m } from "@/shared/i18n/paraglide/messages";
+import { siteHomeFor } from "@/shared/routing/host-routing";
 import { Icon } from "@/shared/ui/icon";
 
 import { requestSignUp } from "../../sign-in-actions";
@@ -61,6 +62,7 @@ export default async function SignUp() {
 				kind="sign-up"
 				action={requestSignUp}
 				siteKey={getCloudflareContext().env.TURNSTILE_SITE_KEY}
+				siteHome={siteHomeFor(process.env.NODE_ENV === "development", process.env["PORT"])}
 			/>
 			<OtherPage
 				question={m.dashboard_sign_up_have_account()}

@@ -116,6 +116,7 @@ describe("deleteAccount", () => {
 		const request = await requestSignUp.execute({
 			email: ADDRESS,
 			botToken: PASSING_BOT_TOKEN,
+			termsAccepted: true,
 			ip: IP,
 		});
 		const message = onlyMessage(sender);

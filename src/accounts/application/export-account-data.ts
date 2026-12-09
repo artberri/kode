@@ -15,7 +15,13 @@ export interface ExportedSession {
  * address, and what was observed, their live sessions. Nothing secret: no cookie secret, hash or code.
  */
 export interface AccountData {
-	readonly account: { readonly email: string; readonly createdAt: Date };
+	readonly account: {
+		readonly email: string;
+		readonly createdAt: Date;
+		/** When it accepted the terms of use, and which version. */
+		readonly termsAcceptedAt: Date;
+		readonly termsVersion: string;
+	};
 	readonly sessions: readonly ExportedSession[];
 }
 
@@ -42,7 +48,12 @@ export class ExportAccountData extends Query<string, AccountData | undefined> {
 		}
 		const sessions = await this.#sessions.findActiveByAccount(accountId, this.#clock.now());
 		return {
-			account: { email: account.email, createdAt: account.createdAt },
+			account: {
+				email: account.email,
+				createdAt: account.createdAt,
+				termsAcceptedAt: account.termsAcceptedAt,
+				termsVersion: account.termsVersion,
+			},
 			sessions: sessions.map(({ signedInAt, lastUsedAt, expiresAt }) => ({
 				signedInAt,
 				lastUsedAt,

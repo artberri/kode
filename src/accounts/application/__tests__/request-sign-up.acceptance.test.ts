@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { TERMS_VERSION } from "../../domain/terms";
 import { requestDependencies } from "../../infrastructure/__testing__/dependencies";
 import { PASSING_BOT_TOKEN } from "../../infrastructure/__testing__/fake-bot-check";
 import {
@@ -29,8 +30,11 @@ function setup() {
 		clock,
 		logger,
 	);
-	const request = async (email: string = ADDRESS, botToken: string = PASSING_BOT_TOKEN) =>
-		await useCase.execute({ email, botToken, ip: IP });
+	const request = async (
+		email: string = ADDRESS,
+		botToken: string = PASSING_BOT_TOKEN,
+		termsAccepted = true,
+	) => await useCase.execute({ email, botToken, termsAccepted, ip: IP });
 	return { ...dependencies, request };
 }
 
@@ -50,8 +54,38 @@ describe("requestSignUp", () => {
 			purpose: "sign-up",
 			email: ADDRESS,
 			accountId: null,
+			termsVersion: TERMS_VERSION,
 			guesses: 0,
 			expiresAt: new Date("2026-12-01T10:15:00Z"),
+		});
+	});
+
+	it("sends nothing without the terms accepted, whatever the account state", async () => {
+		const withoutAccount = setup();
+		const withAccount = setup();
+		await withAccount.accounts.seed(ADDRESS);
+
+		expect(await withoutAccount.request(ADDRESS, PASSING_BOT_TOKEN, false)).toStrictEqual({
+			status: "terms-not-accepted",
+		});
+		expect(await withAccount.request(ADDRESS, PASSING_BOT_TOKEN, false)).toStrictEqual({
+			status: "terms-not-accepted",
+		});
+
+		for (const { sender, challenges, botCheck, requestLog } of [withoutAccount, withAccount]) {
+			expect(sender.sent).toStrictEqual([]);
+			expect(challenges.all).toStrictEqual([]);
+			// Refused before the bot check and the limits, so it spends neither.
+			expect(botCheck.checked).toStrictEqual([]);
+			expect(requestLog.all).toStrictEqual([]);
+		}
+	});
+
+	it("still says an invalid address is invalid without the terms accepted", async () => {
+		const { request } = setup();
+
+		expect(await request("ane@kode", PASSING_BOT_TOKEN, false)).toStrictEqual({
+			status: "invalid-email",
 		});
 	});
 
@@ -122,6 +156,7 @@ describe("requestSignUp", () => {
 			"guesses",
 			"id",
 			"purpose",
+			"termsVersion",
 		]);
 		expect(challenge.codeHmac).toMatch(/^[\da-f]{64}$/u);
 	});
