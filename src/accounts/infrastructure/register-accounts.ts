@@ -81,7 +81,9 @@ function registerRepositories(builder: ContainerBuilder, env: AccountsJobsBindin
 	builder
 		.register(EmailChallengeRepository)
 		.useFactory(() => new D1EmailChallengeRepository(env.DB));
-	builder.register(EmailRequestLog).useFactory(() => new D1EmailRequestLog(env.DB));
+	builder
+		.register(EmailRequestLog)
+		.useFactory((container) => new D1EmailRequestLog(env.DB, container.get(Clock)));
 }
 
 /** The adapters over the email binding and the secrets. */
