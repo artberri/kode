@@ -1,8 +1,28 @@
-import { count } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { FIXTURE_MIGRATIONS, owners } from "../fixture";
+import { FIXTURE_MIGRATIONS } from "../fixture";
 import { type LocalD1, startLocalD1 } from "../local-d1";
+
+/** Inserts an owner for each name, in one batch. */
+async function insertOwners(database: D1Database, ...names: string[]): Promise<void> {
+	await database.batch(
+		names.map((name, index) =>
+			database
+				.prepare(
+					"insert into owners (id, name, created_at, updated_at) values (?, ?, 0, 0)",
+				)
+				.bind(`${name}-${String(index)}`, name),
+		),
+	);
+}
+
+/** The owners' names, in the order they were inserted. */
+async function ownerNames(database: D1Database): Promise<string[]> {
+	const { results } = await database
+		.prepare("select name from owners order by rowid")
+		.all<{ name: string }>();
+	return results.map(({ name }) => name);
+}
 
 describe("startLocalD1", () => {
 	let local: LocalD1;
@@ -16,11 +36,9 @@ describe("startLocalD1", () => {
 	});
 
 	it("starts a database with the migrations applied, where a row written reads back", async () => {
-		await local.db.insert(owners).values({ name: "Itziar" });
+		await insertOwners(local.binding, "Itziar");
 
-		const rows = await local.db.select({ name: owners.name }).from(owners);
-
-		expect(rows).toEqual([{ name: "Itziar" }]);
+		expect(await ownerNames(local.binding)).toEqual(["Itziar"]);
 	});
 });
 
@@ -40,13 +58,11 @@ describe("startLocalD1, twice at once", () => {
 	});
 
 	it("gives each its own empty database", async () => {
-		await first.db.insert(owners).values({ name: "Mikel" });
-		await second.db.insert(owners).values([{ name: "Ane" }, { name: "Jon" }]);
+		await insertOwners(first.binding, "Mikel");
+		await insertOwners(second.binding, "Ane", "Jon");
 
-		expect(await first.db.select({ name: owners.name }).from(owners)).toEqual([
-			{ name: "Mikel" },
-		]);
-		expect(await second.db.select({ rows: count() }).from(owners)).toEqual([{ rows: 2 }]);
+		expect(await ownerNames(first.binding)).toEqual(["Mikel"]);
+		expect(await ownerNames(second.binding)).toEqual(["Ane", "Jon"]);
 	});
 });
 

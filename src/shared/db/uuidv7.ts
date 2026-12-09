@@ -1,7 +1,7 @@
 /**
  * A UUIDv7 (RFC 9562): the Unix time in milliseconds in its first 48 bits, then the version, 74
  * random bits and the variant. Ids made in a later millisecond sort after earlier ones, so a table
- * keyed by them can order and paginate by creation time (docs/decisions/0011-drizzle-d1.md). Runs
+ * keyed by them can order and paginate by creation time (docs/decisions/0028-reylo-d1.md). Runs
  * on Node and workerd alike, through Web Crypto.
  */
 export function uuidv7(now: number = Date.now()): string {
