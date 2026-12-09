@@ -8,12 +8,15 @@ One record per file, `NNNN-<kebab-title>.md`, numbered in order (`0001-self-host
 
 An accepted record can be **amended** when a later change moves or renames what it names (a module, a file, a type, a command) and the decision itself stands. Update the name in place, so a reader following the record lands on what exists, and add an `Amended` line under **Status** saying what changed and why, with a link to the record or change behind it. Anything that changes what the record decides needs a new record.
 
+A record can end with an **annex**: the list its decision applies to, such as pages, hosts or routes, which the Decision section names as "those in the annex" instead of listing them. The annex can change in a pull request without a new record, as long as the rule in the Decision section still holds for the new entry; each change adds a dated line under the annex saying what changed and why, with a link to the change. A change that needs a different rule needs a new record.
+
 ## Sections
 
 - **Status:** `Proposed`, `Accepted` or `Superseded by NNNN` (with a link), followed by any `Amended YYYY-MM-DD: <what changed> (<link>)` lines.
 - **Context:** the situation and the forces at play, as they stood when the decision was taken.
 - **Decision:** what we do, stated as a rule.
 - **Consequences:** what the decision costs and enables, and the conditions under which it stops holding.
+- **Annex** (optional): the list the decision applies to, followed by its `YYYY-MM-DD: <what changed and why> (<link>)` lines.
 
 ## Accepting a record
 
