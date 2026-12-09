@@ -94,7 +94,7 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 - [x] `bun run check:hosts` passes.
 - [ ] After merge, the user checks the deploy log and the remote `d1_migrations` (risk 5).
 
-## Phase 2: Type queries with Reylo; port sessions and the email request log
+## Phase 2: Type queries with Reylo; port sessions and the email request log ✅
 
 **Description:** Bring in Reylo's codegen and port the two adapters the spike proved: sessions and the email request log. Two of the jobs Worker's three daily jobs then run on Reylo (expired challenges follow in phase 3), and the bundle is measured again.
 
@@ -116,9 +116,9 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings, from a clean checkout with no generated module on disk.
-- [ ] `bun run dev:jobs` and its `__scheduled` cron log the deleted counts.
-- [ ] `bun run check:hosts` passes.
+- [x] `bun run qa` passes with zero warnings, from a clean checkout with no generated module on disk.
+- [x] `bun run dev:jobs` and its `__scheduled` cron log the deleted counts.
+- [x] `bun run check:hosts` passes.
 
 ## Phase 3: Port accounts and email challenges, and remove Drizzle
 
@@ -144,4 +144,4 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 
 ## Next step
 
-Phase 1 is done; after its PR merges, the user checks the deploy log and the remote `d1_migrations` (risk 5). Then Phase 2: add `scripts/generate-queries.sh` and port sessions and the email request log, with their tests first. Run `/execute-plan .agents/plans/drizzle-to-reylo`.
+Phase 2 is done. Before phase 3 removes the handover, the user confirms risk 5: phase 1's deploy log and the remote `d1_migrations`. Then Phase 3: port accounts and email challenges with their contract tests first, then remove Drizzle. Run `/execute-plan .agents/plans/drizzle-to-reylo`.
