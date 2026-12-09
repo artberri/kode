@@ -53,7 +53,7 @@ Let people change their account's email and delete their account, both behind th
 | 3   | The brief sends a link and a code to the new address, but plan 02b removed links. Resolved (2026-12-08): code only, like sign-in. | Plan 02b        | Phase 1 | Resolved                                                                                                                                                   |
 | 4   | No email-change or delete artboard. Resolved (2026-12-08): build to the settings and code artboards, signed off from screenshots. | Planning        | Both    | Resolved                                                                                                                                                   |
 
-## Phase 1: Change the email
+## Phase 1: Change the email ✅
 
 > Design: `ArbelaEzarpenak` (the settings page) and `KontuaKodea` / `KontuaKodeaErroreak` (the code page) in <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: an email change end to end on `bun run preview` with two verified addresses.
@@ -76,9 +76,9 @@ Let people change their account's email and delete their account, both behind th
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] The user changes an email end to end on `bun run preview` with two verified addresses (the sign-off).
+- [x] The user changes an email end to end on `bun run preview` with two verified addresses (the sign-off).
 
-## Phase 2: Delete the account
+## Phase 2: Delete the account ✅
 
 > Design: `ArbelaEzarpenak` (its "Ezabatu kontua…" button) in <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: a deletion end to end on `bun run preview`.
@@ -96,13 +96,13 @@ Let people change their account's email and delete their account, both behind th
 - [x] `deleteAccount`; `delete` on `AccountRepository`
 - [x] The `goodbye` email kind and the delete copy, confirmed with the user
 - [x] The delete form in settings; the action clears the cookie and redirects to `https://kode.eus/` (`http://localhost:<port>/` under `next dev`)
-- [ ] Close #13 in the commit that finishes this plan (`Closes #13`), and check whether #10 can close
+- [x] Close #13 in the commit that finishes this plan (`Closes #13`), and check whether #10 can close
 
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] After deletion, the local D1 holds no row for the account.
-- [ ] The user deletes an account end to end on `bun run preview` (the sign-off).
+- [x] The user deletes an account end to end on `bun run preview` (the sign-off).
 
 ## Next step
 

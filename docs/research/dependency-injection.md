@@ -96,4 +96,4 @@ None of them changes the binding constraints above: each still needs a graph bui
 - Cloudflare, importable `env`: <https://developers.cloudflare.com/changelog/2025-03-17-importable-env>; bindings: <https://developers.cloudflare.com/workers/runtime-apis/bindings/>
 - OpenNext for Cloudflare, bindings and `getCloudflareContext`: <https://opennext.js.org/cloudflare/bindings>
 - awilix README (v14): <https://github.com/jeffijoe/awilix>; npm metadata for awilix, typed-inject and brandi
-- This repository: `src/accounts/`, `.agents/plans/accounts/02-sign-in-adapters.plan.md`, `03-sign-in-pages.plan.md`, decisions 0019 and 0021
+- This repository: `src/accounts/`, `.agents/plans/done/2026-12-09-accounts/02-sign-in-adapters.plan.md`, `03-sign-in-pages.plan.md`, decisions 0019 and 0021
