@@ -64,7 +64,7 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 | 9   | During phases 1 to 3 the Drizzle TypeScript schema and `schema.sql` both exist and could drift. B1 checks them once in phase 1; phase 3 deletes the TypeScript one.                                                                                                                                                                                                                          | Audit      | Phases 1-3  | Open     |
 | 10  | A local D1 that never runs `db:migrate` between phases 1 and 3 (the spike worktree, say) fails once the handover is gone. Phase 3's PR body says so, with the fix: delete `.wrangler/state/v3/d1`.                                                                                                                                                                                           | Audit      | Phase 3     | Open     |
 
-## Phase 1: Apply migrations with Wrangler, from a Reylo schema
+## Phase 1: Apply migrations with Wrangler, from a Reylo schema ✅
 
 **Description:** Move the schema and migrations to Reylo and Wrangler, with the handover that records `init` on databases Drizzle migrated and drops Drizzle's history table. Drizzle's queries stay untouched, so the only risky change, how migrations reach the remote D1, ships and is checked alone. It touches about 30 files, over the usual 15, but most are deletions (Drizzle's 11 migration files, the fixture's config, two replay tests); the real changes stay under 15.
 
@@ -90,7 +90,7 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 **Verify:**
 
 - [x] `bun run qa` passes with zero warnings.
-- [ ] `bun run db:migrate` on the existing local D1 records `init`, applies nothing and drops `__drizzle_migrations`; `bun run dev` signs in with an account made before the change.
+- [x] `bun run db:migrate` on the existing local D1 records `init`, applies nothing and drops `__drizzle_migrations`; `bun run dev` signs in with an account made before the change.
 - [x] `bun run check:hosts` passes.
 - [ ] After merge, the user checks the deploy log and the remote `d1_migrations` (risk 5).
 
@@ -144,4 +144,4 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 
 ## Next step
 
-Phase 1: every to-do is done; its Verify waits on signing in under `bun run dev` with an account made before the change, then the PR (`/deliver`). After the merge, the user checks the deploy log and the remote `d1_migrations` (risk 5).
+Phase 1 is done; after its PR merges, the user checks the deploy log and the remote `d1_migrations` (risk 5). Then Phase 2: add `scripts/generate-queries.sh` and port sessions and the email request log, with their tests first. Run `/execute-plan .agents/plans/drizzle-to-reylo`.
