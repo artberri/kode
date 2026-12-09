@@ -69,13 +69,10 @@ async function loadTurnstile(): Promise<Turnstile> {
 
 /**
  * How the widget runs: unseen until Cloudflare asks for a click, its token handed to `token`
- * rather than to a hidden field, and `setAsking` told whether Cloudflare is asking.
+ * rather than to a hidden field, and `onShown` told when Cloudflare shows its box. The box stays
+ * after the click, saying it passed, so nothing tells the widget it is gone: a reset hides it.
  */
-function widgetOptions(
-	siteKey: string,
-	token: BotToken,
-	setAsking: (asking: boolean) => void,
-): TurnstileOptions {
+function widgetOptions(siteKey: string, token: BotToken, onShown: () => void): TurnstileOptions {
 	return {
 		sitekey: siteKey,
 		theme: "light",
@@ -91,12 +88,7 @@ function widgetOptions(
 		"error-callback": () => {
 			token.clear();
 		},
-		"before-interactive-callback": () => {
-			setAsking(true);
-		},
-		"after-interactive-callback": () => {
-			setAsking(false);
-		},
+		"before-interactive-callback": onShown,
 	};
 }
 
@@ -117,7 +109,7 @@ export interface TurnstileWidgetProps {
  * try again.
  */
 export function TurnstileWidget({ siteKey, token, resetOn }: TurnstileWidgetProps) {
-	const [asking, setAsking] = useState(false);
+	const [shown, setShown] = useState(false);
 	const container = useRef<HTMLDivElement>(null);
 	const widget = useRef<{ turnstile: Turnstile; id: string } | undefined>(undefined);
 
@@ -130,7 +122,9 @@ export function TurnstileWidget({ siteKey, token, resetOn }: TurnstileWidgetProp
 			}
 			const id = turnstile.render(
 				container.current,
-				widgetOptions(siteKey, token, setAsking),
+				widgetOptions(siteKey, token, () => {
+					setShown(true);
+				}),
 			);
 			if (id !== undefined) {
 				widget.current = { turnstile, id };
@@ -155,11 +149,12 @@ export function TurnstileWidget({ siteKey, token, resetOn }: TurnstileWidgetProp
 		}
 		answered.current = resetOn;
 		token.clear();
+		setShown(false);
 		if (widget.current !== undefined) {
 			widget.current.turnstile.reset(widget.current.id);
 		}
 	}, [resetOn, token]);
 
 	// Unseen, it cancels the form's gap above it, so the form looks as it would without it.
-	return <div ref={container} className={asking ? undefined : "-mt-space-6"} />;
+	return <div ref={container} className={shown ? undefined : "-mt-space-6"} />;
 }
