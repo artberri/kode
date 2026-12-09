@@ -11,9 +11,8 @@ type Action = (
 ) => Promise<CodeFormState | Redirect<"signed-in">>;
 
 const LABEL = "Egiaztapen-kodea";
-const HINT = "Sei zifra. Hutsuneekin edo marratxoekin itsatsi dezakezu.";
 /** What the sign-in code page gives the form. */
-const SIGN_IN = { submitLabel: "Hasi saioa", askAgainHref: "/hasi-saioa", withHint: true } as const;
+const SIGN_IN = { submitLabel: "Hasi saioa", askAgainHref: "/hasi-saioa" } as const;
 const ERROR = "Kode horrek ez du balio: oker idatzita dago edo iraungi egin da.";
 
 function answering(status: CodeFormState["status"]) {
@@ -34,7 +33,7 @@ describe("CodeForm", () => {
 		const field = screen.getByRole("textbox", { name: LABEL });
 		expect(field).toHaveAttribute("inputmode", "numeric");
 		expect(field).toHaveAttribute("autocomplete", "one-time-code");
-		expect(field).toHaveAccessibleDescription(HINT);
+		expect(field).not.toHaveAccessibleDescription();
 	});
 
 	it("posts a code pasted with a space as it was pasted", async () => {

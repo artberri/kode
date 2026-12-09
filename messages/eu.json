@@ -369,7 +369,6 @@
 	"dashboard_code_help": "Ez da iritsi? Begiratu spam karpetan, eta itxaron minutu bat. Kodea 15 minututan iraungitzen da eta eskatu duzun nabigatzailean bakarrik funtzionatzen du.",
 	"dashboard_code_label": "Egiaztapen-kodea",
 	"dashboard_code_placeholder": "123 456",
-	"dashboard_code_hint": "Sei zifra. Hutsuneekin edo marratxoekin itsatsi dezakezu.",
 	"dashboard_code_submit": "Hasi saioa",
 	"dashboard_code_not_arrived": "Ez duzu e-mailik jaso?",
 	"dashboard_code_ask_again": "Eskatu kode berri bat",

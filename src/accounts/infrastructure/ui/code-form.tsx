@@ -26,8 +26,6 @@ export interface CodeFormProps<Done extends string> {
 	readonly askAgainHref: string;
 	/** The step the re-authentication check leads to, posted with the code; none for sign-in. */
 	readonly nextStep?: string;
-	/** Whether the field says how to type the code under it: the sign-in page does. */
-	readonly withHint?: boolean;
 }
 
 const INITIAL: CodeFormState = { status: "idle", code: "" };
@@ -41,7 +39,6 @@ export function CodeForm<Done extends string>({
 	submitLabel,
 	askAgainHref,
 	nextStep,
-	withHint = false,
 }: CodeFormProps<Done>) {
 	const [state, formAction] = useActionState<CodeFormAnswer<Done>, FormData>(action, INITIAL);
 	const [code, setCode] = useState("code" in state ? state.code : "");
@@ -56,7 +53,6 @@ export function CodeForm<Done extends string>({
 				<CodeField
 					label={m.dashboard_code_label()}
 					placeholder={m.dashboard_code_placeholder()}
-					hint={withHint ? m.dashboard_code_hint() : undefined}
 					value={code}
 					onChange={setCode}
 					error={failed ? m.dashboard_code_failed() : undefined}

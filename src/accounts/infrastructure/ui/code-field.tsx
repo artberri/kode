@@ -1,14 +1,12 @@
-import { type ChangeEvent, useCallback } from "react";
+import { type ChangeEvent, useCallback, useMemo } from "react";
 
-import { FieldMessage, pickMessage } from "@/shared/ui/field-message";
+import { FieldMessage, type Message } from "@/shared/ui/field-message";
 
 export interface CodeFieldProps {
 	readonly label: string;
 	readonly value: string;
 	readonly onChange: (value: string) => void;
 	readonly placeholder: string;
-	/** A line under the field on how to type the code; none on the settings page's code pages. */
-	readonly hint?: string | undefined;
 	readonly error?: string | undefined;
 }
 
@@ -22,14 +20,17 @@ const BOX =
  * The emailed code: the numeric keyboard, the code the phone offers from the email, and whatever is
  * pasted, spaces and dashes included, which the server strips.
  */
-export function CodeField({ label, value, onChange, placeholder, hint, error }: CodeFieldProps) {
+export function CodeField({ label, value, onChange, placeholder, error }: CodeFieldProps) {
 	const handleChange = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
 			onChange(event.target.value);
 		},
 		[onChange],
 	);
-	const message = pickMessage(error, undefined, hint);
+	const message = useMemo<Message | undefined>(
+		() => (error === undefined ? undefined : { tone: "error", text: error }),
+		[error],
+	);
 	const invalid = message?.tone === "error";
 	return (
 		<div className="flex flex-col gap-space-3">
