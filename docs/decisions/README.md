@@ -52,3 +52,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0026: Check for bots with Cloudflare Turnstile on the sign-in forms](0026-turnstile-bot-check.md)
 - [0027: Keep long documents in MDX, one file per language](0027-long-copy-in-mdx.md)
 - [0028: Reylo for the D1 queries, plain SQL for the schema and migrations](0028-reylo-d1.md)
+- [0029: A plan on a board can carry its own autopilot marker](0029-autopilot-per-plan.md)
