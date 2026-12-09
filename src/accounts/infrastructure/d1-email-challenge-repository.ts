@@ -1,10 +1,4 @@
-import { eq, lte, sql } from "drizzle-orm";
-import { type DrizzleD1Database, drizzle } from "drizzle-orm/d1";
-
-import type { SaveResult } from "@/shared/building-blocks";
-import { excludedColumnsExcept } from "@/shared/db/excluded-columns";
-import { emailChallenges } from "@/shared/db/schema";
-import { isUniqueViolation } from "@/shared/db/unique-violation";
+import type { Clock, SaveResult } from "@/shared/building-blocks";
 
 import type { EmailChallengeRepository } from "../application/email-challenge-repository";
 import type { EmailAddress } from "../domain/email-address";
@@ -13,90 +7,98 @@ import {
 	type ChallengePurpose,
 	EmailChallenge,
 } from "../domain/email-challenge";
+import {
+	countEmailChallengeGuess,
+	deleteEmailChallenge,
+	deleteEmailChallengesByEmail,
+	deleteEmailChallengesExpiredBy,
+	findEmailChallengeById,
+	saveEmailChallenge,
+} from "./queries";
 import { storedEmail } from "./stored-email";
+
+/** An `email_challenges` row as the queries read it. */
+type EmailChallengeRow = findEmailChallengeById.Row;
 
 /**
  * Email challenges in D1's `email_challenges` table, which holds the code's HMAC, never the code
- * as sent, and one challenge per address.
+ * as sent, and one challenge per address, through the slice's Reylo queries
+ * (docs/decisions/0028-reylo-d1.md).
  */
 export class D1EmailChallengeRepository implements EmailChallengeRepository {
-	readonly #db: DrizzleD1Database;
+	readonly #db: D1Database;
+	readonly #clock: Clock;
 
-	constructor(database: D1Database) {
-		this.#db = drizzle(database);
+	constructor(database: D1Database, clock: Clock) {
+		this.#db = database;
+		this.#clock = clock;
 	}
 
 	async save(challenge: EmailChallenge): Promise<SaveResult> {
-		try {
-			await this.#db
-				.insert(emailChallenges)
-				.values({
-					id: challenge.id,
-					purpose: challenge.purpose,
-					accountId: challenge.accountId,
-					termsVersion: challenge.termsVersion,
-					email: challenge.email,
-					codeHmac: challenge.codeHmac,
-					guesses: challenge.guesses,
-					expiresAt: challenge.expiresAt,
-				})
-				.onConflictDoUpdate({
-					target: emailChallenges.id,
-					set: excludedColumnsExcept(emailChallenges, ["id", "createdAt"]),
-				});
-		} catch (error) {
-			if (isUniqueViolation(error)) {
-				return { status: "conflict" };
-			}
-			throw error;
+		const now = this.#clock.now().getTime();
+		const result = await saveEmailChallenge.try(this.#db, {
+			id: challenge.id,
+			purpose: challenge.purpose,
+			account_id: challenge.accountId,
+			email: challenge.email,
+			terms_version: challenge.termsVersion,
+			code_hmac: challenge.codeHmac,
+			guesses: challenge.guesses,
+			expires_at: challenge.expiresAt.getTime(),
+			created_at: now,
+			updated_at: now,
+		});
+		if (result.error === undefined) {
+			return { status: "saved" };
 		}
-		return { status: "saved" };
+		if (result.error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+			return { status: "conflict" };
+		}
+		throw new Error(`Saving an email challenge failed: ${result.error.code}`, {
+			cause: result.error,
+		});
 	}
 
 	async findById(id: string): Promise<EmailChallenge | undefined> {
-		const [row] = await this.#db
-			.select()
-			.from(emailChallenges)
-			.where(eq(emailChallenges.id, id));
-		return row === undefined ? undefined : toChallenge(row);
+		const row = await findEmailChallengeById.run(this.#db, { id });
+		return row === null ? undefined : toChallenge(row);
 	}
 
 	async delete(id: string): Promise<void> {
-		await this.#db.delete(emailChallenges).where(eq(emailChallenges.id, id));
+		await deleteEmailChallenge.run(this.#db, { id });
 	}
 
 	/** One `UPDATE … RETURNING`, so codes typed at the same instant each get their own count. */
 	async countGuess(id: string): Promise<number | undefined> {
-		const [row] = await this.#db
-			.update(emailChallenges)
-			.set({ guesses: sql`${emailChallenges.guesses} + 1` })
-			.where(eq(emailChallenges.id, id))
-			.returning({ guesses: emailChallenges.guesses });
+		const row = await countEmailChallengeGuess.run(this.#db, {
+			id,
+			updated_at: this.#clock.now().getTime(),
+		});
 		return row?.guesses;
 	}
 
 	async deleteByEmail(email: EmailAddress): Promise<void> {
-		await this.#db.delete(emailChallenges).where(eq(emailChallenges.email, email));
+		await deleteEmailChallengesByEmail.run(this.#db, { email });
 	}
 
 	async deleteExpiredBy(instant: Date): Promise<number> {
-		const result = await this.#db
-			.delete(emailChallenges)
-			.where(lte(emailChallenges.expiresAt, instant));
-		return result.meta.changes;
+		const deleted = await deleteEmailChallengesExpiredBy.run(this.#db, {
+			instant: instant.getTime(),
+		});
+		return deleted.length;
 	}
 }
 
-function toChallenge(row: typeof emailChallenges.$inferSelect): EmailChallenge {
+function toChallenge(row: EmailChallengeRow): EmailChallenge {
 	return EmailChallenge.restore({
 		id: row.id,
 		purpose: storedPurpose(row.purpose),
 		email: storedEmail(row.email),
-		accountId: row.accountId,
-		termsVersion: row.termsVersion,
-		codeHmac: row.codeHmac,
+		accountId: row.account_id,
+		termsVersion: row.terms_version,
+		codeHmac: row.code_hmac,
 		guesses: row.guesses,
-		expiresAt: row.expiresAt,
+		expiresAt: new Date(row.expires_at),
 	});
 }
 

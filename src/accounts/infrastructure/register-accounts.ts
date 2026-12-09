@@ -82,7 +82,7 @@ function registerRepositories(builder: ContainerBuilder, env: AccountsJobsBindin
 		.useFactory((container) => new D1SessionRepository(env.DB, container.get(Clock)));
 	builder
 		.register(EmailChallengeRepository)
-		.useFactory(() => new D1EmailChallengeRepository(env.DB));
+		.useFactory((container) => new D1EmailChallengeRepository(env.DB, container.get(Clock)));
 	builder
 		.register(EmailRequestLog)
 		.useFactory((container) => new D1EmailRequestLog(env.DB, container.get(Clock)));

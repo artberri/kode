@@ -85,7 +85,7 @@ export function d1Repositories(database: D1Database, clock: Clock): Repositories
 	return {
 		accounts: new D1AccountRepository(database, clock),
 		sessions: new D1SessionRepository(database, clock),
-		challenges: new D1EmailChallengeRepository(database),
+		challenges: new D1EmailChallengeRepository(database, clock),
 		requestLog: new D1EmailRequestLog(database, clock),
 	};
 }
