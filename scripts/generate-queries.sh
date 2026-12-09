@@ -22,7 +22,13 @@ quietly() {
 }
 
 mkdir -p .reylo
-quietly "$REYLO" migrate dev
+# `migrate dev` rewinds a migration edited since it ran, but refuses to run when CI is set; CI
+# starts from a fresh checkout with no dev database, so `migrate deploy` builds it there instead.
+if [[ -n "${CI:-}" ]]; then
+	quietly "$REYLO" migrate deploy
+else
+	quietly "$REYLO" migrate dev
+fi
 
 for dir in src/*/infrastructure/queries; do
 	[[ -d "$dir" ]] || continue
