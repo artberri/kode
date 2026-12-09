@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { m } from "@/shared/i18n/paraglide/messages";
 import { Button } from "@/shared/ui/button";
 import { Notice } from "@/shared/ui/notice";
+import { SubmitButton } from "@/shared/ui/submit-button";
 
 import { NEXT_FIELD } from "../web/settings-handlers";
 import type { CodeFormState, Redirect } from "../web/sign-in-handlers";
@@ -60,9 +61,9 @@ export function CodeForm<Done extends string>({
 				{state.status === "rate-limited" && (
 					<Notice tone="error">{m.dashboard_rate_limited()}</Notice>
 				)}
-				<Button type="submit" size="lg" block>
+				<SubmitButton size="lg" block>
 					{submitLabel}
-				</Button>
+				</SubmitButton>
 			</form>
 			{failed ? (
 				<Button href={askAgainHref} variant="outline" size="lg" block>

@@ -36,6 +36,7 @@
 	"legal_privacy_title": "Pribatutasun-politika eta cookieak",
 	"legal_privacy_description": "Zer datu tratatzen dituen KODEk, zertarako eta zenbat denboraz, zure eskubideak, eta erabiltzen dituen cookie teknikoak.",
 	"shared_field_optional": "(aukerakoa)",
+	"shared_submit_button_sending": "Bidaltzen…",
 	"shared_password_field_show": "Erakutsi",
 	"shared_password_field_hide": "Ezkutatu",
 	"shared_phone_field_country_label": "Herrialdea eta aurrezenbakia",

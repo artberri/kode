@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 
 import { m } from "@/shared/i18n/paraglide/messages";
-import { Button } from "@/shared/ui/button";
+import { SubmitButton } from "@/shared/ui/submit-button";
 import { TextField } from "@/shared/ui/text-field";
 
 import type { Redirect, RequestFormState } from "../web/sign-in-handlers";
@@ -87,9 +87,9 @@ export function RequestForm(props: RequestFormProps) {
 			)}
 			<TurnstileWidget siteKey={siteKey} token={token} resetOn={state} />
 			<RequestNotice status={state.status} />
-			<Button type="submit" size="lg" block>
+			<SubmitButton size="lg" block>
 				{kind === "sign-up" ? m.dashboard_sign_up_submit() : m.dashboard_sign_in_submit()}
-			</Button>
+			</SubmitButton>
 		</form>
 	);
 }

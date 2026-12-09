@@ -3,9 +3,10 @@
 import { useActionState } from "react";
 
 import { m } from "@/shared/i18n/paraglide/messages";
-import { Button, type ButtonVariant } from "@/shared/ui/button";
+import type { ButtonVariant } from "@/shared/ui/button";
 import type { IconName } from "@/shared/ui/icon";
 import { Notice } from "@/shared/ui/notice";
+import { SubmitButton } from "@/shared/ui/submit-button";
 
 import type { StartCheckAnswer as Answer } from "../web/settings-handlers";
 import { useFullPageRedirect } from "./use-full-page-redirect";
@@ -36,9 +37,9 @@ export function StartCheckButton({
 	useFullPageRedirect(state);
 	return (
 		<form action={formAction} className="flex flex-col items-start gap-space-2 sm:items-end">
-			<Button type="submit" variant={variant} {...(icon === undefined ? {} : { icon })}>
+			<SubmitButton variant={variant} {...(icon === undefined ? {} : { icon })}>
 				{children}
-			</Button>
+			</SubmitButton>
 			{state.status === "send-failed" && (
 				<Notice tone="error">{m.dashboard_email_send_failed()}</Notice>
 			)}
