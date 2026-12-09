@@ -9,7 +9,7 @@ Reylo types raw `.sql` query files from a live dev database, and its CLI (Reylo 
 
 A spike on 2026-12-04 ported `D1SessionRepository` to Reylo's codegen mode, and it passed every check this project runs: the contract tests against D1, the type check, the type-aware lint, and the jobs Worker test on `workerd` (see [Spike results](#spike-results-2026-12-04)). Of the two gaps on D1, Reylo 0.11.0 (2026-12-08) closes one: queries can now be bound and run together in one atomic D1 batch, typed both ways. The other stays by design: a write's changed-row count is asked for in SQL with `RETURNING` (see [Upstream answers](#upstream-answers-2026-12-09)).
 
-The caveats are maturity and bundle size. Reylo is two months old, at version 0.10, and almost every commit is from its author. The owner accepts that, on the strength of the project's funding and the option to contribute. Reylo also added about 19 KB gzipped to the jobs Worker in the spike, all of its runtime included; part of that was drivers a D1 project never uses, which 0.11.0 lets a project drop ([#744](https://github.com/reylosql/reylo/issues/744)). The new size isn't measured yet.
+The caveats are maturity and bundle size. Reylo is two months old, at version 0.10, and almost every commit is from its author. The owner accepts that, on the strength of the project's funding and the option to contribute. Reylo also added about 19 KB gzipped to the jobs Worker in the spike, all of its runtime included; part of that was drivers a D1 project never uses, which 0.11.0 lets a project drop ([#744](https://github.com/reylosql/reylo/issues/744)). Dropping them saved little: see [Bundle size on 0.11.0](#bundle-size-on-0110-2026-12-09).
 
 Recommendation: adopt Reylo in codegen mode, through a decision record that supersedes [0011](../decisions/0011-drizzle-d1.md) (drafted as [0028](../decisions/0028-reylo-d1.md)), and migrate before the short-links epic.
 
@@ -170,7 +170,18 @@ The maintainer answered all three issues within a day of their filing; two fixes
 
 The other breaking changes in 0.11.0 touch ClickHouse, Postgres, Aurora DSQL, libSQL and `reylo migrate deploy`, none of which this project would use. The spike ran on 0.10.0; the migration should start by bumping it to 0.11.0, rerunning its checks and measuring the jobs Worker bundle with `js.drivers: [d1]`.
 
-## Sources
+## Bundle size on 0.11.0 (2026-12-09)
+
+Measured with `wrangler deploy -c wrangler.jobs.jsonc --dry-run` in phase 2 of the migration, with sessions and the email request log on Reylo, `js.drivers: [d1]` set, and the accounts and email-challenge repositories still on Drizzle:
+
+| Jobs Worker                                 | Total upload | Gzip      |
+| ------------------------------------------- | ------------ | --------- |
+| `main` before the port (Drizzle only)       | 216.19 KiB   | 43.12 KiB |
+| Phase 2 (Reylo and Drizzle, D1 driver only) | 282.05 KiB   | 60.96 KiB |
+
+- Reylo adds about 66 KiB, 18 KiB gzipped. The spike, with every driver, added about 71 KiB, 19 KB gzipped, so dropping the other drivers saved only about 5 KiB: almost all of the growth is Reylo's own runtime.
+- The generated module lists only `reylo.d1Driver`, but the other drivers' names still appear in the bundle a handful of times, likely in error messages.
+- Drizzle leaves in phase 3, and the net change gets measured again then. Either way the Worker stays far below the 3 MB compressed size limit of the Workers Free plan.
 
 - https://reylo.dev/, https://reylo.dev/docs/d1, https://reylo.dev/docs/migrate, https://reylo.dev/docs/sqlite, https://reylo.dev/docs/typescript, https://reylo.dev/docs/inference
 - https://github.com/reylosql/reylo (repository, contributors, releases), https://github.com/reylosql/reylo/tree/main/examples/cloudflare-workers
