@@ -6,11 +6,11 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 
 ## Behaviour
 
-- **B1.** A fresh database gets the same tables, columns, indexes and foreign keys that the five Drizzle migrations give today. — _proved by:_
+- **B1.** A fresh database gets the same tables, columns, indexes and foreign keys that the five Drizzle migrations give today. — _proved by:_ a one-off check in phase 1, comparing `pragma table_info`, `index_list`, `index_info` and `foreign_key_list` of every table (not committed; recorded in the phase's PR body)
 - **B2.** A database Drizzle migrated, holding exactly the five known Drizzle migrations, is recorded as at `init`: Wrangler then applies nothing to it, its rows stay, and `__drizzle_migrations` is gone. — _proved by:_
 - **B3.** Running the handover a second time, or on a fresh database with no Drizzle history, changes nothing. A database whose Drizzle history isn't exactly the five known migrations isn't recorded, so the apply that follows fails on its first `CREATE TABLE` instead of guessing; its `__drizzle_migrations` is dropped all the same. — _proved by:_
 - **B4.** The deploy job applies pending migrations with Wrangler after `tofu apply` and before either Worker deploys; a failed migration stops the deploy. — _proved by:_ manual, on phase 1's deploy (CI only)
-- **B5.** Every table in `schema.sql` has `id`, `created_at` and `updated_at`, and every foreign key deletes with its owner (`ON DELETE CASCADE`). — _proved by:_
+- **B5.** Every table in `schema.sql` has `id`, `created_at` and `updated_at`, and every foreign key deletes with its owner (`ON DELETE CASCADE`). — _proved by:_ `src/shared/db/__tests__/schema-conventions.test.ts`, "gives $name an id, created_at and updated_at" and "deletes the rows of $name with their owner"
 - **B6.** Every repository passes its existing contract tests, against the fake and D1, unchanged. — _proved by:_
 - **B7.** A first save sets `created_at` and `updated_at` to the `Clock`'s instant; a later save of the same aggregate keeps `created_at` and moves `updated_at` to the new instant. — _proved by:_
 - **B8.** The daily jobs delete the same rows and log the same counts as before; from the end of phase 3 all three run on Reylo. — _proved by:_
@@ -70,16 +70,16 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 
 **Outside-in TDD checklist:**
 
-- [ ] One-off check (B1), first, while the Drizzle migrations still exist: a scratch test compares a fresh D1 with `init.sql` to one with the five Drizzle migrations through `pragma table_info`, `index_list`, `index_info` and `foreign_key_list` for every table, ignoring Drizzle's and Wrangler's own tables (not the `sql` text in `sqlite_master`: Drizzle quotes names with backticks, Reylo doesn't). It isn't committed; the PR body records that it passed.
+- [x] One-off check (B1), first, while the Drizzle migrations still exist: a scratch test compares a fresh D1 with `init.sql` to one with the five Drizzle migrations through `pragma table_info`, `index_list`, `index_info` and `foreign_key_list` for every table, ignoring Drizzle's and Wrangler's own tables (not the `sql` text in `sqlite_master`: Drizzle quotes names with backticks, Reylo doesn't). It isn't committed; the PR body records that it passed.
 - [ ] Integration test (B2, B3): `src/shared/db/__testing__/__tests__/d1-handover.integration.test.ts`. A local D1 built from `init.sql`, plus a `__drizzle_migrations` (Drizzle's shape: `id`, `hash`, `created_at`) holding the five entries, with the newest `created_at` `1796772026399`: the handover records `init`, keeps a row inserted before it and drops `__drizzle_migrations`. A second run changes nothing; a fresh database with no `__drizzle_migrations` comes out unchanged except for an empty `d1_migrations`; one with four entries isn't recorded.
-- [ ] Unit test (B5): `src/shared/db/__tests__/schema-conventions.test.ts` reads `reylo/schema.sql` and checks every `create table` has `id`, `created_at` and `updated_at`, and every `references` has `on delete cascade`.
+- [x] Unit test (B5): `src/shared/db/__tests__/schema-conventions.test.ts` reads `reylo/schema.sql` and checks every `create table` has `id`, `created_at` and `updated_at`, and every `references` has `on delete cascade`.
 - [ ] Integration test: `local-d1.integration.test.ts` still passes with `startLocalD1` applying `reylo/migrations`.
 
 **To-do:**
 
-- [ ] Add `reylo` pinned at `0.11.0` (Reylo Migrate is its CLI) and `.reylo.yaml` with `direct_url: sqlite:./.reylo/dev.sqlite`; gitignore `/.reylo/`.
-- [ ] Write `reylo/schema.sql` from the five Drizzle migrations, with the same index names, and generate `reylo/migrations/<timestamp>_init.sql` with Reylo Migrate; commit `reylo/reylo.lock` if it writes one.
-- [ ] Set `"migrations_dir": "reylo/migrations"` on the `DB` binding in `wrangler.jsonc`, and refresh `cloudflare-env.d.ts` with `bun run cf-typegen` (no `.open-next/` on disk).
+- [x] Add `reylo` pinned at `0.11.0` (Reylo Migrate is its CLI) and `.reylo.yaml` with `direct_url: sqlite:./.reylo/dev.sqlite`; gitignore `/.reylo/`.
+- [x] Write `reylo/schema.sql` from the five Drizzle migrations, with the same index names, and generate `reylo/migrations/<timestamp>_init.sql` with Reylo Migrate; commit `reylo/reylo.lock` if it writes one.
+- [x] Set `"migrations_dir": "reylo/migrations"` on the `DB` binding in `wrangler.jsonc`, and refresh `cloudflare-env.d.ts` with `bun run cf-typegen` (no `.open-next/` on disk).
 - [ ] Write `scripts/d1-handover.sql`, plain SQL in this order: `create table if not exists __drizzle_migrations (id integer primary key, hash text not null, created_at numeric)`, Drizzle's own shape, so the statements after it can name the table on a database that never had it (SQLite resolves table names before it runs a statement, even inside a guard); create `d1_migrations` as Wrangler does if missing (`id integer primary key autoincrement`, `name text unique`, `applied_at timestamp default current_timestamp not null`); insert the `init` file name only when `__drizzle_migrations` holds exactly five rows whose newest `created_at` is `1796772026399` (`0004_terms_acceptance`) and `d1_migrations` doesn't list it yet; then `drop table __drizzle_migrations` (risk 8).
 - [ ] `db:migrate`: run the handover with `wrangler d1 execute DB --local --file scripts/d1-handover.sql`, then `wrangler d1 migrations apply DB --local`; delete `scripts/db-migrate.mts`. `dev`, `preview`, `dev:jobs` and `check-hosts.sh` keep calling `db:migrate`.
 - [ ] Add `applyMigrations(binding: D1Database, folder?: string)` to `src/shared/db/__testing__/` (exported from its `index.ts`): it applies a folder's `*.sql` (`reylo/migrations` by default) in name order, each file split into statements and run with `batch()` (risk 4). `startLocalD1` calls it, and its `migrationsFolder` option stays for the fixture. `workers/__tests__/jobs.integration.test.ts` calls it on its harness's `env.DB` instead of Drizzle's `migrate`.

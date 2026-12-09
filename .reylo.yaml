@@ -1,0 +1,3 @@
+# Reylo types the queries against this dev database, which `reylo migrate dev` builds from
+# reylo/migrations (docs/decisions/0028-reylo-d1.md). It is never the remote D1.
+direct_url: sqlite:./.reylo/dev.sqlite
