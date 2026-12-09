@@ -1,6 +1,6 @@
 # 0011: Drizzle for the D1 schema, migrations and queries
 
-**Status:** Accepted
+**Status:** Superseded by [0028](0028-reylo-d1.md)
 
 ## Context
 

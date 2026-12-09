@@ -31,7 +31,7 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0008: Serve `app.kode.eus` from the same Next.js app, routed by host](0008-app-subdomain-same-app.md)
 - [0009: Send sign-in emails with Cloudflare Email Sending](0009-cloudflare-email-sending.md)
 - [0010: Ship through squash-merged pull requests](0010-deploy-through-pull-requests.md)
-- [0011: Drizzle for the D1 schema, migrations and queries](0011-drizzle-d1.md)
+- [0011: Drizzle for the D1 schema, migrations and queries](0011-drizzle-d1.md) (superseded by 0028)
 - [0012: Manage Cloudflare resources and zone setup with OpenTofu](0012-opentofu-infrastructure.md)
 - [0013: Keep stats totals as hourly hits and daily visitors in D1](0013-stats-totals-shape.md)
 - [0014: Run autopilot plans unattended in GitHub Actions](0014-unattended-plan-execution.md)
@@ -48,3 +48,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0025: Sign in with an emailed code only](0025-sign-in-by-code-only.md)
 - [0026: Check for bots with Cloudflare Turnstile on the sign-in forms](0026-turnstile-bot-check.md)
 - [0027: Keep long documents in MDX, one file per language](0027-long-copy-in-mdx.md)
+- [0028: Reylo for the D1 queries, plain SQL for the schema and migrations](0028-reylo-d1.md)
