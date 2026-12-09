@@ -62,7 +62,7 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 | 7   | Bundle size: re-measure the jobs Worker with `js.drivers: [d1]` on 0.11.0 and record it in the research doc. Resolved: 216.19 KiB (43.12 gzipped) on `main`, 282.05 KiB (60.96 gzipped) with both Reylo and Drizzle; dropping the other drivers saved only about 5 KiB. Phase 3 measures the net after Drizzle goes.                                                                                                     | Research   | Phase 2     | Resolved |
 | 8   | The handover is plain SQL, so its `DROP` of `__drizzle_migrations` also runs when the guard refuses to record `init`. Accepted: such a database fails the apply loudly and needs a person anyway, and the remote D1 holds all five entries. A `.mts` script that drops only after recording was the alternative.                                                                                                         | Audit      | Phase 1     | Resolved |
 | 9   | During phases 1 to 3 the Drizzle TypeScript schema and `schema.sql` both exist and could drift. B1 checks them once in phase 1; phase 3 deletes the TypeScript one.                                                                                                                                                                                                                                                      | Audit      | Phases 1-3  | Resolved |
-| 10  | A local D1 that never runs `db:migrate` between phases 1 and 3 (the spike worktree, say) fails once the handover is gone. Phase 3's PR body says so, with the fix: delete `.wrangler/state/v3/d1`.                                                                                                                                                                                                                       | Audit      | Phase 3     | Open     |
+| 10  | A local D1 that never runs `db:migrate` between phases 1 and 3 (the spike worktree, say) fails once the handover is gone. Phase 3's PR body says so, with the fix: delete `.wrangler/state/v3/d1`. Resolved: FOOTGUNS ("A local D1 from before Reylo fails `db:migrate`") and the phase 3 PR body say so.                                                                                                                | Audit      | Phase 3     | Resolved |
 
 ## Phase 1: Apply migrations with Wrangler, from a Reylo schema ✅
 
@@ -120,7 +120,7 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 - [x] `bun run dev:jobs` and its `__scheduled` cron log the deleted counts.
 - [x] `bun run check:hosts` passes.
 
-## Phase 3: Port accounts and email challenges, and remove Drizzle
+## Phase 3: Port accounts and email challenges, and remove Drizzle ✅
 
 **Description:** Port the last two adapters, remove Drizzle and its helpers, and remove the handover once phase 1's deploy has recorded `init` on the remote D1. After this phase no code or doc names Drizzle except the records it supersedes.
 
@@ -139,9 +139,9 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings; `rg -i drizzle` finds only 0011, 0028, the research doc and `.agents/plans/done/`.
-- [ ] `bun run check:hosts` passes, and signing up, signing in and deleting an account work under `bun run preview`.
+- [x] `bun run qa` passes with zero warnings; `rg -i drizzle` finds only 0011, 0028, the research doc and `.agents/plans/done/`, plus 0011's entry in the decisions index and `scripts/factory/fixtures/foundations/board.md`, a test fixture copied from an archived board.
+- [x] `bun run check:hosts` passes, and signing up, signing in and deleting an account work under `bun run preview` (a headless flow: sign up, sign out, sign in, delete; the account's and its challenges' rows are gone and the dashboard asks to sign in).
 
 ## Next step
 
-Phase 2 is done. Before phase 3 removes the handover, the user confirms risk 5: phase 1's deploy log and the remote `d1_migrations`. Then Phase 3: port accounts and email challenges with their contract tests first, then remove Drizzle. Run `/execute-plan .agents/plans/drizzle-to-reylo`.
+Every phase is done, and the plan is archived. Open phase 3's pull request with `/deliver`.
