@@ -1,17 +1,17 @@
 # Research: Reylo instead of Drizzle for D1
 
 **Date:** 2026-12-04
-**Status:** Feasible with caveats. The owner put the decision on hold on 2026-12-04; Drizzle stays until then.
+**Status:** Adopted: the owner accepted [0028](../decisions/0028-reylo-d1.md) on 2026-12-09, superseding [0011](../decisions/0011-drizzle-d1.md). Put on hold on 2026-12-04, and updated on 2026-12-09 with the maintainer's answers to the three issues raised upstream.
 
 ## Summary
 
 Reylo types raw `.sql` query files from a live dev database, and its CLI (Reylo Migrate) writes migrations from a `schema.sql`. For this project it would replace Drizzle's TypeScript schema and query builder with SQL files, and drizzle-kit's migrations with Wrangler's. Switching now is cheap: one migration, three repositories and a handful of helpers, all behind ports with contract tests.
 
-A spike on 2026-12-04 ported `D1SessionRepository` to Reylo's codegen mode, and it passed every check this project runs: the contract tests against D1, the type check, the type-aware lint, and the jobs Worker test on `workerd` (see [Spike results](#spike-results-2026-12-04)). The two gaps on D1 have workable stopgaps: `RETURNING` for counts, and D1's own `batch()` fed with a Reylo query's SQL and parameter order.
+A spike on 2026-12-04 ported `D1SessionRepository` to Reylo's codegen mode, and it passed every check this project runs: the contract tests against D1, the type check, the type-aware lint, and the jobs Worker test on `workerd` (see [Spike results](#spike-results-2026-12-04)). Of the two gaps on D1, Reylo 0.11.0 (2026-12-08) closes one: queries can now be bound and run together in one atomic D1 batch, typed both ways. The other stays by design: a write's changed-row count is asked for in SQL with `RETURNING` (see [Upstream answers](#upstream-answers-2026-12-09)).
 
-The caveats are maturity and bundle size. Reylo is two months old, at version 0.10, and almost every commit is from its author. The owner accepts that, on the strength of the project's funding and the option to contribute. Reylo also adds about 19 KB gzipped to the jobs Worker, all of its runtime included; part of that is drivers a D1 project never uses ([#744](https://github.com/reylosql/reylo/issues/744)).
+The caveats are maturity and bundle size. Reylo is two months old, at version 0.10, and almost every commit is from its author. The owner accepts that, on the strength of the project's funding and the option to contribute. Reylo also added about 19 KB gzipped to the jobs Worker in the spike, all of its runtime included; part of that was drivers a D1 project never uses, which 0.11.0 lets a project drop ([#744](https://github.com/reylosql/reylo/issues/744)). The new size isn't measured yet.
 
-Recommendation: adopt Reylo in codegen mode, through a decision record that supersedes [0011](../decisions/0011-drizzle-d1.md), and migrate before the short-links epic.
+Recommendation: adopt Reylo in codegen mode, through a decision record that supersedes [0011](../decisions/0011-drizzle-d1.md) (drafted as [0028](../decisions/0028-reylo-d1.md)), and migrate before the short-links epic.
 
 ## Current state
 
@@ -43,7 +43,7 @@ Recommendation: adopt Reylo in codegen mode, through a decision record that supe
 - **Two ways to get the types** ([TypeScript](https://reylo.dev/docs/typescript)):
     - **Content mappers:** `import q from "./q.sql"`, with no codegen. This needs TypeScript 7.1 (beta today), `tsc --runExternalCode`, a bundler plugin (`reylo/vite`, `reylo/next`, `reylo/esbuild`…) and a TypeScript 7 language server in the editor.
     - **Codegen:** `reylo generate typescript 'src/**/*.sql' --out …` writes plain TypeScript and "needs no TypeScript 7.1 or plugin".
-- **Package:** `reylo` on npm, MIT, 0.10.0 (2026-12-02), maintained by Colin McDonnell (`colinhacks`, the author of Zod). The repository ([reylosql/reylo](https://github.com/reylosql/reylo)) was created 2026-10-21 and has about 1,900 stars.
+- **Package:** `reylo` on npm, MIT, 0.10.0 (2026-12-02) when the spike ran, 0.11.0 (2026-12-08) since, maintained by Colin McDonnell (`colinhacks`, the author of Zod). The repository ([reylosql/reylo](https://github.com/reylosql/reylo)) was created 2026-10-21 and has about 1,900 stars.
     - **Who commits:** 1,376 of roughly 1,420 commits are his, and a bot answers many issues.
     - **Release pace:** a minor release roughly every week (0.7 on 2026-11-03, 0.8 on 11-21, 0.9 on 11-25, 0.10 on 12-02), with 26 issues open.
 
@@ -53,13 +53,13 @@ Recommendation: adopt Reylo in codegen mode, through a decision record that supe
 - **Where types come from:** a local SQLite file named in `.reylo.yaml` (`direct_url`), never the remote D1. Wrangler's local D1 file in `.wrangler/state` can be that file.
 - **Caveats the docs state:**
     - D1 has no transaction a query can join.
-    - D1's `batch()` takes D1's own prepared statements, so Reylo queries can't be batched.
+    - D1's `batch()` takes D1's own prepared statements, so Reylo queries can't be batched. Fixed in 0.11.0: see [Upstream answers](#upstream-answers-2026-12-09).
     - Integers past 2^53 throw.
     - Functions D1 blocks are type errors.
 - **Migrations go through Wrangler:** the documented D1 path is `migrations_dir: "reylo/migrations"` in `wrangler.jsonc` and `wrangler d1 migrations apply DB --remote`. An existing database records `init.sql` as applied with a hand-run `INSERT INTO d1_migrations`.
     - "Migrations from code" arrived in 0.8.2 ([#407](https://github.com/reylosql/reylo/issues/407)), but the D1 page doesn't use it, and whether it works on a D1 binding is unverified.
     - An early D1 bug ([#594](https://github.com/reylosql/reylo/issues/594), fixed in 0.10) put Miniflare's and Wrangler's own tables into `init.sql`.
-- **No documented row count:** the pages read don't document a deleted- or changed-row count for plain writes. `DELETE … RETURNING id` and counting the rows would replace `meta.changes`.
+- **No documented row count:** the pages read don't document a deleted- or changed-row count for plain writes. `DELETE … RETURNING id` and counting the rows would replace `meta.changes`. The maintainer confirmed this is by design and suggests `RETURNING 1 AS deleted`.
 
 ### Fit with this project
 
@@ -91,7 +91,7 @@ Recommendation: adopt Reylo in codegen mode, through a decision record that supe
     - Migrations are plain SQL with no `meta/` snapshot.
 - **What we'd lose:**
     - a mature, widely used library
-    - `db.batch()` for atomic multi-statement writes (nothing uses it outside tests today)
+    - ~~`db.batch()` for atomic multi-statement writes~~: Reylo 0.11.0 has its own `batch()`
     - a type check that needs no database
     - one schema source for TypeScript types and migrations, which we'd still have through Reylo, but only via a live database
 
@@ -103,7 +103,7 @@ Recommendation: adopt Reylo in codegen mode, through a decision record that supe
 | Content mappers need TypeScript 7.1 (beta) and likely break tsgolint's type-aware rules                                               | High     | Use codegen mode only, and treat content mappers as a later upgrade once TypeScript 7.1 is stable and tsgolint supports it.         |
 | The type check needs a migrated local database in CI and locally                                                                      | Medium   | Migrate a throwaway SQLite file before `typecheck`/codegen in `qa`, and fail CI when the generated types are stale.                 |
 | D1 migrations through `wrangler d1 migrations`: a different history table, a one-off handover on the remote D1                        | Medium   | Supersede 0011 with a record. Record `init.sql` as applied on the remote D1 once, or recreate the D1, since it holds no real users. |
-| No Reylo batch on D1, no documented changed-row count                                                                                 | Low      | Use `DELETE … RETURNING id`. Use the raw binding's `batch()` for the rare atomic write.                                             |
+| No changed-row count for a write without `RETURNING` (by design; the D1 batch gap is fixed in 0.11.0)                                 | Low      | Use `DELETE … RETURNING 1 AS deleted` and count the rows. Use Reylo's `batch()` for an atomic write.                                |
 | Docs and examples target Vite; OpenNext and Wrangler-built Workers aren't covered                                                     | Medium   | Codegen avoids bundler plugins. Confirm with `bun run preview` and the jobs Worker test in the spike.                               |
 
 ## Integration path (high level)
@@ -118,8 +118,8 @@ Estimated at one plan of two or three phases after the spike. The cost grows wit
 
 ## Open questions
 
-- What Reylo's maintainers answer on #742 to #744.
-- Whether to recreate the remote D1, or hand its history over to Wrangler's `d1_migrations`.
+- ~~What Reylo's maintainers answer on #742 to #744~~: answered, see [Upstream answers](#upstream-answers-2026-12-09).
+- ~~Whether to recreate the remote D1, or hand its history over to Wrangler's `d1_migrations`~~: handed over, [0028](../decisions/0028-reylo-d1.md).
 
 ## Spike results (2026-12-04)
 
@@ -160,10 +160,21 @@ Issues raised upstream on 2026-12-04 (their contributing guide asks for a mainta
 
 The spike's code stays in a local worktree for reference, on the unpushed branch `spike/reylo`.
 
+## Upstream answers (2026-12-09)
+
+The maintainer answered all three issues within a day of their filing; two fixes shipped in [0.11.0](https://github.com/reylosql/reylo/releases/tag/v0.11.0) on 2026-12-08.
+
+- **[#742](https://github.com/reylosql/reylo/issues/742), a typed D1 batch: fixed.** A query gets `.bind(params)`, which checks and encodes the parameters without running anything, and `batch(env.DB, [...])` from `reylo` runs the bound queries in one D1 `batch()`, so they all land or none do. Results come back typed and decoded as `.run()` gives them. It takes `env.DB`, a `.withSession()` session, or Drizzle on D1. This replaces the spike's raw `prepare`/`bind` stopgap.
+- **[#743](https://github.com/reylosql/reylo/issues/743), the changed-row count: declined.** `.run()` returns the rows a statement produces, so a write without `RETURNING` stays `undefined`. Ask for the count in SQL: `delete from sessions where expires_at <= :instant returning 1 as deleted` types as `{ deleted: 1 }[]`, and `rows.length` is the count with no ids sent back. SQLite allows no aggregate in `RETURNING` and no write inside a `WITH`, so one row per changed record is the floor.
+- **[#744](https://github.com/reylosql/reylo/issues/744), drivers in the generated module: fixed.** `reylo generate typescript` now reads `package.json` as the bundler plugins do; a Worker that depends on Wrangler gets three SQLite drivers (`node:sqlite`, D1, Durable Objects) instead of twelve. `js: { drivers: [d1] }` in `.reylo.yaml` keeps only D1. This is listed as a breaking change in 0.11.0, which matters only to a project importing the module where its driver isn't in `package.json`.
+
+The other breaking changes in 0.11.0 touch ClickHouse, Postgres, Aurora DSQL, libSQL and `reylo migrate deploy`, none of which this project would use. The spike ran on 0.10.0; the migration should start by bumping it to 0.11.0, rerunning its checks and measuring the jobs Worker bundle with `js.drivers: [d1]`.
+
 ## Sources
 
 - https://reylo.dev/, https://reylo.dev/docs/d1, https://reylo.dev/docs/migrate, https://reylo.dev/docs/sqlite, https://reylo.dev/docs/typescript, https://reylo.dev/docs/inference
 - https://github.com/reylosql/reylo (repository, contributors, releases), https://github.com/reylosql/reylo/tree/main/examples/cloudflare-workers
-- Issues: [#407](https://github.com/reylosql/reylo/issues/407) migrations from code, [#594](https://github.com/reylosql/reylo/issues/594) D1 `init.sql`, [#741](https://github.com/reylosql/reylo/issues/741) editor support, [#141](https://github.com/reylosql/reylo/issues/141) several dev databases
-- npm: `reylo` 0.10.0, MIT
+- Release notes: [v0.11.0](https://github.com/reylosql/reylo/releases/tag/v0.11.0)
+- Issues: [#742](https://github.com/reylosql/reylo/issues/742), [#743](https://github.com/reylosql/reylo/issues/743) and [#744](https://github.com/reylosql/reylo/issues/744) with their answers, [#407](https://github.com/reylosql/reylo/issues/407) migrations from code, [#594](https://github.com/reylosql/reylo/issues/594) D1 `init.sql`, [#741](https://github.com/reylosql/reylo/issues/741) editor support, [#141](https://github.com/reylosql/reylo/issues/141) several dev databases
+- npm: `reylo` 0.10.0 and 0.11.0, MIT
 - This repository: [0011](../decisions/0011-drizzle-d1.md), `src/shared/db/`, `src/accounts/infrastructure/d1-*.ts`, `scripts/db-migrate.mts`, `.github/workflows/ci.yml`

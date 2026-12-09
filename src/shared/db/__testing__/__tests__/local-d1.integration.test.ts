@@ -1,8 +1,6 @@
 import { count } from "drizzle-orm";
-import { migrate } from "drizzle-orm/d1/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import appJournal from "../../../../../migrations/meta/_journal.json";
 import { FIXTURE_MIGRATIONS, owners } from "../fixture";
 import { type LocalD1, startLocalD1 } from "../local-d1";
 
@@ -23,15 +21,6 @@ describe("startLocalD1", () => {
 		const rows = await local.db.select({ name: owners.name }).from(owners);
 
 		expect(rows).toEqual([{ name: "Itziar" }]);
-	});
-
-	it("applies nothing when the migrations run again", async () => {
-		const migrationsBefore = await appliedMigrations(local);
-
-		await migrate(local.db, { migrationsFolder: FIXTURE_MIGRATIONS });
-
-		expect(await appliedMigrations(local)).toEqual(migrationsBefore);
-		expect(await local.db.select({ rows: count() }).from(owners)).toEqual([{ rows: 1 }]);
 	});
 });
 
@@ -62,20 +51,25 @@ describe("startLocalD1, twice at once", () => {
 });
 
 describe("startLocalD1 with no folder", () => {
-	it("applies the app's migrations, every one in their journal", async () => {
+	it("applies the app's migrations in reylo/migrations, and records none of them", async () => {
 		const local = await startLocalD1();
 		try {
-			expect(await appliedMigrations(local)).toHaveLength(appJournal.entries.length);
+			const result = await local.binding
+				.prepare("select name from sqlite_master where type = 'table' order by name")
+				.all<{ name: string }>();
+			const tables = result.results.map(({ name }) => name);
+
+			expect(tables).toEqual(
+				expect.arrayContaining([
+					"accounts",
+					"email_challenges",
+					"email_requests",
+					"sessions",
+				]),
+			);
+			expect(tables).not.toContain("d1_migrations");
 		} finally {
 			await local.dispose();
 		}
 	});
 });
-
-/** The hashes Drizzle recorded as applied, oldest first. */
-async function appliedMigrations(local: LocalD1): Promise<unknown[]> {
-	const result = await local.binding
-		.prepare("SELECT hash FROM __drizzle_migrations ORDER BY created_at")
-		.all();
-	return result.results;
-}

@@ -49,6 +49,9 @@ next-env.d.ts
 !.dev.vars.example
 !/infra/.env.example
 
+# reylo (the dev database queries are typed against, built by `reylo migrate dev`)
+/.reylo/
+
 # paraglide (compiled from messages/ by `bun run paraglide`)
 /src/shared/i18n/paraglide/
 

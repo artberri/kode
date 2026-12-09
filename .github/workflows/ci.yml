@@ -73,9 +73,8 @@ jobs:
       # that would delete D1, KV or R2, but only while their blocks are in the code, so the saved
       # plan is also checked: any delete or replace stops the job before the apply. After it, the
       # binding ids in wrangler.jsonc and wrangler.jobs.jsonc must match tofu output, or a Worker
-      # would deploy bound to the wrong stores. The checked D1 id goes on to the migrations.
+      # would deploy bound to the wrong stores, or the migrations reach the wrong D1.
       - name: Apply the infrastructure
-        id: infra
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -89,18 +88,21 @@ jobs:
           tofu -chdir=infra show -json tfplan | node scripts/check-tofu-plan.mts
           tofu -chdir=infra apply -input=false tfplan
           tofu -chdir=infra output -json | node scripts/check-binding-ids.mts
-          echo "d1_database_id=$(tofu -chdir=infra output -raw d1_database_id)" >>"$GITHUB_OUTPUT"
 
-      # Applies the pending migrations to the remote D1 through Cloudflare's HTTP API
-      # (docs/decisions/0011), after the apply, so the database exists, and before the Worker
-      # deploys, so the new code finds its tables. The Worker still running meanwhile is why every
-      # migration must work with the code already live. A failed migration stops the deploy.
+      # Applies the pending migrations in reylo/migrations to the remote D1 with Wrangler
+      # (docs/decisions/0028-reylo-d1.md), to the D1 whose id in wrangler.jsonc was just checked,
+      # after the apply, so the database exists, and before the Worker deploys, so the new code
+      # finds its tables. The Worker still running meanwhile is why every migration must work with
+      # the code already live. A failed migration stops the deploy. The handover first records the
+      # init migration on a D1 that Drizzle migrated and drops Drizzle's history; on any later run
+      # it changes nothing.
       - name: Migrate the database
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_D1_DATABASE_ID: ${{ steps.infra.outputs.d1_database_id }}
-        run: node_modules/.bin/drizzle-kit migrate
+        run: |
+          node_modules/.bin/wrangler d1 execute DB --remote --yes --file scripts/d1-handover.sql
+          node_modules/.bin/wrangler d1 migrations apply DB --remote
 
       - name: Build and deploy the Worker
         env:

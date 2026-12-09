@@ -1,5 +1,3 @@
-import { drizzle } from "drizzle-orm/d1";
-import { migrate } from "drizzle-orm/d1/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestHarness, type TestHarness } from "wrangler";
 
@@ -10,6 +8,7 @@ import {
 	d1Repositories,
 	type Repositories,
 } from "@/accounts/infrastructure/__testing__/repository-backends";
+import { applyMigrations } from "@/shared/db/__testing__";
 import { uuidv7 } from "@/shared/db/uuidv7";
 
 // The jobs Worker as it deploys, from wrangler.jobs.jsonc, on workerd with a local D1: its cron
@@ -63,7 +62,7 @@ describe("the jobs Worker", () => {
 		server = createTestHarness({ workers: [{ configPath: "wrangler.jobs.jsonc" }] });
 		await server.listen();
 		const env = await server.getWorker<JobsEnv>().getEnv();
-		await migrate(drizzle(env.DB), { migrationsFolder: "migrations" });
+		await applyMigrations(env.DB);
 		repositories = d1Repositories(env.DB);
 	}, 60_000);
 

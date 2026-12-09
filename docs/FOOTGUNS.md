@@ -132,26 +132,46 @@ useFullPageRedirect(state); // src/accounts/infrastructure/ui/use-full-page-redi
 
 A Route Handler, such as `/amaitu-saioa`, answers with its own 303, so the browser loads the next page in full and the rewrite applies.
 
-## Wrangler's `d1 migrations` commands rerun every migration
+## A D1 that Drizzle migrated needs the handover before Wrangler applies anything
 
-Wrangler's D1 commands look for migrations in `migrations/` by default, the folder drizzle-kit writes to, so they find the files and look like the right tool ([decision 0011](decisions/0011-drizzle-d1.md)).
+Wrangler records what it applied in its own table, `d1_migrations`, and never read Drizzle's `__drizzle_migrations` ([decision 0028](decisions/0028-reylo-d1.md)). A local D1 made before the move to Reylo has every table and no `d1_migrations`.
 
 **Wrong**
 
 ```sh
-bunx wrangler d1 migrations apply kode --local     # or --remote
+bunx wrangler d1 migrations apply DB --local     # or --remote
 ```
 
-Wrangler records what it applied in its own table, `d1_migrations`, and never reads Drizzle's `__drizzle_migrations`. On a database Drizzle has migrated, it sees nothing applied and runs every file again: the first `CREATE TABLE` fails, or, worse, a statement that can run twice does. Drizzle, in turn, doesn't see what Wrangler applied.
+Wrangler sees nothing applied and runs `init` on a database that already has its tables, so the first `create table` fails.
 
 **Right**
 
 ```sh
-bun run db:generate   # writes the migration from the schema
-bun run db:migrate    # applies it to the local D1
+bun run db:generate <name>   # Reylo Migrate writes the migration from reylo/schema.sql
+bun run db:migrate           # the handover, then wrangler d1 migrations apply --local
 ```
 
-The remote D1 is migrated only by the deploy job, with `drizzle-kit migrate`. Never run Wrangler's `d1 migrations` commands on this database, locally or remotely.
+`scripts/d1-handover.sql` records `init` as applied when Drizzle's history holds exactly its five migrations, and drops that history. On a database with no Drizzle history, or one already handed over, it changes nothing; any other history it drops without recording anything. The deploy job runs it before `--remote` the same way. A local D1 the handover can't record fails the apply: delete `.wrangler/state/v3/d1` and run `bun run db:migrate` again. `db:generate` with no schema change still writes a migration, an empty one for data changes: delete it if you didn't mean one.
+
+## D1's `exec()` takes each line as a statement
+
+`exec()` looks like the way to run a migration file on a test suite's D1.
+
+**Wrong**
+
+```ts
+await binding.exec(await readFile("reylo/migrations/20261209131423_init.sql", "utf8"));
+```
+
+It fails on the first line, `create table accounts (`, with `incomplete input`: every multi-line statement breaks it.
+
+**Right**
+
+```ts
+import { applyMigrations } from "@/shared/db/__testing__";
+
+await applyMigrations(binding); // each file split into statements, run in one batch()
+```
 
 ## A payload that follows its format can still fail on a phone scanner
 

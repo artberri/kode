@@ -10,8 +10,8 @@
 		"deploy": "bun run paraglide && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
 		"check:hosts": "scripts/check-hosts.sh",
 		"screenshots": "node scripts/browser/shoot.mts",
-		"db:generate": "drizzle-kit generate",
-		"db:migrate": "node scripts/db-migrate.mts",
+		"db:generate": "mkdir -p .reylo && reylo migrate new",
+		"db:migrate": "wrangler d1 execute DB --local --file scripts/d1-handover.sql && wrangler d1 migrations apply DB --local",
 		"cf-typegen": "wrangler types --env-interface CloudflareEnv --strict-vars=false cloudflare-env.d.ts && bun run cf-typegen:jobs",
 		"cf-typegen:jobs": "wrangler types -c wrangler.jobs.jsonc --env-interface JobsEnv --include-runtime=false --include-main-module=false cloudflare-jobs-env.d.ts",
 		"dev:jobs": "bun run db:migrate && wrangler dev -c wrangler.jobs.jsonc --test-scheduled",
@@ -41,7 +41,8 @@
 		"opentype.js": "2.0.0",
 		"qrcode-generator": "^2.0.4",
 		"react": "19.3.0",
-		"react-dom": "19.3.0"
+		"react-dom": "19.3.0",
+		"reylo": "0.11.0"
 	},
 	"devDependencies": {
 		"@commitlint/cli": "^21.2.4",
@@ -59,7 +60,6 @@
 		"@types/node": "^26",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",
-		"drizzle-kit": "0.31.11",
 		"happy-dom": "^21.0.4",
 		"jsqr": "^1.4.0",
 		"oxfmt": "^0.79.0",

@@ -24,11 +24,14 @@
 	// The data stores, created by OpenTofu in infra/storage.tf (docs/decisions/0012). Their ids come
 	// from `tofu output`, and the deploy job fails when they differ (scripts/check-binding-ids.mts).
 	// `bun run dev` and `bun run preview` bind local copies in .wrangler/state instead.
+	// `wrangler d1 migrations apply DB` applies reylo/migrations, written by Reylo Migrate from
+	// reylo/schema.sql (docs/decisions/0028-reylo-d1.md), and records them in d1_migrations.
 	"d1_databases": [
 		{
 			"binding": "DB",
 			"database_name": "kode",
 			"database_id": "5e3d839f-bfb2-44c7-912e-d24dccc6494b",
+			"migrations_dir": "reylo/migrations",
 		},
 	],
 	"kv_namespaces": [
