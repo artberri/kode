@@ -11,10 +11,10 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 - **B3.** Running the handover a second time, or on a fresh database with no Drizzle history, changes nothing. A database whose Drizzle history isn't exactly the five known migrations isn't recorded, so the apply that follows fails on its first `CREATE TABLE` instead of guessing; its `__drizzle_migrations` is dropped all the same. — _proved by:_ `d1-handover.integration.test.ts`, "changes nothing when it runs a second time", "leaves a database with no Drizzle history with only an empty d1_migrations" and "records nothing on a database whose Drizzle history isn't the five known migrations"
 - **B4.** The deploy job applies pending migrations with Wrangler after `tofu apply` and before either Worker deploys; a failed migration stops the deploy. — _proved by:_ manual, on phase 1's deploy (CI only)
 - **B5.** Every table in `schema.sql` has `id`, `created_at` and `updated_at`, and every foreign key deletes with its owner (`ON DELETE CASCADE`). — _proved by:_ `src/shared/db/__tests__/schema-conventions.test.ts`, "gives $name an id, created_at and updated_at" and "deletes the rows of $name with their owner"
-- **B6.** Every repository passes its existing contract tests, against the fake and D1, unchanged. — _proved by:_
-- **B7.** A first save sets `created_at` and `updated_at` to the `Clock`'s instant; a later save of the same aggregate keeps `created_at` and moves `updated_at` to the new instant. — _proved by:_
-- **B8.** The daily jobs delete the same rows and log the same counts as before; from the end of phase 3 all three run on Reylo. — _proved by:_
-- **B9.** A query naming a column that doesn't exist fails `bun run typecheck`. — _proved by:_ manual, once in phase 2 (a deliberate typo, reverted)
+- **B6.** Every repository passes its existing contract tests, against the fake and D1, unchanged. — _proved by:_ `session-repository.contract.test.ts` and `email-request-log.contract.test.ts` in `src/accounts/infrastructure/__tests__/` (phase 2); the account and email-challenge suites follow in phase 3
+- **B7.** A first save sets `created_at` and `updated_at` to the `Clock`'s instant; a later save of the same aggregate keeps `created_at` and moves `updated_at` to the new instant. — _proved by:_ `src/accounts/infrastructure/__tests__/d1-timestamps.integration.test.ts`, "sets both on a session's first save, then moves only updated_at"
+- **B8.** The daily jobs delete the same rows and log the same counts as before; from the end of phase 3 all three run on Reylo. — _proved by:_ `workers/__tests__/jobs.integration.test.ts`, "deletes day-old challenges and expired sessions on its daily cron, and keeps the rest" (two of three jobs on Reylo in phase 2)
+- **B9.** A query naming a column that doesn't exist fails `bun run typecheck`. — _proved by:_ manual, once in phase 2 (a deliberate typo, reverted): `bun run typecheck` stopped at `find_session_by_id_hash.sql:3:7: no such column: id_hsh`, in its `queries` step
 
 ## Context
 
@@ -59,7 +59,7 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 | 4   | D1's `exec()` treats each line as a statement, so a migration file with multi-line statements can't go through it as is. `startLocalD1` splits each file into statements and runs them with `batch()`; check it on `init.sql`. Resolved: `exec()` fails on `init.sql`'s first line (`incomplete input`), and `applyMigrations` with `splitStatements` applies it; FOOTGUNS records the trap. | Planning   | Phase 1     | Resolved |
 | 5   | Phase 1 changes the deploy job, which only runs on `main`. Its PR can't prove B4; after it merges, check the deploy log and the remote `d1_migrations` (`wrangler d1 execute kode --remote --command "select * from d1_migrations"`, run by the user). Phase 3 removes the handover only after that check.                                                                                   | 0014, 0028 | Phases 1, 3 | Open     |
 | 6   | Reylo's migration file names and Wrangler's order: Reylo Migrate writes `<timestamp>_<name>.sql`, and Wrangler sorts by the leading number, which a 14-digit timestamp keeps in order. Checked in Wrangler's source during the audit.                                                                                                                                                        | Spike      | Phase 1     | Resolved |
-| 7   | Bundle size: re-measure the jobs Worker with `js.drivers: [d1]` on 0.11.0 and record it in the research doc.                                                                                                                                                                                                                                                                                 | Research   | Phase 2     | Open     |
+| 7   | Bundle size: re-measure the jobs Worker with `js.drivers: [d1]` on 0.11.0 and record it in the research doc. Resolved: 216.19 KiB (43.12 gzipped) on `main`, 282.05 KiB (60.96 gzipped) with both Reylo and Drizzle; dropping the other drivers saved only about 5 KiB. Phase 3 measures the net after Drizzle goes.                                                                         | Research   | Phase 2     | Resolved |
 | 8   | The handover is plain SQL, so its `DROP` of `__drizzle_migrations` also runs when the guard refuses to record `init`. Accepted: such a database fails the apply loudly and needs a person anyway, and the remote D1 holds all five entries. A `.mts` script that drops only after recording was the alternative.                                                                             | Audit      | Phase 1     | Resolved |
 | 9   | During phases 1 to 3 the Drizzle TypeScript schema and `schema.sql` both exist and could drift. B1 checks them once in phase 1; phase 3 deletes the TypeScript one.                                                                                                                                                                                                                          | Audit      | Phases 1-3  | Open     |
 | 10  | A local D1 that never runs `db:migrate` between phases 1 and 3 (the spike worktree, say) fails once the handover is gone. Phase 3's PR body says so, with the fix: delete `.wrangler/state/v3/d1`.                                                                                                                                                                                           | Audit      | Phase 3     | Open     |
@@ -94,31 +94,31 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 - [x] `bun run check:hosts` passes.
 - [ ] After merge, the user checks the deploy log and the remote `d1_migrations` (risk 5).
 
-## Phase 2: Type queries with Reylo; port sessions and the email request log
+## Phase 2: Type queries with Reylo; port sessions and the email request log ✅
 
 **Description:** Bring in Reylo's codegen and port the two adapters the spike proved: sessions and the email request log. Two of the jobs Worker's three daily jobs then run on Reylo (expired challenges follow in phase 3), and the bundle is measured again.
 
 **Outside-in TDD checklist:**
 
-- [ ] Contract tests (B6): `session-repository.contract.test.ts` and `email-request-log.contract.test.ts`, unchanged, pass against the Reylo adapters.
-- [ ] Integration test (B7): `src/accounts/infrastructure/__tests__/d1-timestamps.integration.test.ts`, D1 only, since the contract suite also runs against fakes with no timestamp columns. `D1SessionRepository` saves a session at one `Clock` instant and again at a later one; `created_at` and `updated_at` read from the binding show the first save's instant twice, then the first and the second.
-- [ ] Integration test (B8): `jobs.integration.test.ts` passes unchanged in what it asserts, with two of its three jobs on Reylo.
+- [x] Contract tests (B6): `session-repository.contract.test.ts` and `email-request-log.contract.test.ts`, unchanged, pass against the Reylo adapters.
+- [x] Integration test (B7): `src/accounts/infrastructure/__tests__/d1-timestamps.integration.test.ts`, D1 only, since the contract suite also runs against fakes with no timestamp columns. `D1SessionRepository` saves a session at one `Clock` instant and again at a later one; `created_at` and `updated_at` read from the binding show the first save's instant twice, then the first and the second.
+- [x] Integration test (B8): `jobs.integration.test.ts` passes unchanged in what it asserts, with two of its three jobs on Reylo.
 
 **To-do:**
 
-- [ ] Add `scripts/generate-queries.sh` (Bash 3.2, `set -euo pipefail`): `reylo migrate dev`, then `reylo generate typescript` once per `src/*/infrastructure/queries/` folder into its `index.ts`, so no generated module crosses a slice. Add a `queries` script and run it before the steps that need it in `dev`, `build`, `preview`, `deploy`, `deploy:jobs`, `lint`, `typecheck`, `test`, `test:watch` and `qa`, and in `scripts/check-hosts.sh`, which runs `opennextjs-cloudflare build` directly rather than through `bun run build`.
-- [ ] Set `js.drivers: [d1]` in `.reylo.yaml`; gitignore and oxlint-ignore `src/*/infrastructure/queries/index.ts`.
-- [ ] Write `src/accounts/infrastructure/queries/sessions/*.sql` and `queries/email-requests/*.sql`: upserts with explicit `on conflict (id) do update set` that leaves `created_at` alone, and deletes that count with `returning 1 as deleted`.
-- [ ] Rewrite `D1SessionRepository` and `D1EmailRequestLog` on the queries: constructors take `(database: D1Database, clock: Clock)`, ids from `uuidv7()` where the aggregate has none, `Date` to milliseconds and back in the adapter, `conflict` from `.try()`'s `SQLITE_CONSTRAINT_UNIQUE`.
-- [ ] Wire `Clock` into their `useFactory` registrations in `register-accounts.ts`, which `registerAccountsJobs` shares with the jobs Worker (`workers/jobs.ts` already registers `Clock` and needs no change), and give `d1Repositories()` in `__testing__/repository-backends.ts` a `Clock` parameter, which reaches the contract tests and the jobs test.
-- [ ] Check B9 by hand: misspell a column in one query, see `bun run typecheck` fail at its line, revert.
-- [ ] Measure the jobs Worker with `wrangler deploy -c wrangler.jobs.jsonc --dry-run` against the spike's 207.7 KiB before Reylo, and record the result in the research doc (risk 7).
+- [x] Add `scripts/generate-queries.sh` (Bash 3.2, `set -euo pipefail`): `reylo migrate dev`, then `reylo generate typescript` once per `src/*/infrastructure/queries/` folder into its `index.ts`, so no generated module crosses a slice. Add a `queries` script and run it before the steps that need it in `dev`, `build`, `preview`, `deploy`, `deploy:jobs`, `lint`, `typecheck`, `test`, `test:watch` and `qa`, and in `scripts/check-hosts.sh`, which runs `opennextjs-cloudflare build` directly rather than through `bun run build`.
+- [x] Set `js.drivers: [d1]` in `.reylo.yaml`; gitignore and oxlint-ignore `src/*/infrastructure/queries/index.ts`.
+- [x] Write `src/accounts/infrastructure/queries/sessions/*.sql` and `queries/email-requests/*.sql`: upserts with explicit `on conflict (id) do update set` that leaves `created_at` alone, and deletes that count with `returning 1 as deleted`.
+- [x] Rewrite `D1SessionRepository` and `D1EmailRequestLog` on the queries: constructors take `(database: D1Database, clock: Clock)`, ids from `uuidv7()` where the aggregate has none, `Date` to milliseconds and back in the adapter, `conflict` from `.try()`'s `SQLITE_CONSTRAINT_UNIQUE`.
+- [x] Wire `Clock` into their `useFactory` registrations in `register-accounts.ts`, which `registerAccountsJobs` shares with the jobs Worker (`workers/jobs.ts` already registers `Clock` and needs no change), and give `d1Repositories()` in `__testing__/repository-backends.ts` a `Clock` parameter, which reaches the contract tests and the jobs test.
+- [x] Check B9 by hand: misspell a column in one query, see `bun run typecheck` fail at its line, revert.
+- [x] Measure the jobs Worker with `wrangler deploy -c wrangler.jobs.jsonc --dry-run` against the spike's 207.7 KiB before Reylo, and record the result in the research doc (risk 7).
 
 **Verify:**
 
-- [ ] `bun run qa` passes with zero warnings, from a clean checkout with no generated module on disk.
-- [ ] `bun run dev:jobs` and its `__scheduled` cron log the deleted counts.
-- [ ] `bun run check:hosts` passes.
+- [x] `bun run qa` passes with zero warnings, from a clean checkout with no generated module on disk.
+- [x] `bun run dev:jobs` and its `__scheduled` cron log the deleted counts.
+- [x] `bun run check:hosts` passes.
 
 ## Phase 3: Port accounts and email challenges, and remove Drizzle
 
@@ -144,4 +144,4 @@ Replace Drizzle with Reylo in codegen mode, as [decision 0028](../../../docs/dec
 
 ## Next step
 
-Phase 1 is done; after its PR merges, the user checks the deploy log and the remote `d1_migrations` (risk 5). Then Phase 2: add `scripts/generate-queries.sh` and port sessions and the email request log, with their tests first. Run `/execute-plan .agents/plans/drizzle-to-reylo`.
+Phase 2 is done. Before phase 3 removes the handover, the user confirms risk 5: phase 1's deploy log and the remote `d1_migrations`. Then Phase 3: port accounts and email challenges with their contract tests first, then remove Drizzle. Run `/execute-plan .agents/plans/drizzle-to-reylo`.

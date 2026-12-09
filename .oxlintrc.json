@@ -73,7 +73,9 @@
 		"next-env.d.ts",
 		"cloudflare-env.d.ts",
 		"cloudflare-jobs-env.d.ts",
-		"src/shared/i18n/paraglide"
+		"src/shared/i18n/paraglide",
+		// Reylo's generated queries cast each query to its full type (docs/decisions/0028-reylo-d1.md).
+		"src/*/infrastructure/queries/index.ts"
 	],
 	// oxlint applies a `!` negation in one pattern to every pattern of the rule, so the slice
 	// patterns that allow `@/shared/**` also re-list `@/shared/i18n` and `@/shared/**/__testing__`:

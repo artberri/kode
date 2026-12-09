@@ -1,4 +1,6 @@
 // oxlint-disable import/max-dependencies -- one fake and one D1 adapter per store, so it grows with every store
+import type { Clock } from "@/shared/building-blocks";
+import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
 import { type LocalD1, startLocalD1 } from "@/shared/db/__testing__";
 
 import type { AccountRepository } from "../../application/account-repository";
@@ -71,20 +73,20 @@ const d1: RepositoryBackend = {
 					local.binding.prepare("DELETE FROM accounts"),
 					local.binding.prepare("DELETE FROM email_requests"),
 				]);
-				return d1Repositories(local.binding);
+				return d1Repositories(local.binding, new SystemClock());
 			},
 			dispose: local.dispose,
 		};
 	},
 };
 
-/** The D1 repositories over a database. */
-export function d1Repositories(database: D1Database): Repositories {
+/** The D1 repositories over a database, stamping their rows with `clock`'s time. */
+export function d1Repositories(database: D1Database, clock: Clock): Repositories {
 	return {
 		accounts: new D1AccountRepository(database),
-		sessions: new D1SessionRepository(database),
+		sessions: new D1SessionRepository(database, clock),
 		challenges: new D1EmailChallengeRepository(database),
-		requestLog: new D1EmailRequestLog(database),
+		requestLog: new D1EmailRequestLog(database, clock),
 	};
 }
 

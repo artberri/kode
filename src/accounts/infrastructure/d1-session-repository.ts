@@ -1,84 +1,87 @@
-import { and, asc, eq, gt, lte, ne } from "drizzle-orm";
-import { type DrizzleD1Database, drizzle } from "drizzle-orm/d1";
-
-import type { SaveResult } from "@/shared/building-blocks";
-import { excludedColumnsExcept } from "@/shared/db/excluded-columns";
-import { sessions } from "@/shared/db/schema";
-import { isUniqueViolation } from "@/shared/db/unique-violation";
+import type { Clock, SaveResult } from "@/shared/building-blocks";
 
 import type { SessionRepository } from "../application/session-repository";
 import { Session } from "../domain/session";
+import {
+	deleteAccountSessionsExcept,
+	deleteSession,
+	deleteSessionsExpiredBy,
+	findActiveSessionsByAccount,
+	findSessionByIdHash,
+	saveSession,
+} from "./queries";
 
-/** Sessions in D1's `sessions` table, which holds each cookie secret's hash, never the secret. */
+/** A `sessions` row as the queries read it. */
+type SessionRow = findSessionByIdHash.Row;
+
+/**
+ * Sessions in D1's `sessions` table, which holds each cookie secret's hash, never the secret,
+ * through the slice's Reylo queries (docs/decisions/0028-reylo-d1.md).
+ */
 export class D1SessionRepository implements SessionRepository {
-	readonly #db: DrizzleD1Database;
+	readonly #db: D1Database;
+	readonly #clock: Clock;
 
-	constructor(database: D1Database) {
-		this.#db = drizzle(database);
+	constructor(database: D1Database, clock: Clock) {
+		this.#db = database;
+		this.#clock = clock;
 	}
 
 	async save(session: Session): Promise<SaveResult> {
-		try {
-			await this.#db
-				.insert(sessions)
-				.values({
-					id: session.id,
-					accountId: session.accountId,
-					idHash: session.idHash,
-					signedInAt: session.signedInAt,
-					lastUsedAt: session.lastUsedAt,
-					expiresAt: session.expiresAt,
-				})
-				.onConflictDoUpdate({
-					target: sessions.id,
-					set: excludedColumnsExcept(sessions, ["id", "createdAt"]),
-				});
-		} catch (error) {
-			if (isUniqueViolation(error)) {
-				return { status: "conflict" };
-			}
-			throw error;
+		const now = this.#clock.now().getTime();
+		const result = await saveSession.try(this.#db, {
+			id: session.id,
+			account_id: session.accountId,
+			id_hash: session.idHash,
+			signed_in_at: session.signedInAt.getTime(),
+			last_used_at: session.lastUsedAt.getTime(),
+			expires_at: session.expiresAt.getTime(),
+			created_at: now,
+			updated_at: now,
+		});
+		if (result.error === undefined) {
+			return { status: "saved" };
 		}
-		return { status: "saved" };
+		if (result.error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+			return { status: "conflict" };
+		}
+		throw new Error(`Saving a session failed: ${result.error.code}`, { cause: result.error });
 	}
 
 	async findByIdHash(idHash: string): Promise<Session | undefined> {
-		const [row] = await this.#db.select().from(sessions).where(eq(sessions.idHash, idHash));
-		return row === undefined ? undefined : toSession(row);
+		const row = await findSessionByIdHash.run(this.#db, { id_hash: idHash });
+		return row === null ? undefined : toSession(row);
 	}
 
 	async findActiveByAccount(accountId: string, now: Date): Promise<readonly Session[]> {
-		const rows = await this.#db
-			.select()
-			.from(sessions)
-			.where(and(eq(sessions.accountId, accountId), gt(sessions.expiresAt, now)))
-			.orderBy(asc(sessions.signedInAt), asc(sessions.id));
+		const rows = await findActiveSessionsByAccount.run(this.#db, {
+			account_id: accountId,
+			now: now.getTime(),
+		});
 		return rows.map((row) => toSession(row));
 	}
 
 	async delete(id: string): Promise<void> {
-		await this.#db.delete(sessions).where(eq(sessions.id, id));
+		await deleteSession.run(this.#db, { id });
 	}
 
 	async deleteAllForAccountExcept(accountId: string, keepId: string): Promise<void> {
-		await this.#db
-			.delete(sessions)
-			.where(and(eq(sessions.accountId, accountId), ne(sessions.id, keepId)));
+		await deleteAccountSessionsExcept.run(this.#db, { account_id: accountId, keep_id: keepId });
 	}
 
 	async deleteExpiredBy(instant: Date): Promise<number> {
-		const result = await this.#db.delete(sessions).where(lte(sessions.expiresAt, instant));
-		return result.meta.changes;
+		const deleted = await deleteSessionsExpiredBy.run(this.#db, { instant: instant.getTime() });
+		return deleted.length;
 	}
 }
 
-function toSession(row: typeof sessions.$inferSelect): Session {
+function toSession(row: SessionRow): Session {
 	return Session.restore({
 		id: row.id,
-		idHash: row.idHash,
-		accountId: row.accountId,
-		signedInAt: row.signedInAt,
-		lastUsedAt: row.lastUsedAt,
-		expiresAt: row.expiresAt,
+		idHash: row.id_hash,
+		accountId: row.account_id,
+		signedInAt: new Date(row.signed_in_at),
+		lastUsedAt: new Date(row.last_used_at),
+		expiresAt: new Date(row.expires_at),
 	});
 }

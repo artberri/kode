@@ -237,6 +237,7 @@ check_assets() {
 
 log "building the Worker"
 bun run paraglide
+bun run queries
 bun run db:migrate
 node_modules/.bin/opennextjs-cloudflare build
 

@@ -33,10 +33,8 @@ describe("the accounts tables, after signing up and asking to sign in", () => {
 
 	it("hold no code or session id as they were given", async () => {
 		// The fakes for the email, the clock and the log, and the D1 repositories in place of theirs.
-		const dependencies = {
-			...signInDependencies(new Date("2026-12-01T10:00:00Z")),
-			...d1Repositories(local.binding),
-		};
+		const fakes = signInDependencies(new Date("2026-12-01T10:00:00Z"));
+		const dependencies = { ...fakes, ...d1Repositories(local.binding, fakes.clock) };
 		const { accounts, sessions, challenges, sender, hasher, clock, logger } = dependencies;
 		const gate = requestGate(dependencies);
 		const signUp = new RequestSignUp(accounts, challenges, sender, hasher, gate, clock, logger);

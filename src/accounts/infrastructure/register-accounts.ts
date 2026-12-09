@@ -75,11 +75,15 @@ export function registerAccountsJobs(builder: ContainerBuilder, env: AccountsJob
 /** The D1 repositories and the request log, over the database binding. */
 function registerRepositories(builder: ContainerBuilder, env: AccountsJobsBindings): void {
 	builder.register(AccountRepository).useFactory(() => new D1AccountRepository(env.DB));
-	builder.register(SessionRepository).useFactory(() => new D1SessionRepository(env.DB));
+	builder
+		.register(SessionRepository)
+		.useFactory((container) => new D1SessionRepository(env.DB, container.get(Clock)));
 	builder
 		.register(EmailChallengeRepository)
 		.useFactory(() => new D1EmailChallengeRepository(env.DB));
-	builder.register(EmailRequestLog).useFactory(() => new D1EmailRequestLog(env.DB));
+	builder
+		.register(EmailRequestLog)
+		.useFactory((container) => new D1EmailRequestLog(env.DB, container.get(Clock)));
 }
 
 /** The adapters over the email binding and the secrets. */
