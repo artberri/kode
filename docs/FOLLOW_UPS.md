@@ -17,9 +17,7 @@ Static QR codes hold their content directly. These types need something hosted b
 
 ## Dynamic QR codes
 
-Editable destinations, scan statistics and named, saved codes are in the MVP.
-
-- **Custom short link** (the competitor's "enlace corto personalizado" switch). Not in the MVP, which uses random codes; [ROADMAP.md](ROADMAP.md) has custom short links tied to a user (`kode.eus/izena/<slug>`) in phase 3.
+Editable destinations, scan statistics, named, saved codes and a chosen short link code are in the MVP. Custom short links tied to a user (`kode.eus/izena/<slug>`) stay in [ROADMAP.md](ROADMAP.md), phase 3.
 
 ## Legal
 

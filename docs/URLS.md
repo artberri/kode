@@ -100,6 +100,10 @@ The locale-routing spike in [paraglide-js-for-copy.md](research/paraglide-js-for
 - Alphabet: lowercase letters and digits without lookalikes: `23456789abcdefghjkmnpqrstuvwxyz` (31 characters)
 - Length: 6 → about 887 million codes; generate randomly, retry on collision
 - Case-insensitive: the redirect lowercases the path
+- Chosen codes: the owner may pick their own instead. It is trimmed and lowercased, 4 to 30 characters from `a-z`, `0-9` and `-`, with no hyphen first, last or next to another (the same character rules as usernames)
+- Reserved codes (`kode`, `kodeeus`, `admin`, `api`, `app`, `www`, `salatu`, `laguntza`, `help`, `login`, `sartu`, `esteka-etenda`, `esteka-blokeatuta`) cannot be chosen; the list is `RESERVED_CODES`, separate from the usernames' reserved words
+- A code is fixed for good and never reused, even after its link is deleted
+- Rules live in `src/short-links/domain/short-link-code.ts`
 
 ## QR codes and the uppercase trick
 
