@@ -152,7 +152,7 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] `bun run db:migrate` applies the new migration to a fresh local D1.
 
-## Phase 4: Delete and export a person's short links with their account
+## Phase 4: Delete and export a person's short links with their account ✅
 
 **Description:** The first domain event: deleting an account deletes its links through `account.deleted`, a nightly reconciliation catches a failed handler, and the export gains the links. See risk 4 for the size.
 
@@ -178,9 +178,9 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] On `bun run dev` with `bun run dev:jobs`: create a link through a test script or the container, download the data export and see it under `shortLinks`, delete the account, and see the KV entry and the row gone.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] On `bun run dev` with `bun run dev:jobs`: create a link through a test script or the container, download the data export and see it under `shortLinks`, delete the account, and see the KV entry and the row gone.
 
 ## Next step
 
-Phase 4: the Verify items: `bun run qa`, then the check on `bun run dev` with `bun run dev:jobs`. Record 0031 waits for the owner's acceptance. Run `/execute-plan .agents/plans/short-links`. Run `/execute-plan .agents/plans/short-links`.
+Plan complete: every phase is ✅. Record 0031 waits for the owner's acceptance. Issue #17 stays open for plan 06, which builds its dashboard half. The board's next plan is `04-report-page.plan.md`.
