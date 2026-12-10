@@ -1,4 +1,5 @@
-import { BOT_TOKEN_FIELD } from "../web/form-fields";
+/** The form field the bot check's token posts in, named as Turnstile names its own. */
+export const BOT_TOKEN_FIELD = "cf-turnstile-response";
 
 /**
  * The token the bot check's latest challenge gave, which the form posts. The challenge may still

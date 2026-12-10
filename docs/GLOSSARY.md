@@ -16,6 +16,10 @@ The agreed names for KODE's domain concepts: what each one means, and the identi
 
 ## Terms
 
+### Abuse report
+
+A report someone sends about a short link that leads somewhere harmful, kept for review: the link's id, a reason, an optional description of at most 1,000 characters and when. It keeps nothing about the reporter, and goes with its link when the link is deleted; it is about the link, so the owner's data export leaves it out. The reasons are `ReportReason`, one of `REPORT_REASONS`: `fraud`, `malware`, `spam` and `other`. Code: `AbuseReport`, an immutable class ([src/short-links/domain/abuse-report.ts](../src/short-links/domain/abuse-report.ts)), kept through `AbuseReportRepository` ([src/short-links/application/abuse-report-repository.ts](../src/short-links/application/abuse-report-repository.ts)) and made by `ReportShortLink` ([src/short-links/application/report-short-link.ts](../src/short-links/application/report-short-link.ts)). Basque: _Salaketa_; the reasons _Iruzurra_, _Software kaltegarria_, _Spama_ and _Beste bat_.
+
 ### Account
 
 A person's place in KODE, known by one email address, which owns everything they make. Its address is trimmed, lowercased and ASCII only, an internationalised domain in punycode. Code: `Account`, an immutable class ([src/accounts/domain/account.ts](../src/accounts/domain/account.ts)), kept through `AccountRepository` ([src/accounts/application/account-repository.ts](../src/accounts/application/account-repository.ts)); its address is an `EmailAddress`, from `parseEmailAddress` ([src/accounts/domain/email-address.ts](../src/accounts/domain/email-address.ts)). Never `user`. Basque: _Kontua_.

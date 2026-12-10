@@ -1,6 +1,6 @@
+import { ipRateKey } from "@/shared/network/ip-rate-key";
 import type { Logger } from "@/shared/observability";
 
-import { ipRateKey } from "../domain/rate-limits";
 import type { RateLimiter } from "./rate-limiter";
 
 /** Why a request or a code was refused before anything was checked or sent, for its log line. */

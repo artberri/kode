@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ipRateKey } from "../rate-limits";
+import { ipRateKey } from "../ip-rate-key";
 
 describe("ipRateKey", () => {
 	it("counts an IPv4 address on its own", () => {

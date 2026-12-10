@@ -27,10 +27,12 @@ The dashboard's policy, `dashboardContentSecurityPolicy` in `next.config.ts`, ha
 
 The sign-up and sign-in pages (`/sortu-kontua` and `/hasi-saioa` on `app.kode.eus`) load Turnstile, Cloudflare's bot check, so their policy, `botCheckContentSecurityPolicy`, adds two sources to the dashboard's. A rule after the dashboard's in `host-routing.ts` sends it on those two paths only; every other page on the app host, the code page included, keeps the dashboard's policy.
 
-| Directive    | Value                                                      | Why                                                                            | Exception                                     |
-| ------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------- |
-| `script-src` | `'self' 'unsafe-inline' https://challenges.cloudflare.com` | Turnstile's script, `api.js`, which the form loads when it renders the widget. | [0026](decisions/0026-turnstile-bot-check.md) |
-| `frame-src`  | `https://challenges.cloudflare.com`                        | The widget runs its challenge in a frame from the same origin.                 | [0026](decisions/0026-turnstile-bot-check.md) |
+The report form at `kode.eus/salatu` loads Turnstile too, so the site has the same exception on that one path: `siteBotCheckContentSecurityPolicy` in `next.config.ts` (the dashboard's bot check policy, which equals the site's plus those two sources), sent by a rule in `host-routing.ts` for the site host only. Every other site page keeps the site's policy. [0026](decisions/0026-turnstile-bot-check.md)'s annex lists the pages.
+
+| Directive    | Value                                                      | Why                                                                                                                                       | Exception                                     |
+| ------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `script-src` | `'self' 'unsafe-inline' https://challenges.cloudflare.com` | Turnstile's script, `api.js`, which the form loads when it renders the widget (the sign-up and sign-in pages, and `/salatu` on the site). | [0026](decisions/0026-turnstile-bot-check.md) |
+| `frame-src`  | `https://challenges.cloudflare.com`                        | The widget runs its challenge in a frame from the same origin.                                                                            | [0026](decisions/0026-turnstile-bot-check.md) |
 
 The app host's pages also send:
 

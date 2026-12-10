@@ -2,15 +2,15 @@
 
 import { useActionState, useState } from "react";
 
+import { BotToken } from "@/shared/bot-check/bot-token";
+import { TurnstileWidget } from "@/shared/bot-check/turnstile-widget";
 import { m } from "@/shared/i18n/paraglide/messages";
 import { SubmitButton } from "@/shared/ui/submit-button";
 import { TextField } from "@/shared/ui/text-field";
 
 import type { Redirect, RequestFormState } from "../web/sign-in-handlers";
-import { BotToken } from "./bot-token";
 import { RequestNotice } from "./request-notice";
 import { TermsCheckbox } from "./terms-checkbox";
-import { TurnstileWidget } from "./turnstile-widget";
 import { useFullPageRedirect } from "./use-full-page-redirect";
 
 /** What both forms take. */

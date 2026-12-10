@@ -3,6 +3,7 @@ import type { ContainerBuilder } from "diod";
 import { Clock } from "@/shared/building-blocks";
 import { Logger } from "@/shared/observability";
 
+import { AbuseReportRepository } from "../application/abuse-report-repository";
 import { CreateShortLink } from "../application/create-short-link";
 import { DeleteAccountShortLinks } from "../application/delete-account-short-links";
 import { DeleteShortLink } from "../application/delete-short-link";
@@ -14,14 +15,24 @@ import { ListShortLinks } from "../application/list-short-links";
 import { PauseShortLink } from "../application/pause-short-link";
 import { RandomSource } from "../application/random-source";
 import { RedirectDirectory } from "../application/redirect-directory";
+import { ReportBotCheck } from "../application/report-bot-check";
+import { ReportLimiter } from "../application/report-limiter";
+import { ReportShortLink } from "../application/report-short-link";
 import { ResumeShortLink } from "../application/resume-short-link";
 import { ShortLinkRepository } from "../application/short-link-repository";
+import { CloudflareReportLimiter } from "./cloudflare-report-limiter";
 import { CryptoRandomSource } from "./crypto-random-source";
+import { D1AbuseReportRepository } from "./d1-abuse-report-repository";
 import { D1ShortLinkRepository } from "./d1-short-link-repository";
 import { KvRedirectDirectory } from "./kv-redirect-directory";
+import { TurnstileReportBotCheck } from "./turnstile-report-bot-check";
 
 /** The bindings the short-links slice's adapters need: the database and the redirect entries' KV. */
-export type ShortLinksBindings = Pick<CloudflareEnv, "DB" | "LINKS">;
+export type ShortLinksJobsBindings = Pick<CloudflareEnv, "DB" | "LINKS">;
+
+/** What a request needs besides: the report form's per-IP limit and the bot check's secret. */
+export type ShortLinksBindings = ShortLinksJobsBindings &
+	Pick<CloudflareEnv, "REPORT_LIMITER" | "TURNSTILE_SECRET">;
 
 /**
  * Adds the short-links slice's use cases and adapters to a container built for one request, from
@@ -30,6 +41,12 @@ export type ShortLinksBindings = Pick<CloudflareEnv, "DB" | "LINKS">;
  */
 export function registerShortLinks(builder: ContainerBuilder, env: ShortLinksBindings): void {
 	registerStores(builder, env);
+	builder
+		.register(ReportLimiter)
+		.useFactory(() => new CloudflareReportLimiter(env.REPORT_LIMITER));
+	builder
+		.register(ReportBotCheck)
+		.useFactory(() => new TurnstileReportBotCheck(env.TURNSTILE_SECRET));
 	builder.register(RandomSource).use(CryptoRandomSource);
 	registerUseCases(builder);
 }
@@ -38,7 +55,10 @@ export function registerShortLinks(builder: ContainerBuilder, env: ShortLinksBin
  * Adds what the jobs Worker's nightly reconciliation needs of the short-links slice to a container
  * built for one run (docs/decisions/0024-jobs-worker.md): the accounts' links and their deletion.
  */
-export function registerShortLinksJobs(builder: ContainerBuilder, env: ShortLinksBindings): void {
+export function registerShortLinksJobs(
+	builder: ContainerBuilder,
+	env: ShortLinksJobsBindings,
+): void {
 	registerStores(builder, env);
 	builder.registerAndUse(ListShortLinkOwners).withDependencies([ShortLinkRepository]);
 	builder
@@ -47,8 +67,9 @@ export function registerShortLinksJobs(builder: ContainerBuilder, env: ShortLink
 }
 
 /** The D1 repository and the KV directory, over their bindings. */
-function registerStores(builder: ContainerBuilder, env: ShortLinksBindings): void {
+function registerStores(builder: ContainerBuilder, env: ShortLinksJobsBindings): void {
 	builder.register(ShortLinkRepository).useFactory(() => new D1ShortLinkRepository(env.DB));
+	builder.register(AbuseReportRepository).useFactory(() => new D1AbuseReportRepository(env.DB));
 	builder.register(RedirectDirectory).useFactory(() => new KvRedirectDirectory(env.LINKS));
 }
 
@@ -68,6 +89,16 @@ function registerUseCases(builder: ContainerBuilder): void {
 			.registerAndUse(command)
 			.withDependencies([ShortLinkRepository, RedirectDirectory, Clock, Logger]);
 	}
+	builder
+		.registerAndUse(ReportShortLink)
+		.withDependencies([
+			ShortLinkRepository,
+			AbuseReportRepository,
+			ReportBotCheck,
+			ReportLimiter,
+			Clock,
+			Logger,
+		]);
 	builder.registerAndUse(GetShortLink).withDependencies([ShortLinkRepository]);
 	builder.registerAndUse(ListShortLinks).withDependencies([ShortLinkRepository]);
 	builder.registerAndUse(ExportShortLinkData).withDependencies([ShortLinkRepository]);

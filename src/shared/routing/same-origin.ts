@@ -22,3 +22,18 @@ export function isAppHostRequest({ origin, host, appHost }: AppHostRequest): boo
 	const url = new URL(origin);
 	return url.host === host && url.hostname === appHost;
 }
+
+/**
+ * Whether a state-changing request came from a page on the host it was sent to, whichever host
+ * that is: its `Origin` is present and names that host, port included. For the site's forms, which
+ * have no host of their own to check against.
+ */
+export function isSameOriginRequest({
+	origin,
+	host,
+}: Pick<AppHostRequest, "origin" | "host">): boolean {
+	if (origin === null || host === null || !URL.canParse(origin)) {
+		return false;
+	}
+	return new URL(origin).host === host;
+}

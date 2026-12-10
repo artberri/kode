@@ -94,3 +94,17 @@ create table short_links (
 create unique index short_links_code_unique on short_links (code);
 -- The account's links newest first: a UUIDv7 id sorts by when it was made.
 create index short_links_account_id_id_idx on short_links (account_id, id);
+
+-- What someone reported about a short link (docs/decisions/0030-short-link-codes.md): no email, IP
+-- or account is kept with it, and it goes with the link.
+create table abuse_reports (
+	id text primary key not null,
+	short_link_id text not null,
+	reason text not null check (reason in ('fraud', 'malware', 'spam', 'other')),
+	description text,
+	created_at integer not null,
+	updated_at integer not null,
+	foreign key (short_link_id) references short_links (id) on delete cascade
+);
+
+create index abuse_reports_short_link_id_idx on abuse_reports (short_link_id);

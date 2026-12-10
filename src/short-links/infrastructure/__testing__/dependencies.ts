@@ -1,7 +1,10 @@
 import { FixedClock } from "@/shared/building-blocks/infrastructure/__testing__/fixed-clock";
 import { InMemoryLogger } from "@/shared/observability/infrastructure/__testing__/in-memory-logger";
 
+import { FakeReportBotCheck } from "./fake-report-bot-check";
+import { InMemoryAbuseReportRepository } from "./in-memory-abuse-report-repository";
 import { InMemoryRedirectDirectory } from "./in-memory-redirect-directory";
+import { InMemoryReportLimiter } from "./in-memory-report-limiter";
 import { InMemoryShortLinkRepository } from "./in-memory-short-link-repository";
 import { ScriptedRandomSource } from "./scripted-random-source";
 
@@ -9,11 +12,17 @@ import { ScriptedRandomSource } from "./scripted-random-source";
 
 /** Every fake a short-link use case needs, with the clock at `now`. */
 export function shortLinkDependencies(now: Date) {
+	const links = new InMemoryShortLinkRepository();
+	const clock = new FixedClock(now);
 	return {
-		links: new InMemoryShortLinkRepository(),
+		links,
+		reports: new InMemoryAbuseReportRepository(links),
 		directory: new InMemoryRedirectDirectory(),
 		random: new ScriptedRandomSource(),
-		clock: new FixedClock(now),
+		botCheck: new FakeReportBotCheck(),
+		// 5 a minute, as wrangler.jsonc sets `REPORT_LIMITER`.
+		reportLimiter: new InMemoryReportLimiter(5, clock),
+		clock,
 		logger: new InMemoryLogger(),
 	};
 }
