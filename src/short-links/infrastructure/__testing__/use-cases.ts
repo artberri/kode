@@ -1,4 +1,5 @@
 import { CreateShortLink } from "../../application/create-short-link";
+import { DeleteShortLink } from "../../application/delete-short-link";
 import { EditShortLink } from "../../application/edit-short-link";
 import { PauseShortLink } from "../../application/pause-short-link";
 import { ResumeShortLink } from "../../application/resume-short-link";
@@ -19,5 +20,6 @@ export function shortLinkUseCases({
 		editShortLink: new EditShortLink(links, directory, clock, logger),
 		pauseShortLink: new PauseShortLink(links, directory, clock, logger),
 		resumeShortLink: new ResumeShortLink(links, directory, clock, logger),
+		deleteShortLink: new DeleteShortLink(links, directory, clock, logger),
 	};
 }

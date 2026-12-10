@@ -20,8 +20,8 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 - **B8.** The campaign's source, medium and campaign are optional, trimmed, at most 100 characters each. The redirect entry's destination has them as `utm_source`, `utm_medium` and `utm_campaign`, replacing those parameters if the destination had them, and keeps every other parameter, their order and the fragment. — _proved by:_ `src/short-links/domain/__tests__/campaign.test.ts` ("parseCampaign", "destinationWithCampaign"); `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("keeps the campaign apart and adds it to the redirect entry's destination")
 - **B9.** The owner can change a link's destination, title and campaign; the code never changes; the redirect entry is rewritten with the new destination. — _proved by:_ `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("changes the destination, title and campaign, keeps the code, and rewrites the redirect entry", "refuses %o, naming %s, and changes nothing")
 - **B10.** The owner can pause a link and resume it; its redirect entry's status follows. Pausing a paused link or resuming an active one changes nothing and succeeds. — _proved by:_ `src/short-links/application/__tests__/pause-short-link.acceptance.test.ts` and `resume-short-link.acceptance.test.ts` beside it ("pauses the owner's active link…", "resumes the owner's paused link…", "changes nothing and succeeds when the link is %s already"); `edit-short-link.acceptance.test.ts` ("keeps a paused link paused, and its redirect entry too")
-- **B11.** The owner can delete a link: its redirect entry is removed first, then the link; its code stays taken for good. If removing the entry fails, nothing is deleted and the use case fails. — _proved by:_
-- **B12.** Any use case on a link the caller doesn't own answers `not-found`, exactly as for a code that doesn't exist. — _proved by:_ `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("answers not-found for %s, and changes nothing"), and the same test in `pause-short-link.acceptance.test.ts` and `resume-short-link.acceptance.test.ts`
+- **B11.** The owner can delete a link: its redirect entry is removed first, then the link; its code stays taken for good. If removing the entry fails, nothing is deleted and the use case fails. — _proved by:_ `src/short-links/application/__tests__/delete-short-link.acceptance.test.ts` ("deletes the owner's link and its redirect entry", "keeps its code taken for good", "fails and deletes nothing when the redirect entry can't be removed")
+- **B12.** Any use case on a link the caller doesn't own answers `not-found`, exactly as for a code that doesn't exist. — _proved by:_ `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("answers not-found for %s, and changes nothing"), and the same test in `pause-short-link.acceptance.test.ts` and `resume-short-link.acceptance.test.ts`; `delete-short-link.acceptance.test.ts` ("answers not-found for %s, and deletes nothing")
 - **B13.** The list shows only the caller's links, newest first, 50 at a time with a cursor to the next page, and the total. A search keeps links whose title, destination or code contains the text, ignoring case. — _proved by:_
 - **B14.** When an account is deleted, its links lose their redirect entries and are deleted, at most 500 per run so a run stays under the Workers limit of 1,000 KV operations; the nightly reconciliation (B15) deletes the rest. Their codes stay taken; doing it twice is harmless. — _proved by:_
 - **B15.** Each night, links whose owner no longer exists are deleted the same way, at most 500 per account per run. — _proved by:_
@@ -117,7 +117,7 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 
 - [x] Acceptance test (B9, B12, B17, B19): `EditShortLink`, with a directory fake that can fail
 - [x] Acceptance test (B10, B12, B19): `PauseShortLink` and `ResumeShortLink`, with a directory fake that can fail
-- [ ] Acceptance test (B11, B12): `DeleteShortLink`, with a directory fake that can fail
+- [x] Acceptance test (B11, B12): `DeleteShortLink`, with a directory fake that can fail
 - [ ] Acceptance test (B12, B13): `GetShortLink` and `ListShortLinks` (pages, cursor, search)
 
 **To-do:**
@@ -182,4 +182,4 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 
 ## Next step
 
-Phase 2, on the fakes: editing, pausing and resuming are done; next `DeleteShortLink`, then `GetShortLink` and `ListShortLinks`. Run `/execute-plan .agents/plans/short-links`.
+Phase 2, on the fakes: editing, pausing, resuming and deleting are done; next `GetShortLink` and `ListShortLinks`. Run `/execute-plan .agents/plans/short-links`.
