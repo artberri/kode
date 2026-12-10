@@ -7,6 +7,7 @@ import { type LocalD1, startLocalD1 } from "@/shared/db/__testing__";
 import { Logger } from "@/shared/observability";
 import { ConsoleLogger } from "@/shared/observability/infrastructure/console-logger";
 
+import { AbuseReportRepository } from "../../application/abuse-report-repository";
 import { CreateShortLink } from "../../application/create-short-link";
 import { DeleteAccountShortLinks } from "../../application/delete-account-short-links";
 import { DeleteShortLink } from "../../application/delete-short-link";
@@ -18,6 +19,7 @@ import { ListShortLinks } from "../../application/list-short-links";
 import { PauseShortLink } from "../../application/pause-short-link";
 import { RandomSource } from "../../application/random-source";
 import { RedirectDirectory } from "../../application/redirect-directory";
+import { ReportShortLink } from "../../application/report-short-link";
 import { ResumeShortLink } from "../../application/resume-short-link";
 import { ShortLinkRepository } from "../../application/short-link-repository";
 import { startLocalKv } from "../__testing__/redirect-directory-backends";
@@ -42,7 +44,12 @@ describe("registerShortLinks", () => {
 		// What the composition roots register for every slice.
 		builder.register(Clock).use(SystemClock);
 		builder.register(Logger).use(ConsoleLogger);
-		registerShortLinks(builder, { DB: d1.binding, LINKS: kv.binding });
+		registerShortLinks(builder, {
+			DB: d1.binding,
+			LINKS: kv.binding,
+			REPORT_LIMITER: { limit: async () => await Promise.resolve({ success: true }) },
+			TURNSTILE_SECRET: "secret",
+		});
 		return builder.build({ autowire: false });
 	}
 
@@ -51,6 +58,7 @@ describe("registerShortLinks", () => {
 
 		expect(built.get(ShortLinkRepository).constructor.name).toBe("D1ShortLinkRepository");
 		expect(built.get(RedirectDirectory).constructor.name).toBe("KvRedirectDirectory");
+		expect(built.get(AbuseReportRepository).constructor.name).toBe("D1AbuseReportRepository");
 		expect(built.get(RandomSource).constructor.name).toBe("CryptoRandomSource");
 	});
 
@@ -62,6 +70,7 @@ describe("registerShortLinks", () => {
 		expect(built.get(PauseShortLink)).toBeInstanceOf(PauseShortLink);
 		expect(built.get(ResumeShortLink)).toBeInstanceOf(ResumeShortLink);
 		expect(built.get(DeleteShortLink)).toBeInstanceOf(DeleteShortLink);
+		expect(built.get(ReportShortLink)).toBeInstanceOf(ReportShortLink);
 		expect(built.get(GetShortLink)).toBeInstanceOf(GetShortLink);
 		expect(built.get(ListShortLinks)).toBeInstanceOf(ListShortLinks);
 		expect(built.get(DeleteAccountShortLinks)).toBeInstanceOf(DeleteAccountShortLinks);
