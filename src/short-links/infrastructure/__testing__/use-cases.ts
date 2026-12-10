@@ -1,4 +1,10 @@
 import { CreateShortLink } from "../../application/create-short-link";
+import { DeleteShortLink } from "../../application/delete-short-link";
+import { EditShortLink } from "../../application/edit-short-link";
+import { GetShortLink } from "../../application/get-short-link";
+import { ListShortLinks } from "../../application/list-short-links";
+import { PauseShortLink } from "../../application/pause-short-link";
+import { ResumeShortLink } from "../../application/resume-short-link";
 import type { shortLinkDependencies } from "./dependencies";
 
 // For the short-links slice's tests, beside the fakes in `dependencies.ts`.
@@ -13,5 +19,11 @@ export function shortLinkUseCases({
 }: ReturnType<typeof shortLinkDependencies>) {
 	return {
 		createShortLink: new CreateShortLink(links, directory, random, clock, logger),
+		editShortLink: new EditShortLink(links, directory, clock, logger),
+		pauseShortLink: new PauseShortLink(links, directory, clock, logger),
+		resumeShortLink: new ResumeShortLink(links, directory, clock, logger),
+		deleteShortLink: new DeleteShortLink(links, directory, clock, logger),
+		getShortLink: new GetShortLink(links),
+		listShortLinks: new ListShortLinks(links),
 	};
 }

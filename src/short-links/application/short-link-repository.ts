@@ -1,6 +1,22 @@
 import { Repository } from "@/shared/building-blocks";
 
 import type { ShortLink } from "../domain/short-link";
+import type { ShortLinkCode } from "../domain/short-link-code";
+
+/** Which of an account's links to list. */
+export interface ShortLinkListOptions {
+	/** Keeps the links whose title, destination or code holds it, ignoring case. */
+	readonly search: string | undefined;
+	/** The id of the last link of the page before: lists the links older than it, even if it was deleted since. */
+	readonly after: string | undefined;
+	readonly limit: number;
+}
+
+/** Up to `limit` links, and how many match the search on every page. */
+export interface ShortLinkListPage {
+	readonly links: readonly ShortLink[];
+	readonly total: number;
+}
 
 /**
  * Where short links are kept (docs/decisions/0020-immutable-aggregates-and-repositories.md).
@@ -8,6 +24,16 @@ import type { ShortLink } from "../domain/short-link";
  * included: a code is never reused, and the database's unique index decides.
  */
 export abstract class ShortLinkRepository extends Repository<ShortLink> {
+	/** The link that holds the code now: `undefined` when none does, a deleted link's code included. */
+	abstract findByCode(code: ShortLinkCode): Promise<ShortLink | undefined>;
+	/**
+	 * The account's links, newest first: by id, descending, since a UUIDv7 sorts by when it was made
+	 * (docs/decisions/0028-reylo-d1.md).
+	 */
+	abstract listByAccount(
+		accountId: string,
+		options: ShortLinkListOptions,
+	): Promise<ShortLinkListPage>;
 	/** Deletes the link; its code stays taken for good. */
 	abstract delete(id: string): Promise<void>;
 }
