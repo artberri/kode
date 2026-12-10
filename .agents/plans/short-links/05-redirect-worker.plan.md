@@ -10,7 +10,7 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 
 ## Behaviour
 
-- **B1.** Every request to `kode.eus/k/*`, `/K/*`, `/q/*` and `/Q/*` reaches the redirect Worker, not the app (a route's path matches with its case, so each prefix gets its own route); every other path on `kode.eus` and `app.kode.eus` still reaches the app. — _proved by:_ manual, in production after phase 1's deploy (no test can see route precedence)
+- **B1.** Every request to `kode.eus/k/*`, `/K/*`, `/q/*` and `/Q/*` reaches the redirect Worker, not the app (a route's path matches with its case, so each prefix gets its own route); every other path on `kode.eus` and `app.kode.eus` still reaches the app. — _proved by:_ manual, in production after phase 1's deploy (no test can see route precedence): checked 2026-12-10, all four prefixes answer the Worker's empty 404 (405 to a `POST`), and `/` and `app.kode.eus/` answer the app
 - **B2.** The code is the path's segment after `/k/` or `/q/`, lowercased, so `/Q/ABC234` and `/k/abc234` lead to the same link; a trailing slash is ignored; anything after another `/` answers 404. — _proved by:_
 - **B3.** An active link answers `302` to its redirect entry's destination, with `Cache-Control: no-store` and `X-Robots-Tag: noindex`. A query string on the short link is ignored: `/k/abc234?x=1` redirects to the destination as stored. — _proved by:_
 - **B4.** A paused link answers `302` to `https://kode.eus/esteka-etenda`. — _proved by:_
@@ -60,7 +60,7 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 | 4   | A code nobody opened for a while isn't cached at the edge, and KV fetches it from its central store in tens of milliseconds, which can push p95 past 50 ms. | Audit  | Phase 2 | Resolved: measured after the deploy (B9); if it matters, KV's `cacheTtl` or caching the response is a follow-up |
 | 5   | Building a diod container per request costs CPU on the one path with a tight budget.                                                                        | Audit  | Phase 2 | Resolved: `workers/redirect.ts` builds `ResolveRedirect` directly with the KV adapter, no container             |
 
-## Phase 1: Put a redirect Worker on /k/ and /q/
+## Phase 1: Put a redirect Worker on /k/ and /q/ ✅
 
 **Description:** A Worker that answers 404 to every request on its routes, deployed from CI, so the route precedence is checked in production before any link exists.
 
@@ -77,7 +77,7 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] After the deploy, by hand (B1): `curl -I` on `https://kode.eus/k/abc234`, `/K/abc234`, `/q/abc234` and `/Q/ABC234` each answers the Worker's 404, and `https://kode.eus/` and `https://app.kode.eus/` still answer the app.
+- [x] After the deploy, by hand (B1): `curl -I` on `https://kode.eus/k/abc234`, `/K/abc234`, `/q/abc234` and `/Q/ABC234` each answers the Worker's 404, and `https://kode.eus/` and `https://app.kode.eus/` still answer the app.
 
 ## Phase 2: Redirect short links from KV
 
@@ -106,4 +106,4 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 
 ## Next step
 
-Phase 1: merge its pull request, then check the routes in production (B1, the last Verify item) and mark phase 1 ✅. Then phase 2: run `/execute-plan .agents/plans/short-links`.
+Phase 2: `ResolveRedirect` and `RedirectDirectory.get`, starting with its acceptance test.
