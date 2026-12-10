@@ -1,6 +1,6 @@
 # 0030: Keep every short-link code ever issued, and the redirect entries in KV
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
