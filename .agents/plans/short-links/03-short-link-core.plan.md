@@ -136,7 +136,7 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 **Outside-in TDD checklist:**
 
 - [x] Contract test (B18): `short-link-repository.contract.test.ts`, against the fake and `D1ShortLinkRepository` on `startLocalD1()` (save, conflict on a taken code, a deleted link's code still taken, list, search, cursor)
-- [ ] Contract test (B18): `redirect-directory.contract.test.ts`, against the fake and `KvRedirectDirectory` on a local KV (Miniflare)
+- [x] Contract test (B18): `redirect-directory.contract.test.ts`, against the fake and `KvRedirectDirectory` on a local KV (Miniflare)
 - [ ] Integration test: `register-short-links.integration.test.ts`, every use case resolves from the container
 
 **To-do:**
