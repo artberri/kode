@@ -74,14 +74,14 @@ Anyone can report a short link that leads somewhere harmful, at `kode.eus/salatu
 - [x] Acceptance test (B2, B3, B4, B5, B6, B8): `ReportShortLink` with the fakes
 - [x] Contract test: `AbuseReportRepository`, fake and D1; a report goes when its link is deleted (B7)
 - [x] Acceptance test (B6): the page's handler: bot check, rate limit, thanks
-- [ ] Component test (B1): the form by role and label, prefilled from `?k=`
+- [x] Component test (B1): the form by role and label, prefilled from `?k=`
 - [x] Unit test: `host-routing.ts` gives `/salatu` the bot check's policy on the site host only
 
 **To-do:**
 
 - [x] Table, migration, queries, repository, use case, registration
-- [ ] The `salatu` route on the site host, its messages, `generateMetadata` (`noindex`)
-- [ ] `infra/`: `kode.eus` in the Turnstile widget's domains; the `ratelimits` binding; `bun run cf-typegen`
+- [x] The `salatu` route on the site host, its messages, `generateMetadata` (`noindex`)
+- [x] `infra/`: `kode.eus` in the Turnstile widget's domains; the `ratelimits` binding; `bun run cf-typegen`
 - [ ] Amend 0026 with its annex (risk 2) and link it from SECURITY_HEADERS.md's `/salatu` row
 - [ ] Privacy policy (what a report keeps, no reporter data) and terms (reports and what KODE may do with a reported link)
 - [ ] DEPLOYMENT.md: how to read reports before E7

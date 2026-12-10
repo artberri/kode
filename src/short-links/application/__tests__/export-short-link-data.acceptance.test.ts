@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { shortLinkDependencies } from "../../infrastructure/__testing__/dependencies";
+import { PASSING_REPORT_BOT_TOKEN } from "../../infrastructure/__testing__/fake-report-bot-check";
+import { reportShortLinkUseCase } from "../../infrastructure/__testing__/report-use-case";
 import { shortLinkUseCases } from "../../infrastructure/__testing__/use-cases";
 import { ExportShortLinkData } from "../export-short-link-data";
 
@@ -80,5 +82,20 @@ describe("exportShortLinkData", () => {
 		expect(await exportData.execute("0193a1b2-0000-7000-8000-0000000000cc")).toStrictEqual({
 			shortLinks: [],
 		});
+	});
+
+	it("leaves out the reports about its links, which are about the link and not given by its owner", async () => {
+		const dependencies = await setup();
+		const before = await dependencies.exportData.execute(ANE);
+
+		await reportShortLinkUseCase(dependencies).execute({
+			address: "kode.eus/k/azoka",
+			reason: "fraud",
+			description: "Iruzurra da",
+			botToken: PASSING_REPORT_BOT_TOKEN,
+		});
+
+		expect(dependencies.reports.all).toHaveLength(1);
+		expect(await dependencies.exportData.execute(ANE)).toStrictEqual(before);
 	});
 });
