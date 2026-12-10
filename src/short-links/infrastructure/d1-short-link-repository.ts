@@ -11,6 +11,7 @@ import { type ShortLinkCode, storedShortLinkCode } from "../domain/short-link-co
 import {
 	countShortLinksByAccount,
 	deleteShortLink,
+	deleteShortLinks,
 	findShortLinkByCode,
 	findShortLinksByAccount,
 	issueShortLinkCode,
@@ -112,6 +113,17 @@ export class D1ShortLinkRepository implements ShortLinkRepository {
 
 	async delete(id: string): Promise<void> {
 		await deleteShortLink.run(this.#db, { id });
+	}
+
+	/**
+	 * One query for every id, passed as a JSON array: D1 binds at most 100 parameters to a query, and
+	 * each query counts towards a Worker invocation's limit.
+	 */
+	async deleteMany(ids: readonly string[]): Promise<void> {
+		if (ids.length === 0) {
+			return;
+		}
+		await deleteShortLinks.run(this.#db, { ids: JSON.stringify(ids) });
 	}
 }
 

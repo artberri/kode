@@ -38,4 +38,6 @@ export abstract class ShortLinkRepository extends Repository<ShortLink> {
 	abstract findAllByAccount(accountId: string): Promise<readonly ShortLink[]>;
 	/** Deletes the link; its code stays taken for good. */
 	abstract delete(id: string): Promise<void>;
+	/** Deletes the links in one go, skipping unknown ids; their codes stay taken for good. */
+	abstract deleteMany(ids: readonly string[]): Promise<void>;
 }

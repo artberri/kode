@@ -66,7 +66,7 @@ describe("deleteAccountShortLinks", () => {
 		expect(links.all).toStrictEqual(after);
 	});
 
-	it("fails when a redirect entry can't be removed, keeping that link, and finishes on the next run", async () => {
+	it("fails when a redirect entry can't be removed, deleting no link, and finishes on the next run", async () => {
 		const { run, linksOf, directory } = await setup();
 		directory.failNextWrite();
 

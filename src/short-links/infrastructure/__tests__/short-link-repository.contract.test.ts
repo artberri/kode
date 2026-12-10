@@ -136,6 +136,30 @@ describe.each(SHORT_LINK_BACKENDS)("ShortLinkRepository, $name", (backend) => {
 		});
 	});
 
+	it("deletes many links at once, keeps the others, and keeps their codes taken", async () => {
+		const first = newShortLink({ accountId: ANE, code: "code-1", now: NOW });
+		const second = newShortLink({ accountId: ANE, code: "code-2", now: NOW });
+		const kept = newShortLink({ accountId: ANE, code: "code-3", now: NOW });
+		await saveAll(first, second, kept);
+
+		await links.deleteMany([first.id, second.id]);
+
+		expect(await links.findAllByAccount(ANE)).toEqual([kept]);
+		expect(
+			await links.save(newShortLink({ accountId: JON, code: first.code, now: LATER })),
+		).toEqual({ status: "conflict" });
+	});
+
+	it("deletes nothing for no ids, or unknown ones", async () => {
+		const link = newShortLink({ accountId: ANE, code: "abc234", now: NOW });
+		await saveAll(link);
+
+		await links.deleteMany([]);
+		await links.deleteMany([newShortLink({ accountId: ANE, code: "xyz789" }).id]);
+
+		expect(await links.findByCode(link.code)).toEqual(link);
+	});
+
 	it("deletes nothing for an unknown id", async () => {
 		const link = newShortLink({ accountId: ANE, code: "abc234", now: NOW });
 		await saveAll(link);

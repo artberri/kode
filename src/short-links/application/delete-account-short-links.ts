@@ -25,9 +25,10 @@ export interface DeleteAccountShortLinksResult {
 
 /**
  * Deletes the short links of an account that is gone, with their redirect entries, up to `limit`
- * of them: what `account.deleted` and the nightly reconciliation run. Each link loses its entry
- * first, then its row, as deleting one by hand does; when an entry can't be removed, the run fails
- * there and the next run carries on, so running it twice is harmless. The codes stay taken.
+ * of them: what `account.deleted` and the nightly reconciliation run. The links lose their entries
+ * first, one KV operation each, then their rows, in one query, as deleting one by hand goes entry
+ * first; when an entry can't be removed, the run fails before deleting any row, and the next run
+ * removes the entries again, which is harmless. The codes stay taken.
  */
 export class DeleteAccountShortLinks extends Command<
 	DeleteAccountShortLinksInput,
@@ -55,11 +56,10 @@ export class DeleteAccountShortLinks extends Command<
 		const links = await this.#links.findAllByAccount(accountId);
 		const batch = links.slice(0, limit);
 		for (const link of batch) {
-			// oxlint-disable-next-line no-await-in-loop -- one link at a time: its entry, then its row
+			// oxlint-disable-next-line no-await-in-loop -- one entry at a time, stopping at the first that fails
 			await this.#directory.remove(link.code);
-			// oxlint-disable-next-line no-await-in-loop -- see above
-			await this.#links.delete(link.id);
 		}
+		await this.#links.deleteMany(batch.map((link) => link.id));
 		return {
 			status: links.length > batch.length ? "more-left" : "deleted",
 			count: batch.length,
