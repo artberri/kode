@@ -24,6 +24,14 @@ function brand(destination: string): Destination {
 }
 
 /**
+ * A destination read back from where it was kept, which was checked when it was set. Its rules
+ * aren't checked again: a rule added since then doesn't change a link nobody edited.
+ */
+export function storedDestination(stored: string): Destination {
+	return brand(stored);
+}
+
+/**
  * Whether the text starts with a scheme of its own (`https://`, `mailto:`), rather than a host and
  * its port (`example.com:8080`, `localhost:3000`), which gets `https://` in front.
  */

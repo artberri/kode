@@ -59,3 +59,35 @@ create table email_requests (
 
 create index email_requests_address_hmac_requested_at_idx on email_requests (address_hmac, requested_at);
 create index email_requests_requested_at_idx on email_requests (requested_at);
+
+-- The short-links slice (docs/decisions/0030-short-link-codes.md). Its tables reference no other
+-- slice's: `account_id` is the owner's id, with no foreign key to `accounts`.
+
+-- Every code ever issued, under the id of the link it was issued to: never deleted, so a deleted
+-- link's code stays taken for good.
+create table short_link_codes (
+	id text primary key not null,
+	code text not null,
+	created_at integer not null,
+	updated_at integer not null
+);
+
+create unique index short_link_codes_code_unique on short_link_codes (code);
+
+create table short_links (
+	id text primary key not null,
+	account_id text not null,
+	code text not null,
+	destination text not null,
+	title text,
+	utm_source text,
+	utm_medium text,
+	utm_campaign text,
+	status text not null check (status in ('active', 'paused')),
+	created_at integer not null,
+	updated_at integer not null,
+	foreign key (code) references short_link_codes (code) on delete cascade
+);
+
+create unique index short_links_code_unique on short_links (code);
+create index short_links_account_id_created_at_idx on short_links (account_id, created_at);

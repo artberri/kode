@@ -34,6 +34,14 @@ export type ShortLinkCodeResult =
 			reason: "too-short" | "too-long" | "invalid-characters" | "bad-hyphen" | "reserved";
 	  };
 
+/**
+ * A code read back from where it was kept, which was checked when it was issued. Its rules aren't
+ * checked again: a code reserved since then still names the link that holds it.
+ */
+export function storedShortLinkCode(stored: string): ShortLinkCode {
+	return brand(stored);
+}
+
 /** The one place a string becomes a code: callers have checked its rules or drawn it from the alphabet. */
 function brand(code: string): ShortLinkCode {
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the brand marks what passed the checks

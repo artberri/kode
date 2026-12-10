@@ -1,0 +1,136 @@
+import type { SaveResult } from "@/shared/building-blocks";
+
+import type {
+	ShortLinkListOptions,
+	ShortLinkListPage,
+	ShortLinkRepository,
+} from "../application/short-link-repository";
+import { storedDestination } from "../domain/destination";
+import { ShortLink, type ShortLinkStatus } from "../domain/short-link";
+import { type ShortLinkCode, storedShortLinkCode } from "../domain/short-link-code";
+import {
+	countShortLinksByAccount,
+	deleteShortLink,
+	findShortLinkByCode,
+	issueShortLinkCode,
+	listShortLinksByAccount,
+	saveShortLink,
+} from "./queries";
+
+/** A `short_links` row as the queries read it. */
+type ShortLinkRow = findShortLinkByCode.Row;
+
+const STATUSES: ReadonlySet<string> = new Set<ShortLinkStatus>(["active", "paused"]);
+
+/**
+ * Short links in D1's `short_links` table, and every code ever issued in `short_link_codes`, through
+ * the slice's Reylo queries (docs/decisions/0028-reylo-d1.md). A code row is never deleted and
+ * keeps the id of the link it was issued to, so saving a link under a code another link held, even
+ * a deleted one, breaks its unique index and answers `conflict`
+ * (docs/decisions/0030-short-link-codes.md). `created_at` and `updated_at` are the link's own.
+ */
+export class D1ShortLinkRepository implements ShortLinkRepository {
+	readonly #db: D1Database;
+
+	constructor(database: D1Database) {
+		this.#db = database;
+	}
+
+	/**
+	 * Issues the link's code, unless it was issued to this link already, then writes the link. A code
+	 * issued to a link whose row then fails to write stays taken, as every issued code does.
+	 */
+	async save(link: ShortLink): Promise<SaveResult> {
+		const issued = await issueShortLinkCode.try(this.#db, {
+			id: link.id,
+			code: link.code,
+			created_at: link.createdAt.getTime(),
+			updated_at: link.createdAt.getTime(),
+		});
+		if (issued.error?.code === "SQLITE_CONSTRAINT_UNIQUE") {
+			return { status: "conflict" };
+		}
+		if (issued.error !== undefined) {
+			throw new Error(`Issuing a short link code failed: ${issued.error.code}`, {
+				cause: issued.error,
+			});
+		}
+		const saved = await saveShortLink.try(this.#db, {
+			id: link.id,
+			account_id: link.accountId,
+			code: link.code,
+			destination: link.destination,
+			title: link.title ?? null,
+			utm_source: link.campaign.source ?? null,
+			utm_medium: link.campaign.medium ?? null,
+			utm_campaign: link.campaign.campaign ?? null,
+			status: link.status,
+			created_at: link.createdAt.getTime(),
+			updated_at: link.updatedAt.getTime(),
+		});
+		if (saved.error?.code === "SQLITE_CONSTRAINT_UNIQUE") {
+			return { status: "conflict" };
+		}
+		if (saved.error !== undefined) {
+			throw new Error(`Saving a short link failed: ${saved.error.code}`, {
+				cause: saved.error,
+			});
+		}
+		return { status: "saved" };
+	}
+
+	async findByCode(code: ShortLinkCode): Promise<ShortLink | undefined> {
+		const row = await findShortLinkByCode.run(this.#db, { code });
+		return row === null ? undefined : toShortLink(row);
+	}
+
+	/**
+	 * Matches the search with SQLite's `lower()`, which folds only ASCII letters: `É` doesn't find
+	 * `é`, as the in-memory fake doesn't either.
+	 */
+	async listByAccount(
+		accountId: string,
+		{ search, after, limit }: ShortLinkListOptions,
+	): Promise<ShortLinkListPage> {
+		const [rows, { total }] = await Promise.all([
+			listShortLinksByAccount.run(this.#db, {
+				account_id: accountId,
+				search: search ?? "",
+				after: after ?? "",
+				limit,
+			}),
+			countShortLinksByAccount.run(this.#db, { account_id: accountId, search: search ?? "" }),
+		]);
+		return { links: rows.map((row) => toShortLink(row)), total };
+	}
+
+	async delete(id: string): Promise<void> {
+		await deleteShortLink.run(this.#db, { id });
+	}
+}
+
+function toShortLink(row: ShortLinkRow): ShortLink {
+	return ShortLink.restore({
+		id: row.id,
+		accountId: row.account_id,
+		code: storedShortLinkCode(row.code),
+		destination: storedDestination(row.destination),
+		title: row.title ?? undefined,
+		campaign: {
+			source: row.utm_source ?? undefined,
+			medium: row.utm_medium ?? undefined,
+			campaign: row.utm_campaign ?? undefined,
+		},
+		status: toStatus(row.status),
+		createdAt: new Date(row.created_at),
+		updatedAt: new Date(row.updated_at),
+	});
+}
+
+function toStatus(status: string): ShortLinkStatus {
+	if (!STATUSES.has(status)) {
+		throw new Error(`A stored short link has an unknown status: ${status}`);
+	}
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- checked against the statuses just above
+	return status as ShortLinkStatus;
+}
