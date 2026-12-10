@@ -11,13 +11,13 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 ## Behaviour
 
 - **B1.** Creating a link with only a destination gives an active link owned by the creator, with a random code, and writes its redirect entry: the destination, `active` and the link's id under the code. — _proved by:_
-- **B2.** A destination is trimmed; typed without a scheme it gets `https://`; only `http` and `https` are accepted (`unsupported-scheme`); one without a host with a dot, one that doesn't parse, or one with a user name or password before its host (`https://bank.example@evil.example/`) is `invalid-destination`; one over 2,048 characters is `too-long`. It is stored as the URL parser normalises it: lowercase host, an accented domain in its ASCII (punycode) form. — _proved by:_
-- **B3.** A destination on KODE's short-link paths (`kode.eus/k/…` or `kode.eus/q/…`, any case, with or without `www.`, over http or https) is refused as `loop`. — _proved by:_
+- **B2.** A destination is trimmed; typed without a scheme it gets `https://`; only `http` and `https` are accepted (`unsupported-scheme`); one without a host with a dot, one that doesn't parse, or one with a user name or password before its host (`https://bank.example@evil.example/`) is `invalid-destination`; one over 2,048 characters is `too-long`. It is stored as the URL parser normalises it: lowercase host, an accented domain in its ASCII (punycode) form. — _proved by:_ `src/short-links/domain/__tests__/destination.test.ts` ("parseDestination")
+- **B3.** A destination on KODE's short-link paths (`kode.eus/k/…` or `kode.eus/q/…`, any case, with or without `www.`, over http or https) is refused as `loop`. — _proved by:_ `src/short-links/domain/__tests__/destination.test.ts` ("refuses %s, a KODE short link, as a loop")
 - **B4.** A chosen code is used when it is valid and free; an invalid one answers its reason from plan 02; one held by any link, now or ever, deleted ones included, answers `code-taken`. — _proved by:_
 - **B5.** When the submitted code is the one the form proposed and it was taken meanwhile, a new random code is drawn without an error. — _proved by:_
 - **B6.** A random code that collides is drawn again, up to 5 times; then creating fails as an error. — _proved by:_
 - **B7.** A title is optional, trimmed, at most 100 characters (`title-too-long`); empty means none. — _proved by:_
-- **B8.** The campaign's source, medium and campaign are optional, trimmed, at most 100 characters each. The redirect entry's destination has them as `utm_source`, `utm_medium` and `utm_campaign`, replacing those parameters if the destination had them, and keeps every other parameter, their order and the fragment. — _proved by:_
+- **B8.** The campaign's source, medium and campaign are optional, trimmed, at most 100 characters each. The redirect entry's destination has them as `utm_source`, `utm_medium` and `utm_campaign`, replacing those parameters if the destination had them, and keeps every other parameter, their order and the fragment. — _proved by:_ `src/short-links/domain/__tests__/campaign.test.ts` ("parseCampaign", "destinationWithCampaign")
 - **B9.** The owner can change a link's destination, title and campaign; the code never changes; the redirect entry is rewritten with the new destination. — _proved by:_
 - **B10.** The owner can pause a link and resume it; its redirect entry's status follows. Pausing a paused link or resuming an active one changes nothing and succeeds. — _proved by:_
 - **B11.** The owner can delete a link: its redirect entry is removed first, then the link; its code stays taken for good. If removing the entry fails, nothing is deleted and the use case fails. — _proved by:_
@@ -94,13 +94,13 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 **Outside-in TDD checklist:**
 
 - [ ] Acceptance test (B1, B4, B5, B6, B7, B17, B19): `CreateShortLink` through its input, with a directory fake that can fail, with `InMemoryShortLinkRepository`, `InMemoryRedirectDirectory`, a scripted `RandomSource`, `FixedClock` and a recording logger
-- [ ] Unit test (B2, B3): `parseDestination`, a table of inputs
-- [ ] Unit test (B8): `destinationWithCampaign`, a table of destinations (with and without query, existing `utm_*`, fragment)
-- [ ] Unit test: `ShortLink.create` and `restore`, whole-instance comparison
+- [x] Unit test (B2, B3): `parseDestination`, a table of inputs
+- [x] Unit test (B8): `destinationWithCampaign`, a table of destinations (with and without query, existing `utm_*`, fragment)
+- [x] Unit test: `ShortLink.create` and `restore`, whole-instance comparison
 
 **To-do:**
 
-- [ ] `src/short-links/domain/`: `short-link.ts`, `destination.ts`, `campaign.ts`
+- [x] `src/short-links/domain/`: `short-link.ts`, `destination.ts`, `campaign.ts`
 - [ ] `src/short-links/application/`: `short-link-repository.ts`, `redirect-directory.ts`, `random-source.ts`, `create-short-link.ts`
 - [ ] `src/short-links/infrastructure/__testing__/`: the fakes and a `use-cases.ts` helper, as accounts has
 - [ ] Write this phase's **Terms** to their glossary (Short link, Destination, Campaign, Redirect entry)

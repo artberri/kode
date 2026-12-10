@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+
+import { type Campaign, NO_CAMPAIGN } from "../campaign";
+import { type Destination, parseDestination } from "../destination";
+import { parseShortLinkTitle, ShortLink } from "../short-link";
+import { parseShortLinkCode, type ShortLinkCode } from "../short-link-code";
+
+function code(input: string): ShortLinkCode {
+	const parsed = parseShortLinkCode(input);
+	if (parsed.status !== "valid") {
+		throw new Error(`${input} is not a code`);
+	}
+	return parsed.code;
+}
+
+function destination(input: string): Destination {
+	const parsed = parseDestination(input);
+	if (parsed.status !== "valid") {
+		throw new Error(`${input} is not a destination`);
+	}
+	return parsed.destination;
+}
+
+const CREATED_AT = new Date("2026-12-10T10:00:00.123Z");
+const CAMPAIGN: Campaign = { source: "newsletter", medium: undefined, campaign: "gabonak" };
+const NEW = {
+	id: "0193a1b2-0000-7000-8000-000000000001",
+	accountId: "0193a1b2-0000-7000-8000-0000000000aa",
+	code: code("abc234"),
+	destination: destination("https://example.com/"),
+	title: "Gabonak",
+	campaign: CAMPAIGN,
+};
+const PROPS = { ...NEW, status: "active", createdAt: CREATED_AT, updatedAt: CREATED_AT } as const;
+
+describe("ShortLink", () => {
+	it("creates an active link, created and changed now", () => {
+		expect(ShortLink.create({ ...NEW, now: CREATED_AT })).toMatchObject(PROPS);
+	});
+
+	it("restores a link as it was stored, equal to the one created", () => {
+		expect(ShortLink.restore(PROPS)).toStrictEqual(
+			ShortLink.create({ ...NEW, now: CREATED_AT }),
+		);
+	});
+
+	it("restores a paused link with no title or campaign", () => {
+		const paused = ShortLink.restore({
+			...PROPS,
+			title: undefined,
+			campaign: NO_CAMPAIGN,
+			status: "paused",
+		});
+
+		expect(paused).toMatchObject({ status: "paused", title: undefined, campaign: NO_CAMPAIGN });
+	});
+
+	it("tells two links apart by what they hold", () => {
+		expect(ShortLink.restore(PROPS)).not.toStrictEqual(
+			ShortLink.restore({ ...PROPS, code: code("xyz789") }),
+		);
+	});
+
+	it("keeps its own copy of its dates and campaign", () => {
+		const createdAt = new Date(CREATED_AT);
+		const campaign = { ...CAMPAIGN };
+		const link = ShortLink.restore({ ...PROPS, createdAt, updatedAt: createdAt, campaign });
+
+		createdAt.setTime(0);
+		campaign.source = "changed";
+
+		expect(link.createdAt).toEqual(CREATED_AT);
+		expect(link.updatedAt).toEqual(CREATED_AT);
+		expect(link.campaign).toStrictEqual(CAMPAIGN);
+	});
+
+	it("is frozen, campaign included, so nothing can change it in place", () => {
+		const link = ShortLink.restore(PROPS);
+
+		expect(Object.isFrozen(link)).toBe(true);
+		expect(Object.isFrozen(link.campaign)).toBe(true);
+	});
+});
+
+describe("parseShortLinkTitle", () => {
+	it("trims a title, and an empty or missing one means none", () => {
+		expect(parseShortLinkTitle(" Gabonak ")).toStrictEqual({
+			status: "valid",
+			title: "Gabonak",
+		});
+		expect(parseShortLinkTitle("   ")).toStrictEqual({ status: "valid", title: undefined });
+		expect(parseShortLinkTitle()).toStrictEqual({ status: "valid", title: undefined });
+	});
+
+	it("accepts 100 characters and refuses more", () => {
+		const longest = "a".repeat(100);
+
+		expect(parseShortLinkTitle(longest)).toStrictEqual({ status: "valid", title: longest });
+		expect(parseShortLinkTitle(`${longest}a`)).toStrictEqual({
+			status: "invalid",
+			reason: "title-too-long",
+		});
+	});
+});
