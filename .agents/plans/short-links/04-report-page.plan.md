@@ -82,10 +82,10 @@ Anyone can report a short link that leads somewhere harmful, at `kode.eus/salatu
 - [x] Table, migration, queries, repository, use case, registration
 - [x] The `salatu` route on the site host, its messages, `generateMetadata` (`noindex`)
 - [x] `infra/`: `kode.eus` in the Turnstile widget's domains; the `ratelimits` binding; `bun run cf-typegen`
-- [ ] Amend 0026 with its annex (risk 2) and link it from SECURITY_HEADERS.md's `/salatu` row
-- [ ] Privacy policy (what a report keeps, no reporter data) and terms (reports and what KODE may do with a reported link)
-- [ ] DEPLOYMENT.md: how to read reports before E7
-- [ ] Write this phase's **Terms** to their glossary
+- [x] Amend 0026 with its annex (risk 2) and link it from SECURITY_HEADERS.md's `/salatu` row
+- [x] Privacy policy (what a report keeps, no reporter data) and terms (reports and what KODE may do with a reported link)
+- [x] DEPLOYMENT.md: how to read reports before E7
+- [x] Write this phase's **Terms** to their glossary
 
 **Verify:**
 
