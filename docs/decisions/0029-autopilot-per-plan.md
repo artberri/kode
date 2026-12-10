@@ -1,6 +1,6 @@
 # 0029: A plan on a board can carry its own autopilot marker
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

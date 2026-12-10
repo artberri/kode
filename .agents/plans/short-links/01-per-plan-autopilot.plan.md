@@ -56,7 +56,7 @@ Let a board mix attended and unattended plans: the factory runs a board's plan t
 
 - [x] Change `boardJob` and `folderJob` as in Contracts; keep `hasAutopilot`'s rule (the marker sits above the first section)
 - [x] Add the fixtures
-- [x] Write the decision record and list it in [docs/decisions/README.md](../../../docs/decisions/README.md); its status is Proposed until the user accepts it
+- [x] Write the decision record and list it in [docs/decisions/README.md](../../../docs/decisions/README.md); the user accepted it
 - [x] Update create-plan (Autopilot plans: a plan on a board may carry its own marker), the board template's marker line and execute-plan's Unattended runs where they mention the board's marker; update the factory paragraph in DEPLOYMENT.md
 
 **Verify:**
@@ -66,4 +66,4 @@ Let a board mix attended and unattended plans: the factory runs a board's plan t
 
 ## Next step
 
-Plan complete. The board's next plan is `02-short-link-codes.plan.md`, on autopilot once 0029 is accepted and this merges.
+Plan complete. The board's next plan is `02-short-link-codes.plan.md`, on autopilot once this merges.
