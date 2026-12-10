@@ -7,6 +7,7 @@ import { CreateShortLink } from "../application/create-short-link";
 import { DeleteAccountShortLinks } from "../application/delete-account-short-links";
 import { DeleteShortLink } from "../application/delete-short-link";
 import { EditShortLink } from "../application/edit-short-link";
+import { ExportShortLinkData } from "../application/export-short-link-data";
 import { GetShortLink } from "../application/get-short-link";
 import { ListShortLinkOwners } from "../application/list-short-link-owners";
 import { ListShortLinks } from "../application/list-short-links";
@@ -69,4 +70,5 @@ function registerUseCases(builder: ContainerBuilder): void {
 	}
 	builder.registerAndUse(GetShortLink).withDependencies([ShortLinkRepository]);
 	builder.registerAndUse(ListShortLinks).withDependencies([ShortLinkRepository]);
+	builder.registerAndUse(ExportShortLinkData).withDependencies([ShortLinkRepository]);
 }

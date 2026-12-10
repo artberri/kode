@@ -11,6 +11,7 @@ import { CreateShortLink } from "../../application/create-short-link";
 import { DeleteAccountShortLinks } from "../../application/delete-account-short-links";
 import { DeleteShortLink } from "../../application/delete-short-link";
 import { EditShortLink } from "../../application/edit-short-link";
+import { ExportShortLinkData } from "../../application/export-short-link-data";
 import { GetShortLink } from "../../application/get-short-link";
 import { ListShortLinkOwners } from "../../application/list-short-link-owners";
 import { ListShortLinks } from "../../application/list-short-links";
@@ -64,6 +65,7 @@ describe("registerShortLinks", () => {
 		expect(built.get(GetShortLink)).toBeInstanceOf(GetShortLink);
 		expect(built.get(ListShortLinks)).toBeInstanceOf(ListShortLinks);
 		expect(built.get(DeleteAccountShortLinks)).toBeInstanceOf(DeleteAccountShortLinks);
+		expect(built.get(ExportShortLinkData)).toBeInstanceOf(ExportShortLinkData);
 	});
 
 	it("creates a link in D1 and its redirect entry in KV, which another container reads", async () => {
