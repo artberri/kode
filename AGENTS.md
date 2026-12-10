@@ -123,7 +123,7 @@ The MVP adds short links, dynamic QR codes, bio pages and cookie-free stats: [`d
 
 ## Software factory
 
-Plans and boards marked `**Autopilot:** on` run unattended in GitHub Actions, one phase per run ([0014](docs/decisions/0014-unattended-plan-execution.md)). `create-plan` writes them on request, and the Unattended runs sections of `execute-plan` and `deliver` say how a run behaves.
+Plans and boards marked `**Autopilot:** on` run unattended in GitHub Actions, one phase per run ([0014](docs/decisions/0014-unattended-plan-execution.md)); on a board without a marker, only its plans that carry their own do ([0029](docs/decisions/0029-autopilot-per-plan.md)). `create-plan` writes them on request, and the Unattended runs sections of `execute-plan` and `deliver` say how a run behaves.
 
 - Every pull request a run opens is labelled `factory`. A draft labelled `needs-input` waits for the user: numbered questions or what to check, in its body.
 - A comment mentioning `@claude` on a factory pull request resumes the run on its branch; only users with write access can start one.

@@ -172,7 +172,7 @@ When the user asks for a plan to run on autopilot (unattended, in the `factory` 
 
 - **Before writing,** raise every open question with your recommendation, and record each answer in **Open questions and risks** as `Resolved`. A plan on autopilot is written with no `Open` question left; `Deferred` stays for work left out on purpose.
 - **Mark each phase that needs the user to look** with a `> Sign-off:` line saying what to check: a change to how the UI looks, a decision record to accept, the design-system artifact. That phase still runs, and its pull request waits for the check.
-- **Write `**Autopilot:** on`** under the plan's title, or the board's, where it covers every plan on the board.
+- **Write `**Autopilot:** on`** under the plan's title, or the board's, where it covers every plan on the board. On a board without its own marker, a plan may carry one: it runs unattended when its turn comes, and a plan without one waits for a session, holding up the plans after it ([0029](../../../docs/decisions/0029-autopilot-per-plan.md)).
 
 ## Edge cases
 

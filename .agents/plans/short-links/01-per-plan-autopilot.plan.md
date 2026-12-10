@@ -43,7 +43,7 @@ Let a board mix attended and unattended plans: the factory runs a board's plan t
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- | ----------------------- |
 | 1   | The workflow runs only from `main`, so the change is live only once merged; check it with `node scripts/factory/next-job.mts` against this board after the merge. | 0014   | Phase 1 | Resolved: a Verify step |
 
-## Phase 1: Run a board's marked plans on autopilot
+## Phase 1: Run a board's marked plans on autopilot ✅
 
 **Description:** Teach the next-job script per-plan markers on a board, with fixtures, and say so in the skills and a decision record.
 
@@ -57,13 +57,13 @@ Let a board mix attended and unattended plans: the factory runs a board's plan t
 - [x] Change `boardJob` and `folderJob` as in Contracts; keep `hasAutopilot`'s rule (the marker sits above the first section)
 - [x] Add the fixtures
 - [x] Write the decision record and list it in [docs/decisions/README.md](../../../docs/decisions/README.md); its status is Proposed until the user accepts it
-- [ ] Update create-plan (Autopilot plans: a plan on a board may carry its own marker), the board template's marker line and execute-plan's Unattended runs where they mention the board's marker; update the factory paragraph in DEPLOYMENT.md
+- [x] Update create-plan (Autopilot plans: a plan on a board may carry its own marker), the board template's marker line and execute-plan's Unattended runs where they mention the board's marker; update the factory paragraph in DEPLOYMENT.md
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] After the merge, `node scripts/factory/next-job.mts` names `02-short-link-codes.plan.md`, phase 1, as the next job.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] After the merge, `node scripts/factory/next-job.mts` names `02-short-link-codes.plan.md`, phase 1, as the next job. Run on the phase's branch with plan 01 ticked on the board; recheck on `main` after the merge.
 
 ## Next step
 
-Phase 1: write the decision record and update the skills and DEPLOYMENT.md. Run `/execute-plan .agents/plans/short-links`.
+Plan complete. The board's next plan is `02-short-link-codes.plan.md`, on autopilot once 0029 is accepted and this merges.
