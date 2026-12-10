@@ -90,4 +90,5 @@ create table short_links (
 );
 
 create unique index short_links_code_unique on short_links (code);
-create index short_links_account_id_created_at_idx on short_links (account_id, created_at);
+-- The account's links newest first: a UUIDv7 id sorts by when it was made.
+create index short_links_account_id_id_idx on short_links (account_id, id);
