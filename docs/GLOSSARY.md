@@ -72,6 +72,10 @@ A name no username can take, because a site page, a language, a system path, a t
 
 One browser signed in to one account, from sign-in until it expires or signs out: 14 days from its last use, renewed on use at most once a day, and never more than 90 days from sign-in. It remembers when it signed in. The browser's cookie holds its secret, which is stored only as a hash. Code: `Session`, an immutable class, with `SESSION_IDLE_MS` and `SESSION_MAX_MS` ([src/accounts/domain/session.ts](../src/accounts/domain/session.ts)), kept through `SessionRepository` ([src/accounts/application/session-repository.ts](../src/accounts/application/session-repository.ts)). Basque: _Saioa_.
 
+### Short link code
+
+The part of a short link's address after `/k/` or `/q/`: 6 random characters, or one the owner chose (4 to 30), lowercase, fixed for good and never reused. Code: `ShortLinkCode`, `drawShortLinkCode`, `parseShortLinkCode` and `RESERVED_CODES` ([src/short-links/domain/short-link-code.ts](../src/short-links/domain/short-link-code.ts)). Basque: _Helbide laburra_ (the form's label).
+
 ### Site page
 
 A page of KODE's own website (home, features, how to use it, legal pages, the QR generator), as opposed to a bio page. Each has an `id` and a slug per language, its path segment there (`prezioak`, `precios`, `pricing`); a page can also reserve alternate slugs it doesn't serve. Code: `pages` and `slugsOf` ([src/shared/routing/pages.ts](../src/shared/routing/pages.ts)). Basque: none.

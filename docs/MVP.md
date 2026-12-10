@@ -16,7 +16,7 @@ Related: [ROADMAP.md](ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [URLS
 ### Short links
 
 - Create, edit destination, pause and delete
-- Random codes: 6 characters, lowercase, no lookalike characters (see [URLS.md](URLS.md))
+- Random codes: 6 characters, lowercase, no lookalike characters, or an optional code the owner chooses (4 to 30 characters), never reused (see [URLS.md](URLS.md))
 - Optional title and UTM fields (source, medium, campaign)
 - Destination checked against Google Safe Browsing on create and edit
 - Public "report this link" page
