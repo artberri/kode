@@ -75,6 +75,31 @@ describe("bindingMismatches for the jobs Worker", () => {
 	});
 });
 
+describe("bindingMismatches for the redirect Worker", () => {
+	const REDIRECT = CHECKED_CONFIGS.find((checked) => checked.file === "wrangler.redirect.jsonc");
+	if (REDIRECT === undefined) {
+		throw new Error("wrangler.redirect.jsonc is not checked");
+	}
+
+	it("passes a config with only the links' KV, when its id matches", () => {
+		expect(
+			bindingMismatches(TOFU, { kv_namespaces: CONFIG.kv_namespaces }, REDIRECT),
+		).toStrictEqual([]);
+	});
+
+	it("fails a KV id that differs, naming the redirect config", () => {
+		expect(
+			bindingMismatches(
+				TOFU,
+				{ kv_namespaces: [{ binding: "LINKS", id: "old-id" }] },
+				REDIRECT,
+			),
+		).toStrictEqual([
+			'LINKS: wrangler.redirect.jsonc has "old-id", tofu output kv_namespace_id has "kv-id"',
+		]);
+	});
+});
+
 describe("bindingMismatches fails", () => {
 	it("a binding with a different id, naming it and both ids", () => {
 		expect(

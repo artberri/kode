@@ -1,0 +1,37 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// The redirect Worker: answers kode.eus/k/<code> and /q/<code> from KV alone, so redirects keep
+	// working when the app is down (docs/decisions/0006-redirect-worker.md). A route's path matches
+	// with its case, and a printed QR code holds /Q/, so each prefix has a route per case. These
+	// routes win over the app's Custom Domain on kode.eus for their paths; no workers.dev URL.
+	"name": "kode-redirect",
+	"main": "workers/redirect.ts",
+	// The same date and flags as the app's wrangler.jsonc, so both run the code alike.
+	"compatibility_date": "2026-11-16",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"routes": [
+		{ "pattern": "kode.eus/k/*", "zone_name": "kode.eus" },
+		{ "pattern": "kode.eus/K/*", "zone_name": "kode.eus" },
+		{ "pattern": "kode.eus/q/*", "zone_name": "kode.eus" },
+		{ "pattern": "kode.eus/Q/*", "zone_name": "kode.eus" },
+	],
+	"workers_dev": false,
+	"preview_urls": false,
+	"observability": {
+		"enabled": true,
+	},
+	// No secrets: redirects need none, and declaring the list keeps the app's .dev.vars out of this
+	// Worker's types.
+	"secrets": {
+		"required": [],
+	},
+	// The app's redirect entries, the same id as in wrangler.jsonc, which the deploy job checks
+	// against tofu output (scripts/check-binding-ids.mts). Locally, the same copy in .wrangler/state
+	// that `bun run dev` uses. No D1: a redirect reads only KV.
+	"kv_namespaces": [
+		{
+			"binding": "LINKS",
+			"id": "88e85ef309384012a81e02286a9bf6ca",
+		},
+	],
+}

@@ -66,17 +66,17 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 
 **Outside-in TDD checklist:**
 
-- [ ] Unit test: `workers/__tests__/redirect.test.ts`, the Worker's `fetch` answers 404 to any path, and 405 to a `POST`
+- [x] Unit test: `workers/__tests__/redirect.test.ts`, the Worker's `fetch` answers 404 to any path, and 405 to a `POST`
 
 **To-do:**
 
-- [ ] `wrangler.redirect.jsonc`, `workers/redirect.ts`, the scripts and types in Contracts (`bun run cf-typegen` with no `.open-next/` on disk)
-- [ ] The deploy step in [ci.yml](../../../.github/workflows/ci.yml) and the `LINKS` id check for the new config
-- [ ] Document the Worker in DEPLOYMENT.md and ARCHITECTURE.md (Where the code is today), and its port in AGENTS.md's server table
+- [x] `wrangler.redirect.jsonc`, `workers/redirect.ts`, the scripts and types in Contracts (`bun run cf-typegen` with no `.open-next/` on disk)
+- [x] The deploy step in [ci.yml](../../../.github/workflows/ci.yml) and the `LINKS` id check for the new config
+- [x] Document the Worker in DEPLOYMENT.md and ARCHITECTURE.md (Where the code is today), and its port in AGENTS.md's server table
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [ ] After the deploy, by hand (B1): `curl -I` on `https://kode.eus/k/abc234`, `/K/abc234`, `/q/abc234` and `/Q/ABC234` each answers the Worker's 404, and `https://kode.eus/` and `https://app.kode.eus/` still answer the app.
 
 ## Phase 2: Redirect short links from KV
@@ -106,4 +106,4 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 
 ## Next step
 
-Phase 1: deploy the 404 Worker and check the routes in production. Run `/execute-plan .agents/plans/short-links`.
+Phase 1: merge its pull request, then check the routes in production (B1, the last Verify item) and mark phase 1 ✅. Then phase 2: run `/execute-plan .agents/plans/short-links`.
