@@ -17,7 +17,7 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 - **B5.** An unknown or deleted code, or a malformed path, answers `404` with a small Basque page that links to `kode.eus` and loads nothing from anywhere. — _proved by:_ `workers/__tests__/redirect.test.ts`, "answers 404 to %s with a small Basque page that loads nothing" and "allows the 404 page's own style by its hash, and nothing else"
 - **B6.** Only `GET` and `HEAD` redirect; other methods answer `405`. — _proved by:_ `workers/__tests__/redirect.test.ts`, "redirects a HEAD as it does a GET" and "answers 405 to a %s, naming the methods it allows"
 - **B7.** The Worker sets no cookie and keeps working when the app is down: it reads only KV. — _proved by:_ `workers/__tests__/redirect.test.ts`, "sets no cookie on %s"; `workers/redirect.ts` binds only `LINKS`
-- **B8.** `kode.eus/esteka-etenda` is a site page in Basque saying the link is paused, with "Salatu esteka hau" to `/salatu?k=<code>` (plan 04); its slug is in the slug table, so it is a reserved word. — _proved by:_
+- **B8.** `kode.eus/esteka-etenda` is a site page in Basque saying the link is paused, with "Salatu esteka hau" to `/salatu?k=<code>` (plan 04); its slug is in the slug table, so it is a reserved word. — _proved by:_ `paused-link.test.tsx`, "says the link is paused" and "links the report form to the paused link's code"; `reserved-words.test.ts`, "reserves every slug of every site page in every language"
 - **B9.** Redirects answer in under 50 ms at p95 at the edge. — _proved by:_ manual, measured after the deploy (a test can't measure the edge)
 
 ## Context
@@ -90,20 +90,20 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 - [x] Acceptance test (B2, B3, B4, B5): `ResolveRedirect` with `InMemoryRedirectDirectory`, including a query string and `/Q/ABC234`
 - [x] Contract test: `RedirectDirectory.get`, fake and KV
 - [x] Unit test (B3, B5, B6, B7): `workers/__tests__/redirect.test.ts`, the Worker's `fetch` with an in-memory directory: status, `Location`, headers, no `Set-Cookie`
-- [ ] Component test (B8): the paused-link page renders its heading and the `/salatu?k=<code>` link
+- [x] Component test (B8): the paused-link page renders its heading and the `/salatu?k=<code>` link
 
 **To-do:**
 
 - [x] `ResolveRedirect`, `RedirectDirectory.get` and its KV implementation
 - [x] `workers/redirect.ts` builds `ResolveRedirect` directly with `KvRedirectDirectory` (no container, risk 5) and maps the result to a response; the 404 page is a constant HTML string with its own inline style
-- [ ] The `esteka-etenda` site page and its slug; the reserved-words test passes
+- [x] The `esteka-etenda` site page and its slug; the reserved-words test passes
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] On `bun run dev:redirect` with a KV entry put by hand: an active code redirects, a paused one goes to `/esteka-etenda`, an unknown one answers 404.
 - [ ] After the deploy, by hand: scan a test link's `HTTPS://KODE.EUS/Q/<CODE>` with a phone, and measure p95 with a few hundred requests from two locations (B9); record the result in the pull request.
 
 ## Next step
 
-Phase 2: the `esteka-etenda` site page, starting with its component test.
+Phase 2: merge its pull request, then, after the deploy, scan a test link's QR code with a phone and measure p95 (the last Verify item, B9), and mark phase 2 ✅ in the commit that archives the plan's board entry.
