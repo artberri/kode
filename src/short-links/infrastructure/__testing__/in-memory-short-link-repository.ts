@@ -1,6 +1,10 @@
 import type { SaveResult } from "@/shared/building-blocks";
 
-import type { ShortLinkRepository } from "../../application/short-link-repository";
+import type {
+	ShortLinkListOptions,
+	ShortLinkListPage,
+	ShortLinkRepository,
+} from "../../application/short-link-repository";
 import type { ShortLink } from "../../domain/short-link";
 import type { ShortLinkCode } from "../../domain/short-link-code";
 
@@ -35,6 +39,27 @@ export class InMemoryShortLinkRepository implements ShortLinkRepository {
 
 	async findByCode(code: ShortLinkCode): Promise<ShortLink | undefined> {
 		return await Promise.resolve(this.#links.find((link) => link.code === code));
+	}
+
+	async listByAccount(
+		accountId: string,
+		{ search, after, limit }: ShortLinkListOptions,
+	): Promise<ShortLinkListPage> {
+		const needle = search?.toLowerCase();
+		const matching = this.#links
+			.filter((link) => link.accountId === accountId)
+			.filter(
+				(link) =>
+					needle === undefined ||
+					[link.title ?? "", link.destination, link.code].some((text) =>
+						text.toLowerCase().includes(needle),
+					),
+			)
+			.toSorted((a, b) => b.id.localeCompare(a.id));
+		const links = matching
+			.filter((link) => after === undefined || link.id < after)
+			.slice(0, limit);
+		return await Promise.resolve({ links, total: matching.length });
 	}
 
 	async delete(id: string): Promise<void> {
