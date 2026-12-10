@@ -145,7 +145,7 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 - [ ] Queries in `src/short-links/infrastructure/queries/short-links/` and `…/short-link-codes/`
 - [ ] `D1ShortLinkRepository`, `KvRedirectDirectory` (binding `LINKS`), `CryptoRandomSource`
 - [ ] `registerShortLinks(builder, env)` in `src/short-links/infrastructure/register-short-links.ts`, called from [src/app/dashboard/container.ts](../../../src/app/dashboard/container.ts)
-- [ ] Write the short-link codes record (Proposed) and list it in the README
+- [x] Write the short-link codes record (Proposed) and list it in the README: [0030](../../../docs/decisions/0030-short-link-codes.md)
 
 **Verify:**
 
