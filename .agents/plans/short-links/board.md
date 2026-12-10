@@ -1,0 +1,20 @@
+# Board: E2 · Short links
+
+Epic #15. Brief: [brief.md](brief.md).
+
+No board-wide autopilot marker: plans 02, 04, 08 and 09 carry their own `**Autopilot:** on`, which plan 01 teaches the factory to read. Start each autopilot stretch by hand (`workflow_dispatch`) after the attended plan before it merges: a merge of a pull request not labelled `factory` starts nothing.
+
+The order changed in the audit (2026-12-10): the report page moved before the redirect Worker, so the paused and blocked pages link to a working `/salatu`. The brief's Execution order is the one from planning.
+
+## Plans
+
+1. [x] `01-per-plan-autopilot.plan.md` — the factory runs a board's plans that carry their own marker, and leaves the others to a session (depends on: —) | chore/per-plan-autopilot-phase-1
+2. [ ] `02-short-link-codes.plan.md` — random and chosen short-link codes, and the reserved codes, as pure domain (#16) (depends on: #1)
+3. [ ] `03-short-link-core.plan.md` — the short link aggregate and its use cases, D1 and KV, the first domain event, and the account's data (#17) (depends on: #2)
+4. [ ] `04-report-page.plan.md` — `kode.eus/salatu` and abuse reports, and annexes in decision records put to use (#22) (depends on: #3)
+5. [ ] `05-redirect-worker.plan.md` — the redirect Worker on `/k/*` and `/q/*` in both cases, and the paused-link page (#18) (depends on: #3, #4)
+6. [ ] `06-links-dashboard.plan.md` — Laburdurak and QR kodeak in the dashboard, and the 404 page, on the drafted design (#17) (depends on: #5)
+7. [ ] `07-safe-browsing.plan.md` — destinations checked against Google Safe Browsing on create and edit (#19) (depends on: #6)
+8. [ ] `08-rate-limits.plan.md` — 50 new links a day and 1,000 in all per account (#21) (depends on: #7)
+9. [ ] `09-recheck.plan.md` — a daily re-check, the blocked state and its page (#20) (depends on: #7)
+10. [ ] `10-copy-review.plan.md` — the user reviews every text of the epic; closes #15 (depends on: #8, #9)

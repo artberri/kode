@@ -1,6 +1,6 @@
 # Board: <Epic name>
 
-**Autopilot:** on, for a board whose plans run unattended (`create-plan`, Autopilot plans), or drop this line
+**Autopilot:** on, for a board whose plans all run unattended (`create-plan`, Autopilot plans), or drop this line and mark each plan that runs unattended on its own
 
 ## Plans
 

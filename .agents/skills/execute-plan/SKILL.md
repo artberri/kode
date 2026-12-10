@@ -134,7 +134,7 @@ A completed plan found unarchived (every phase ✅, or every board item ticked) 
 
 ## Unattended runs
 
-The `factory` workflow runs a plan marked `**Autopilot:** on` with nobody in the session ([0014](../../../docs/decisions/0014-unattended-plan-execution.md)), and its system prompt says the run is unattended. The steps above still apply; these rules replace each point where they ask, pause or wait for the user. The pull request is where the user answers: [deliver](../deliver/SKILL.md), Unattended runs, sets its draft state, labels and body sections.
+The `factory` workflow runs a plan marked `**Autopilot:** on`, by its own line or its board's, with nobody in the session ([0014](../../../docs/decisions/0014-unattended-plan-execution.md), [0029](../../../docs/decisions/0029-autopilot-per-plan.md)), and its system prompt says the run is unattended. The steps above still apply; these rules replace each point where they ask, pause or wait for the user. The pull request is where the user answers: [deliver](../deliver/SKILL.md), Unattended runs, sets its draft state, labels and body sections.
 
 - **One phase, then stop.** Take the current phase of the plan the prompt names, without proposing or confirming it. Skip the check-ins of large phases. The end of the phase is the end of the run: finish with `deliver`, and leave the next phase to the next run.
 - **Branch:** a fresh run starts on `main` and branches as step 3 says. A run resumed by `@claude` starts on the pull request's branch: see Resuming below. On any other branch, stop with a question.

@@ -119,7 +119,9 @@ export function boardItems(text: string): BoardItem[] {
 
 /**
  * The next job of a board: the next phase of the first unticked plan whose dependencies are all
- * ticked. `read` returns a plan's text from its file name on the board.
+ * ticked. With its own marker, a board runs every plan; without one, that plan runs only if it has
+ * a marker of its own, and otherwise the board waits for a session. `read` returns a plan's text
+ * from its file name on the board.
  */
 export function boardJob(path: string, text: string, read: (file: string) => string): Job {
 	const items = boardItems(text);
@@ -131,6 +133,7 @@ export function boardJob(path: string, text: string, read: (file: string) => str
 	if (pending.length === 0) {
 		return { status: "none", reason: `${path}: every plan is done` };
 	}
+	const boardMarked = hasAutopilot(text);
 	const waiting: string[] = [];
 	for (const item of pending) {
 		const missing = item.dependsOn.filter((dependency) => !ticked.has(dependency));
@@ -140,7 +143,12 @@ export function boardJob(path: string, text: string, read: (file: string) => str
 			);
 			continue;
 		}
-		const job = planJob(join(dirname(path), item.file), read(item.file));
+		const planPath = join(dirname(path), item.file);
+		const planText = read(item.file);
+		if (!boardMarked && !hasAutopilot(planText)) {
+			return { status: "none", reason: `${planPath} is manual` };
+		}
+		const job = planJob(planPath, planText);
 		if (job.status !== "none") {
 			return job;
 		}

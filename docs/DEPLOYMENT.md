@@ -63,7 +63,7 @@ R2 has no object versioning, so a deleted or corrupted state object, or a lost p
 
 ## Software factory
 
-The [`factory` workflow](../.github/workflows/factory.yml) runs plans marked `**Autopilot:** on` unattended, one phase per run ([decision 0014](decisions/0014-unattended-plan-execution.md)), on the owner's Claude subscription. Runs wait for older ones rather than sharing a concurrency group ([decision 0015](decisions/0015-queue-factory-runs.md)), and their commits are the owner's, signed ([decision 0016](decisions/0016-factory-commits-as-owner.md)). The workflow only runs from `main`, so a change to it takes effect once merged.
+The [`factory` workflow](../.github/workflows/factory.yml) runs plans marked `**Autopilot:** on` unattended, one phase per run ([decision 0014](decisions/0014-unattended-plan-execution.md)), on the owner's Claude subscription. A board's marker covers all its plans; on a board without one, a plan may carry its own, and the board's next ready plan runs only when it has one, so a manual plan holds up the board until a session finishes it ([decision 0029](decisions/0029-autopilot-per-plan.md)). Runs wait for older ones rather than sharing a concurrency group ([decision 0015](decisions/0015-queue-factory-runs.md)), and their commits are the owner's, signed ([decision 0016](decisions/0016-factory-commits-as-owner.md)). The workflow only runs from `main`, so a change to it takes effect once merged.
 
 ### One-time setup
 
