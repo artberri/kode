@@ -25,6 +25,8 @@ export const pages = [
 	{ id: "privacy", eu: "pribatutasuna", es: "privacidad", en: "privacy" },
 	{ id: "terms", eu: "baldintzak", es: "condiciones", en: "terms" },
 	{ id: "report", eu: "salatu", es: "denunciar", en: "report" },
+	// Where a paused short link sends its visitor (docs/decisions/0006-redirect-worker.md).
+	{ id: "paused-link", eu: "esteka-etenda", es: "enlace-pausado", en: "paused-link" },
 ] as const;
 
 export type SitePage = (typeof pages)[number];

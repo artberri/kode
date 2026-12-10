@@ -15,6 +15,8 @@ export interface RedirectEntry {
  * (docs/decisions/0006-redirect-worker.md). A deleted link has none.
  */
 export abstract class RedirectDirectory {
+	/** The code's entry, or `undefined` when it has none. */
+	abstract get(code: ShortLinkCode): Promise<RedirectEntry | undefined>;
 	/** Writes the code's entry, replacing the one it had. */
 	abstract put(code: ShortLinkCode, entry: RedirectEntry): Promise<void>;
 	/** Removes the code's entry, if it has one. */

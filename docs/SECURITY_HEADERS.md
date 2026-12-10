@@ -41,6 +41,15 @@ The app host's pages also send:
 
 Build assets (`/_next/…`) and `public/` files on the app host get none of the dashboard's headers, so they keep their normal caching.
 
+## The redirect Worker's headers
+
+The redirect Worker on `kode.eus/k/*` and `/q/*` ([decision 0006](decisions/0006-redirect-worker.md)) is not the app, so `next.config.ts` sends none of its headers. `workers/redirect.ts` sets its own:
+
+- `Cache-Control: no-store` and `X-Robots-Tag: noindex` on every answer: a redirect follows its link's state at that moment, and a short link is no page to index.
+- On its 404 page only, a policy that allows nothing but the page's own inline style, by its hash: `default-src 'none'; style-src 'sha256-…'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`. The page loads no script, font or image. A change to its style changes the hash, and `workers/__tests__/redirect.test.ts` fails until the policy has the new one.
+
+It sets no cookie, nor `Referrer-Policy`: a browser's default, `strict-origin-when-cross-origin`, sends a destination only `https://kode.eus`.
+
 ## When to review it
 
 Review the policy, and this file, in the same change as any of these. A new source that is an exception to [0001](decisions/0001-self-host-everything.md) (another origin, or anything looser than `'self'`) needs an accepted decision record in [`decisions/`](decisions/README.md) before it is allowed.

@@ -21,6 +21,26 @@ export class KvRedirectDirectory implements RedirectDirectory {
 		this.#kv = namespace;
 	}
 
+	/**
+	 * Reads the entry's shape by its version. An entry of a version this code doesn't know is an
+	 * error, not a missing link: 0030 has the Worker learn a version before any entry is written with it.
+	 */
+	async get(code: ShortLinkCode): Promise<RedirectEntry | undefined> {
+		// Any version, as a newer app may have written it: `v` is checked before the rest is read.
+		const stored = await this.#kv.get<Omit<StoredRedirectEntry, "v"> & { readonly v: number }>(
+			code,
+			"json",
+		);
+		if (stored === null) {
+			return undefined;
+		}
+		if (stored.v !== 1) {
+			throw new Error(`A redirect entry of an unknown version: ${String(stored.v)}`);
+		}
+		const { destination, status, shortLinkId } = stored;
+		return { destination, status, shortLinkId };
+	}
+
 	async put(
 		code: ShortLinkCode,
 		{ destination, status, shortLinkId }: RedirectEntry,

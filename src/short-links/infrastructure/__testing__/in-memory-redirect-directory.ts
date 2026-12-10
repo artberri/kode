@@ -11,6 +11,10 @@ export class InMemoryRedirectDirectory implements RedirectDirectory {
 		this.#failNext = true;
 	}
 
+	async get(code: ShortLinkCode): Promise<RedirectEntry | undefined> {
+		return await Promise.resolve(this.entries.get(code));
+	}
+
 	async put(code: ShortLinkCode, entry: RedirectEntry): Promise<void> {
 		this.#failIfAsked();
 		this.entries.set(code, entry);
