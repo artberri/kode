@@ -12,14 +12,14 @@ Anyone can report a short link that leads somewhere harmful, at `kode.eus/salatu
 
 ## Behaviour
 
-- **B1.** `kode.eus/salatu` shows a form: the short link's address (prefilled from `?k=<code>`, which the paused and blocked pages will pass, plans 05 and 09), a reason (iruzurra, software kaltegarria, spama, beste bat), an optional description up to 1,000 characters, and Turnstile. — _proved by:_
-- **B2.** The address may be typed as `kode.eus/k/<code>`, `kode.eus/q/<code>`, with or without `https://`, or as the bare code; anything else is refused under the field. — _proved by:_
-- **B3.** A report for an existing code (active, paused or blocked) is stored with the code, the reason, the description and when; the page then thanks the reporter. — _proved by:_
-- **B4.** A report for a code that doesn't exist, or a deleted one, gets the same thanks and stores nothing, so the form doesn't tell which codes exist. — _proved by:_
-- **B5.** No email, IP, account or cookie is stored with a report. — _proved by:_
-- **B6.** A request without a passing Turnstile token, or over 5 reports a minute from one IP, stores nothing and shows the "too many attempts" or "try again" error. — _proved by:_
-- **B7.** A link's reports are deleted with the link (same slice, foreign key with cascade); they stay out of the owner's export, since they are about the link, not given by the owner. — _proved by:_
-- **B8.** The command's log line holds the outcome and reason, never the code or the description. — _proved by:_
+- **B1.** `kode.eus/salatu` shows a form: the short link's address (prefilled from `?k=<code>`, which the paused and blocked pages will pass, plans 05 and 09), a reason (iruzurra, software kaltegarria, spama, beste bat), an optional description up to 1,000 characters, and Turnstile. — _proved by:_ `report-form.test.tsx` (asks for the address, a reason, an optional description and shows Turnstile; starts with the code passed)
+- **B2.** The address may be typed as `kode.eus/k/<code>`, `kode.eus/q/<code>`, with or without `https://`, or as the bare code; anything else is refused under the field. — _proved by:_ `report-short-link.acceptance.test.ts` (finds the link from each address form; refuses the address)
+- **B3.** A report for an existing code (active, paused or blocked) is stored with the code, the reason, the description and when; the page then thanks the reporter. — _proved by:_ `report-short-link.acceptance.test.ts` (stores a report of an existing link…) and `report-form.test.tsx` (thanks the reporter)
+- **B4.** A report for a code that doesn't exist, or a deleted one, gets the same thanks and stores nothing, so the form doesn't tell which codes exist. — _proved by:_ `report-short-link.acceptance.test.ts` (thanks the reporter of a code no link holds / of a deleted link)
+- **B5.** No email, IP, account or cookie is stored with a report. — _proved by:_ `report-short-link.acceptance.test.ts` (keeps nothing about the reporter)
+- **B6.** A request without a passing Turnstile token, or over 5 reports a minute from one IP, stores nothing and shows the "too many attempts" or "try again" error. — _proved by:_ `report-short-link.acceptance.test.ts` (bot check fails; over 5 reports a minute) and `report-handler.acceptance.test.ts`
+- **B7.** A link's reports are deleted with the link (same slice, foreign key with cascade); they stay out of the owner's export, since they are about the link, not given by the owner. — _proved by:_ `abuse-report-repository.contract.test.ts` (loses a link's reports when the link is deleted) and `export-short-link-data.acceptance.test.ts` (leaves out the reports)
+- **B8.** The command's log line holds the outcome and reason, never the code or the description. — _proved by:_ `report-short-link.acceptance.test.ts` (logs the outcome, and neither the code, the description nor the IP)
 
 ## Context
 
@@ -89,9 +89,9 @@ Anyone can report a short link that leads somewhere harmful, at `kode.eus/salatu
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [ ] With `run-app` on `bun run preview`: the CSP lets Turnstile load on `/salatu` and nowhere else on the site; screenshots for the sign-off.
 
 ## Next step
 
-Phase 1: the report page. Run `/execute-plan .agents/plans/short-links`, or let the factory run it.
+Phase 1 is built and its checks pass; it waits for the sign-off above and for the last Verify item (Turnstile loading on `/salatu`, seen in a browser with network access). Then the last commit archives this plan: tick it on `board.md` with its branch, `feat/report-page-phase-1`.
