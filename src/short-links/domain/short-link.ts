@@ -1,0 +1,96 @@
+import type { Campaign } from "./campaign";
+import type { Destination } from "./destination";
+import type { ShortLinkCode } from "./short-link-code";
+
+/** The longest a short link's title can be, in characters. */
+export const TITLE_MAX_LENGTH = 100;
+
+/** Whether a short link redirects (`active`) or sends its visitors to the paused-link page. */
+export type ShortLinkStatus = "active" | "paused";
+
+/** What a short link is made of: what `restore` takes. */
+export interface ShortLinkProps {
+	/** A UUIDv7. */
+	readonly id: string;
+	/** The account that owns it. */
+	readonly accountId: string;
+	/** Fixed for good once the link is created. */
+	readonly code: ShortLinkCode;
+	readonly destination: Destination;
+	/** A name its owner gives it, shown only to them. */
+	readonly title: string | undefined;
+	readonly campaign: Campaign;
+	readonly status: ShortLinkStatus;
+	readonly createdAt: Date;
+	/** When its destination, title, campaign or status last changed. */
+	readonly updatedAt: Date;
+}
+
+/** What a new short link starts from. */
+export interface NewShortLink {
+	readonly id: string;
+	readonly accountId: string;
+	readonly code: ShortLinkCode;
+	readonly destination: Destination;
+	readonly title: string | undefined;
+	readonly campaign: Campaign;
+	readonly now: Date;
+}
+
+export type ShortLinkTitleResult =
+	| { readonly status: "valid"; readonly title: string | undefined }
+	| { readonly status: "invalid"; readonly reason: "title-too-long" };
+
+/** Checks a title as typed: trimmed, empty meaning none, at most 100 characters. */
+export function parseShortLinkTitle(input?: string): ShortLinkTitleResult {
+	const title = input?.trim() ?? "";
+	if (title.length > TITLE_MAX_LENGTH) {
+		return { status: "invalid", reason: "title-too-long" };
+	}
+	return { status: "valid", title: title === "" ? undefined : title };
+}
+
+/**
+ * A short address on `kode.eus` that redirects to a destination its owner can change. It is
+ * immutable: frozen once built, and a change returns a new link
+ * (docs/decisions/0020-immutable-aggregates-and-repositories.md).
+ */
+export class ShortLink implements ShortLinkProps {
+	/** Only for its type: a private member makes `ShortLink` nominal, so a look-alike object isn't one. */
+	declare private readonly nominal: never;
+
+	readonly id: string;
+	readonly accountId: string;
+	readonly code: ShortLinkCode;
+	readonly destination: Destination;
+	readonly title: string | undefined;
+	/** A frozen copy of the campaign it was given. */
+	readonly campaign: Campaign;
+	readonly status: ShortLinkStatus;
+	/** Copies of the dates it was given: `Object.freeze` can't stop a `Date` changing, so leave them as they are. */
+	readonly createdAt: Date;
+	readonly updatedAt: Date;
+
+	private constructor(props: ShortLinkProps) {
+		this.id = props.id;
+		this.accountId = props.accountId;
+		this.code = props.code;
+		this.destination = props.destination;
+		this.title = props.title;
+		this.campaign = Object.freeze({ ...props.campaign });
+		this.status = props.status;
+		this.createdAt = new Date(props.createdAt);
+		this.updatedAt = new Date(props.updatedAt);
+		Object.freeze(this);
+	}
+
+	/** A new link, active from `now`, under a fresh UUIDv7. */
+	static create({ now, ...link }: NewShortLink): ShortLink {
+		return new ShortLink({ ...link, status: "active", createdAt: now, updatedAt: now });
+	}
+
+	/** A link as it was stored. */
+	static restore(props: ShortLinkProps): ShortLink {
+		return new ShortLink(props);
+	}
+}

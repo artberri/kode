@@ -20,6 +20,10 @@ The agreed names for KODE's domain concepts: what each one means, and the identi
 
 A person's place in KODE, known by one email address, which owns everything they make. Its address is trimmed, lowercased and ASCII only, an internationalised domain in punycode. Code: `Account`, an immutable class ([src/accounts/domain/account.ts](../src/accounts/domain/account.ts)), kept through `AccountRepository` ([src/accounts/application/account-repository.ts](../src/accounts/application/account-repository.ts)); its address is an `EmailAddress`, from `parseEmailAddress` ([src/accounts/domain/email-address.ts](../src/accounts/domain/email-address.ts)). Never `user`. Basque: _Kontua_.
 
+### Campaign
+
+The optional `utm_source`, `utm_medium` and `utm_campaign` a short link adds to its destination when it redirects, kept apart from the destination: each is trimmed and at most 100 characters, and replaces the same parameter if the destination has it, leaving every other parameter, their order and the fragment as they were. Code: `Campaign`, `parseCampaign` and `destinationWithCampaign` ([src/short-links/domain/campaign.ts](../src/short-links/domain/campaign.ts)). Basque: _Kanpaina_; its fields _Iturria_ (source), _Bidea_ (medium) and _Kanpaina_ (campaign).
+
 ### Contact
 
 A person's card, saved to the phone's contacts as a vCard 3.0. It needs a first name; the rest is optional, and its phone, email and web address follow the rules of Telefonoa, E-maila and Esteka. Its web address is `website`, not `link`, which is the Esteka content type. Code: the `contact` member of `QrContent` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeContact` ([src/qr-code/domain/content/contact.ts](../src/qr-code/domain/content/contact.ts)), which escapes its values with `escapeText` ([src/qr-code/domain/content/escape-text.ts](../src/qr-code/domain/content/escape-text.ts)). Basque: _Kontaktua_.
@@ -44,6 +48,10 @@ A copy of everything personal KODE holds about one account, downloaded as JSON f
 
 How many modules a side a code has, and the level that says how easily it scans: light up to 45 modules, medium up to 69, dense above. Code: `DensityMeter` and its `LEVELS` ([src/shared/ui/density-meter.tsx](../src/shared/ui/density-meter.tsx)). Basque: _Dentsitatea_; a module is a _modulu_; the levels _Arina_, _Ertaina_ and _Trinkoa_.
 
+### Destination
+
+The address a short link leads to: an `http` or `https` URL with a host that has a dot, no user name or password before its host, at most 2,048 characters, and never one of KODE's own short links. Typed without a scheme it gets `https://`, and it is kept as the URL parser normalises it: a lowercase host, an accented domain in punycode. Code: `Destination` and `parseDestination` ([src/short-links/domain/destination.ts](../src/short-links/domain/destination.ts)). Never `url` or `link`. Basque: _Helburua_.
+
 ### Email challenge
 
 A 6-digit code sent to an address to prove who owns it, valid 15 minutes and used once, only in the browser that asked, which holds the challenge's id in a cookie; completing it deletes it. There is no link ([decision 0025](decisions/0025-sign-in-by-code-only.md)). It compares at most five typed codes, each counted before it is compared; after them it is dead. A new request for the address deletes it. It is stored as the code's HMAC, never as sent. Its purposes are `CHALLENGE_PURPOSES`: sign-up, sign-in, reauthentication and email-change. Code: `EmailChallenge`, an immutable class ([src/accounts/domain/email-challenge.ts](../src/accounts/domain/email-challenge.ts)), kept through `EmailChallengeRepository` ([src/accounts/application/email-challenge-repository.ts](../src/accounts/application/email-challenge-repository.ts)), its code from `drawChallengeCode` ([src/accounts/domain/challenge-code.ts](../src/accounts/domain/challenge-code.ts)), made and emailed by `sendChallenge` ([src/accounts/application/send-challenge.ts](../src/accounts/application/send-challenge.ts)). Basque: none (the copy calls the code _egiaztapen-kodea_).
@@ -64,6 +72,10 @@ The text a code holds once its content is encoded, at most 1,000 UTF-8 bytes. En
 
 A number in international format: a country (ISO 3166-1 alpha-2), whose calling code goes in front, and the national number, without a trunk 0. The country starts on the browser's default. Code: `parsePhoneNumber` ([src/qr-code/domain/phone-number.ts](../src/qr-code/domain/phone-number.ts)), the calling codes in [src/qr-code/domain/countries.ts](../src/qr-code/domain/countries.ts) and `defaultCountry` ([src/qr-code/domain/default-country.ts](../src/qr-code/domain/default-country.ts)). Basque: _Telefono-zenbakia_; the country _Herrialdea_, the calling code _aurrezenbakia_.
 
+### Redirect entry
+
+What the redirect Worker reads for a short link's code: the destination with its campaign added, the link's status and its id. A link that exists has one; a deleted link has none. Code: `RedirectEntry` and `redirectEntryOf`, written through `RedirectDirectory` ([src/short-links/application/redirect-directory.ts](../src/short-links/application/redirect-directory.ts)). Basque: none.
+
 ### Reserved word
 
 A name no username can take, because a site page, a language, a system path, a top-level file or folder of the site, or a planned path uses it. It is computed from the slug table and fixed lists, never kept by hand, and checked ignoring case and surrounding spaces. Code: `reservedWords` and `isReservedWord` ([src/shared/routing/reserved-words.ts](../src/shared/routing/reserved-words.ts)). Basque: _Hitz erreserbatua_.
@@ -71,6 +83,10 @@ A name no username can take, because a site page, a language, a system path, a t
 ### Session
 
 One browser signed in to one account, from sign-in until it expires or signs out: 14 days from its last use, renewed on use at most once a day, and never more than 90 days from sign-in. It remembers when it signed in. The browser's cookie holds its secret, which is stored only as a hash. Code: `Session`, an immutable class, with `SESSION_IDLE_MS` and `SESSION_MAX_MS` ([src/accounts/domain/session.ts](../src/accounts/domain/session.ts)), kept through `SessionRepository` ([src/accounts/application/session-repository.ts](../src/accounts/application/session-repository.ts)). Basque: _Saioa_.
+
+### Short link
+
+A short address on `kode.eus` (`/k/<code>`, or `/q/<code>` when reached through a QR code) that redirects to a destination its owner can change, with an optional title and campaign. Its states are `ShortLinkStatus`: `active` (_Aktibo_) and `paused` (_Etenda_). A bio page button will be a short link with a bio page. Code: `ShortLink`, an immutable class, and `parseShortLinkTitle` ([src/short-links/domain/short-link.ts](../src/short-links/domain/short-link.ts)). Never `link`, which is the Esteka content type. Basque: _Esteka laburdura_, or _Laburdura_; the product is the _Esteka laburtzailea_.
 
 ### Short link code
 
@@ -105,7 +121,3 @@ A person's public page on `kode.eus/<username>`, a "link in bio" page: their nam
 ### Hit
 
 One visit to a short link or bio page, recorded once. Its kinds are `click` (a short link reached at `/k/`), `qr` (a short link reached at `/q/`, through a QR code) and `view` (a bio page). Basque: none for now; #40 names it when the dashboard shows it.
-
-### Short link
-
-A short address on `kode.eus` (`/k/<code>`, or `/q/<code>` when reached through a QR code) that redirects to a destination its owner can change. A bio page button is a short link with a bio page. Never `link`, which is the Esteka content type. Basque: _Esteka laburdura_, or _Laburdura_; the product is the _Esteka laburtzailea_.
