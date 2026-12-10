@@ -29,7 +29,7 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 - **B17.** Each command logs one line with its outcome; no line holds a destination, a title, a campaign or a code. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("logs its outcome, and neither the destination, the title, the campaign nor the code"; creating only, so far); `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("logs its outcome, and neither the destination, the title, the campaign nor the code")
 - **B18.** The D1 repository and the KV directory behave like their in-memory fakes. — _proved by:_ `src/short-links/infrastructure/__tests__/short-link-repository.contract.test.ts` and `redirect-directory.contract.test.ts` beside it (each case on the fake and the real adapter)
 - **B19.** D1 is written first, then the redirect entry. When writing the entry fails, D1 goes back to how it was and the use case fails, so the person can retry: a new link's row is deleted (its code stays taken), and an edit, pause or resume restores the previous row. The dashboard never shows a destination or status the redirect doesn't serve. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("fails when the redirect entry can't be written, deleting the new link and keeping its code taken"); `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("fails when the redirect entry can't be written, and restores the link as it was"), and the same test in `pause-short-link.acceptance.test.ts` and `resume-short-link.acceptance.test.ts`
-- **B20.** A failed `account.deleted` handler doesn't undo or fail the account's deletion: the publisher logs its error and goes on, and the reconciliation (B15) deletes what it left. — _proved by:_
+- **B20.** A failed `account.deleted` handler doesn't undo or fail the account's deletion: the publisher logs its error and goes on, and the reconciliation (B15) deletes what it left. — _proved by:_ `src/shared/events/infrastructure/__tests__/in-process-event-publisher.test.ts` ("logs a handler that fails, runs the next one, and doesn't throw")
 
 ## Context
 
@@ -159,16 +159,16 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 **Outside-in TDD checklist:**
 
 - [ ] Acceptance test (B14, B17): `DeleteAccountShortLinks`, twice in a row, with a directory that fails once, and with 501 links (500 deleted, one left)
-- [ ] Acceptance test: `DeleteAccount` publishes `account.deleted` after deleting, through `RecordingEventPublisher`; nothing is published when it refuses
-- [ ] Unit test (B20): `InProcessEventPublisher` awaits each handler in order, logs a failing one and runs the next, and doesn't throw
+- [x] Acceptance test: `DeleteAccount` publishes `account.deleted` after deleting, through `RecordingEventPublisher`; nothing is published when it refuses
+- [x] Unit test (B20): `InProcessEventPublisher` awaits each handler in order, logs a failing one and runs the next, and doesn't throw
 - [ ] Acceptance test: `ListExistingAccounts`
 - [ ] Integration test (B15): extend `workers/__tests__/jobs.integration.test.ts`: on a local D1 and KV, a link whose account is gone is deleted, others stay
 - [ ] Acceptance test (B16): `ExportShortLinkData`; the export route's assembled JSON has `shortLinks`
 
 **To-do:**
 
-- [ ] `src/shared/events/` as a layered shared module ([0019](../../../docs/decisions/0019-layered-shared-modules.md)): `domain/` (`DomainEvent`, `AccountDeleted`), `application/` (`EventPublisher`), `infrastructure/` (`InProcessEventPublisher`, `__testing__/RecordingEventPublisher`)
-- [ ] `DeleteAccount` takes `EventPublisher`; update its registration, its test helper and its acceptance test
+- [x] `src/shared/events/` as a layered shared module ([0019](../../../docs/decisions/0019-layered-shared-modules.md)): `domain/` (`DomainEvent`, `AccountDeleted`), `application/` (`EventPublisher`), `infrastructure/` (`InProcessEventPublisher`, `__testing__/RecordingEventPublisher`)
+- [x] `DeleteAccount` takes `EventPublisher`; update its registration, its test helper and its acceptance test
 - [ ] Wire `account.deleted` → `DeleteAccountShortLinks` in [src/app/dashboard/container.ts](../../../src/app/dashboard/container.ts); `ListExistingAccounts` in accounts; the reconciliation in [workers/jobs.ts](../../../workers/jobs.ts), with `LINKS` added to [wrangler.jobs.jsonc](../../../wrangler.jobs.jsonc) and `bun run cf-typegen` (no `.open-next/` on disk)
 - [ ] The `shortLinks` export part in the export route
 - [ ] Write the cross-slice data record (Proposed); update [AGENTS.md](../../../AGENTS.md) ("Account data leaves with its owner"), [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) (Data: no foreign keys across slices; Where the code is today) and the header comment of [reylo/schema.sql](../../../reylo/schema.sql) ("an owned row cascades with its owner": only inside a slice)
@@ -182,4 +182,4 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 
 ## Next step
 
-Phase 4: delete and export a person's short links with their account, through the first domain event. Record 0030 waits for the owner's acceptance. Run `/execute-plan .agents/plans/short-links`.
+Phase 4: `DeleteAccountShortLinks` and its wiring to `account.deleted`, then `ListExistingAccounts` and the nightly reconciliation. Run `/execute-plan .agents/plans/short-links`.

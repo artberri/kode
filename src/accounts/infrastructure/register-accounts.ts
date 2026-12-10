@@ -1,6 +1,7 @@
 import type { ContainerBuilder } from "diod";
 
 import { Clock } from "@/shared/building-blocks";
+import { EventPublisher } from "@/shared/events";
 import { Logger } from "@/shared/observability";
 
 import { AccountRepository } from "../application/account-repository";
@@ -54,7 +55,7 @@ export type AccountsJobsBindings = Pick<AccountsBindings, "DB">;
 /**
  * Adds the accounts slice's sign-in use cases and adapters to a container built for one request,
  * from that request's bindings (docs/decisions/0022-command-query-classes-and-diod.md). The
- * composition root registers what every slice shares, `Clock` and `Logger`.
+ * composition root registers what every slice shares, `Clock`, `Logger` and `EventPublisher`.
  */
 export function registerAccounts(builder: ContainerBuilder, env: AccountsBindings): void {
 	registerRepositories(builder, env);
@@ -166,6 +167,7 @@ function registerSettingsUseCases(builder: ContainerBuilder): void {
 			AccountRepository,
 			EmailSender,
 			SecretHasher,
+			EventPublisher,
 			Clock,
 			Logger,
 		]);

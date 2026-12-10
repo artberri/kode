@@ -1,5 +1,6 @@
 // oxlint-disable import/max-dependencies -- it wires one fake per port, so it grows with every port
 import { FixedClock } from "@/shared/building-blocks/infrastructure/__testing__/fixed-clock";
+import { RecordingEventPublisher } from "@/shared/events/infrastructure/__testing__/recording-event-publisher";
 import { InMemoryLogger } from "@/shared/observability/infrastructure/__testing__/in-memory-logger";
 
 import {
@@ -43,10 +44,13 @@ export function requestDependencies(now: Date) {
 	};
 }
 
-/** Every fake the request, completion and session use cases need, sharing one clock at `now`. */
+/**
+ * Every fake the request, completion, session and settings use cases need, sharing one clock at
+ * `now`, with a publisher that records the events they publish.
+ */
 export function signInDependencies(now: Date) {
 	const dependencies = requestDependencies(now);
 	const sessions = new InMemorySessionRepository();
 	dependencies.accounts.cascadesTo(sessions);
-	return { ...dependencies, sessions };
+	return { ...dependencies, sessions, events: new RecordingEventPublisher() };
 }

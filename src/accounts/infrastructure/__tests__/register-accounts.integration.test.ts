@@ -5,6 +5,8 @@ import { Clock } from "@/shared/building-blocks";
 import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
 import { type LocalD1, startLocalD1 } from "@/shared/db/__testing__";
 import { uuidv7 } from "@/shared/db/uuidv7";
+import { EventPublisher } from "@/shared/events";
+import { InProcessEventPublisher } from "@/shared/events/infrastructure/in-process-event-publisher";
 import { Logger } from "@/shared/observability";
 import { ConsoleLogger } from "@/shared/observability/infrastructure/console-logger";
 
@@ -62,6 +64,9 @@ describe("registerAccounts", () => {
 		// What the composition roots register for every slice.
 		builder.register(Clock).use(SystemClock);
 		builder.register(Logger).use(ConsoleLogger);
+		builder
+			.register(EventPublisher)
+			.useFactory((built) => new InProcessEventPublisher({}, built.get(Logger)));
 		registerAccounts(builder, {
 			DB: local.binding,
 			EMAIL: email,
