@@ -3,7 +3,8 @@ import type { Logger } from "@/shared/observability";
 
 import { parseShortLinkDetails, type ShortLinkDetailsInvalid } from "../domain/short-link-details";
 import { findOwnedShortLink } from "./find-owned-short-link";
-import { type RedirectDirectory, redirectEntryOf } from "./redirect-directory";
+import type { RedirectDirectory } from "./redirect-directory";
+import { saveWithRedirectEntry } from "./save-with-redirect-entry";
 import type { ShortLinkRepository } from "./short-link-repository";
 
 export interface EditShortLinkInput {
@@ -56,13 +57,11 @@ export class EditShortLink extends Command<EditShortLinkInput, EditShortLinkResu
 			return details;
 		}
 		const edited = link.edit(details.details, this.clock.now());
-		await this.#links.save(edited);
-		try {
-			await this.#directory.put(edited.code, redirectEntryOf(edited));
-		} catch (error) {
-			await this.#links.save(link);
-			throw error;
-		}
+		await saveWithRedirectEntry(
+			{ links: this.#links, directory: this.#directory },
+			link,
+			edited,
+		);
 		return { status: "edited", code: edited.code };
 	}
 }

@@ -100,6 +100,16 @@ export class ShortLink implements ShortLinkProps {
 		return this.#with({ ...details, updatedAt: now });
 	}
 
+	/** The link sending its visitors to the paused-link page from `now`; a paused link stays as it is. */
+	pause(now: Date): ShortLink {
+		return this.status === "paused" ? this : this.#with({ status: "paused", updatedAt: now });
+	}
+
+	/** The link redirecting again from `now`; an active link stays as it is. */
+	resume(now: Date): ShortLink {
+		return this.status === "active" ? this : this.#with({ status: "active", updatedAt: now });
+	}
+
 	/** A copy of the link with some of its props changed. */
 	#with(changes: Partial<ShortLinkProps>): ShortLink {
 		return new ShortLink({

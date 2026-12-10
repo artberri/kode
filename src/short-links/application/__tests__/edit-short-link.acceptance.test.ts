@@ -10,7 +10,7 @@ const OTHER_ACCOUNT_ID = "0193a1b2-0000-7000-8000-0000000000bb";
 
 async function setup() {
 	const dependencies = shortLinkDependencies(NOW);
-	const { createShortLink, editShortLink } = shortLinkUseCases(dependencies);
+	const { createShortLink, editShortLink, pauseShortLink } = shortLinkUseCases(dependencies);
 	await createShortLink.execute({
 		accountId: ACCOUNT_ID,
 		destination: "https://example.com/",
@@ -22,7 +22,7 @@ async function setup() {
 	dependencies.clock.advance(60_000);
 	const edit = async (input: Omit<EditShortLinkInput, "accountId" | "code">) =>
 		await editShortLink.execute({ accountId: ACCOUNT_ID, code: "gure-denda", ...input });
-	return { ...dependencies, editShortLink, edit };
+	return { ...dependencies, editShortLink, pauseShortLink, edit };
 }
 
 describe("editShortLink", () => {
@@ -67,6 +67,16 @@ describe("editShortLink", () => {
 				destination: "example.org",
 			}),
 		).toStrictEqual({ status: "edited", code: "gure-denda" });
+	});
+
+	it("keeps a paused link paused, and its redirect entry too", async () => {
+		const { edit, pauseShortLink, links, directory } = await setup();
+		await pauseShortLink.execute({ accountId: ACCOUNT_ID, code: "gure-denda" });
+
+		await edit({ destination: "example.org" });
+
+		expect(links.all[0]?.status).toBe("paused");
+		expect(directory.entries.get("gure-denda")?.status).toBe("paused");
 	});
 
 	it.each([
