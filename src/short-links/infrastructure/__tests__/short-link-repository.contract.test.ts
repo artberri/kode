@@ -210,6 +210,22 @@ describe.each(SHORT_LINK_BACKENDS)("ShortLinkRepository, $name", (backend) => {
 		expect(await links.findAllByAccount("0193a1b2-0000-7000-8000-0000000000cc")).toEqual([]);
 	});
 
+	it("answers each account that owns a link once, and none whose links are all deleted", async () => {
+		const deleted = newShortLink({
+			accountId: "0193a1b2-0000-7000-8000-0000000000cc",
+			code: "gone",
+			now: NOW,
+		});
+		await saveAll(
+			...anesLinks(2),
+			newShortLink({ accountId: JON, code: "jon-1", now: LATER }),
+			deleted,
+		);
+		await links.delete(deleted.id);
+
+		expect((await links.ownerIds()).toSorted()).toEqual([ANE, JON]);
+	});
+
 	it("lists nothing for an account with no links", async () => {
 		expect(
 			await links.listByAccount(JON, { search: undefined, after: undefined, limit: 10 }),

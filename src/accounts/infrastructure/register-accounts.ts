@@ -20,6 +20,7 @@ import { EmailRequestLimiter } from "../application/email-request-limiter";
 import { EmailRequestLog } from "../application/email-request-log";
 import { EmailSender } from "../application/email-sender";
 import { ExportAccountData } from "../application/export-account-data";
+import { ListExistingAccounts } from "../application/list-existing-accounts";
 import { RequestEmailChange } from "../application/request-email-change";
 import { RequestGate } from "../application/request-gate";
 import { RequestSignIn } from "../application/request-sign-in";
@@ -221,8 +222,12 @@ function registerRequestGate(builder: ContainerBuilder): void {
 		]);
 }
 
-/** The daily job's commands, which delete the rows nobody needs any more. */
+/**
+ * The daily job's commands, which delete the rows nobody needs any more, and the query the short
+ * links' reconciliation asks which accounts still exist.
+ */
 function registerCleanUpUseCases(builder: ContainerBuilder): void {
+	builder.registerAndUse(ListExistingAccounts).withDependencies([AccountRepository]);
 	builder
 		.registerAndUse(DeleteExpiredChallenges)
 		.withDependencies([EmailChallengeRepository, Clock, Logger]);

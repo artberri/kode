@@ -38,11 +38,18 @@ export interface CheckedConfig {
 	readonly vars?: readonly ExpectedVar[];
 }
 
+const LINKS: ExpectedBinding = {
+	binding: "LINKS",
+	list: "kv_namespaces",
+	field: "id",
+	output: "kv_namespace_id",
+};
+
 const APP: CheckedConfig = {
 	file: "wrangler.jsonc",
 	bindings: [
 		DB,
-		{ binding: "LINKS", list: "kv_namespaces", field: "id", output: "kv_namespace_id" },
+		LINKS,
 		{ binding: "UPLOADS", list: "r2_buckets", field: "bucket_name", output: "r2_bucket_name" },
 	],
 	vars: [{ name: "TURNSTILE_SITE_KEY", output: "turnstile_site_key" }],
@@ -51,7 +58,7 @@ const APP: CheckedConfig = {
 /** Every Worker that binds a resource OpenTofu manages: the app, and the jobs Worker. */
 export const CHECKED_CONFIGS: readonly CheckedConfig[] = [
 	APP,
-	{ file: "wrangler.jobs.jsonc", bindings: [DB] },
+	{ file: "wrangler.jobs.jsonc", bindings: [DB, LINKS] },
 ];
 
 /**

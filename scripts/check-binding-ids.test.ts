@@ -47,9 +47,9 @@ describe("bindingMismatches for the jobs Worker", () => {
 	if (JOBS === undefined) {
 		throw new Error("wrangler.jobs.jsonc is not checked");
 	}
-	const JOBS_CONFIG = { d1_databases: CONFIG.d1_databases };
+	const JOBS_CONFIG = { d1_databases: CONFIG.d1_databases, kv_namespaces: CONFIG.kv_namespaces };
 
-	it("passes a config with only the database, when its id matches", () => {
+	it("passes a config with only the database and the links' KV, when their ids match", () => {
 		expect(bindingMismatches(TOFU, JOBS_CONFIG, JOBS)).toStrictEqual([]);
 	});
 
@@ -57,11 +57,20 @@ describe("bindingMismatches for the jobs Worker", () => {
 		expect(
 			bindingMismatches(
 				TOFU,
-				{ d1_databases: [{ binding: "DB", database_name: "kode", database_id: "old-id" }] },
+				{
+					...JOBS_CONFIG,
+					d1_databases: [{ binding: "DB", database_name: "kode", database_id: "old-id" }],
+				},
 				JOBS,
 			),
 		).toStrictEqual([
 			'DB: wrangler.jobs.jsonc has "old-id", tofu output d1_database_id has "d1-id"',
+		]);
+	});
+
+	it("fails a config without the links' KV, which the reconciliation needs", () => {
+		expect(bindingMismatches(TOFU, { d1_databases: CONFIG.d1_databases }, JOBS)).toStrictEqual([
+			"LINKS: missing from wrangler.jobs.jsonc",
 		]);
 	});
 });

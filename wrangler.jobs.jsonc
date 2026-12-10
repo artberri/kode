@@ -12,7 +12,8 @@
 	"observability": {
 		"enabled": true,
 	},
-	// Daily at 03:00 UTC: deletes day-old email challenges and email requests, and expired sessions.
+	// Daily at 03:00 UTC: deletes day-old email challenges and email requests, expired sessions, and
+	// the short links of accounts that no longer exist.
 	"triggers": {
 		"crons": ["0 3 * * *"],
 	},
@@ -28,6 +29,14 @@
 			"binding": "DB",
 			"database_name": "kode",
 			"database_id": "5e3d839f-bfb2-44c7-912e-d24dccc6494b",
+		},
+	],
+	// The app's redirect entries, the same id as in wrangler.jsonc, checked the same way: the
+	// reconciliation removes the entries of the links it deletes.
+	"kv_namespaces": [
+		{
+			"binding": "LINKS",
+			"id": "88e85ef309384012a81e02286a9bf6ca",
 		},
 	],
 }

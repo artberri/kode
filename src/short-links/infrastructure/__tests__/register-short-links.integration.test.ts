@@ -12,6 +12,7 @@ import { DeleteAccountShortLinks } from "../../application/delete-account-short-
 import { DeleteShortLink } from "../../application/delete-short-link";
 import { EditShortLink } from "../../application/edit-short-link";
 import { GetShortLink } from "../../application/get-short-link";
+import { ListShortLinkOwners } from "../../application/list-short-link-owners";
 import { ListShortLinks } from "../../application/list-short-links";
 import { PauseShortLink } from "../../application/pause-short-link";
 import { RandomSource } from "../../application/random-source";
@@ -19,7 +20,7 @@ import { RedirectDirectory } from "../../application/redirect-directory";
 import { ResumeShortLink } from "../../application/resume-short-link";
 import { ShortLinkRepository } from "../../application/short-link-repository";
 import { startLocalKv } from "../__testing__/redirect-directory-backends";
-import { registerShortLinks } from "../register-short-links";
+import { registerShortLinks, registerShortLinksJobs } from "../register-short-links";
 
 const ACCOUNT_ID = "0193a1b2-0000-7000-8000-0000000000aa";
 
@@ -79,5 +80,30 @@ describe("registerShortLinks", () => {
 			destination: "https://example.com/azoka",
 			status: "active",
 		});
+	});
+});
+
+describe("registerShortLinksJobs", () => {
+	let d1: LocalD1;
+	let kv: Awaited<ReturnType<typeof startLocalKv>>;
+
+	beforeAll(async () => {
+		[d1, kv] = await Promise.all([startLocalD1(), startLocalKv()]);
+	});
+
+	afterAll(async () => {
+		await Promise.all([d1.dispose(), kv.dispose()]);
+	});
+
+	it("builds the reconciliation's use cases over D1 and KV", () => {
+		const builder = new ContainerBuilder();
+		builder.register(Clock).use(SystemClock);
+		builder.register(Logger).use(ConsoleLogger);
+		registerShortLinksJobs(builder, { DB: d1.binding, LINKS: kv.binding });
+		const built = builder.build({ autowire: false });
+
+		expect(built.get(ListShortLinkOwners)).toBeInstanceOf(ListShortLinkOwners);
+		expect(built.get(DeleteAccountShortLinks)).toBeInstanceOf(DeleteAccountShortLinks);
+		expect(built.get(RedirectDirectory).constructor.name).toBe("KvRedirectDirectory");
 	});
 });

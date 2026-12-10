@@ -8,6 +8,7 @@ import { DeleteAccountShortLinks } from "../application/delete-account-short-lin
 import { DeleteShortLink } from "../application/delete-short-link";
 import { EditShortLink } from "../application/edit-short-link";
 import { GetShortLink } from "../application/get-short-link";
+import { ListShortLinkOwners } from "../application/list-short-link-owners";
 import { ListShortLinks } from "../application/list-short-links";
 import { PauseShortLink } from "../application/pause-short-link";
 import { RandomSource } from "../application/random-source";
@@ -27,10 +28,27 @@ export type ShortLinksBindings = Pick<CloudflareEnv, "DB" | "LINKS">;
  * root registers what every slice shares, `Clock` and `Logger`.
  */
 export function registerShortLinks(builder: ContainerBuilder, env: ShortLinksBindings): void {
-	builder.register(ShortLinkRepository).useFactory(() => new D1ShortLinkRepository(env.DB));
-	builder.register(RedirectDirectory).useFactory(() => new KvRedirectDirectory(env.LINKS));
+	registerStores(builder, env);
 	builder.register(RandomSource).use(CryptoRandomSource);
 	registerUseCases(builder);
+}
+
+/**
+ * Adds what the jobs Worker's nightly reconciliation needs of the short-links slice to a container
+ * built for one run (docs/decisions/0024-jobs-worker.md): the accounts' links and their deletion.
+ */
+export function registerShortLinksJobs(builder: ContainerBuilder, env: ShortLinksBindings): void {
+	registerStores(builder, env);
+	builder.registerAndUse(ListShortLinkOwners).withDependencies([ShortLinkRepository]);
+	builder
+		.registerAndUse(DeleteAccountShortLinks)
+		.withDependencies([ShortLinkRepository, RedirectDirectory, Clock, Logger]);
+}
+
+/** The D1 repository and the KV directory, over their bindings. */
+function registerStores(builder: ContainerBuilder, env: ShortLinksBindings): void {
+	builder.register(ShortLinkRepository).useFactory(() => new D1ShortLinkRepository(env.DB));
+	builder.register(RedirectDirectory).useFactory(() => new KvRedirectDirectory(env.LINKS));
 }
 
 /** The use cases, with their ports in constructor order, which diod checks when it compiles. */

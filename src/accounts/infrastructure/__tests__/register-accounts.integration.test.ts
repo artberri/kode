@@ -26,6 +26,7 @@ import { EmailRequestLimiter } from "../../application/email-request-limiter";
 import { EmailRequestLog } from "../../application/email-request-log";
 import { EmailSender } from "../../application/email-sender";
 import { ExportAccountData } from "../../application/export-account-data";
+import { ListExistingAccounts } from "../../application/list-existing-accounts";
 import { RequestEmailChange } from "../../application/request-email-change";
 import { RequestSignIn } from "../../application/request-sign-in";
 import { RequestSignUp } from "../../application/request-sign-up";
@@ -161,6 +162,7 @@ describe("registerAccountsJobs", () => {
 		expect(built.get(DeleteExpiredChallenges)).toBeInstanceOf(DeleteExpiredChallenges);
 		expect(built.get(DeleteExpiredSessions)).toBeInstanceOf(DeleteExpiredSessions);
 		expect(built.get(DeleteOldEmailRequests)).toBeInstanceOf(DeleteOldEmailRequests);
+		expect(built.get(ListExistingAccounts)).toBeInstanceOf(ListExistingAccounts);
 		expect(built.get(SessionRepository).constructor.name).toBe("D1SessionRepository");
 	});
 });

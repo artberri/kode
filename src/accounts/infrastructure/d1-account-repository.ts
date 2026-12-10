@@ -3,7 +3,13 @@ import type { Clock, SaveResult } from "@/shared/building-blocks";
 import type { AccountRepository } from "../application/account-repository";
 import { Account } from "../domain/account";
 import type { EmailAddress } from "../domain/email-address";
-import { deleteAccount, findAccountByEmail, findAccountById, saveAccount } from "./queries";
+import {
+	deleteAccount,
+	findAccountByEmail,
+	findAccountById,
+	findExistingAccountIds,
+	saveAccount,
+} from "./queries";
 import { storedEmail } from "./stored-email";
 
 /** An `accounts` row as the queries read it. */
@@ -40,6 +46,15 @@ export class D1AccountRepository implements AccountRepository {
 			return { status: "conflict" };
 		}
 		throw new Error(`Saving an account failed: ${result.error.code}`, { cause: result.error });
+	}
+
+	/** One query for every id, passed as a JSON array: D1 binds at most 100 parameters to a query. */
+	async existingIds(ids: readonly string[]): Promise<readonly string[]> {
+		if (ids.length === 0) {
+			return [];
+		}
+		const rows = await findExistingAccountIds.run(this.#db, { ids: JSON.stringify(ids) });
+		return rows.map(({ id }) => id);
 	}
 
 	async delete(id: string): Promise<void> {

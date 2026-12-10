@@ -11,6 +11,7 @@ import {
 import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
 import { applyMigrations } from "@/shared/db/__testing__";
 import { uuidv7 } from "@/shared/db/uuidv7";
+import { storeShortLink } from "@/short-links/infrastructure/__testing__/stored-short-links";
 
 // The jobs Worker as it deploys, from wrangler.jobs.jsonc, on workerd with a local D1: its cron
 // deletes the old rows and keeps the live ones (docs/decisions/0024-jobs-worker.md).
@@ -58,11 +59,12 @@ function messagesOf(logs: unknown): string[] {
 describe("the jobs Worker", () => {
 	let server: TestHarness;
 	let repositories: Repositories;
+	let env: JobsEnv;
 
 	beforeAll(async () => {
 		server = createTestHarness({ workers: [{ configPath: "wrangler.jobs.jsonc" }] });
 		await server.listen();
-		const env = await server.getWorker<JobsEnv>().getEnv();
+		env = await server.getWorker<JobsEnv>().getEnv();
 		await applyMigrations(env.DB);
 		repositories = d1Repositories(env.DB, new SystemClock());
 	}, 60_000);
@@ -101,5 +103,22 @@ describe("the jobs Worker", () => {
 			message.startsWith('{"event":"accounts.delete_expired_'),
 		);
 		expect(events).toHaveLength(2);
+	});
+
+	it("deletes the short links and redirect entries of accounts that are gone, and keeps the rest", async () => {
+		const now = Date.now();
+		const kept = newAccount(uuidv7(now), emailAddress("itziar@kode.eus"), new Date(now));
+		await repositories.accounts.save(kept);
+		const gone = uuidv7(now);
+		await storeShortLink(env, { accountId: kept.id, code: "itziarrena" });
+		await storeShortLink(env, { accountId: gone, code: "joanda" });
+
+		const result: unknown = await server.getWorker().scheduled({ cron: "0 3 * * *" });
+
+		expect(result).toMatchObject({ outcome: "ok" });
+		const rows = await env.DB.prepare("SELECT code FROM short_links").all();
+		expect(rows.results).toEqual([{ code: "itziarrena" }]);
+		expect(await env.LINKS.get("joanda")).toBeNull();
+		expect(await env.LINKS.get("itziarrena")).not.toBeNull();
 	});
 });

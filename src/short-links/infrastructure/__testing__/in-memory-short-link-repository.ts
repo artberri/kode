@@ -70,6 +70,10 @@ export class InMemoryShortLinkRepository implements ShortLinkRepository {
 		);
 	}
 
+	async ownerIds(): Promise<readonly string[]> {
+		return await Promise.resolve([...new Set(this.#links.map((link) => link.accountId))]);
+	}
+
 	async deleteMany(ids: readonly string[]): Promise<void> {
 		const deleted = new Set(ids);
 		this.#links = this.#links.filter((stored) => !deleted.has(stored.id));

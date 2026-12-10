@@ -72,6 +72,10 @@ export class InMemoryAccountRepository implements AccountRepository {
 		return account;
 	}
 
+	async existingIds(ids: readonly string[]): Promise<readonly string[]> {
+		return await Promise.resolve(ids.filter((id) => this.#accounts.has(id)));
+	}
+
 	async delete(id: string): Promise<void> {
 		this.#accounts.delete(id);
 		for (const owned of this.#owned) {
