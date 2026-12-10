@@ -66,11 +66,11 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 
 **Outside-in TDD checklist:**
 
-- [ ] Unit test: `workers/__tests__/redirect.test.ts`, the Worker's `fetch` answers 404 to any path, and 405 to a `POST`
+- [x] Unit test: `workers/__tests__/redirect.test.ts`, the Worker's `fetch` answers 404 to any path, and 405 to a `POST`
 
 **To-do:**
 
-- [ ] `wrangler.redirect.jsonc`, `workers/redirect.ts`, the scripts and types in Contracts (`bun run cf-typegen` with no `.open-next/` on disk)
+- [x] `wrangler.redirect.jsonc`, `workers/redirect.ts`, the scripts and types in Contracts (`bun run cf-typegen` with no `.open-next/` on disk)
 - [ ] The deploy step in [ci.yml](../../../.github/workflows/ci.yml) and the `LINKS` id check for the new config
 - [ ] Document the Worker in DEPLOYMENT.md and ARCHITECTURE.md (Where the code is today), and its port in AGENTS.md's server table
 
