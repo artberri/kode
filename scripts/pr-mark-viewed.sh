@@ -68,7 +68,7 @@ query($owner: String!, $name: String!, $number: Int!, $endCursor: String) {
 
 # shellcheck disable=SC2016 # jq variables, not shell ones
 files="$(gh api graphql --paginate \
-	-f query="$query" -F owner="$owner" -F name="$name" -F number="$pr" \
+	-f query="$query" -f owner="$owner" -f name="$name" -F number="$pr" \
 	--jq '.data.repository.pullRequest as $p | $p.files.nodes[] | [$p.id, .viewerViewedState, .path] | @tsv')"
 
 if $undo; then
