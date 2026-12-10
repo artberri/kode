@@ -139,7 +139,7 @@ Run `scripts/worktree-setup.sh` inside a new worktree, and again after a branch 
 | Worker preview (Wrangler) | `bun run preview`  | 8787 | `bun run preview -- --port <port>` _(unverified)_ | inspector 9229 (`bun run preview -- --inspector-port <port>`, _unverified_)  |
 | Jobs Worker (Wrangler)    | `bun run dev:jobs` | 8787 | `bun run dev:jobs -- --port <port>`               | inspector 9229 (`bun run dev:jobs -- --inspector-port <port>`, _unverified_) |
 
-The servers move to a free port on their own when the default is taken. `bun run dev:jobs` runs the jobs Worker on the same local D1 as `bun run dev`; `curl "http://localhost:<port>/__scheduled?cron=0+3+*+*+*"` fires its daily cron ([0024](docs/decisions/0024-jobs-worker.md)).
+The servers move to a free port on their own when the default is taken. [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md) says how to check a flow by hand on them: the sign-in codes, the local D1 and KV, data the UI can't make yet, and an empty database. `bun run dev:jobs` runs the jobs Worker on the same local D1 as `bun run dev`; `curl "http://localhost:<port>/__scheduled?cron=0+3+*+*+*"` fires its daily cron ([0024](docs/decisions/0024-jobs-worker.md)).
 
 The dashboard is served on its own host (`app.kode.eus`, [0008](docs/decisions/0008-app-subdomain-same-app.md)): under `bun run dev` open it at `http://app.localhost:<port>/`, and the site stays on `localhost`. `bun run check:hosts` builds the Worker and checks both hosts on its preview, as CI does; to request the app host on a preview by hand, start it with `--infer-origin-from-routes=false`, or Wrangler answers every host as `kode.eus`.
 
