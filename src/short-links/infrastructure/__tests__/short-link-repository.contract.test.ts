@@ -136,6 +136,30 @@ describe.each(SHORT_LINK_BACKENDS)("ShortLinkRepository, $name", (backend) => {
 		});
 	});
 
+	it("deletes many links at once, keeps the others, and keeps their codes taken", async () => {
+		const first = newShortLink({ accountId: ANE, code: "code-1", now: NOW });
+		const second = newShortLink({ accountId: ANE, code: "code-2", now: NOW });
+		const kept = newShortLink({ accountId: ANE, code: "code-3", now: NOW });
+		await saveAll(first, second, kept);
+
+		await links.deleteMany([first.id, second.id]);
+
+		expect(await links.findAllByAccount(ANE)).toEqual([kept]);
+		expect(
+			await links.save(newShortLink({ accountId: JON, code: first.code, now: LATER })),
+		).toEqual({ status: "conflict" });
+	});
+
+	it("deletes nothing for no ids, or unknown ones", async () => {
+		const link = newShortLink({ accountId: ANE, code: "abc234", now: NOW });
+		await saveAll(link);
+
+		await links.deleteMany([]);
+		await links.deleteMany([newShortLink({ accountId: ANE, code: "xyz789" }).id]);
+
+		expect(await links.findByCode(link.code)).toEqual(link);
+	});
+
 	it("deletes nothing for an unknown id", async () => {
 		const link = newShortLink({ accountId: ANE, code: "abc234", now: NOW });
 		await saveAll(link);
@@ -176,6 +200,30 @@ describe.each(SHORT_LINK_BACKENDS)("ShortLinkRepository, $name", (backend) => {
 		});
 
 		expect(page).toEqual({ links: older.toReversed().slice(0, 2), total: 4 });
+	});
+
+	it("finds every link of the account, newest first, and none of another's", async () => {
+		const anes = anesLinks(3);
+		await saveAll(...anes, newShortLink({ accountId: JON, code: "jon-1", now: LATER }));
+
+		expect(await links.findAllByAccount(ANE)).toEqual(anes.toReversed());
+		expect(await links.findAllByAccount("0193a1b2-0000-7000-8000-0000000000cc")).toEqual([]);
+	});
+
+	it("answers each account that owns a link once, and none whose links are all deleted", async () => {
+		const deleted = newShortLink({
+			accountId: "0193a1b2-0000-7000-8000-0000000000cc",
+			code: "gone",
+			now: NOW,
+		});
+		await saveAll(
+			...anesLinks(2),
+			newShortLink({ accountId: JON, code: "jon-1", now: LATER }),
+			deleted,
+		);
+		await links.delete(deleted.id);
+
+		expect((await links.ownerIds()).toSorted()).toEqual([ANE, JON]);
 	});
 
 	it("lists nothing for an account with no links", async () => {

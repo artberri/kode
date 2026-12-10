@@ -48,6 +48,28 @@ describe.each(REPOSITORY_BACKENDS)("AccountRepository, $name", (backend) => {
 		expect(await accounts.findByEmail(ANE)).toEqual(account);
 	});
 
+	it("tells which of the ids it is given name an account", async () => {
+		const ane = Account.create({
+			termsVersion: TERMS_VERSION,
+			id: uuidv7(),
+			email: ANE,
+			now: new Date(),
+		});
+		const jon = Account.create({
+			termsVersion: TERMS_VERSION,
+			id: uuidv7(),
+			email: JON,
+			now: new Date(),
+		});
+		await accounts.save(ane);
+		await accounts.save(jon);
+		await accounts.delete(jon.id);
+		const unknown = uuidv7();
+
+		expect(await accounts.existingIds([ane.id, jon.id, unknown])).toEqual([ane.id]);
+		expect(await accounts.existingIds([])).toEqual([]);
+	});
+
 	it("reads back when an account accepted the terms and which version", async () => {
 		const now = new Date("2026-12-09T10:00:00.123Z");
 		const accepted = Account.create({

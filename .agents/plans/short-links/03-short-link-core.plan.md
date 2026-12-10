@@ -23,13 +23,13 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 - **B11.** The owner can delete a link: its redirect entry is removed first, then the link; its code stays taken for good. If removing the entry fails, nothing is deleted and the use case fails. — _proved by:_ `src/short-links/application/__tests__/delete-short-link.acceptance.test.ts` ("deletes the owner's link and its redirect entry", "keeps its code taken for good", "fails and deletes nothing when the redirect entry can't be removed")
 - **B12.** Any use case on a link the caller doesn't own answers `not-found`, exactly as for a code that doesn't exist. — _proved by:_ `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("answers not-found for %s, and changes nothing"), and the same test in `pause-short-link.acceptance.test.ts` and `resume-short-link.acceptance.test.ts`; `delete-short-link.acceptance.test.ts` ("answers not-found for %s, and deletes nothing"); `get-short-link.acceptance.test.ts` ("answers not-found for %s")
 - **B13.** The list shows only the caller's links, newest first, 50 at a time with a cursor to the next page, and the total. A search keeps links whose title, destination or code contains the text, ignoring case. — _proved by:_ `src/short-links/application/__tests__/list-short-links.acceptance.test.ts` ("lists only the caller's links, newest first…", "answers 50 links at a time, with a cursor to the next page and the total", "keeps the links whose title, destination or code holds the search, ignoring case, and counts them")
-- **B14.** When an account is deleted, its links lose their redirect entries and are deleted, at most 500 per run so a run stays under the Workers limit of 1,000 KV operations; the nightly reconciliation (B15) deletes the rest. Their codes stay taken; doing it twice is harmless. — _proved by:_
-- **B15.** Each night, links whose owner no longer exists are deleted the same way, at most 500 per account per run. — _proved by:_
-- **B16.** The data export has a `shortLinks` part: for each link its code, destination, title, campaign, status, and when it was created and last changed. — _proved by:_
-- **B17.** Each command logs one line with its outcome; no line holds a destination, a title, a campaign or a code. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("logs its outcome, and neither the destination, the title, the campaign nor the code"; creating only, so far); `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("logs its outcome, and neither the destination, the title, the campaign nor the code")
+- **B14.** When an account is deleted, its links lose their redirect entries and are deleted, at most 500 per run so a run stays under the Workers limit of 1,000 KV operations; the nightly reconciliation (B15) deletes the rest. Their codes stay taken; doing it twice is harmless. — _proved by:_ `src/short-links/application/__tests__/delete-account-short-links.acceptance.test.ts` ("deletes every link of the account and its redirect entry…", "keeps the deleted links' codes taken for good", "does nothing the second time, and succeeds", "fails when a redirect entry can't be removed…", "deletes at most 500 links a run, and says some are left")
+- **B15.** Each night, links whose owner no longer exists are deleted the same way, at most 500 per run in all, across accounts, so the run stays under the KV limit however many owners are gone. — _proved by:_ `workers/__tests__/short-link-reconciliation.test.ts` ("deletes the links and redirect entries of accounts that are gone, and keeps the rest", "deletes at most its budget of links in all, across accounts…"); `workers/__tests__/jobs.integration.test.ts` ("deletes the short links and redirect entries of accounts that are gone, and keeps the rest")
+- **B16.** The data export has a `shortLinks` part: for each link its code, destination, title, campaign, status, and when it was created and last changed. — _proved by:_ `src/short-links/application/__tests__/export-short-link-data.acceptance.test.ts` ("holds each of the account's links, newest first, with its campaign, status and dates", "holds no other account's links"); the route's assembled JSON by hand, in Verify
+- **B17.** Each command logs one line with its outcome; no line holds a destination, a title, a campaign or a code. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("logs its outcome, and neither the destination, the title, the campaign nor the code"; creating only, so far); `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("logs its outcome, and neither the destination, the title, the campaign nor the code"); `src/short-links/application/__tests__/delete-account-short-links.acceptance.test.ts` ("logs its outcome and count, and no code or destination")
 - **B18.** The D1 repository and the KV directory behave like their in-memory fakes. — _proved by:_ `src/short-links/infrastructure/__tests__/short-link-repository.contract.test.ts` and `redirect-directory.contract.test.ts` beside it (each case on the fake and the real adapter)
 - **B19.** D1 is written first, then the redirect entry. When writing the entry fails, D1 goes back to how it was and the use case fails, so the person can retry: a new link's row is deleted (its code stays taken), and an edit, pause or resume restores the previous row. The dashboard never shows a destination or status the redirect doesn't serve. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("fails when the redirect entry can't be written, deleting the new link and keeping its code taken"); `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("fails when the redirect entry can't be written, and restores the link as it was"), and the same test in `pause-short-link.acceptance.test.ts` and `resume-short-link.acceptance.test.ts`
-- **B20.** A failed `account.deleted` handler doesn't undo or fail the account's deletion: the publisher logs its error and goes on, and the reconciliation (B15) deletes what it left. — _proved by:_
+- **B20.** A failed `account.deleted` handler doesn't undo or fail the account's deletion: the publisher logs its error and goes on, and the reconciliation (B15) deletes what it left. — _proved by:_ `src/shared/events/infrastructure/__tests__/in-process-event-publisher.test.ts` ("logs a handler that fails, runs the next one, and doesn't throw")
 
 ## Context
 
@@ -61,7 +61,7 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 
 - **Use cases** (`src/short-links/application/`, one per file, acceptance test beside each): commands `CreateShortLink`, `EditShortLink`, `PauseShortLink`, `ResumeShortLink`, `DeleteShortLink`, `DeleteAccountShortLinks`; queries `GetShortLink`, `ListShortLinks`, `ListShortLinkOwners`, `ExportShortLinkData`. Each takes the caller's `accountId` in its input (routes read it from `signedInSession()`); each returns its own result type with a `status`.
 - **`CreateShortLinkInput`:** `accountId`, `destination`, optional `code` and `proposedCode`, `title`, `source`, `medium`, `campaign`. Result: `created` with `code`, or `invalid` with the field and reason (`invalid-destination`, `unsupported-scheme`, `too-long`, `loop`, `too-short`, `invalid-characters`, `bad-hyphen`, `reserved`, `code-taken`, `title-too-long`, `campaign-too-long`).
-- **Ports:** `ShortLinkRepository extends Repository<ShortLink>` (`save` answers `conflict` when the code is taken; `findByCode`, `isCodeTaken`, `listByAccount(accountId, { search, after, limit })`, `findAllByAccount`, `ownerIds`, `delete`); `RedirectDirectory` (`put(code, entry)`, `remove(code)`); `RandomSource` (`uint32()`).
+- **Ports:** `ShortLinkRepository extends Repository<ShortLink>` (`save` answers `conflict` when the code is taken; `findByCode`, `isCodeTaken`, `listByAccount(accountId, { search, after, limit })`, `findAllByAccount`, `ownerIds`, `delete`, `deleteMany(ids)`, one D1 query for a batch); `RedirectDirectory` (`put(code, entry)`, `remove(code)`); `RandomSource` (`uint32()`).
 - **KV entry:** key = the code; value `{"v":1,"destination":"…","status":"active"|"paused","shortLinkId":"…"}`. A deleted link has no entry.
 - **D1** (no foreign key to any other slice's table): `short_link_codes` (`id`, `code` unique, `created_at`, `updated_at`; never deleted, no owner); `short_links` (`id`, `account_id` indexed, no foreign key; `code` unique, references `short_link_codes(code)`; `destination`, `title`, `utm_source`, `utm_medium`, `utm_campaign`, `status`, `created_at`, `updated_at`; index on `(account_id, id)`, which lists a page newest first without sorting, since a UUIDv7 sorts by when it was made). Creating a link inserts its code and the link in one batch.
 - **Accounts:** `DeleteAccount` takes an `EventPublisher` and publishes `{ type: "account.deleted", accountId, occurredAt }` after deleting; a query `ListExistingAccounts` (ids in, the ids that exist out) for the reconciliation.
@@ -152,34 +152,35 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] `bun run db:migrate` applies the new migration to a fresh local D1.
 
-## Phase 4: Delete and export a person's short links with their account
+## Phase 4: Delete and export a person's short links with their account ✅
 
 **Description:** The first domain event: deleting an account deletes its links through `account.deleted`, a nightly reconciliation catches a failed handler, and the export gains the links. See risk 4 for the size.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B14, B17): `DeleteAccountShortLinks`, twice in a row, with a directory that fails once, and with 501 links (500 deleted, one left)
-- [ ] Acceptance test: `DeleteAccount` publishes `account.deleted` after deleting, through `RecordingEventPublisher`; nothing is published when it refuses
-- [ ] Unit test (B20): `InProcessEventPublisher` awaits each handler in order, logs a failing one and runs the next, and doesn't throw
-- [ ] Acceptance test: `ListExistingAccounts`
-- [ ] Integration test (B15): extend `workers/__tests__/jobs.integration.test.ts`: on a local D1 and KV, a link whose account is gone is deleted, others stay
-- [ ] Acceptance test (B16): `ExportShortLinkData`; the export route's assembled JSON has `shortLinks`
+- [x] Acceptance test (B14, B17): `DeleteAccountShortLinks`, twice in a row, with a directory that fails once, and with 501 links (500 deleted, one left)
+- [x] Acceptance test: `DeleteAccount` publishes `account.deleted` after deleting, through `RecordingEventPublisher`; nothing is published when it refuses
+- [x] Unit test (B20): `InProcessEventPublisher` awaits each handler in order, logs a failing one and runs the next, and doesn't throw
+- [x] Acceptance test: `ListExistingAccounts`
+- [x] Unit test (B15): the reconciliation's budget across accounts, in `workers/__tests__/short-link-reconciliation.test.ts`, on the slices' fakes
+- [x] Integration test (B15): extend `workers/__tests__/jobs.integration.test.ts`: on a local D1 and KV, a link whose account is gone is deleted, others stay
+- [x] Acceptance test (B16): `ExportShortLinkData`; the export route's assembled JSON has `shortLinks` (lint keeps tests in `src/app/` from importing a slice, so the route is checked by hand in Verify)
 
 **To-do:**
 
-- [ ] `src/shared/events/` as a layered shared module ([0019](../../../docs/decisions/0019-layered-shared-modules.md)): `domain/` (`DomainEvent`, `AccountDeleted`), `application/` (`EventPublisher`), `infrastructure/` (`InProcessEventPublisher`, `__testing__/RecordingEventPublisher`)
-- [ ] `DeleteAccount` takes `EventPublisher`; update its registration, its test helper and its acceptance test
-- [ ] Wire `account.deleted` → `DeleteAccountShortLinks` in [src/app/dashboard/container.ts](../../../src/app/dashboard/container.ts); `ListExistingAccounts` in accounts; the reconciliation in [workers/jobs.ts](../../../workers/jobs.ts), with `LINKS` added to [wrangler.jobs.jsonc](../../../wrangler.jobs.jsonc) and `bun run cf-typegen` (no `.open-next/` on disk)
-- [ ] The `shortLinks` export part in the export route
-- [ ] Write the cross-slice data record (Proposed); update [AGENTS.md](../../../AGENTS.md) ("Account data leaves with its owner"), [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) (Data: no foreign keys across slices; Where the code is today) and the header comment of [reylo/schema.sql](../../../reylo/schema.sql) ("an owned row cascades with its owner": only inside a slice)
-- [ ] Update the privacy policy: KODE keeps the links a person creates (destination, title, campaign) until they delete them or their account, and exports them
-- [ ] Write this phase's **Terms** to their glossary (Domain event)
+- [x] `src/shared/events/` as a layered shared module ([0019](../../../docs/decisions/0019-layered-shared-modules.md)): `domain/` (`DomainEvent`, `AccountDeleted`), `application/` (`EventPublisher`), `infrastructure/` (`InProcessEventPublisher`, `__testing__/RecordingEventPublisher`)
+- [x] `DeleteAccount` takes `EventPublisher`; update its registration, its test helper and its acceptance test
+- [x] Wire `account.deleted` → `DeleteAccountShortLinks` in [src/app/dashboard/container.ts](../../../src/app/dashboard/container.ts); `ListExistingAccounts` in accounts; the reconciliation in [workers/jobs.ts](../../../workers/jobs.ts), with `LINKS` added to [wrangler.jobs.jsonc](../../../wrangler.jobs.jsonc) and `bun run cf-typegen` (no `.open-next/` on disk)
+- [x] The `shortLinks` export part in the export route
+- [x] Write the cross-slice data record (Proposed, then accepted): [0031](../../../docs/decisions/0031-data-across-slices.md); update [AGENTS.md](../../../AGENTS.md) ("Account data leaves with its owner"), [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) (Data: no foreign keys across slices; Where the code is today) and the header comment of [reylo/schema.sql](../../../reylo/schema.sql) ("an owned row cascades with its owner": only inside a slice)
+- [x] Update the privacy policy (it already listed the links and their export; it now says what's left after 500 links, or a failed deletion, goes in the following nights): KODE keeps the links a person creates (destination, title, campaign) until they delete them or their account, and exports them
+- [x] Write this phase's **Terms** to their glossary (Domain event)
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] On `bun run dev` with `bun run dev:jobs`: create a link through a test script or the container, delete the account, and see the KV entry and the row gone.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] On `bun run dev` with `bun run dev:jobs`: create a link through a test script or the container, download the data export and see it under `shortLinks`, delete the account, and see the KV entry and the row gone.
 
 ## Next step
 
-Phase 4: delete and export a person's short links with their account, through the first domain event. Record 0030 waits for the owner's acceptance. Run `/execute-plan .agents/plans/short-links`.
+Plan complete: every phase is ✅. The owner accepted record 0031. Issue #17 stays open for plan 06, which builds its dashboard half. The board's next plan is `04-report-page.plan.md`.

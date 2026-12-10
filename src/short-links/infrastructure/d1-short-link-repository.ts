@@ -11,8 +11,11 @@ import { type ShortLinkCode, storedShortLinkCode } from "../domain/short-link-co
 import {
 	countShortLinksByAccount,
 	deleteShortLink,
+	deleteShortLinks,
 	findShortLinkByCode,
+	findShortLinksByAccount,
 	issueShortLinkCode,
+	listShortLinkOwners,
 	listShortLinksByAccount,
 	saveShortLink,
 } from "./queries";
@@ -104,8 +107,30 @@ export class D1ShortLinkRepository implements ShortLinkRepository {
 		return { links: rows.map((row) => toShortLink(row)), total };
 	}
 
+	async findAllByAccount(accountId: string): Promise<readonly ShortLink[]> {
+		const rows = await findShortLinksByAccount.run(this.#db, { account_id: accountId });
+		return rows.map((row) => toShortLink(row));
+	}
+
 	async delete(id: string): Promise<void> {
 		await deleteShortLink.run(this.#db, { id });
+	}
+
+	/** Read off the index on `(account_id, id)`, without touching the rows. */
+	async ownerIds(): Promise<readonly string[]> {
+		const rows = await listShortLinkOwners.run(this.#db, {});
+		return rows.map(({ account_id: accountId }) => accountId);
+	}
+
+	/**
+	 * One query for every id, passed as a JSON array: D1 binds at most 100 parameters to a query, and
+	 * each query counts towards a Worker invocation's limit.
+	 */
+	async deleteMany(ids: readonly string[]): Promise<void> {
+		if (ids.length === 0) {
+			return;
+		}
+		await deleteShortLinks.run(this.#db, { ids: JSON.stringify(ids) });
 	}
 }
 

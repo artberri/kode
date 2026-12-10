@@ -76,6 +76,7 @@ function settingsUseCases(
 		sessions,
 		hasher,
 		guessLimiter,
+		events,
 		clock,
 		logger,
 	}: Parameters<typeof signInUseCases>[0],
@@ -97,6 +98,6 @@ function settingsUseCases(
 		completeReauthentication: new CompleteReauthentication(...toComplete),
 		requestEmailChange: new RequestEmailChange(...toStart),
 		completeEmailChange: new CompleteEmailChange(...toComplete),
-		deleteAccount: new DeleteAccount(sessions, accounts, sender, hasher, clock, logger),
+		deleteAccount: new DeleteAccount(sessions, accounts, sender, hasher, events, clock, logger),
 	};
 }

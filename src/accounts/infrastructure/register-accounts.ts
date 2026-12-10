@@ -1,6 +1,7 @@
 import type { ContainerBuilder } from "diod";
 
 import { Clock } from "@/shared/building-blocks";
+import { EventPublisher } from "@/shared/events";
 import { Logger } from "@/shared/observability";
 
 import { AccountRepository } from "../application/account-repository";
@@ -19,6 +20,7 @@ import { EmailRequestLimiter } from "../application/email-request-limiter";
 import { EmailRequestLog } from "../application/email-request-log";
 import { EmailSender } from "../application/email-sender";
 import { ExportAccountData } from "../application/export-account-data";
+import { ListExistingAccounts } from "../application/list-existing-accounts";
 import { RequestEmailChange } from "../application/request-email-change";
 import { RequestGate } from "../application/request-gate";
 import { RequestSignIn } from "../application/request-sign-in";
@@ -54,7 +56,7 @@ export type AccountsJobsBindings = Pick<AccountsBindings, "DB">;
 /**
  * Adds the accounts slice's sign-in use cases and adapters to a container built for one request,
  * from that request's bindings (docs/decisions/0022-command-query-classes-and-diod.md). The
- * composition root registers what every slice shares, `Clock` and `Logger`.
+ * composition root registers what every slice shares, `Clock`, `Logger` and `EventPublisher`.
  */
 export function registerAccounts(builder: ContainerBuilder, env: AccountsBindings): void {
 	registerRepositories(builder, env);
@@ -166,6 +168,7 @@ function registerSettingsUseCases(builder: ContainerBuilder): void {
 			AccountRepository,
 			EmailSender,
 			SecretHasher,
+			EventPublisher,
 			Clock,
 			Logger,
 		]);
@@ -219,8 +222,12 @@ function registerRequestGate(builder: ContainerBuilder): void {
 		]);
 }
 
-/** The daily job's commands, which delete the rows nobody needs any more. */
+/**
+ * The daily job's commands, which delete the rows nobody needs any more, and the query the short
+ * links' reconciliation asks which accounts still exist.
+ */
 function registerCleanUpUseCases(builder: ContainerBuilder): void {
+	builder.registerAndUse(ListExistingAccounts).withDependencies([AccountRepository]);
 	builder
 		.registerAndUse(DeleteExpiredChallenges)
 		.withDependencies([EmailChallengeRepository, Clock, Logger]);

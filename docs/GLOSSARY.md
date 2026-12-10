@@ -42,7 +42,7 @@ The signed-in part of KODE, where a person will manage their short links, bio pa
 
 ### Data export
 
-A copy of everything personal KODE holds about one account, downloaded as JSON from its settings: what the person gave and what was observed about them, never a secret, and never visit stats. Each slice gives its own part under a key of its own, `ExportPart`, put together by `assembleExport` ([src/app/dashboard/(signed-in)/ezarpenak/esportatu/data-export.ts](<../src/app/dashboard/(signed-in)/ezarpenak/esportatu/data-export.ts>)); the accounts slice's part is `ExportAccountData` ([src/accounts/application/export-account-data.ts](../src/accounts/application/export-account-data.ts)). Basque: _Zure datuak_; the file is `kode-datuak-<YYYY-MM-DD>.json`.
+A copy of everything personal KODE holds about one account, downloaded as JSON from its settings: what the person gave and what was observed about them, never a secret, and never visit stats. Each slice gives its own part under a key of its own, `ExportPart`, put together by `assembleExport` ([src/app/dashboard/(signed-in)/ezarpenak/esportatu/data-export.ts](<../src/app/dashboard/(signed-in)/ezarpenak/esportatu/data-export.ts>)); the accounts slice's part is `ExportAccountData` ([src/accounts/application/export-account-data.ts](../src/accounts/application/export-account-data.ts)), and the short-links slice's, under `shortLinks`, `ExportShortLinkData` ([src/short-links/application/export-short-link-data.ts](../src/short-links/application/export-short-link-data.ts)). Basque: _Zure datuak_; the file is `kode-datuak-<YYYY-MM-DD>.json`.
 
 ### Density
 
@@ -51,6 +51,10 @@ How many modules a side a code has, and the level that says how easily it scans:
 ### Destination
 
 The address a short link leads to: an `http` or `https` URL with a host that has a dot, no user name or password before its host, at most 2,048 characters, and never one of KODE's own short links. Typed without a scheme it gets `https://`, and it is kept as the URL parser normalises it: a lowercase host, an accented domain in punycode. Code: `Destination` and `parseDestination` ([src/short-links/domain/destination.ts](../src/short-links/domain/destination.ts)). Never `url` or `link`. Basque: _Helburua_.
+
+### Domain event
+
+A past-tense fact one slice publishes and other slices handle, as plain, typed data: the first is `account.deleted`, which every slice that holds an account's data handles by deleting it ([decision 0021](decisions/0021-in-process-domain-events.md), [decision 0031](decisions/0031-data-across-slices.md)). Code: `DomainEvent` and `AccountDeleted` ([src/shared/events/domain/domain-event.ts](../src/shared/events/domain/domain-event.ts)), published through `EventPublisher` ([src/shared/events/application/event-publisher.ts](../src/shared/events/application/event-publisher.ts)), whose handlers are wired in [src/app/dashboard/events.ts](../src/app/dashboard/events.ts). Never `event` alone, which is the Event content type. Basque: none.
 
 ### Email challenge
 

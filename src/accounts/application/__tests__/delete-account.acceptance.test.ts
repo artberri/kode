@@ -58,6 +58,49 @@ describe("deleteAccount", () => {
 		expect(sender.sent).toStrictEqual([{ kind: "goodbye", to: ADDRESS }]);
 	});
 
+	it("publishes account.deleted once the account is deleted", async () => {
+		const { deleteWith, accounts, account, events, clock } = await setup();
+		clock.advance(-2 * MINUTE_MS);
+		const foundWhenPublished: unknown[] = [];
+		events.whenPublished(async () => {
+			foundWhenPublished.push(await accounts.findById(account.id));
+		});
+
+		expect(await deleteWith(ADDRESS)).toStrictEqual({ status: "deleted" });
+
+		expect(events.published).toStrictEqual([
+			{ type: "account.deleted", accountId: account.id, occurredAt: clock.now() },
+		]);
+		expect(foundWhenPublished).toStrictEqual([undefined]);
+	});
+
+	it.each([
+		{
+			name: "it needs the re-authentication check",
+			minutesBack: 0,
+			email: ADDRESS,
+			secret: SESSION_SECRET,
+		},
+		{
+			name: "the email is wrong",
+			minutesBack: 2,
+			email: OTHER_ADDRESS,
+			secret: SESSION_SECRET,
+		},
+		{
+			name: "the browser isn't signed in",
+			minutesBack: 2,
+			email: ADDRESS,
+			secret: "unknown-secret",
+		},
+	])("publishes nothing when $name", async ({ minutesBack, email, secret }) => {
+		const { deleteWith, events, clock } = await setup();
+		clock.advance(-minutesBack * MINUTE_MS);
+
+		expect(await deleteWith(email, secret)).not.toStrictEqual({ status: "deleted" });
+		expect(events.published).toStrictEqual([]);
+	});
+
 	it("deletes a pending code sent for the account, so it can't be used", async () => {
 		const { deleteWith, askChange, challenges } = await setup();
 		const pending = await askChange();

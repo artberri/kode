@@ -1,4 +1,5 @@
 import { type Clock, Command } from "@/shared/building-blocks";
+import type { EventPublisher } from "@/shared/events";
 import type { Logger } from "@/shared/observability";
 
 import { parseEmailAddress } from "../domain/email-address";
@@ -31,6 +32,8 @@ export type DeleteAccountResult =
  * the last 10 minutes, or passed the re-authentication check, and the account's address was typed to
  * confirm. Every session of it ends with it, and its address gets a goodbye email; a goodbye that
  * fails to send is logged and deletes the account all the same. The address can sign up again.
+ * Once it is deleted, `account.deleted` tells the other slices to delete what it owned there: no
+ * aggregate is left to carry the event, so the use case publishes it itself.
  */
 export class DeleteAccount extends Command<DeleteAccountInput, DeleteAccountResult> {
 	protected readonly event = "accounts.delete_account";
@@ -38,12 +41,14 @@ export class DeleteAccount extends Command<DeleteAccountInput, DeleteAccountResu
 	readonly #accounts: AccountRepository;
 	readonly #sender: EmailSender;
 	readonly #hasher: SecretHasher;
+	readonly #events: EventPublisher;
 
 	constructor(
 		sessions: SessionRepository,
 		accounts: AccountRepository,
 		sender: EmailSender,
 		hasher: SecretHasher,
+		events: EventPublisher,
 		clock: Clock,
 		logger: Logger,
 	) {
@@ -52,6 +57,7 @@ export class DeleteAccount extends Command<DeleteAccountInput, DeleteAccountResu
 		this.#accounts = accounts;
 		this.#sender = sender;
 		this.#hasher = hasher;
+		this.#events = events;
 	}
 
 	protected async handle({ sessionId, email }: DeleteAccountInput): Promise<DeleteAccountResult> {
@@ -72,6 +78,9 @@ export class DeleteAccount extends Command<DeleteAccountInput, DeleteAccountResu
 			return { status: "reauthentication-needed" };
 		}
 		await this.#accounts.delete(account.id);
+		await this.#events.publish([
+			{ type: "account.deleted", accountId: account.id, occurredAt: this.clock.now() },
+		]);
 		const sent = await this.#sender.send({ kind: "goodbye", to: account.email });
 		if (sent.status === "failed") {
 			this.logger.log({ event: "accounts.send_email", outcome: "failed", code: sent.code });

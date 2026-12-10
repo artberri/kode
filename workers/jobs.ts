@@ -1,32 +1,22 @@
 import type { Container } from "diod";
-import { ContainerBuilder } from "diod";
 
 import { DeleteExpiredChallenges } from "@/accounts/application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "@/accounts/application/delete-expired-sessions";
 import { DeleteOldEmailRequests } from "@/accounts/application/delete-old-email-requests";
-import { registerAccountsJobs } from "@/accounts/infrastructure/register-accounts";
-import { Clock } from "@/shared/building-blocks";
-import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
-import { Logger } from "@/shared/observability";
-import { ConsoleLogger } from "@/shared/observability/infrastructure/console-logger";
+
+import { jobsContainer } from "./jobs-container";
+import { reconcileShortLinks } from "./short-link-reconciliation";
 
 // The jobs Worker's entry (docs/decisions/0024-jobs-worker.md): a composition root, like a route in
 // src/app/, that builds a container for each run from that run's bindings and runs the jobs.
 
-/** Every job of the daily run, each a command that logs its own line. */
+/** Every job of the daily run, each a command, or commands, that log their own lines. */
 const DAILY_JOBS: readonly ((container: Container) => Promise<unknown>)[] = [
 	async (container) => await container.get(DeleteExpiredChallenges).execute(),
 	async (container) => await container.get(DeleteExpiredSessions).execute(),
 	async (container) => await container.get(DeleteOldEmailRequests).execute(),
+	reconcileShortLinks,
 ];
-
-function buildContainer(env: JobsEnv) {
-	const builder = new ContainerBuilder();
-	builder.register(Clock).use(SystemClock);
-	builder.register(Logger).use(ConsoleLogger);
-	registerAccountsJobs(builder, env);
-	return builder.build({ autowire: false });
-}
 
 export default {
 	/**
@@ -34,7 +24,7 @@ export default {
 	 * cron's status in the dashboard shows it. Each command has already logged its error.
 	 */
 	async scheduled(_controller, env) {
-		const container = buildContainer(env);
+		const container = jobsContainer(env);
 		const results = await Promise.allSettled(
 			DAILY_JOBS.map(async (job) => await job(container)),
 		);

@@ -1,6 +1,8 @@
 -- The D1 schema (docs/decisions/0028-reylo-d1.md). `bun run db:generate <name>` diffs it into the next
 -- migration in reylo/migrations. Every table has a UUIDv7 `id` and `created_at` and `updated_at`
--- in Unix milliseconds, all set by the adapter, and an owned row cascades with its owner.
+-- in Unix milliseconds, all set by the adapter. An owned row cascades with its owner inside a slice;
+-- across slices there is no foreign key, and a slice deletes an account's rows when it handles
+-- `account.deleted` (docs/decisions/0031-data-across-slices.md).
 
 -- The accounts slice (docs/decisions/0018-accounts-and-sign-in.md).
 

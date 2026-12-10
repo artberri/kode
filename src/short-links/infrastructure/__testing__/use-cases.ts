@@ -1,7 +1,9 @@
 import { CreateShortLink } from "../../application/create-short-link";
+import { DeleteAccountShortLinks } from "../../application/delete-account-short-links";
 import { DeleteShortLink } from "../../application/delete-short-link";
 import { EditShortLink } from "../../application/edit-short-link";
 import { GetShortLink } from "../../application/get-short-link";
+import { ListShortLinkOwners } from "../../application/list-short-link-owners";
 import { ListShortLinks } from "../../application/list-short-links";
 import { PauseShortLink } from "../../application/pause-short-link";
 import { ResumeShortLink } from "../../application/resume-short-link";
@@ -23,7 +25,9 @@ export function shortLinkUseCases({
 		pauseShortLink: new PauseShortLink(links, directory, clock, logger),
 		resumeShortLink: new ResumeShortLink(links, directory, clock, logger),
 		deleteShortLink: new DeleteShortLink(links, directory, clock, logger),
+		deleteAccountShortLinks: new DeleteAccountShortLinks(links, directory, clock, logger),
 		getShortLink: new GetShortLink(links),
 		listShortLinks: new ListShortLinks(links),
+		listShortLinkOwners: new ListShortLinkOwners(links),
 	};
 }

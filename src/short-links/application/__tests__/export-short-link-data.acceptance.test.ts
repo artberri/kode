@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+
+import { shortLinkDependencies } from "../../infrastructure/__testing__/dependencies";
+import { shortLinkUseCases } from "../../infrastructure/__testing__/use-cases";
+import { ExportShortLinkData } from "../export-short-link-data";
+
+const NOW = new Date("2026-12-10T10:00:00.000Z");
+const LATER = new Date("2026-12-11T09:00:00.000Z");
+const ANE = "0193a1b2-0000-7000-8000-0000000000aa";
+const JON = "0193a1b2-0000-7000-8000-0000000000bb";
+
+async function setup() {
+	const dependencies = shortLinkDependencies(NOW);
+	const useCases = shortLinkUseCases(dependencies);
+	await useCases.createShortLink.execute({
+		accountId: ANE,
+		destination: "example.com/azoka",
+		code: "azoka",
+		title: "Gabonetako azoka",
+		source: "newsletter",
+		campaign: "gabonak",
+	});
+	dependencies.clock.advance(1);
+	await useCases.createShortLink.execute({
+		accountId: ANE,
+		destination: "https://example.org/",
+		code: "bigarrena",
+	});
+	await useCases.createShortLink.execute({
+		accountId: JON,
+		destination: "https://example.net/",
+		code: "jonena",
+	});
+	return {
+		...dependencies,
+		...useCases,
+		exportData: new ExportShortLinkData(dependencies.links),
+	};
+}
+
+describe("exportShortLinkData", () => {
+	it("holds each of the account's links, newest first, with its campaign, status and dates", async () => {
+		const { exportData, pauseShortLink, clock } = await setup();
+		clock.advance(LATER.getTime() - clock.now().getTime());
+		await pauseShortLink.execute({ accountId: ANE, code: "azoka" });
+
+		expect(await exportData.execute(ANE)).toStrictEqual({
+			shortLinks: [
+				{
+					code: "bigarrena",
+					destination: "https://example.org/",
+					title: null,
+					campaign: { source: null, medium: null, campaign: null },
+					status: "active",
+					createdAt: new Date(NOW.getTime() + 1),
+					updatedAt: new Date(NOW.getTime() + 1),
+				},
+				{
+					code: "azoka",
+					destination: "https://example.com/azoka",
+					title: "Gabonetako azoka",
+					campaign: { source: "newsletter", medium: null, campaign: "gabonak" },
+					status: "paused",
+					createdAt: NOW,
+					updatedAt: LATER,
+				},
+			],
+		});
+	});
+
+	it("holds no other account's links", async () => {
+		const { exportData } = await setup();
+
+		expect(JSON.stringify(await exportData.execute(JON))).not.toContain("azoka");
+	});
+
+	it("holds an empty list for an account with no links", async () => {
+		const { exportData } = await setup();
+
+		expect(await exportData.execute("0193a1b2-0000-7000-8000-0000000000cc")).toStrictEqual({
+			shortLinks: [],
+		});
+	});
+});
