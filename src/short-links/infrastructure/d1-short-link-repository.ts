@@ -12,6 +12,7 @@ import {
 	countShortLinksByAccount,
 	deleteShortLink,
 	findShortLinkByCode,
+	findShortLinksByAccount,
 	issueShortLinkCode,
 	listShortLinksByAccount,
 	saveShortLink,
@@ -102,6 +103,11 @@ export class D1ShortLinkRepository implements ShortLinkRepository {
 			countShortLinksByAccount.run(this.#db, { account_id: accountId, search: search ?? "" }),
 		]);
 		return { links: rows.map((row) => toShortLink(row)), total };
+	}
+
+	async findAllByAccount(accountId: string): Promise<readonly ShortLink[]> {
+		const rows = await findShortLinksByAccount.run(this.#db, { account_id: accountId });
+		return rows.map((row) => toShortLink(row));
 	}
 
 	async delete(id: string): Promise<void> {

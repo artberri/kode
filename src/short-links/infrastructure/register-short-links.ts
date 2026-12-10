@@ -4,6 +4,7 @@ import { Clock } from "@/shared/building-blocks";
 import { Logger } from "@/shared/observability";
 
 import { CreateShortLink } from "../application/create-short-link";
+import { DeleteAccountShortLinks } from "../application/delete-account-short-links";
 import { DeleteShortLink } from "../application/delete-short-link";
 import { EditShortLink } from "../application/edit-short-link";
 import { GetShortLink } from "../application/get-short-link";
@@ -37,7 +38,13 @@ function registerUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(CreateShortLink)
 		.withDependencies([ShortLinkRepository, RedirectDirectory, RandomSource, Clock, Logger]);
-	for (const command of [EditShortLink, PauseShortLink, ResumeShortLink, DeleteShortLink]) {
+	for (const command of [
+		EditShortLink,
+		PauseShortLink,
+		ResumeShortLink,
+		DeleteShortLink,
+		DeleteAccountShortLinks,
+	]) {
 		builder
 			.registerAndUse(command)
 			.withDependencies([ShortLinkRepository, RedirectDirectory, Clock, Logger]);

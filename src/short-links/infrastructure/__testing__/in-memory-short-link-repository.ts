@@ -62,6 +62,14 @@ export class InMemoryShortLinkRepository implements ShortLinkRepository {
 		return await Promise.resolve({ links, total: matching.length });
 	}
 
+	async findAllByAccount(accountId: string): Promise<readonly ShortLink[]> {
+		return await Promise.resolve(
+			this.#links
+				.filter((link) => link.accountId === accountId)
+				.toSorted((a, b) => b.id.localeCompare(a.id)),
+		);
+	}
+
 	async delete(id: string): Promise<void> {
 		this.#links = this.#links.filter((stored) => stored.id !== id);
 		await Promise.resolve();

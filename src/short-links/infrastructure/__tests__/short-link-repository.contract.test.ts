@@ -178,6 +178,14 @@ describe.each(SHORT_LINK_BACKENDS)("ShortLinkRepository, $name", (backend) => {
 		expect(page).toEqual({ links: older.toReversed().slice(0, 2), total: 4 });
 	});
 
+	it("finds every link of the account, newest first, and none of another's", async () => {
+		const anes = anesLinks(3);
+		await saveAll(...anes, newShortLink({ accountId: JON, code: "jon-1", now: LATER }));
+
+		expect(await links.findAllByAccount(ANE)).toEqual(anes.toReversed());
+		expect(await links.findAllByAccount("0193a1b2-0000-7000-8000-0000000000cc")).toEqual([]);
+	});
+
 	it("lists nothing for an account with no links", async () => {
 		expect(
 			await links.listByAccount(JON, { search: undefined, after: undefined, limit: 10 }),
