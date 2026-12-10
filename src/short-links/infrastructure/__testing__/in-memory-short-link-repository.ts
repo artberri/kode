@@ -1,0 +1,39 @@
+import type { SaveResult } from "@/shared/building-blocks";
+
+import type { ShortLinkRepository } from "../../application/short-link-repository";
+import type { ShortLink } from "../../domain/short-link";
+
+/**
+ * Short links kept in memory, for tests. They are immutable, so the instances are kept as given.
+ * Every code ever saved stays taken, by the id of the link it was issued to, as the database's
+ * table of codes keeps them.
+ */
+export class InMemoryShortLinkRepository implements ShortLinkRepository {
+	#links: ShortLink[] = [];
+	readonly #codes = new Map<string, string>();
+
+	/** Every link stored, oldest first. */
+	get all(): readonly ShortLink[] {
+		return this.#links;
+	}
+
+	/** Every code ever issued, deleted links' included. */
+	get codes(): readonly string[] {
+		return [...this.#codes.keys()];
+	}
+
+	async save(link: ShortLink): Promise<SaveResult> {
+		const holder = this.#codes.get(link.code);
+		if (holder !== undefined && holder !== link.id) {
+			return await Promise.resolve({ status: "conflict" });
+		}
+		this.#codes.set(link.code, link.id);
+		this.#links = [...this.#links.filter((stored) => stored.id !== link.id), link];
+		return await Promise.resolve({ status: "saved" });
+	}
+
+	async delete(id: string): Promise<void> {
+		this.#links = this.#links.filter((stored) => stored.id !== id);
+		await Promise.resolve();
+	}
+}

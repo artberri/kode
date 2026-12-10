@@ -72,6 +72,10 @@ The text a code holds once its content is encoded, at most 1,000 UTF-8 bytes. En
 
 A number in international format: a country (ISO 3166-1 alpha-2), whose calling code goes in front, and the national number, without a trunk 0. The country starts on the browser's default. Code: `parsePhoneNumber` ([src/qr-code/domain/phone-number.ts](../src/qr-code/domain/phone-number.ts)), the calling codes in [src/qr-code/domain/countries.ts](../src/qr-code/domain/countries.ts) and `defaultCountry` ([src/qr-code/domain/default-country.ts](../src/qr-code/domain/default-country.ts)). Basque: _Telefono-zenbakia_; the country _Herrialdea_, the calling code _aurrezenbakia_.
 
+### Redirect entry
+
+What the redirect Worker reads for a short link's code: the destination with its campaign added, the link's status and its id. A link that exists has one; a deleted link has none. Code: `RedirectEntry` and `redirectEntryOf`, written through `RedirectDirectory` ([src/short-links/application/redirect-directory.ts](../src/short-links/application/redirect-directory.ts)). Basque: none.
+
 ### Reserved word
 
 A name no username can take, because a site page, a language, a system path, a top-level file or folder of the site, or a planned path uses it. It is computed from the slug table and fixed lists, never kept by hand, and checked ignoring case and surrounding spaces. Code: `reservedWords` and `isReservedWord` ([src/shared/routing/reserved-words.ts](../src/shared/routing/reserved-words.ts)). Basque: _Hitz erreserbatua_.
