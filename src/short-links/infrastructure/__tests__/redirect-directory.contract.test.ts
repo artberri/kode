@@ -57,6 +57,25 @@ describe.each(REDIRECT_BACKENDS)("RedirectDirectory, $name", (backend) => {
 		expect(await open.read(kept)).toEqual(ENTRY);
 	});
 
+	it("reads back the entry it wrote", async () => {
+		const code = shortLinkCode("stu923");
+		await open.directory.put(code, ENTRY);
+
+		expect(await open.directory.get(code)).toStrictEqual(ENTRY);
+	});
+
+	it("reads nothing for a code with no entry", async () => {
+		expect(await open.directory.get(shortLinkCode("vwx456"))).toBeUndefined();
+	});
+
+	it("reads nothing for a code whose entry it removed", async () => {
+		const code = shortLinkCode("yza789");
+		await open.directory.put(code, ENTRY);
+		await open.directory.remove(code);
+
+		expect(await open.directory.get(code)).toBeUndefined();
+	});
+
 	it("removes nothing, and doesn't fail, for a code with no entry", async () => {
 		await expect(open.directory.remove(shortLinkCode("pqr678"))).resolves.toBeUndefined();
 	});
