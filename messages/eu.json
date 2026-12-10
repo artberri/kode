@@ -428,5 +428,9 @@
 	"report_rate_limited": "Saiakera gehiegi. Saiatu berriro geroago.",
 	"report_thanks_title": "Eskerrik asko!",
 	"report_thanks_text": "Salaketa jaso dugu. Esteka berrikusiko dugu eta, behar izanez gero, neurriak hartuko ditugu.",
-	"report_thanks_another": "Salatu beste esteka bat"
+	"report_thanks_another": "Salatu beste esteka bat",
+	"redirect_not_found_title": "Esteka ez dago",
+	"redirect_not_found_heading": "Ez dugu esteka hau aurkitu.",
+	"redirect_not_found_lead": "Baliteke helbidea gaizki idatzita egotea edo esteka ezabatu izana.",
+	"redirect_not_found_home": "Ezagutu KODE"
 }
