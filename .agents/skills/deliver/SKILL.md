@@ -107,6 +107,8 @@ After turning it on, follow the change to production. Poll `gh pr view <number> 
 
 ## Step 9: Report
 
+**Mark the noise as viewed** before reporting, so the user's review starts on production code: `bun run pr:mark-viewed <number>` marks the pull request's tests and Markdown files as viewed for the `gh` user. Run it after the last push, because GitHub clears a file's viewed mark when a push changes it. If it fails, say so in the report and go on.
+
 Give the user the result plainly: the pull request's link and title, and its commits as a one-line recap of their subjects. Say which checks ran in step 4 and how they ended, what the review in step 6 found and what happened to each finding, and how the checks in step 7 ended. Then where the pull request stands: waiting for the user to merge, auto-merge on and waiting for GitHub, or merged and deployed, with the deploy run's link. Note any file left out of the commits and why, and anything left for the user to decide.
 
 ## Edge cases
@@ -127,6 +129,7 @@ The `factory` workflow runs `execute-plan` and then this skill with nobody in th
 - **Labels:** `gh pr create --label factory`; when the run ends with questions or things to check, also `--draft --label needs-input`. The draft state and `needs-input` always go together: the label is how the owner finds what waits for them, and a merge of a pull request that still has it starts nothing.
 - **The body** keeps step 5's content and adds the sections the run needs, after it and around the OCR block: **Decisions taken** (each choice the agent made on its own, with its reason), **Questions** (numbered, each with a recommendation), **What to check** (what needs the user's eyes before merging) and **Follow-ups**. On a resumed pull request, keep the earlier sections, mark each answered question with its answer, and add the new ones.
 - **Review:** always run `ocr-review` on the pull request, however small or docs-only the change: step 6's skip doesn't apply, because nobody in the run can judge it, and the review's post is the record that it ran. Then run `address-pr-comments`, telling it the run is unattended so it applies its own verdicts without waiting for confirmation. A finding that needs a product decision becomes a question, and its thread stays open. If the review can't run or can't post (the skill or its `ocr-reviewer` agent missing, a failing command, a refused post), say so under **What to check**, with the error, so the pull request ends as a `needs-input` draft.
+- **Mark as viewed:** skip step 9's `pr:mark-viewed`: a viewed mark belongs to the `gh` user, which here is the workflow's token, not the user who reviews.
 - **Merge:** none. Stop at step 8 without auto-merge, even when a comment asks for it; the user merges every factory pull request.
 - **End state,** checked before the run ends:
     - **Nothing to ask or check:** the pull request is ready (`gh pr ready <number>`) and has no `needs-input`.
