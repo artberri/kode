@@ -172,9 +172,9 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 - [x] `DeleteAccount` takes `EventPublisher`; update its registration, its test helper and its acceptance test
 - [x] Wire `account.deleted` → `DeleteAccountShortLinks` in [src/app/dashboard/container.ts](../../../src/app/dashboard/container.ts); `ListExistingAccounts` in accounts; the reconciliation in [workers/jobs.ts](../../../workers/jobs.ts), with `LINKS` added to [wrangler.jobs.jsonc](../../../wrangler.jobs.jsonc) and `bun run cf-typegen` (no `.open-next/` on disk)
 - [x] The `shortLinks` export part in the export route
-- [ ] Write the cross-slice data record (Proposed); update [AGENTS.md](../../../AGENTS.md) ("Account data leaves with its owner"), [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) (Data: no foreign keys across slices; Where the code is today) and the header comment of [reylo/schema.sql](../../../reylo/schema.sql) ("an owned row cascades with its owner": only inside a slice)
-- [ ] Update the privacy policy: KODE keeps the links a person creates (destination, title, campaign) until they delete them or their account, and exports them
-- [ ] Write this phase's **Terms** to their glossary (Domain event)
+- [x] Write the cross-slice data record (Proposed): [0031](../../../docs/decisions/0031-data-across-slices.md); update [AGENTS.md](../../../AGENTS.md) ("Account data leaves with its owner"), [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) (Data: no foreign keys across slices; Where the code is today) and the header comment of [reylo/schema.sql](../../../reylo/schema.sql) ("an owned row cascades with its owner": only inside a slice)
+- [x] Update the privacy policy (it already listed the links and their export; it now says what's left after 500 links, or a failed deletion, goes in the following nights): KODE keeps the links a person creates (destination, title, campaign) until they delete them or their account, and exports them
+- [x] Write this phase's **Terms** to their glossary (Domain event)
 
 **Verify:**
 
@@ -183,4 +183,4 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 
 ## Next step
 
-Phase 4: `ExportShortLinkData` and the `shortLinks` export part, then the cross-slice data record, the docs, the privacy policy and the glossary. Run `/execute-plan .agents/plans/short-links`.
+Phase 4: the Verify items: `bun run qa`, then the check on `bun run dev` with `bun run dev:jobs`. Record 0031 waits for the owner's acceptance. Run `/execute-plan .agents/plans/short-links`. Run `/execute-plan .agents/plans/short-links`.
