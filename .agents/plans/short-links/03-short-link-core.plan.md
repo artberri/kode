@@ -27,7 +27,7 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 - **B15.** Each night, links whose owner no longer exists are deleted the same way, at most 500 per account per run. — _proved by:_
 - **B16.** The data export has a `shortLinks` part: for each link its code, destination, title, campaign, status, and when it was created and last changed. — _proved by:_
 - **B17.** Each command logs one line with its outcome; no line holds a destination, a title, a campaign or a code. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("logs its outcome, and neither the destination, the title, the campaign nor the code"; creating only, so far); `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("logs its outcome, and neither the destination, the title, the campaign nor the code")
-- **B18.** The D1 repository and the KV directory behave like their in-memory fakes. — _proved by:_
+- **B18.** The D1 repository and the KV directory behave like their in-memory fakes. — _proved by:_ `src/short-links/infrastructure/__tests__/short-link-repository.contract.test.ts` and `redirect-directory.contract.test.ts` beside it (each case on the fake and the real adapter)
 - **B19.** D1 is written first, then the redirect entry. When writing the entry fails, D1 goes back to how it was and the use case fails, so the person can retry: a new link's row is deleted (its code stays taken), and an edit, pause or resume restores the previous row. The dashboard never shows a destination or status the redirect doesn't serve. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("fails when the redirect entry can't be written, deleting the new link and keeping its code taken"); `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("fails when the redirect entry can't be written, and restores the link as it was"), and the same test in `pause-short-link.acceptance.test.ts` and `resume-short-link.acceptance.test.ts`
 - **B20.** A failed `account.deleted` handler doesn't undo or fail the account's deletion: the publisher logs its error and goes on, and the reconciliation (B15) deletes what it left. — _proved by:_
 
@@ -63,7 +63,7 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 - **`CreateShortLinkInput`:** `accountId`, `destination`, optional `code` and `proposedCode`, `title`, `source`, `medium`, `campaign`. Result: `created` with `code`, or `invalid` with the field and reason (`invalid-destination`, `unsupported-scheme`, `too-long`, `loop`, `too-short`, `invalid-characters`, `bad-hyphen`, `reserved`, `code-taken`, `title-too-long`, `campaign-too-long`).
 - **Ports:** `ShortLinkRepository extends Repository<ShortLink>` (`save` answers `conflict` when the code is taken; `findByCode`, `isCodeTaken`, `listByAccount(accountId, { search, after, limit })`, `findAllByAccount`, `ownerIds`, `delete`); `RedirectDirectory` (`put(code, entry)`, `remove(code)`); `RandomSource` (`uint32()`).
 - **KV entry:** key = the code; value `{"v":1,"destination":"…","status":"active"|"paused","shortLinkId":"…"}`. A deleted link has no entry.
-- **D1** (no foreign key to any other slice's table): `short_link_codes` (`id`, `code` unique, `created_at`, `updated_at`; never deleted, no owner); `short_links` (`id`, `account_id` indexed, no foreign key; `code` unique, references `short_link_codes(code)`; `destination`, `title`, `utm_source`, `utm_medium`, `utm_campaign`, `status`, `created_at`, `updated_at`; index on `(account_id, created_at)`). Creating a link inserts its code and the link in one batch.
+- **D1** (no foreign key to any other slice's table): `short_link_codes` (`id`, `code` unique, `created_at`, `updated_at`; never deleted, no owner); `short_links` (`id`, `account_id` indexed, no foreign key; `code` unique, references `short_link_codes(code)`; `destination`, `title`, `utm_source`, `utm_medium`, `utm_campaign`, `status`, `created_at`, `updated_at`; index on `(account_id, id)`, which lists a page newest first without sorting, since a UUIDv7 sorts by when it was made). Creating a link inserts its code and the link in one batch.
 - **Accounts:** `DeleteAccount` takes an `EventPublisher` and publishes `{ type: "account.deleted", accountId, occurredAt }` after deleting; a query `ListExistingAccounts` (ids in, the ids that exist out) for the reconciliation.
 - **Publisher:** `InProcessEventPublisher` awaits each handler in order; a handler that throws is logged and the next one runs; `publish` itself never throws for a handler's failure ([0021](../../../docs/decisions/0021-in-process-domain-events.md): "A handler that fails leaves the change saved and its error logged").
 - **Batches:** `DeleteAccountShortLinks` takes `{ accountId, limit: 500 }` and answers how many it deleted and whether any are left.
@@ -77,15 +77,15 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                                                                                                                                                                                | Source   | Affects    | Status                                                                                  |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ---------- | --------------------------------------------------------------------------------------- |
-| 1   | KV is eventually consistent: an edited, paused or deleted link can answer as before for up to about a minute in some locations.                                                                                                                                 | 0006     | Phases 1–2 | Resolved: accepted, as 0006 records                                                     |
-| 2   | SQLite rebuilds a table to change most columns; with foreign keys on, dropping a referenced table can cascade. Check how Reylo's migrations rebuild `short_link_codes` and `short_links`, and add a FOOTGUNS.md entry if they need `PRAGMA defer_foreign_keys`. | Planning | Phase 3    | Resolved: checked in phase 3                                                            |
-| 3   | No aggregate instance survives a deletion to carry `pendingEvents`, so `DeleteAccount` publishes `account.deleted` itself, after the delete.                                                                                                                    | 0021     | Phase 4    | Resolved: the cross-slice data record says so                                           |
-| 4   | Phase 4 touches more than 15 files: the shared events module, accounts, short-links, the container, the jobs Worker, the export and three docs. They change together because the event, its publisher and its first handler only make sense as one.             | Planning | Phase 4    | Resolved: accepted                                                                      |
-| 5   | `short_links` has no `bio_page_id` or `position`, though ARCHITECTURE.md and #17 list them: short links know nothing about bio pages, which are another slice and may hold more than links.                                                                     | Audit    | Phase 3    | Resolved: left out; E4 decides how bio pages refer to links                             |
-| 6   | A Worker run can make at most 1,000 KV operations, and an account can have 1,000 links.                                                                                                                                                                         | Audit    | Phase 4    | Resolved: 500 per run (B14), the reconciliation finishes within a day                   |
-| 7   | The KV write and the D1 write can't be one transaction.                                                                                                                                                                                                         | Audit    | Phases 1–2 | Resolved: D1 first, then KV, undoing D1 when KV fails (B19); delete goes KV first (B11) |
+| #   | Question or risk                                                                                                                                                                                                                                                | Source   | Affects    | Status                                                                                                                                                                                               |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | KV is eventually consistent: an edited, paused or deleted link can answer as before for up to about a minute in some locations.                                                                                                                                 | 0006     | Phases 1–2 | Resolved: accepted, as 0006 records                                                                                                                                                                  |
+| 2   | SQLite rebuilds a table to change most columns; with foreign keys on, dropping a referenced table can cascade. Check how Reylo's migrations rebuild `short_link_codes` and `short_links`, and add a FOOTGUNS.md entry if they need `PRAGMA defer_foreign_keys`. | Planning | Phase 3    | Resolved: Reylo rebuilds `short_links` with `short_link_codes` and drops it first, so the cascade deletes nothing; checked on a local D1 with rows, no `defer_foreign_keys` or FOOTGUNS entry needed |
+| 3   | No aggregate instance survives a deletion to carry `pendingEvents`, so `DeleteAccount` publishes `account.deleted` itself, after the delete.                                                                                                                    | 0021     | Phase 4    | Resolved: the cross-slice data record says so                                                                                                                                                        |
+| 4   | Phase 4 touches more than 15 files: the shared events module, accounts, short-links, the container, the jobs Worker, the export and three docs. They change together because the event, its publisher and its first handler only make sense as one.             | Planning | Phase 4    | Resolved: accepted                                                                                                                                                                                   |
+| 5   | `short_links` has no `bio_page_id` or `position`, though ARCHITECTURE.md and #17 list them: short links know nothing about bio pages, which are another slice and may hold more than links.                                                                     | Audit    | Phase 3    | Resolved: left out; E4 decides how bio pages refer to links                                                                                                                                          |
+| 6   | A Worker run can make at most 1,000 KV operations, and an account can have 1,000 links.                                                                                                                                                                         | Audit    | Phase 4    | Resolved: 500 per run (B14), the reconciliation finishes within a day                                                                                                                                |
+| 7   | The KV write and the D1 write can't be one transaction.                                                                                                                                                                                                         | Audit    | Phases 1–2 | Resolved: D1 first, then KV, undoing D1 when KV fails (B19); delete goes KV first (B11)                                                                                                              |
 
 ## Phase 1: Create a short link ✅
 
@@ -129,28 +129,28 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 
-## Phase 3: Keep short links in D1 and KV
+## Phase 3: Keep short links in D1 and KV ✅
 
 **Description:** The real adapters, behind contract tests, and the slice's registration in the dashboard's container.
 
 **Outside-in TDD checklist:**
 
-- [ ] Contract test (B18): `short-link-repository.contract.test.ts`, against the fake and `D1ShortLinkRepository` on `startLocalD1()` (save, conflict on a taken code, a deleted link's code still taken, list, search, cursor)
-- [ ] Contract test (B18): `redirect-directory.contract.test.ts`, against the fake and `KvRedirectDirectory` on a local KV (Miniflare)
-- [ ] Integration test: `register-short-links.integration.test.ts`, every use case resolves from the container
+- [x] Contract test (B18): `short-link-repository.contract.test.ts`, against the fake and `D1ShortLinkRepository` on `startLocalD1()` (save, conflict on a taken code, a deleted link's code still taken, list, search, cursor)
+- [x] Contract test (B18): `redirect-directory.contract.test.ts`, against the fake and `KvRedirectDirectory` on a local KV (Miniflare)
+- [x] Integration test: `register-short-links.integration.test.ts`, every use case resolves from the container
 
 **To-do:**
 
-- [ ] Add the tables to `reylo/schema.sql` and generate the migration (`bun run db:generate short-links`); check risk 2
-- [ ] Queries in `src/short-links/infrastructure/queries/short-links/` and `…/short-link-codes/`
-- [ ] `D1ShortLinkRepository`, `KvRedirectDirectory` (binding `LINKS`), `CryptoRandomSource`
-- [ ] `registerShortLinks(builder, env)` in `src/short-links/infrastructure/register-short-links.ts`, called from [src/app/dashboard/container.ts](../../../src/app/dashboard/container.ts)
-- [ ] Write the short-link codes record (Proposed) and list it in the README
+- [x] Add the tables to `reylo/schema.sql` and generate the migration (`bun run db:generate short_links`: a migration's name takes only `a-z`, `0-9` and `_`); check risk 2
+- [x] Queries in `src/short-links/infrastructure/queries/short-links/` and `…/short-link-codes/`
+- [x] `D1ShortLinkRepository`, `KvRedirectDirectory` (binding `LINKS`), `CryptoRandomSource`
+- [x] `registerShortLinks(builder, env)` in `src/short-links/infrastructure/register-short-links.ts`, called from [src/app/dashboard/container.ts](../../../src/app/dashboard/container.ts)
+- [x] Write the short-link codes record (Proposed) and list it in the README: [0030](../../../docs/decisions/0030-short-link-codes.md)
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] `bun run db:migrate` applies the new migration to a fresh local D1.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] `bun run db:migrate` applies the new migration to a fresh local D1.
 
 ## Phase 4: Delete and export a person's short links with their account
 
@@ -182,4 +182,4 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 
 ## Next step
 
-Phase 3: keep short links in D1 and KV, behind contract tests, and register the slice in the dashboard's container. Run `/execute-plan .agents/plans/short-links`.
+Phase 4: delete and export a person's short links with their account, through the first domain event. Record 0030 waits for the owner's acceptance. Run `/execute-plan .agents/plans/short-links`.

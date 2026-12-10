@@ -45,14 +45,14 @@ export class InMemoryShortLinkRepository implements ShortLinkRepository {
 		accountId: string,
 		{ search, after, limit }: ShortLinkListOptions,
 	): Promise<ShortLinkListPage> {
-		const needle = search?.toLowerCase();
+		const needle = search === undefined ? undefined : lowerAscii(search);
 		const matching = this.#links
 			.filter((link) => link.accountId === accountId)
 			.filter(
 				(link) =>
 					needle === undefined ||
 					[link.title ?? "", link.destination, link.code].some((text) =>
-						text.toLowerCase().includes(needle),
+						lowerAscii(text).includes(needle),
 					),
 			)
 			.toSorted((a, b) => b.id.localeCompare(a.id));
@@ -66,4 +66,9 @@ export class InMemoryShortLinkRepository implements ShortLinkRepository {
 		this.#links = this.#links.filter((stored) => stored.id !== id);
 		await Promise.resolve();
 	}
+}
+
+/** The text with its ASCII letters in lowercase, and every other one as it is, as SQLite's `lower()` folds it. */
+function lowerAscii(text: string): string {
+	return text.replaceAll(/[A-Z]/gu, (letter) => letter.toLowerCase());
 }
