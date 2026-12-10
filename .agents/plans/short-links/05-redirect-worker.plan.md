@@ -71,7 +71,7 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 **To-do:**
 
 - [x] `wrangler.redirect.jsonc`, `workers/redirect.ts`, the scripts and types in Contracts (`bun run cf-typegen` with no `.open-next/` on disk)
-- [ ] The deploy step in [ci.yml](../../../.github/workflows/ci.yml) and the `LINKS` id check for the new config
+- [x] The deploy step in [ci.yml](../../../.github/workflows/ci.yml) and the `LINKS` id check for the new config
 - [ ] Document the Worker in DEPLOYMENT.md and ARCHITECTURE.md (Where the code is today), and its port in AGENTS.md's server table
 
 **Verify:**

@@ -72,8 +72,9 @@ jobs:
       # and a failed apply stops the deploy (docs/decisions/0012). prevent_destroy fails a plan
       # that would delete D1, KV or R2, but only while their blocks are in the code, so the saved
       # plan is also checked: any delete or replace stops the job before the apply. After it, the
-      # binding ids in wrangler.jsonc and wrangler.jobs.jsonc must match tofu output, or a Worker
-      # would deploy bound to the wrong stores, or the migrations reach the wrong D1.
+      # binding ids in wrangler.jsonc, wrangler.jobs.jsonc and wrangler.redirect.jsonc must match
+      # tofu output, or a Worker would deploy bound to the wrong stores, or the migrations reach the
+      # wrong D1.
       - name: Apply the infrastructure
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -113,6 +114,16 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: bun run deploy:jobs
+
+      # The redirect Worker answers kode.eus/k/* and /q/* from KV alone
+      # (docs/decisions/0006-redirect-worker.md). It deploys last, from the same commit, so its
+      # routes go live after the app that writes the redirect entries. The token's Workers Routes
+      # permission on the zone covers its routes.
+      - name: Deploy the redirect Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run deploy:redirect
 
   commits:
     name: Commit messages

@@ -55,10 +55,11 @@ const APP: CheckedConfig = {
 	vars: [{ name: "TURNSTILE_SITE_KEY", output: "turnstile_site_key" }],
 };
 
-/** Every Worker that binds a resource OpenTofu manages: the app, and the jobs Worker. */
+/** Every Worker that binds a resource OpenTofu manages: the app, the jobs and the redirect Workers. */
 export const CHECKED_CONFIGS: readonly CheckedConfig[] = [
 	APP,
 	{ file: "wrangler.jobs.jsonc", bindings: [DB, LINKS] },
+	{ file: "wrangler.redirect.jsonc", bindings: [LINKS] },
 ];
 
 /**
