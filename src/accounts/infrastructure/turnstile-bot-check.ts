@@ -2,7 +2,7 @@ import {
 	type Fetcher,
 	SITEVERIFY_URL,
 	verifyTurnstileToken,
-} from "@/shared/network/verify-turnstile-token";
+} from "@/shared/bot-check/verify-turnstile-token";
 
 import type { BotCheck, BotCheckResult } from "../application/bot-check";
 

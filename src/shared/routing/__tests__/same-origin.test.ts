@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isAppHostRequest } from "../same-origin";
+import { isAppHostRequest, isSameOriginRequest } from "../same-origin";
 
 describe("isAppHostRequest", () => {
 	it("accepts a post from the app host in production", () => {
@@ -60,5 +60,24 @@ describe("isAppHostRequest", () => {
 				appHost: "app.kode.eus",
 			}),
 		).toBe(false);
+	});
+});
+
+describe("isSameOriginRequest", () => {
+	it.each([
+		["https://kode.eus", "kode.eus"],
+		["http://localhost:3000", "localhost:3000"],
+	])("accepts a post from %s to %s", (origin, host) => {
+		expect(isSameOriginRequest({ origin, host })).toBe(true);
+	});
+
+	it.each([
+		["no Origin", null, "kode.eus"],
+		["no Host", "https://kode.eus", null],
+		["another site", "https://evil.example", "kode.eus"],
+		["another port", "https://kode.eus:8443", "kode.eus"],
+		["an opaque origin", "null", "kode.eus"],
+	])("refuses a post with %s", (_, origin, host) => {
+		expect(isSameOriginRequest({ origin, host })).toBe(false);
 	});
 });

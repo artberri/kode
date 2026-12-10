@@ -39,6 +39,9 @@ interface HostRoutingOptions {
 	 */
 	botCheckPages: readonly string[];
 	botCheckContentSecurityPolicy: string;
+	/** The site's pages that show it, and their own policy, which is the site's with the same two sources added. */
+	siteBotCheckPages: readonly string[];
+	siteBotCheckContentSecurityPolicy: string;
 }
 
 interface HostRouting {
@@ -69,6 +72,11 @@ function appPagesSource(publicEntries: readonly string[]): string {
 		...publicEntries.map((entry) => escapeRegExp(entry)),
 	].join("|");
 	return `/:path((?!(?:${skipped})(?:/|$)).*)`;
+}
+
+/** Exactly these top-level pages, as a path pattern. */
+function pagesSource(pages: readonly string[]): string {
+	return `/:page(${pages.map((page) => escapeRegExp(page.slice(1))).join("|")})`;
 }
 
 export function hostRouting(options: HostRoutingOptions): HostRouting {
@@ -102,7 +110,7 @@ export function hostRouting(options: HostRoutingOptions): HostRouting {
 
 type HostCondition = NonNullable<Header["has"]>[number];
 
-/** Each host's headers: the site's, the dashboard's, and the bot check pages' own policy. */
+/** Each host's headers: the site's, the dashboard's, and the bot check pages' own policy on each. */
 function headerRules(
 	onAppHost: HostCondition,
 	appPages: string,
@@ -111,6 +119,8 @@ function headerRules(
 		dashboardContentSecurityPolicy,
 		botCheckPages,
 		botCheckContentSecurityPolicy,
+		siteBotCheckPages,
+		siteBotCheckContentSecurityPolicy,
 	}: HostRoutingOptions,
 ): Header[] {
 	return [
@@ -132,11 +142,16 @@ function headerRules(
 				{ key: "X-Robots-Tag", value: "noindex" },
 			],
 		},
-		// After the dashboard's rule: where two rules set a header, Next.js sends the later one.
+		// After the site's and the dashboard's rules: where two rules set a header, Next.js sends the later one.
 		{
-			source: `/:page(${botCheckPages.map((page) => escapeRegExp(page.slice(1))).join("|")})`,
+			source: pagesSource(botCheckPages),
 			has: [onAppHost],
 			headers: [{ key: "Content-Security-Policy", value: botCheckContentSecurityPolicy }],
+		},
+		{
+			source: pagesSource(siteBotCheckPages),
+			missing: [onAppHost],
+			headers: [{ key: "Content-Security-Policy", value: siteBotCheckContentSecurityPolicy }],
 		},
 	];
 }

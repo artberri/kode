@@ -6,6 +6,7 @@ import type { NextConfig } from "next";
 
 import { SIGN_IN_PAGE, SIGN_UP_PAGE } from "./src/accounts/infrastructure/web/paths";
 import { appHostFor, hostRouting } from "./src/shared/routing/host-routing";
+import { REPORT_PAGE } from "./src/short-links/infrastructure/web/paths";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -49,13 +50,15 @@ function dashboardPolicy({ extraScript = "", frames = "" } = {}): string {
 
 const dashboardContentSecurityPolicy = dashboardPolicy();
 
-// The sign-up and sign-in pages load Turnstile's script, which runs its challenge in a frame from
-// the same origin: an exception to 0001, in docs/decisions/0026-turnstile-bot-check.md.
+// The pages with a bot check (the sign-up and sign-in pages, and the site's /salatu) load Turnstile's
+// script, which runs its challenge in a frame from the same origin: an exception to 0001, in
+// docs/decisions/0026-turnstile-bot-check.md. The site's has the same directives as the dashboard's.
 const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 const botCheckContentSecurityPolicy = dashboardPolicy({
 	extraScript: ` ${TURNSTILE_ORIGIN}`,
 	frames: TURNSTILE_ORIGIN,
 });
+const siteBotCheckContentSecurityPolicy = botCheckContentSecurityPolicy;
 
 // One app on two hosts, kode.eus and app.kode.eus: see docs/decisions/0008.
 const appHost = appHostFor(isDev);
@@ -63,13 +66,15 @@ const routing = hostRouting({
 	appHost,
 	appOrigin: isDev ? `http://${appHost}:${process.env["PORT"] ?? "3000"}` : `https://${appHost}`,
 	siteOrigin: isDev ? `http://localhost:${process.env["PORT"] ?? "3000"}` : "https://kode.eus",
-	sitePages: ["/baldintzak", "/pribatutasuna"],
+	sitePages: ["/baldintzak", "/pribatutasuna", REPORT_PAGE],
 	// Read when the config loads, so a file added to public/ is never rewritten on the app host.
 	publicEntries: readdirSync("public"),
 	siteContentSecurityPolicy,
 	dashboardContentSecurityPolicy,
 	botCheckPages: [SIGN_UP_PAGE, SIGN_IN_PAGE],
 	botCheckContentSecurityPolicy,
+	siteBotCheckPages: [REPORT_PAGE],
+	siteBotCheckContentSecurityPolicy,
 });
 
 const nextConfig: NextConfig = {

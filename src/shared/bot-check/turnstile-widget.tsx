@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import type { BotToken } from "./bot-token";
 
 // Turnstile's widget, rendered explicitly so React decides when it comes and goes
-// (docs/decisions/0026-turnstile-bot-check.md). Only the sign-up and sign-in pages allow its
-// origin in their Content Security Policy.
+// (docs/decisions/0026-turnstile-bot-check.md). Only the pages with a bot check (the
+// sign-up and sign-in pages, and /salatu) allow its origin in their Content Security Policy.
 
 const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 

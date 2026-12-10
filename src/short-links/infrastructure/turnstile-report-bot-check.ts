@@ -1,4 +1,4 @@
-import { verifyTurnstileToken } from "@/shared/network/verify-turnstile-token";
+import { verifyTurnstileToken } from "@/shared/bot-check/verify-turnstile-token";
 
 import type { ReportBotCheck, ReportBotCheckResult } from "../application/report-bot-check";
 

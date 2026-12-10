@@ -14,12 +14,14 @@ const routing = hostRouting({
 	appHost: "app.kode.eus",
 	appOrigin: "https://app.kode.eus",
 	siteOrigin: "https://kode.eus",
-	sitePages: ["/baldintzak", "/pribatutasuna"],
+	sitePages: ["/baldintzak", "/pribatutasuna", "/salatu"],
 	publicEntries: PUBLIC_ENTRIES,
 	siteContentSecurityPolicy: "site policy",
 	dashboardContentSecurityPolicy: "dashboard policy",
 	botCheckPages: ["/sortu-kontua", "/hasi-saioa"],
 	botCheckContentSecurityPolicy: "bot check policy",
+	siteBotCheckPages: ["/salatu"],
+	siteBotCheckContentSecurityPolicy: "site bot check policy",
 });
 
 // Matches a rule as Next.js does: its source compiled to the routes manifest's regex (redirects
@@ -126,7 +128,7 @@ describe("the dashboard redirect", () => {
 });
 
 describe("the site pages' redirect", () => {
-	it.each(["/baldintzak", "/pribatutasuna"])(
+	it.each(["/baldintzak", "/pribatutasuna", "/salatu"])(
 		"sends %s on the app host permanently to the site",
 		(pathname) => {
 			expect(redirectOf("app.kode.eus", pathname)).toMatchObject({
@@ -136,9 +138,12 @@ describe("the site pages' redirect", () => {
 		},
 	);
 
-	it.each(["/baldintzak", "/pribatutasuna"])("leaves %s on the site host alone", (pathname) => {
-		expect(redirectOf("kode.eus", pathname)).toBeUndefined();
-	});
+	it.each(["/baldintzak", "/pribatutasuna", "/salatu"])(
+		"leaves %s on the site host alone",
+		(pathname) => {
+			expect(redirectOf("kode.eus", pathname)).toBeUndefined();
+		},
+	);
 
 	it.each(["/baldintzakx", "/baldintzak/x", "/ezarpenak"])(
 		"leaves %s on the app host to the dashboard",
@@ -187,6 +192,27 @@ describe("the headers", () => {
 			);
 		},
 	);
+
+	it("give the site's /salatu its bot check policy, and no dashboard headers", () => {
+		const headers = headersOf("kode.eus", "/salatu");
+		expect(headers["Content-Security-Policy"]).toBe("site bot check policy");
+		expect(headers).toHaveProperty("Referrer-Policy", "strict-origin-when-cross-origin");
+		expect(headers).not.toHaveProperty("Cache-Control");
+		expect(headers).not.toHaveProperty("X-Robots-Tag");
+	});
+
+	it.each(["/salatu/x", "/salatux", "/x/salatu", "/"])(
+		"keep the site's policy on the site host's %s",
+		(pathname) => {
+			expect(headersOf("kode.eus", pathname)["Content-Security-Policy"]).toBe("site policy");
+		},
+	);
+
+	it("keep the dashboard's policy on the app host's /salatu, which redirects to the site", () => {
+		expect(headersOf("app.kode.eus", "/salatu")["Content-Security-Policy"]).toBe(
+			"dashboard policy",
+		);
+	});
 
 	it("keep the site's policy on the site host's /hasi-saioa", () => {
 		expect(headersOf("kode.eus", "/hasi-saioa")["Content-Security-Policy"]).toBe("site policy");
