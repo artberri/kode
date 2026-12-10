@@ -18,17 +18,17 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 - **B6.** A random code that collides is drawn again, up to 5 times; then creating fails as an error. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("draws a random code again when it collides, up to 5 times", "fails as an error when the random code still collides…")
 - **B7.** A title is optional, trimmed, at most 100 characters (`title-too-long`); empty means none. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("keeps a title, trimmed, and refuses one over 100 characters")
 - **B8.** The campaign's source, medium and campaign are optional, trimmed, at most 100 characters each. The redirect entry's destination has them as `utm_source`, `utm_medium` and `utm_campaign`, replacing those parameters if the destination had them, and keeps every other parameter, their order and the fragment. — _proved by:_ `src/short-links/domain/__tests__/campaign.test.ts` ("parseCampaign", "destinationWithCampaign"); `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("keeps the campaign apart and adds it to the redirect entry's destination")
-- **B9.** The owner can change a link's destination, title and campaign; the code never changes; the redirect entry is rewritten with the new destination. — _proved by:_
+- **B9.** The owner can change a link's destination, title and campaign; the code never changes; the redirect entry is rewritten with the new destination. — _proved by:_ `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("changes the destination, title and campaign, keeps the code, and rewrites the redirect entry", "refuses %o, naming %s, and changes nothing")
 - **B10.** The owner can pause a link and resume it; its redirect entry's status follows. Pausing a paused link or resuming an active one changes nothing and succeeds. — _proved by:_
 - **B11.** The owner can delete a link: its redirect entry is removed first, then the link; its code stays taken for good. If removing the entry fails, nothing is deleted and the use case fails. — _proved by:_
-- **B12.** Any use case on a link the caller doesn't own answers `not-found`, exactly as for a code that doesn't exist. — _proved by:_
+- **B12.** Any use case on a link the caller doesn't own answers `not-found`, exactly as for a code that doesn't exist. — _proved by:_ `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("answers not-found for %s, and changes nothing")
 - **B13.** The list shows only the caller's links, newest first, 50 at a time with a cursor to the next page, and the total. A search keeps links whose title, destination or code contains the text, ignoring case. — _proved by:_
 - **B14.** When an account is deleted, its links lose their redirect entries and are deleted, at most 500 per run so a run stays under the Workers limit of 1,000 KV operations; the nightly reconciliation (B15) deletes the rest. Their codes stay taken; doing it twice is harmless. — _proved by:_
 - **B15.** Each night, links whose owner no longer exists are deleted the same way, at most 500 per account per run. — _proved by:_
 - **B16.** The data export has a `shortLinks` part: for each link its code, destination, title, campaign, status, and when it was created and last changed. — _proved by:_
-- **B17.** Each command logs one line with its outcome; no line holds a destination, a title, a campaign or a code. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("logs its outcome, and neither the destination, the title, the campaign nor the code"; creating only, so far)
+- **B17.** Each command logs one line with its outcome; no line holds a destination, a title, a campaign or a code. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("logs its outcome, and neither the destination, the title, the campaign nor the code"; creating only, so far); `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("logs its outcome, and neither the destination, the title, the campaign nor the code")
 - **B18.** The D1 repository and the KV directory behave like their in-memory fakes. — _proved by:_
-- **B19.** D1 is written first, then the redirect entry. When writing the entry fails, D1 goes back to how it was and the use case fails, so the person can retry: a new link's row is deleted (its code stays taken), and an edit, pause or resume restores the previous row. The dashboard never shows a destination or status the redirect doesn't serve. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("fails when the redirect entry can't be written, deleting the new link and keeping its code taken"; creating only, so far)
+- **B19.** D1 is written first, then the redirect entry. When writing the entry fails, D1 goes back to how it was and the use case fails, so the person can retry: a new link's row is deleted (its code stays taken), and an edit, pause or resume restores the previous row. The dashboard never shows a destination or status the redirect doesn't serve. — _proved by:_ `src/short-links/application/__tests__/create-short-link.acceptance.test.ts` ("fails when the redirect entry can't be written, deleting the new link and keeping its code taken"); `src/short-links/application/__tests__/edit-short-link.acceptance.test.ts` ("fails when the redirect entry can't be written, and restores the link as it was"); pausing and resuming to come
 - **B20.** A failed `account.deleted` handler doesn't undo or fail the account's deletion: the publisher logs its error and goes on, and the reconciliation (B15) deletes what it left. — _proved by:_
 
 ## Context
@@ -115,7 +115,7 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B9, B12, B17, B19): `EditShortLink`, with a directory fake that can fail
+- [x] Acceptance test (B9, B12, B17, B19): `EditShortLink`, with a directory fake that can fail
 - [ ] Acceptance test (B10, B12, B19): `PauseShortLink` and `ResumeShortLink`, with a directory fake that can fail
 - [ ] Acceptance test (B11, B12): `DeleteShortLink`, with a directory fake that can fail
 - [ ] Acceptance test (B12, B13): `GetShortLink` and `ListShortLinks` (pages, cursor, search)
@@ -182,4 +182,4 @@ The short link itself: an aggregate with its rules, the use cases to create, edi
 
 ## Next step
 
-Phase 2: edit, pause, resume, delete, get and list short links, on the fakes. Run `/execute-plan .agents/plans/short-links`.
+Phase 2, on the fakes: `EditShortLink` is done; next `PauseShortLink` and `ResumeShortLink`, then delete, get and list. Run `/execute-plan .agents/plans/short-links`.

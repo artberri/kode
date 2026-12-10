@@ -2,6 +2,7 @@ import type { SaveResult } from "@/shared/building-blocks";
 
 import type { ShortLinkRepository } from "../../application/short-link-repository";
 import type { ShortLink } from "../../domain/short-link";
+import type { ShortLinkCode } from "../../domain/short-link-code";
 
 /**
  * Short links kept in memory, for tests. They are immutable, so the instances are kept as given.
@@ -30,6 +31,10 @@ export class InMemoryShortLinkRepository implements ShortLinkRepository {
 		this.#codes.set(link.code, link.id);
 		this.#links = [...this.#links.filter((stored) => stored.id !== link.id), link];
 		return await Promise.resolve({ status: "saved" });
+	}
+
+	async findByCode(code: ShortLinkCode): Promise<ShortLink | undefined> {
+		return await Promise.resolve(this.#links.find((link) => link.code === code));
 	}
 
 	async delete(id: string): Promise<void> {

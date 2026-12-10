@@ -2,15 +2,14 @@ import { type Clock, Command } from "@/shared/building-blocks";
 import { uuidv7 } from "@/shared/db/uuidv7";
 import type { Logger } from "@/shared/observability";
 
-import { type CampaignField, parseCampaign } from "../domain/campaign";
-import { type DestinationResult, parseDestination } from "../domain/destination";
-import { parseShortLinkTitle, ShortLink, type ShortLinkTitleResult } from "../domain/short-link";
+import { ShortLink } from "../domain/short-link";
 import {
 	drawShortLinkCode,
 	parseShortLinkCode,
 	type ShortLinkCode,
 	type ShortLinkCodeResult,
 } from "../domain/short-link-code";
+import { parseShortLinkDetails, type ShortLinkDetailsInvalid } from "../domain/short-link-details";
 import type { RandomSource } from "./random-source";
 import { type RedirectDirectory, redirectEntryOf } from "./redirect-directory";
 import type { ShortLinkRepository } from "./short-link-repository";
@@ -36,21 +35,13 @@ export interface CreateShortLinkInput {
 
 /** Why a field was refused. */
 export type CreateShortLinkInvalid =
-	| {
-			readonly field: "destination";
-			readonly reason: Extract<DestinationResult, { status: "invalid" }>["reason"];
-	  }
+	| ShortLinkDetailsInvalid
 	| {
 			readonly field: "code";
 			readonly reason:
 				| Extract<ShortLinkCodeResult, { status: "invalid" }>["reason"]
 				| "code-taken";
-	  }
-	| {
-			readonly field: "title";
-			readonly reason: Extract<ShortLinkTitleResult, { status: "invalid" }>["reason"];
-	  }
-	| { readonly field: CampaignField; readonly reason: "campaign-too-long" };
+	  };
 
 /** What creating a short link answers: its code, or the first field refused and why. */
 export type CreateShortLinkResult =
@@ -87,21 +78,13 @@ export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLi
 	}
 
 	protected async handle(input: CreateShortLinkInput): Promise<CreateShortLinkResult> {
-		const destination = parseDestination(input.destination);
-		if (destination.status === "invalid") {
-			return { status: "invalid", field: "destination", reason: destination.reason };
+		const details = parseShortLinkDetails(input);
+		if (details.status === "invalid") {
+			return details;
 		}
 		const chosen = chosenCode(input.code);
 		if (chosen?.status === "invalid") {
 			return { status: "invalid", field: "code", reason: chosen.reason };
-		}
-		const title = parseShortLinkTitle(input.title);
-		if (title.status === "invalid") {
-			return { status: "invalid", field: "title", reason: title.reason };
-		}
-		const campaign = parseCampaign(input);
-		if (campaign.status === "invalid") {
-			return { status: "invalid", field: campaign.field, reason: campaign.reason };
 		}
 		const now = this.clock.now();
 		const newLink = (code: ShortLinkCode) =>
@@ -109,9 +92,7 @@ export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLi
 				id: uuidv7(now.getTime()),
 				accountId: input.accountId,
 				code,
-				destination: destination.destination,
-				title: title.title,
-				campaign: campaign.campaign,
+				...details.details,
 				now,
 			});
 		const link = await this.#saveNew(newLink, chosen?.code, input.proposedCode);

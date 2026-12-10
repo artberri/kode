@@ -1,6 +1,7 @@
 import type { Campaign } from "./campaign";
 import type { Destination } from "./destination";
 import type { ShortLinkCode } from "./short-link-code";
+import type { ShortLinkDetails } from "./short-link-details";
 
 /** The longest a short link's title can be, in characters. */
 export const TITLE_MAX_LENGTH = 100;
@@ -92,5 +93,26 @@ export class ShortLink implements ShortLinkProps {
 	/** A link as it was stored. */
 	static restore(props: ShortLinkProps): ShortLink {
 		return new ShortLink(props);
+	}
+
+	/** The link leading to a new destination, under a new title and campaign, changed `now`; its code stays. */
+	edit(details: ShortLinkDetails, now: Date): ShortLink {
+		return this.#with({ ...details, updatedAt: now });
+	}
+
+	/** A copy of the link with some of its props changed. */
+	#with(changes: Partial<ShortLinkProps>): ShortLink {
+		return new ShortLink({
+			id: this.id,
+			accountId: this.accountId,
+			code: this.code,
+			destination: this.destination,
+			title: this.title,
+			campaign: this.campaign,
+			status: this.status,
+			createdAt: this.createdAt,
+			updatedAt: this.updatedAt,
+			...changes,
+		});
 	}
 }

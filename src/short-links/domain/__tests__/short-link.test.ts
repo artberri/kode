@@ -74,6 +74,21 @@ describe("ShortLink", () => {
 		expect(link.campaign).toStrictEqual(CAMPAIGN);
 	});
 
+	it("edits into a new link with the new details, changed now, keeping its code and status", () => {
+		const link = ShortLink.restore({ ...PROPS, status: "paused" });
+		const now = new Date("2026-12-11T09:00:00.000Z");
+		const details = {
+			destination: destination("example.org"),
+			title: undefined,
+			campaign: NO_CAMPAIGN,
+		};
+
+		expect(link.edit(details, now)).toStrictEqual(
+			ShortLink.restore({ ...PROPS, ...details, status: "paused", updatedAt: now }),
+		);
+		expect(link).toStrictEqual(ShortLink.restore({ ...PROPS, status: "paused" }));
+	});
+
 	it("is frozen, campaign included, so nothing can change it in place", () => {
 		const link = ShortLink.restore(PROPS);
 
