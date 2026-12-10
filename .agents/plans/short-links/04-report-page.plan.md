@@ -63,7 +63,7 @@ Anyone can report a short link that leads somewhere harmful, at `kode.eus/salatu
 | 3   | The form isn't drawn.                                                         | Planning | Phase 1 | Resolved: follows the sign-in forms; sign-off below                                                                                                                                                                                                                                                                                  |
 | 4   | Nobody acts on reports until E7.                                              | Planning | Phase 1 | Resolved: accepted; the user can read them with `wrangler d1 execute` meanwhile, documented in DEPLOYMENT.md                                                                                                                                                                                                                         |
 
-## Phase 1: Take abuse reports at /salatu
+## Phase 1: Take abuse reports at /salatu ✅
 
 **Description:** The page, its form, the use case, the table, the bot check and the privacy policy.
 
@@ -90,8 +90,8 @@ Anyone can report a short link that leads somewhere harmful, at `kode.eus/salatu
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] With `run-app` on `bun run preview`: the CSP lets Turnstile load on `/salatu` and nowhere else on the site; screenshots for the sign-off.
+- [x] With `run-app` on `bun run preview`: the CSP lets Turnstile load on `/salatu` and nowhere else on the site; screenshots for the sign-off.
 
 ## Next step
 
-Phase 1 is built and its checks pass; it waits for the sign-off above and for the last Verify item (Turnstile loading on `/salatu`, seen in a browser with network access). Then the last commit archives this plan: tick it on `board.md` with its branch, `feat/report-page-phase-1`.
+Plan complete: every phase is ✅. The owner signed off the page, the copy and 0026's annex, and saw Turnstile load on `/salatu` in a browser. Issue #22 closes with this pull request. The board's next plan is `05-redirect-worker.plan.md`.
