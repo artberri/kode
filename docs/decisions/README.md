@@ -54,4 +54,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0028: Reylo for the D1 queries, plain SQL for the schema and migrations](0028-reylo-d1.md)
 - [0029: A plan on a board can carry its own autopilot marker](0029-autopilot-per-plan.md)
 - [0030: Keep every short-link code ever issued, and the redirect entries in KV](0030-short-link-codes.md)
-- [0031: Foreign keys stay inside a slice; other slices delete an account's data on `account.deleted`](0031-data-across-slices.md) (proposed)
+- [0031: Foreign keys stay inside a slice; other slices delete an account's data on `account.deleted`](0031-data-across-slices.md)

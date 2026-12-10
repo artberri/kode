@@ -1,6 +1,6 @@
 # 0031: Foreign keys stay inside a slice; other slices delete an account's data on `account.deleted`
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
