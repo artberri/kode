@@ -10,7 +10,7 @@ The dashboard's link tool, on the design drafted while planning: two new section
 
 ## Behaviour
 
-- **B1.** The desktop side menu lists Hasiera, Editorea, Laburdurak, QR kodeak, Estatistikak and Ezarpenak; on mobile the bottom bar has Hasiera, Editorea, Estatistikak, Ezarpenak and "Gehiago", which opens a list with Laburdurak and QR kodeak; "Gehiago" looks selected while one of them is the current page. — _proved by:_
+- **B1.** The desktop side menu lists Hasiera, Editorea, Laburdurak, QR kodeak, Estatistikak and Ezarpenak; on mobile the bottom bar has Hasiera, Editorea, Estatistikak, Ezarpenak and "Gehiago", which opens a list with Laburdurak and QR kodeak; "Gehiago" looks selected while one of them is the current page. — _proved by:_ `dashboard-nav.test.tsx`, "lists every section in order in the sidebar, where they all fit", "keeps them out of the phone's bar, whose fifth button, Gehiago, lists them" and "makes Gehiago look selected while one of its sections is the current page"; `section-nav.test.tsx`, "lists Hasiera, Editorea, Laburdurak, Estatistikak and Ezarpenak in the sidebar" and "marks Laburdurak, and Gehiago with it, on the links pages" (QR kodeak joins in phase 3)
 - **B2.** With no links, Laburdurak shows only a large paste field and a link to the full form; with links, the field shrinks to a bar above a search box and the list. — _proved by:_
 - **B3.** Pasting a destination and pressing "Laburtu" creates a link with a random code and opens its page (in phase 1, which has no link page yet: goes back to the list, which names the new link); an invalid destination stays in the field with its error. — _proved by:_ `link-list-handlers.acceptance.test.ts`, "creates the account's link under a random code and goes back to the list, which names it" and "says the destination is %s and keeps what was typed"
 - **B4.** Each card shows the title, or the destination's host when there is none; `kode.eus/k/<code>`; the destination, cut short with the whole address on hover; Aktibo or Etenda; the date; Kopiatu; and a "…" menu. — _proved by:_
@@ -77,7 +77,7 @@ The dashboard's link tool, on the design drafted while planning: two new section
 **Outside-in TDD checklist:**
 
 - [x] Acceptance test (B3, B6, B13): the list's handlers (create from paste, pause, resume) with the slice's fakes
-- [ ] Component test (B1): `SectionNav` and `DashboardNav` on desktop and mobile, "Gehiago" and its list
+- [x] Component test (B1): `SectionNav` and `DashboardNav` on desktop and mobile, "Gehiago" and its list
 - [ ] Component test (B2, B4, B5, B7): the list page's view: empty, with links, search, next page; `ShortLinkCard`; `CopyButton`
 - [ ] Component test (B6): `OverflowMenu` by role and label, without JavaScript
 
