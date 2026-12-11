@@ -48,6 +48,8 @@
 	"shared_page_switcher_count": "{count} / {limit} orri",
 	"shared_open_page_label": "Ireki orria",
 	"shared_open_page_new_tab": "(fitxa berrian irekiko da)",
+	"shared_copy_button_copy": "Kopiatu",
+	"shared_copy_button_copied": "Kopiatuta",
 	"shared_density_meter_title": "Dentsitatea",
 	"shared_density_meter_size": "{size}×{size} modulu",
 	"shared_density_meter_light": "Arina: edozein mugikorrek erraz irakurriko du.",
