@@ -79,7 +79,7 @@ The dashboard's link tool, on the design drafted while planning: two new section
 - [x] Acceptance test (B3, B6, B13): the list's handlers (create from paste, pause, resume) with the slice's fakes
 - [x] Component test (B1): `SectionNav` and `DashboardNav` on desktop and mobile, "Gehiago" and its list
 - [ ] Component test (B2, B4, B5, B7): the list page's view: empty, with links, search, next page; `ShortLinkCard`; `CopyButton`
-- [ ] Component test (B6): `OverflowMenu` by role and label, without JavaScript
+- [x] Component test (B6): `OverflowMenu` by role and label, without JavaScript
 
 **To-do:**
 
