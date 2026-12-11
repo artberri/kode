@@ -7,11 +7,11 @@ import { TurnstileWidget } from "@/shared/bot-check/turnstile-widget";
 import { m } from "@/shared/i18n/paraglide/messages";
 import { SubmitButton } from "@/shared/ui/submit-button";
 import { TextField } from "@/shared/ui/text-field";
+import { useFullPageRedirect } from "@/shared/ui/use-full-page-redirect";
 
 import type { Redirect, RequestFormState } from "../web/sign-in-handlers";
 import { RequestNotice } from "./request-notice";
 import { TermsCheckbox } from "./terms-checkbox";
-import { useFullPageRedirect } from "./use-full-page-redirect";
 
 /** What both forms take. */
 interface CommonProps {
