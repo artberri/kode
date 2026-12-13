@@ -68,7 +68,7 @@ The dashboard's link tool, on the design drafted while planning: two new section
 | 3   | No `not-found.tsx` exists, so Next.js's default 404 shows, in English.                                                                                                               | Audit    | Phase 2    | Resolved: a root `not-found.tsx` on the `ArbelaEzDago` artboard (B15)                                                                                                                                                                                                                                                                              |
 | 4   | Phase 1 merges and deploys before the link page (phase 2) and the QR tab (phase 3) exist, so links to them would answer 404.                                                         | Phase 1  | Phases 1–3 | Resolved (2026-12-11): each phase links only to pages that exist. In phase 1 "Laburtu" goes back to the list, which names the new link, the card's title is plain text, and the "…" menu has Ireki and Eten or Aktibatu; phase 2 adds the page links, Editatu and Ezabatu…, and opens the new link's page; phase 3 adds QR kodea and the thumbnail |
 
-## Phase 1: List and create short links in the dashboard
+## Phase 1: List and create short links in the dashboard ✅
 
 **Description:** The two new sections in the navigation, the Laburdurak list with its empty state, search and pages, paste-to-create, the card with copy and its "…" menu, and pausing from the menu. QR kodeak joins the navigation in phase 3, with its page, so no menu item leads nowhere in between.
 
@@ -86,13 +86,13 @@ The dashboard's link tool, on the design drafted while planning: two new section
 - [x] Route `laburdurak/`
 - [x] `PasteField`, `CopyButton`, `OverflowMenu`, `ShortLinkCard`; `DashboardNav` with "Gehiago"
 - [x] Messages under `dashboard_links_…` (`dashboard_qr_codes_…` wait for phase 3, which adds QR kodeak)
-- [ ] Update the design system: `DashboardNav` (README, preview), new `PasteField`, `CopyButton`, `OverflowMenu` (README, preview, `bundle.js`, `bundle.css`, `index.d.ts`), `design-system.json` `lastChange`
+- [x] Update the design system: `DashboardNav` (README, preview), new `PasteField`, `CopyButton`, `OverflowMenu` (README, preview, `bundle.js`, `bundle.css`, `index.d.ts`), `design-system.json` `lastChange`. Also the six new icons in `bundle.js` and `IconName`.
 - [x] Write this phase's **Terms** to their glossary
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] With the `run-app` skill: the list, empty and full, and the open menu, at 390 px and 1440 px, against the artboards.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] With the `run-app` skill: the list, empty and full, and the open menu, at 390 px and 1440 px, against the artboards. Checked by hand by the user on `bun run dev` instead, 2026-12-13; their review moved the PasteField focus ring to the whole pill and dropped a pasted `https://`.
 
 ## Phase 2: Create, edit and delete a short link on its own page
 
@@ -140,4 +140,4 @@ The dashboard's link tool, on the design drafted while planning: two new section
 
 ## Next step
 
-Phase 1: the navigation and the list. Run `/execute-plan .agents/plans/short-links`.
+Phase 2: a link's page, edit and delete. It also carries plan 05's B9 check (a phone scan of a real link's QR code and the p95 timing), plan 05's ✅ and its board tick, once phase 1 is live. Run `/execute-plan .agents/plans/short-links`.
