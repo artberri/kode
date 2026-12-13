@@ -1,11 +1,12 @@
 import type { StartCheckButtonProps } from "@/accounts/infrastructure/ui/start-check-button";
 import { StartCheckButton } from "@/accounts/infrastructure/ui/start-check-button";
+import { basqueDate } from "@/shared/i18n/dates";
 import { m } from "@/shared/i18n/paraglide/messages";
 import { Button } from "@/shared/ui/button";
 import { Notice } from "@/shared/ui/notice";
 
 import { SectionHeading } from "../section-heading";
-import { EXPORT_PATH, TIME_ZONE } from "./esportatu/data-export";
+import { EXPORT_PATH } from "./esportatu/data-export";
 import {
 	SettingAction,
 	SettingDescription,
@@ -27,16 +28,6 @@ interface SettingsViewProps {
 	readonly changeEmail: StartCheckButtonProps["action"];
 	/** The Server Action the delete row's button posts to, which starts the deletion. */
 	readonly deleteAccount: StartCheckButtonProps["action"];
-}
-
-/** A date as Basque writes it in figures: 2026/12/07. */
-function basqueDate(date: Date): string {
-	return new Intl.DateTimeFormat("eu", {
-		year: "numeric",
-		month: "2-digit",
-		day: "2-digit",
-		timeZone: TIME_ZONE,
-	}).format(date);
 }
 
 /** The account: its address, which can be changed, and when it was created. */
