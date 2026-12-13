@@ -10,6 +10,10 @@ import { REPORT_PAGE } from "./src/short-links/infrastructure/web/paths";
 
 const isDev = process.env.NODE_ENV === "development";
 
+// Under `next dev` only: its dev tools and error overlay put inline <style> blocks on every page,
+// which 'self' blocks, filling the console. Production pages have no inline styles.
+const devStyles = isDev ? " 'unsafe-inline'" : "";
+
 // Allow-list of what the site's pages load, all same-origin. Review it with docs/SECURITY_HEADERS.md
 // whenever a page loads something new (a script, style, font, image or connection) or serves user
 // content.
@@ -18,7 +22,7 @@ const siteContentSecurityPolicy = [
 	// 'unsafe-inline' for the inline scripts Next.js hydrates with; a nonce would make every page
 	// dynamic. React needs 'unsafe-eval' only under `next dev`.
 	`script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-	"style-src 'self'",
+	`style-src 'self'${devStyles}`,
 	// data: for the sample QR code, blob: for rasterising and downloading exports.
 	"img-src 'self' data: blob:",
 	"font-src 'self'",
@@ -36,7 +40,7 @@ function dashboardPolicy({ extraScript = "", frames = "" } = {}): string {
 	return [
 		"default-src 'self'",
 		`script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${extraScript}`,
-		"style-src 'self'",
+		`style-src 'self'${devStyles}`,
 		"img-src 'self' data: blob:",
 		"font-src 'self'",
 		"connect-src 'self'",

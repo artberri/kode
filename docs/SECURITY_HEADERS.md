@@ -6,18 +6,18 @@ The CSP is an allow-list of what the pages load today, and nothing more. Everyth
 
 ## The site's policy
 
-| Directive         | Value                    | Why                                                                                                                                                     | Exception                                       |
-| ----------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `default-src`     | `'self'`                 | Anything not listed below comes from this origin only.                                                                                                  | —                                               |
-| `script-src`      | `'self' 'unsafe-inline'` | Next.js hydrates with inline scripts, and a nonce would make every page dynamic. `'unsafe-eval'` is added under `next dev` only, for React's debugging. | [0002](decisions/0002-unsafe-inline-scripts.md) |
-| `style-src`       | `'self'`                 | Tailwind compiles to a stylesheet; no inline styles.                                                                                                    | —                                               |
-| `img-src`         | `'self' data: blob:`     | `data:` for the sample QR code on the home page, `blob:` to rasterise and download exports.                                                             | —                                               |
-| `font-src`        | `'self'`                 | Fonts are self-hosted (see [ASSETS.md](../ASSETS.md)).                                                                                                  | —                                               |
-| `connect-src`     | `'self'`                 | The frame text outliner fetches its font from `/fonts/`.                                                                                                | —                                               |
-| `object-src`      | `'none'`                 | No plugins.                                                                                                                                             | —                                               |
-| `base-uri`        | `'none'`                 | No `<base>` element, so it can't be injected to redirect relative URLs.                                                                                 | —                                               |
-| `form-action`     | `'self'`                 | No form posts elsewhere.                                                                                                                                | —                                               |
-| `frame-ancestors` | `'none'`                 | No page may be framed, which prevents clickjacking.                                                                                                     | —                                               |
+| Directive         | Value                    | Why                                                                                                                                                             | Exception                                       |
+| ----------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `default-src`     | `'self'`                 | Anything not listed below comes from this origin only.                                                                                                          | —                                               |
+| `script-src`      | `'self' 'unsafe-inline'` | Next.js hydrates with inline scripts, and a nonce would make every page dynamic. `'unsafe-eval'` is added under `next dev` only, for React's debugging.         | [0002](decisions/0002-unsafe-inline-scripts.md) |
+| `style-src`       | `'self'`                 | Tailwind compiles to a stylesheet; no inline styles. `'unsafe-inline'` is added under `next dev` only, for its dev tools' and error overlay's `<style>` blocks. | —                                               |
+| `img-src`         | `'self' data: blob:`     | `data:` for the sample QR code on the home page, `blob:` to rasterise and download exports.                                                                     | —                                               |
+| `font-src`        | `'self'`                 | Fonts are self-hosted (see [ASSETS.md](../ASSETS.md)).                                                                                                          | —                                               |
+| `connect-src`     | `'self'`                 | The frame text outliner fetches its font from `/fonts/`.                                                                                                        | —                                               |
+| `object-src`      | `'none'`                 | No plugins.                                                                                                                                                     | —                                               |
+| `base-uri`        | `'none'`                 | No `<base>` element, so it can't be injected to redirect relative URLs.                                                                                         | —                                               |
+| `form-action`     | `'self'`                 | No form posts elsewhere.                                                                                                                                        | —                                               |
+| `frame-ancestors` | `'none'`                 | No page may be framed, which prevents clickjacking.                                                                                                             | —                                               |
 
 `Referrer-Policy: strict-origin-when-cross-origin` sends only the origin to other sites. `Permissions-Policy` turns off the camera, microphone, geolocation and the Topics API, which no page uses. Both hosts send these two.
 
@@ -62,7 +62,7 @@ Never fix a violation by adding `*`, `https:` or `'unsafe-eval'` to production.
 
 ## Checking a change
 
-`next dev` adds `'unsafe-eval'`, so check on the real Worker:
+`next dev` adds `'unsafe-eval'` to `script-src` and `'unsafe-inline'` to `style-src`, so check on the real Worker:
 
 1. Run `bun run preview` and open the page with the browser console showing. For a dashboard page, start the preview with `bun run preview -- --infer-origin-from-routes=false` and open `app.kode.eus` on its port (resolve it to `127.0.0.1`, as `curl --resolve` does): without the flag, Wrangler answers every host as `kode.eus`. `bun run check:hosts` checks both hosts' headers on the Worker.
 2. Go through every flow the change touches. A blocked resource logs "Refused to … because it violates the following Content Security Policy directive".
