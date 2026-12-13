@@ -1,0 +1,14 @@
+/* Layout helpers for the previews only: no component uses them. */
+.kd-stack {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	align-items: flex-start;
+}
+
+.kd-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+}

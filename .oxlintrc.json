@@ -75,6 +75,7 @@
 		"cloudflare-jobs-env.d.ts",
 		"cloudflare-redirect-env.d.ts",
 		"src/shared/i18n/paraglide",
+		".design-system",
 		// Reylo's generated queries cast each query to its full type (docs/decisions/0028-reylo-d1.md).
 		"src/*/infrastructure/queries/index.ts"
 	],

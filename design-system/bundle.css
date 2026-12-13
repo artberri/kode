@@ -1,0 +1,7 @@
+/*
+ * The design system's stylesheet: the site's tokens and base styles from globals.css, with the
+ * utilities the shared components use. `bun run design-system:build` compiles it with the Tailwind
+ * CLI, in an empty folder so that only `src/shared/ui` is scanned for classes.
+ */
+@import "../src/app/globals.css";
+@source "../src/shared/ui";

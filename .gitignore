@@ -53,6 +53,9 @@ next-env.d.ts
 /.reylo/
 /src/*/infrastructure/queries/index.ts
 
+# the design-system artifact's files, built from design-system/ by `bun run design-system:build`
+/.design-system/
+
 # paraglide (compiled from messages/ by `bun run paraglide`)
 /src/shared/i18n/paraglide/
 

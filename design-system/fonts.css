@@ -1,0 +1,24 @@
+/*
+ * The two font files, self-hosted beside the stylesheet as the site self-hosts them (ASSETS.md),
+ * and the variables next/font sets on the site's <html>, which the theme's families read.
+ */
+@font-face {
+	font-family: "Unbounded";
+	src: url("../fonts/unbounded-latin-wght-normal.woff2") format("woff2");
+	font-weight: 200 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "DM Sans";
+	src: url("../fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+	font-weight: 100 1000;
+	font-style: normal;
+	font-display: swap;
+}
+
+:root {
+	--font-unbounded: "Unbounded";
+	--font-dm-sans: "DM Sans";
+}

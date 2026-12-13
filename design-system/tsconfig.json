@@ -1,0 +1,14 @@
+{
+	// Emits the declarations of the components design-system/entry.ts exports, which
+	// `bun run design-system:build` merges into the artifact's components/index.d.ts.
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"noEmit": false,
+		"declaration": true,
+		"emitDeclarationOnly": true,
+		"incremental": false,
+		"rootDir": "..",
+		"plugins": []
+	},
+	"include": ["entry.ts"]
+}
