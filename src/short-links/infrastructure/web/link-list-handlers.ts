@@ -47,13 +47,19 @@ export interface PasteFormState {
 	readonly destination: string;
 }
 
-/** What pasting answers: the list, which names the new link, or the field again. */
-export type PasteAnswer = PasteFormState | PageRedirect<"created">;
+/**
+ * What pasting answers: the list, which names the new link, or the field again. `signed-out` is the
+ * action's, which reads the session before the handler runs.
+ */
+export type PasteAnswer = PasteFormState | PageRedirect<"created" | "signed-out">;
 
-/** What pausing or resuming answers: back to the list, or refused. */
+/** What pausing or resuming answers: back to the list, or refused; `signed-out` is the action's. */
 export type StatusChangeAnswer<Status extends string> =
-	| PageRedirect<Status | "not-found">
-	| { readonly status: "refused" };
+	| PageRedirect<Status | "not-found" | "signed-out">
+	| { readonly status: "idle" | "refused" };
+
+/** A Server Action as a form's `useActionState` calls it. */
+export type FormAction<Answer> = (previous: Answer, form: FormData) => Promise<Answer>;
 
 function field(form: FormData, name: string): string {
 	const value = form.get(name);
