@@ -127,7 +127,7 @@ redirect(DASHBOARD_PAGE);
 // The action: redirect() only for a post without JavaScript (no `Next-Action` header)
 return await follow(result); // src/app/dashboard/sign-in-actions.ts
 // The form: a full page load to the page the action names
-useFullPageRedirect(state); // src/accounts/infrastructure/ui/use-full-page-redirect.ts
+useFullPageRedirect(state); // src/shared/ui/use-full-page-redirect.ts
 ```
 
 A Route Handler, such as `/amaitu-saioa`, answers with its own 303, so the browser loads the next page in full and the rewrite applies.

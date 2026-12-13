@@ -2,6 +2,7 @@ import type { CurrentSession } from "@/accounts/application/current-session";
 import type { CookieJar } from "@/accounts/infrastructure/web/cookie-jar";
 import { guardDashboard } from "@/accounts/infrastructure/web/session-handlers";
 import type { Clock } from "@/shared/building-blocks";
+import { TIME_ZONE } from "@/shared/i18n/dates";
 
 // A person's data export (GDPR Art. 15 and 20), put together here because each slice holds its own
 // part: the accounts slice gives the account and its sessions, and short links and bio pages will
@@ -12,9 +13,6 @@ export type ExportPart = (accountId: string) => Promise<Readonly<Record<string, 
 
 /** Where the settings page's download link points, on the app host. */
 export const EXPORT_PATH = "/ezarpenak/esportatu";
-
-/** The time zone dates are shown in: KODE's people are in the Basque Country. */
-export const TIME_ZONE = "Europe/Madrid";
 
 /** The export's file name, for the day it was made: `kode-datuak-2026-12-07.json`. */
 export function exportFileName(exportedAt: Date): string {

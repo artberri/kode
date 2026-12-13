@@ -19,6 +19,12 @@ export type IconName =
 	| "arrow-left"
 	| "trash"
 	| "pause"
+	| "short-link"
+	| "copy"
+	| "dots"
+	| "search"
+	| "play"
+	| "arrow-right"
 	/** QR content types. */
 	| "text"
 	| "phone"
@@ -62,7 +68,8 @@ const PATHS: Record<IconName, readonly string[]> = {
 	"chevron-down": ["M6 9 L12 15 L18 9"],
 	plus: ["M12 5 V19", "M5 12 H19"],
 	// Tabler Icons 3.24.0 (MIT, © Paweł Kuna), outline set: home, pencil, chart-bar, settings,
-	// logout, selector, external-link, arrow-left, trash and player-pause. See ASSETS.md.
+	// logout, selector, external-link, arrow-left, trash, player-pause, link (as short-link), copy,
+	// dots, search, player-play and arrow-right. See ASSETS.md.
 	home: [
 		"M5 12l-2 0l9 -9l9 9l-2 0",
 		"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7",
@@ -102,6 +109,23 @@ const PATHS: Record<IconName, readonly string[]> = {
 		"M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z",
 		"M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z",
 	],
+	"short-link": [
+		"M9 15l6 -6",
+		"M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464",
+		"M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463",
+	],
+	copy: [
+		"M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z",
+		"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1",
+	],
+	dots: [
+		"M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+		"M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+		"M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+	],
+	search: ["M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0", "M21 21l-6 -6"],
+	play: ["M7 4v16l13 -8z"],
+	"arrow-right": ["M5 12l14 0", "M13 18l6 -6", "M13 6l6 6"],
 	text: ["M5 6 H19", "M5 10 H19", "M5 14 H15", "M5 18 H12"],
 	phone: [
 		"M6.5 3.5h3l1.5 4.5-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z",

@@ -6,9 +6,9 @@ import { m } from "@/shared/i18n/paraglide/messages";
 import { Notice } from "@/shared/ui/notice";
 import { SubmitButton } from "@/shared/ui/submit-button";
 import { TextField } from "@/shared/ui/text-field";
+import { useFullPageRedirect } from "@/shared/ui/use-full-page-redirect";
 
 import type { EmailChangeAnswer as Answer } from "../web/settings-handlers";
-import { useFullPageRedirect } from "./use-full-page-redirect";
 
 export interface EmailChangeFormProps {
 	/** The Server Action it posts to. */

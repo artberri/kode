@@ -7,9 +7,9 @@ import type { ButtonVariant } from "@/shared/ui/button";
 import type { IconName } from "@/shared/ui/icon";
 import { Notice } from "@/shared/ui/notice";
 import { SubmitButton } from "@/shared/ui/submit-button";
+import { useFullPageRedirect } from "@/shared/ui/use-full-page-redirect";
 
 import type { StartCheckAnswer as Answer } from "../web/settings-handlers";
-import { useFullPageRedirect } from "./use-full-page-redirect";
 
 export interface StartCheckButtonProps {
 	/** The Server Action it posts to, which starts the re-authentication check. */

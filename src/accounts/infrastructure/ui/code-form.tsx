@@ -6,11 +6,11 @@ import { m } from "@/shared/i18n/paraglide/messages";
 import { Button } from "@/shared/ui/button";
 import { Notice } from "@/shared/ui/notice";
 import { SubmitButton } from "@/shared/ui/submit-button";
+import { useFullPageRedirect } from "@/shared/ui/use-full-page-redirect";
 
 import { NEXT_FIELD } from "../web/settings-handlers";
 import type { CodeFormState, Redirect } from "../web/sign-in-handlers";
 import { CodeField } from "./code-field";
-import { useFullPageRedirect } from "./use-full-page-redirect";
 
 /** What the form's action answers: the form's state, or where to go once the code passed. */
 type CodeFormAnswer<Done extends string> = CodeFormState | Redirect<Done>;
