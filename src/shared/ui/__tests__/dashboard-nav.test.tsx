@@ -59,6 +59,15 @@ function gehiagoButton(): HTMLElement {
 	return summary;
 }
 
+/** The scrim over the page while Gehiago's list is open. */
+function scrim(): Element {
+	const element = moreMenu().querySelector("[data-dismiss]");
+	if (element === null) {
+		throw new Error("No scrim");
+	}
+	return element;
+}
+
 describe("DashboardNav", () => {
 	it("links to every section, in order, in a navigation named for the dashboard", () => {
 		render(<DashboardNav label="Arbela" items={ITEMS} />);
@@ -164,6 +173,18 @@ describe("DashboardNav", () => {
 			await user.keyboard("{Escape}");
 			expect(moreMenu().open).toBe(false);
 			expect(summary).toHaveFocus();
+		});
+
+		it("closes Gehiago with a press on the dimmed page around its list, but not on the list", async () => {
+			const user = userEvent.setup();
+			render(<DashboardNav label="Arbela" items={withLinks("Hasiera")} {...MORE} />);
+			await user.click(gehiagoButton());
+
+			await user.click(within(moreMenu()).getByRole("heading", { name: "Tresnak" }));
+			expect(moreMenu().open).toBe(true);
+
+			await user.pointer({ keys: "[MouseLeft]", target: scrim() });
+			expect(moreMenu().open).toBe(false);
 		});
 	});
 });

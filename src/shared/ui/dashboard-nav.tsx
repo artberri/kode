@@ -70,7 +70,7 @@ function MoreMenu({
 				{label}
 			</summary>
 			{/* A scrim over the page while the list is open; a press on it closes the list. */}
-			<div aria-hidden="true" className="fixed inset-0 -z-10 bg-ink/35" />
+			<div aria-hidden="true" data-dismiss="" className="fixed inset-0 -z-10 bg-ink/35" />
 			<div className="absolute inset-x-0 bottom-full mb-3 flex flex-col gap-1 rounded-[24px] border-firm border-ink bg-surface-raised p-3.5">
 				<h2 className="m-0 px-3.5 pt-1 pb-2 font-display text-[12px] font-bold tracking-[0.08em] text-violet uppercase">
 					{heading}
