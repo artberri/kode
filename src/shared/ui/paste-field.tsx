@@ -1,3 +1,7 @@
+"use client";
+
+import { useCallback, useState, type ChangeEvent } from "react";
+
 import { FieldMessage, type Message } from "./field-message";
 import { SubmitButton } from "./submit-button";
 
@@ -35,6 +39,37 @@ const HTTPS_CHIP = (
 	</span>
 );
 
+/** The `https://` the chip already shows, as people paste or type it, once or more. */
+const HTTPS = /^\s*(?:https:\/\/)+/iu;
+
+/** Another scheme (`http://`), which stays as typed: the chip hides so it doesn't contradict it. */
+const OTHER_SCHEME = /^\s*[a-z][a-z\d+.-]*:\/\//iu;
+
+/** The text without the `https://` the chip shows. */
+function withoutHttps(text: string): string {
+	return text.replace(HTTPS, "");
+}
+
+/**
+ * Keeps the chip and the text from both saying `https://`: drops it from the field as people paste
+ * or type it, and hides the chip while the text has another scheme. Without JavaScript the text
+ * posts as it is, and the server accepts it either way.
+ */
+function useSchemeChip(
+	defaultValue: string | undefined,
+): readonly [boolean, (event: ChangeEvent<HTMLInputElement>) => void] {
+	const [chip, setChip] = useState(() => !OTHER_SCHEME.test(withoutHttps(defaultValue ?? "")));
+	const onChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+		const field = event.target;
+		const text = withoutHttps(field.value);
+		if (text !== field.value) {
+			field.value = text;
+		}
+		setChip(!OTHER_SCHEME.test(text));
+	}, []);
+	return [chip, onChange];
+}
+
 /** The error under the field, if any. */
 function errorMessage(error: string | undefined): Message | undefined {
 	return error === undefined ? error : { tone: "error", text: error };
@@ -53,6 +88,7 @@ function Pill({
 	/** The error's id, when there is one: the field is then invalid, and described by it. */
 	readonly messageId: string | undefined;
 }) {
+	const [chip, onChange] = useSchemeChip(defaultValue);
 	// Whole class names, so Tailwind finds them.
 	const border =
 		messageId === undefined
@@ -65,7 +101,7 @@ function Pill({
 			<div
 				className={`flex min-h-[52px] min-w-0 flex-1 items-center gap-2 rounded-pill border-firm bg-surface-raised py-1 pl-1.5 ${border.field} max-sm:focus-within:outline-focus max-sm:focus-within:outline-offset-2 max-sm:focus-within:outline-violet sm:min-h-0 sm:border-0 sm:p-0`}
 			>
-				{HTTPS_CHIP}
+				{chip && HTTPS_CHIP}
 				<input
 					id={id}
 					name={name}
@@ -74,7 +110,10 @@ function Pill({
 					autoComplete="url"
 					autoCapitalize="none"
 					spellCheck={false}
-					defaultValue={defaultValue}
+					defaultValue={
+						defaultValue === undefined ? defaultValue : withoutHttps(defaultValue)
+					}
+					onChange={onChange}
 					placeholder={placeholder}
 					aria-invalid={messageId === undefined ? undefined : true}
 					aria-describedby={messageId}
