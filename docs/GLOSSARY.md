@@ -42,7 +42,7 @@ The kind of content a code holds, which decides how it is encoded and what scann
 
 ### Dashboard
 
-The signed-in part of KODE, where a person will manage their short links, bio page and stats. It has its own host, `app.kode.eus` (`app.localhost` under `next dev`), which serves every path from the internal `dashboard` segment; `/dashboard/…` on the site redirects there. Code: the `src/app/dashboard/` segment, and `appHostFor` and `hostRouting` ([src/shared/routing/host-routing.ts](../src/shared/routing/host-routing.ts)). Basque: _Arbela_.
+The signed-in part of KODE, where a person will manage their short links, bio page and stats. It has its own host, `app.kode.eus` (`app.localhost` under `next dev`), which serves every path from the internal `dashboard` segment; `/dashboard/…` on the site redirects there. Its sections are Hasiera, Editorea, Laburdurak, QR kodeak, Estatistikak and Ezarpenak; on phones the bar at the bottom has room for five buttons, so the last, "Gehiago", lists the tools that don't fit (Laburdurak and QR kodeak). Code: the `src/app/dashboard/` segment, `SectionNav` ([src/app/dashboard/(signed-in)/section-nav.tsx](<../src/app/dashboard/(signed-in)/section-nav.tsx>)) over `DashboardNav` ([src/shared/ui/dashboard-nav.tsx](../src/shared/ui/dashboard-nav.tsx)), and `appHostFor` and `hostRouting` ([src/shared/routing/host-routing.ts](../src/shared/routing/host-routing.ts)). Basque: _Arbela_; the fifth button, _Gehiago_.
 
 ### Data export
 

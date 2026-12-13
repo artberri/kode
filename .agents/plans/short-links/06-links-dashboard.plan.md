@@ -87,7 +87,7 @@ The dashboard's link tool, on the design drafted while planning: two new section
 - [x] `PasteField`, `CopyButton`, `OverflowMenu`, `ShortLinkCard`; `DashboardNav` with "Gehiago"
 - [x] Messages under `dashboard_links_…` (`dashboard_qr_codes_…` wait for phase 3, which adds QR kodeak)
 - [ ] Update the design system: `DashboardNav` (README, preview), new `PasteField`, `CopyButton`, `OverflowMenu` (README, preview, `bundle.js`, `bundle.css`, `index.d.ts`), `design-system.json` `lastChange`
-- [ ] Write this phase's **Terms** to their glossary
+- [x] Write this phase's **Terms** to their glossary
 
 **Verify:**
 
