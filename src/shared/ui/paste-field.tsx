@@ -60,10 +60,10 @@ function Pill({
 			: { field: "border-danger", pill: "sm:border-danger" };
 	return (
 		<div
-			className={`flex flex-col gap-2 sm:flex-row sm:items-center sm:rounded-pill sm:border-firm sm:bg-surface-raised ${SIZES[size].box} ${border.pill}`}
+			className={`flex flex-col gap-2 sm:flex-row sm:items-center sm:rounded-pill sm:border-firm sm:bg-surface-raised ${SIZES[size].box} ${border.pill} sm:has-[input:focus-visible]:outline-focus sm:has-[input:focus-visible]:outline-offset-2 sm:has-[input:focus-visible]:outline-violet`}
 		>
 			<div
-				className={`flex min-h-[52px] min-w-0 flex-1 items-center gap-2 rounded-pill border-firm bg-surface-raised py-1 pl-1.5 ${border.field} focus-within:outline-focus focus-within:outline-offset-2 focus-within:outline-violet sm:min-h-0 sm:border-0 sm:p-0`}
+				className={`flex min-h-[52px] min-w-0 flex-1 items-center gap-2 rounded-pill border-firm bg-surface-raised py-1 pl-1.5 ${border.field} max-sm:focus-within:outline-focus max-sm:focus-within:outline-offset-2 max-sm:focus-within:outline-violet sm:min-h-0 sm:border-0 sm:p-0`}
 			>
 				{HTTPS_CHIP}
 				<input
