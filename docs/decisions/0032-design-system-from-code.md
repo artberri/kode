@@ -1,6 +1,6 @@
 # 0032: Build the design-system artifact from the code
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
