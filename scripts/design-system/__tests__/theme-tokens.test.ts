@@ -74,13 +74,13 @@ describe("the design system's fonts", () => {
 	it.each([
 		["Unbounded", "fonts/unbounded-latin-wght-normal.woff2"],
 		["DM Sans", "fonts/dm-sans-latin-wght-normal.woff2"],
-	])("lists %s in type.fonts as %s, a file in design-system/", (family, file) => {
+	])("lists %s in type.fonts as %s, a file the build copies from src/app/", (family, file) => {
 		expect(
 			tokens.type.fonts.map((font) => ({ family: font.family, file: font.file })),
 		).toContainEqual({
 			family,
 			file,
 		});
-		expect(readFileSync(path.join("design-system", file)).length).toBeGreaterThan(0);
+		expect(readFileSync(path.join("src/app", file)).length).toBeGreaterThan(0);
 	});
 });

@@ -149,7 +149,6 @@ describe("the hand-written files", () => {
 		"components/Cover/preview.html",
 		"components/Button/README.md",
 		"components/Button/preview.html",
-		"fonts/OFL-unbounded.txt",
 	])("copies %s from design-system/ as it is", async (file) => {
 		const [built, source] = await Promise.all([
 			readFile(path.join(outDir, file), "utf8"),
@@ -164,6 +163,21 @@ describe("the hand-written files", () => {
 			await expect(stat(path.join(outDir, file))).rejects.toThrow(/ENOENT/u);
 		},
 	);
+});
+
+describe("the fonts", () => {
+	it.each([
+		"unbounded-latin-wght-normal.woff2",
+		"OFL-unbounded.txt",
+		"dm-sans-latin-wght-normal.woff2",
+		"OFL-dm-sans.txt",
+	])("copies %s from src/app/fonts/, the site's one copy", async (font) => {
+		const [built, source] = await Promise.all([
+			readFile(path.join(outDir, "fonts", font)),
+			readFile(path.join("src/app/fonts", font)),
+		]);
+		expect(built.equals(source)).toBe(true);
+	});
 });
 
 describe("a build from a broken entry", () => {

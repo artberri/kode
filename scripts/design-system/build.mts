@@ -1,10 +1,11 @@
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { build, type BuildOptions as EsbuildOptions, type Plugin } from "esbuild";
 import reactPackage from "react/package.json" with { type: "json" };
 
+import { checkComponentFolders, copyContent } from "./content.mts";
 import { buildDeclarations } from "./declarations.mts";
 import { run } from "./run.mts";
 
@@ -18,11 +19,6 @@ const ROOT = path.resolve(import.meta.dirname, "../..");
 const SOURCES = path.join(ROOT, "design-system");
 const BIN = path.join(ROOT, "node_modules/.bin");
 const NAMESPACE = "Kode";
-/** What the artifact gets from design-system/ as it is: the build's own inputs stay behind. */
-const CONTENT = ["README.md", "tokens.json", "assets", "components", "fonts"];
-/** A preview folder that shows no component: the brand book's cover. */
-const NOT_COMPONENTS = new Set(["Cover"]);
-
 export interface BuildOptions {
 	/** The folder that stands for the artifact's `project/`. */
 	readonly outDir: string;
@@ -40,7 +36,7 @@ export async function buildDesignSystem({
 	const components = await listComponents(entry);
 	await checkComponentFolders(content, components);
 	await mkdir(path.join(outDir, "components/lib"), { recursive: true });
-	await copyContent(content, outDir);
+	await copyContent(ROOT, content, outDir);
 	await Promise.all([
 		bundleComponents(entry, components, path.join(outDir, "components/bundle.js")),
 		bundleReact(path.join(outDir, "components/lib")),
@@ -48,42 +44,6 @@ export async function buildDesignSystem({
 		buildDeclarations(ROOT, path.join(outDir, "components/index.d.ts")),
 	]);
 	await checkInlinable(outDir);
-}
-
-/**
- * Each component folder (its README and preview) must have its component in the bundle, or the
- * artifact would show a card for something that doesn't exist.
- */
-async function checkComponentFolders(
-	content: string,
-	components: readonly string[],
-): Promise<void> {
-	const folders = await readdir(path.join(content, "components"), { withFileTypes: true }).catch(
-		() => [],
-	);
-	const stray = folders
-		.filter((folder) => folder.isDirectory() && !NOT_COMPONENTS.has(folder.name))
-		.map((folder) => folder.name)
-		.filter((name) => !components.includes(name));
-	if (stray.length > 0) {
-		throw new Error(
-			`design-system/components/ has folders for no bundled component: ${stray.join(", ")}.`,
-		);
-	}
-}
-
-/** Copies the hand-written files that exist into the output, as they are. */
-async function copyContent(content: string, outDir: string): Promise<void> {
-	await Promise.all(
-		CONTENT.map(async (entry) => {
-			await cp(path.join(content, entry), path.join(outDir, entry), {
-				recursive: true,
-			}).catch((error: unknown) => {
-				if (!(error instanceof Error && "code" in error && error.code === "ENOENT"))
-					throw error;
-			});
-		}),
-	);
 }
 
 const COMMON: EsbuildOptions = {
