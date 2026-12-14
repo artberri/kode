@@ -40,6 +40,17 @@ function ignore(): void {
 
 const radio = { name: "format", legend: "Format", onChange: ignore } as const;
 
+/**
+ * Exports that are parts of another component, by the component whose preview shows them: they
+ * have no folder in `design-system/components/`, so the catalogue shows no card for them. Any
+ * other export without a folder is a component missing its README and preview.
+ */
+export const PARTS: Readonly<Record<string, ComponentName>> = {
+	TabPanel: "Tabs",
+	OverflowMenuLink: "OverflowMenu",
+	OverflowMenuButton: "OverflowMenu",
+};
+
 export const COMPONENT_PROPS: PropsTable = {
 	Logo: () => ({ variant: "full" }),
 	Icon: () => ({ name: "link", label: "Link" }),

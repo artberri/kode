@@ -21,24 +21,26 @@ const NOT_COMPONENTS = new Set(["Cover"]);
 
 /**
  * Each component folder (its README and preview) must have its component in the bundle, or the
- * artifact would show a card for something that doesn't exist.
+ * artifact would show a card for something that doesn't exist. Returns the folders: the catalogue
+ * lists only the components that have one, and the rest are parts another preview shows.
  */
 export async function checkComponentFolders(
 	content: string,
 	components: readonly string[],
-): Promise<void> {
+): Promise<ReadonlySet<string>> {
 	const folders = await readdir(path.join(content, "components"), { withFileTypes: true }).catch(
 		() => [],
 	);
-	const stray = folders
+	const names = folders
 		.filter((folder) => folder.isDirectory() && !NOT_COMPONENTS.has(folder.name))
-		.map((folder) => folder.name)
-		.filter((name) => !components.includes(name));
+		.map((folder) => folder.name);
+	const stray = names.filter((name) => !components.includes(name));
 	if (stray.length > 0) {
 		throw new Error(
 			`design-system/components/ has folders for no bundled component: ${stray.join(", ")}.`,
 		);
 	}
+	return new Set(names);
 }
 
 /** Copies the hand-written files that exist, and the fonts, into the output, as they are. */
