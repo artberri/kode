@@ -1,0 +1,26 @@
+<!-- @dsCard group="Forms" height=140 subtitle="hidden · Erakutsi toggle" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>PasswordField</title>
+	</head>
+	<body>
+		<div id="root" style="max-width: 520px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function Live() {
+				var s = React.useState("kafea-beti-2026");
+				return h(K.PasswordField, {
+					id: "pass",
+					label: "Pasahitza",
+					value: s[0],
+					onChange: s[1],
+					hint: "Pasahitza ez da zure gailutik ateratzen: QRa hemen bertan sortzen da.",
+				});
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

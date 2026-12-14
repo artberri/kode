@@ -1,0 +1,74 @@
+<!-- @dsCard group="Layout" height=380 subtitle="straight · tilted, butter · mint stubs" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>QrSticker</title>
+		<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+	</head>
+	<body>
+		<div
+			id="root"
+			class="kd-row"
+			style="gap: 40px; padding: 12px 20px; align-items: flex-start"
+		></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function code(text, dots) {
+				var qr = window.qrcode(0, "Q");
+				qr.addData(text);
+				qr.make();
+				var n = qr.getModuleCount(),
+					body = "",
+					corners = "";
+				function finder(r, c) {
+					return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+				}
+				for (var r = 0; r < n; r++)
+					for (var c = 0; c < n; c++) {
+						if (!qr.isDark(r, c)) continue;
+						var cell = dots
+							? "M" +
+								(c + 0.08) +
+								" " +
+								(r + 0.5) +
+								"a0.42 0.42 0 1 0 0.84 0a0.42 0.42 0 1 0 -0.84 0Z"
+							: "M" + c + " " + r + "h1v1h-1Z";
+						if (finder(r, c)) corners += "M" + c + " " + r + "h1v1h-1Z";
+						else body += cell;
+					}
+				return h(
+					"svg",
+					{
+						viewBox: "0 0 " + n + " " + n,
+						role: "img",
+						"aria-label": "QR kodea: " + text,
+					},
+					h("path", { d: body, fill: "var(--ink)" }),
+					h("path", { d: corners, fill: "var(--violet)" }),
+				);
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(
+					React.Fragment,
+					null,
+					h(
+						"div",
+						{ style: { width: 230 } },
+						h(K.QrSticker, { label: "Eskaneatu" }, code("https://kode.eus/", false)),
+					),
+					h(
+						"div",
+						{ style: { width: 230 } },
+						h(
+							K.QrSticker,
+							{ label: "Menua", tone: "mint", tilt: true },
+							code("https://kode.eus/menua", true),
+						),
+					),
+				),
+			);
+		</script>
+	</body>
+</html>

@@ -1,0 +1,39 @@
+<!-- @dsCard group="Actions" height=200 subtitle="open" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>OverflowMenu</title>
+	</head>
+	<body>
+		<div id="root" style="display: flex; justify-content: flex-end; max-width: 320px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(
+					K.OverflowMenu,
+					{ label: "Aukera gehiago: Proba" },
+					h(
+						K.OverflowMenuLink,
+						{ href: "#", icon: "external-link", newTab: true },
+						"Ireki",
+					),
+					h(
+						"form",
+						{
+							onSubmit: function (e) {
+								e.preventDefault();
+							},
+						},
+						h(K.OverflowMenuButton, { icon: "pause" }, "Eten"),
+					),
+				),
+			);
+			setTimeout(function () {
+				var d = document.querySelector(".kd-omenu");
+				if (d) d.open = true;
+			}, 0);
+		</script>
+	</body>
+</html>

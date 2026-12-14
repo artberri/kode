@@ -1,0 +1,25 @@
+<!-- @dsCard group="QR" height=250 subtitle="arina · ertaina · trinkoa" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>DensityMeter</title>
+	</head>
+	<body>
+		<div id="root" style="max-width: 320px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function Live() {
+				return h(
+					"div",
+					{ className: "kd-stack", style: { gap: 20 } },
+					h(K.DensityMeter, { modules: 29 }),
+					h(K.DensityMeter, { modules: 57 }),
+					h(K.DensityMeter, { modules: 77 }),
+				);
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

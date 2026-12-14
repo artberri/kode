@@ -1,0 +1,133 @@
+<!-- @dsCard group="Forms" height=290 subtitle="md frames · sm corner shapes, legend shown" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>OptionTiles</title>
+	</head>
+	<body>
+		<div id="root" class="kd-stack" style="max-width: 620px; gap: 20px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function art(markup, w, hgt) {
+				return h("svg", {
+					viewBox: "0 0 40 44",
+					width: w || 36,
+					height: hgt || 40,
+					"aria-hidden": "true",
+					dangerouslySetInnerHTML: { __html: markup },
+				});
+			}
+			var ink = "#2A1740";
+			var frames = [
+				{
+					value: "none",
+					label: "Markorik ez",
+					icon: art(
+						'<circle cx="20" cy="22" r="14" fill="none" stroke="' +
+							ink +
+							'" stroke-width="2.4"/><path d="M10 32 L30 12" stroke="' +
+							ink +
+							'" stroke-width="2.4" stroke-linecap="round"/>',
+					),
+				},
+				{
+					value: "label",
+					label: "Etiketa",
+					icon: art(
+						'<rect x="6" y="3" width="28" height="38" rx="5" fill="' +
+							ink +
+							'"/><rect x="9" y="6" width="22" height="22" rx="3" fill="#fff"/><rect x="13" y="10" width="14" height="14" rx="1.5" fill="' +
+							ink +
+							'"/>',
+					),
+				},
+				{
+					value: "stamp",
+					label: "Zigilua",
+					icon: art(
+						'<rect x="6" y="3" width="28" height="38" rx="6" fill="#fff" stroke="' +
+							ink +
+							'" stroke-width="2.4"/><path d="M6 31 H34" stroke="' +
+							ink +
+							'" stroke-width="2.4" stroke-dasharray="3 3"/><rect x="13" y="9" width="14" height="14" rx="1.5" fill="' +
+							ink +
+							'"/>',
+					),
+				},
+				{
+					value: "clipboard",
+					label: "Arbela",
+					icon: art(
+						'<rect x="6.2" y="7.2" width="27.6" height="34.6" rx="3.5" fill="#fff" stroke="' +
+							ink +
+							'" stroke-width="2.4"/><rect x="14" y="4" width="12" height="6" rx="3" fill="' +
+							ink +
+							'"/><rect x="13" y="14" width="14" height="14" rx="1.5" fill="' +
+							ink +
+							'"/>',
+					),
+				},
+				{
+					value: "ticket",
+					label: "Tiketa",
+					icon: art(
+						'<path d="M8 4 H32 V40 L28 37 L24 40 L20 37 L16 40 L12 37 L8 40 Z" fill="#fff" stroke="' +
+							ink +
+							'" stroke-width="2.2" stroke-linejoin="round"/><rect x="13" y="10" width="14" height="14" rx="1.5" fill="' +
+							ink +
+							'"/>',
+					),
+				},
+			];
+			function ring(r1, r2) {
+				return h(
+					"svg",
+					{ viewBox: "-0.8 -0.8 8.6 8.6", width: 32, height: 32, "aria-hidden": "true" },
+					h("rect", {
+						x: 0.5,
+						y: 0.5,
+						width: 6,
+						height: 6,
+						rx: r1,
+						fill: "none",
+						stroke: ink,
+						strokeWidth: 1,
+					}),
+					h("rect", { x: 2, y: 2, width: 3, height: 3, rx: r2, fill: ink }),
+				);
+			}
+			var corners = [
+				{ value: "square", label: "Karratua", icon: ring(0, 0) },
+				{ value: "rounded", label: "Borobildua", icon: ring(1.8, 0.8) },
+				{ value: "circle", label: "Zirkulua", icon: ring(3, 1.5) },
+			];
+			function Live() {
+				var f = React.useState("stamp");
+				var c = React.useState("rounded");
+				return h(
+					React.Fragment,
+					null,
+					h(K.OptionTiles, {
+						name: "frame",
+						legend: "QRaren markoa",
+						items: frames,
+						value: f[0],
+						onChange: f[1],
+					}),
+					h(K.OptionTiles, {
+						name: "corner",
+						legend: "Izkinen markoa",
+						showLegend: true,
+						size: "sm",
+						items: corners,
+						value: c[0],
+						onChange: c[1],
+					}),
+				);
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

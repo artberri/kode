@@ -1,0 +1,37 @@
+<!-- @dsCard group="Forms" height=140 subtitle="start · end" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>DateTimeField</title>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function Live() {
+				var a = React.useState("2026-12-12T19:00"),
+					b = React.useState("2026-12-12T21:00");
+				return h(
+					"div",
+					{ className: "kd-row", style: { alignItems: "flex-start" } },
+					h(K.DateTimeField, {
+						id: "hasiera",
+						label: "Hasiera",
+						value: a[0],
+						onChange: a[1],
+					}),
+					h(K.DateTimeField, {
+						id: "amaiera",
+						label: "Amaiera",
+						value: b[0],
+						onChange: b[1],
+						min: a[0],
+					}),
+				);
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

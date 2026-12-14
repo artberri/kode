@@ -1,0 +1,23 @@
+<!-- @dsCard group="Brand" height=72 subtitle="dashed · butter" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Tag</title>
+	</head>
+	<body>
+		<div id="root" class="kd-row"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(
+					React.Fragment,
+					null,
+					h(K.Tag, null, "Doan · konturik gabe · euskaraz"),
+					h(K.Tag, { variant: "butter" }, "Berria"),
+				),
+			);
+		</script>
+	</body>
+</html>

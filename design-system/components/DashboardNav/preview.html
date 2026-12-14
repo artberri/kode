@@ -1,0 +1,39 @@
+<!-- @dsCard group="Dashboard" height=380 subtitle="tab bar with Gehiago open below 1024px · sidebar from 1024px" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>DashboardNav</title>
+	</head>
+	<body>
+		<div id="root" style="max-width: 390px; padding-top: 250px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(K.DashboardNav, {
+					label: "Arbela",
+					moreLabel: "Gehiago",
+					moreHeading: "Tresnak",
+					items: [
+						{ href: "#", label: "Hasiera", icon: "home", current: false },
+						{ href: "#", label: "Editorea", icon: "pencil", current: false },
+						{
+							href: "#laburdurak",
+							label: "Laburdurak",
+							icon: "short-link",
+							current: true,
+							more: "Esteka luzeak laburtu",
+						},
+						{ href: "#", label: "Estatistikak", icon: "chart", current: false },
+						{ href: "#", label: "Ezarpenak", icon: "settings", current: false },
+					],
+				}),
+			);
+			setTimeout(function () {
+				var d = document.querySelector(".kd-dnav-more");
+				if (d) d.open = true;
+			}, 0);
+		</script>
+	</body>
+</html>

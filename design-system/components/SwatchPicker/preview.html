@@ -1,0 +1,35 @@
+<!-- @dsCard group="Forms" height=110 subtitle="palette presets, legend shown" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>SwatchPicker</title>
+	</head>
+	<body>
+		<div id="root" style="padding: 8px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			var items = [
+				{ value: "violet", label: "Morea", color: "#6B3FA8" },
+				{ value: "lilac", label: "Lila", color: "#CDB8FF" },
+				{ value: "mint", label: "Menda", color: "#8EE6C9" },
+				{ value: "peach", label: "Mertxikia", color: "#FFC2A1" },
+				{ value: "butter", label: "Gurina", color: "#FFE58F" },
+				{ value: "ink", label: "Gaua", color: "#2A1740" },
+			];
+			function Live() {
+				var s = React.useState("violet");
+				return h(K.SwatchPicker, {
+					name: "preset",
+					legend: "Paleta",
+					showLegend: true,
+					items: items,
+					value: s[0],
+					onChange: s[1],
+				});
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

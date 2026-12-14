@@ -100,7 +100,7 @@ Generate the design-system artifact from the repo: its components bundled from `
 
 **To-do:**
 
-- [ ] At the phase's start, read the artifact's current `project/` files and copy them into `design-system/`: `README.md`, `tokens.json`, `components/<Comp>/README.md` and `preview.html` for each component, `components/Cover/preview.html`, `assets/Logos/README.md`; the logo upload stays in the artifact's asset store. Note the artifact's version, for phase 3's check
+- [x] At the phase's start, read the artifact's current `project/` files and copy them into `design-system/`: `README.md`, `tokens.json`, `components/<Comp>/README.md` and `preview.html` for each component, `components/Cover/preview.html`, `assets/Logos/README.md`; the logo upload stays in the artifact's asset store. Note the artifact's version, for phase 3's check. Copied 2026-12-14 from artifact version `1797170760-ee5b`, 66 files, each matching the artifact's sha256
 - [ ] Read ASSETS.md's font rules; copy the two `.woff2` files and their OFL files into `design-system/fonts/`, list them in `tokens.json` `type.fonts`, and say in their ASSETS.md rows that the design system carries a copy
 - [ ] The build copies `design-system/` into its output next to the generated files
 - [ ] Rewrite each preview whose props differ from the real component's, so every preview renders with the built bundle

@@ -1,0 +1,37 @@
+<!-- @dsCard group="Forms" height=140 subtitle="country chip · ES default" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>PhoneField</title>
+	</head>
+	<body>
+		<div id="root" style="max-width: 520px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			var COUNTRIES = [
+				{ code: "ES", name: "Espainia", dial: "+34" },
+				{ code: "FR", name: "Frantzia", dial: "+33" },
+				{ code: "DE", name: "Alemania", dial: "+49" },
+				{ code: "GB", name: "Erresuma Batua", dial: "+44" },
+				{ code: "PT", name: "Portugal", dial: "+351" },
+			];
+			function Live() {
+				var v = React.useState("600 112 233"),
+					c = React.useState("ES");
+				return h(K.PhoneField, {
+					id: "tel",
+					label: "Telefono-zenbakia",
+					value: v[0],
+					onChange: v[1],
+					countries: COUNTRIES,
+					country: c[0],
+					onCountryChange: c[1],
+					hint: "Herrialdea zure nabigatzailearen hizkuntzatik hartu dugu; alda dezakezu.",
+				});
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

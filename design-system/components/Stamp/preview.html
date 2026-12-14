@@ -1,0 +1,24 @@
+<!-- @dsCard group="Brand" height=150 subtitle="mint · butter · peach" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Stamp</title>
+	</head>
+	<body>
+		<div id="root" class="kd-row" style="gap: 32px; padding: 8px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(
+					React.Fragment,
+					null,
+					h(K.Stamp, null, "Doan!"),
+					h(K.Stamp, { tone: "butter" }, "Berria"),
+					h(K.Stamp, { tone: "peach" }, "Kaixo"),
+				),
+			);
+		</script>
+	</body>
+</html>

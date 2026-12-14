@@ -1,0 +1,56 @@
+<!-- @dsCard group="Navigation" height=150 -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Tabs</title>
+	</head>
+	<body>
+		<div id="root" style="max-width: 560px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			var items = [
+				{ id: "frame", label: "Markoa" },
+				{ id: "shape", label: "Forma" },
+				{ id: "color", label: "Koloreak" },
+			];
+			var copy = {
+				frame: "Aukeratu QRaren inguruko markoa.",
+				shape: "Aukeratu puntuen eta izkinen forma.",
+				color: "Aukeratu koloreak.",
+			};
+			function Live() {
+				var s = React.useState("frame");
+				return h(
+					"div",
+					null,
+					h(K.Tabs, {
+						items: items,
+						value: s[0],
+						onChange: s[1],
+						label: "Diseinuaren atalak",
+						idPrefix: "dz",
+					}),
+					items.map(function (item) {
+						return h(
+							K.TabPanel,
+							{
+								key: item.id,
+								id: item.id,
+								idPrefix: "dz",
+								selected: s[0] === item.id,
+							},
+							h(
+								"p",
+								{ style: { margin: 0, paddingTop: 16, color: "var(--ink-muted)" } },
+								copy[item.id],
+							),
+						);
+					}),
+				);
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

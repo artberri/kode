@@ -1,0 +1,48 @@
+<!-- @dsCard group="Actions" height=170 subtitle="primary · secondary · outline · danger · disabled · pending, md and lg" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Button</title>
+	</head>
+	<body>
+		<div id="root" class="kd-stack"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(
+					React.Fragment,
+					null,
+					h(
+						"div",
+						{ className: "kd-row" },
+						h(
+							K.Button,
+							{ variant: "primary", size: "lg", icon: "download" },
+							"Deskargatu PNG",
+						),
+						h(
+							K.Button,
+							{ variant: "primary", size: "lg", disabled: true, icon: "download" },
+							"Deskargatu PNG",
+						),
+						h(
+							K.Button,
+							{ variant: "primary", size: "lg", pending: true },
+							"Hasi saioa",
+						),
+					),
+					h(
+						"div",
+						{ className: "kd-row" },
+						h(K.Button, { variant: "primary" }, "Hasi orain"),
+						h(K.Button, { variant: "secondary" }, "Sortu QRa"),
+						h(K.Button, { variant: "outline" }, "Berrezarri"),
+						h(K.Button, { variant: "danger", icon: "trash" }, "Ezabatu kontua…"),
+					),
+				),
+			);
+		</script>
+	</body>
+</html>

@@ -1,0 +1,21 @@
+<!-- @dsCard group="Actions" height=88 subtitle="press it: Kopiatuta for 2s" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>CopyButton</title>
+	</head>
+	<body>
+		<div id="root" class="kd-row"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(K.CopyButton, {
+					text: "https://kode.eus/k/abc234",
+					name: "Kopiatu kode.eus/k/abc234",
+				}),
+			);
+		</script>
+	</body>
+</html>
