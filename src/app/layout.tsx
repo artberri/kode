@@ -46,11 +46,14 @@ export function generateMetadata(): Metadata {
 export default function RootLayout({ children }: LayoutProps<"/">) {
 	// data-scroll-behavior: Next.js turns smooth scrolling off while it navigates between pages, so
 	// only in-page anchors, such as a document's table of contents, scroll smoothly; never for someone
-	// who asks for less motion.
+	// who asks for less motion. suppressHydrationWarning: browser extensions (LanguageTool's
+	// data-lt-installed, for one) add attributes to <html> before React loads; it covers this
+	// element's attributes only, never its children.
 	return (
 		<html
 			lang="eu"
 			data-scroll-behavior="smooth"
+			suppressHydrationWarning
 			className={`${unbounded.variable} ${dmSans.variable} motion-safe:scroll-smooth`}
 		>
 			<body>{children}</body>
