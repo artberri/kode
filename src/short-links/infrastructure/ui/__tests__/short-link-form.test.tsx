@@ -79,6 +79,20 @@ describe("ShortLinkForm", () => {
 			);
 		});
 
+		it("drops the https:// the field already shows from a pasted link, and keeps any other scheme", async () => {
+			renderCreate();
+			const user = userEvent.setup();
+			const destination = field("Nora eraman behar du?");
+
+			await user.click(destination);
+			await user.paste("HTTPS://adibidea.eus/kontzertuak");
+			expect(destination).toHaveValue("adibidea.eus/kontzertuak");
+
+			await user.clear(destination);
+			await user.paste("http://adibidea.eus");
+			expect(destination).toHaveValue("http://adibidea.eus");
+		});
+
 		it("posts every field, and the code it proposed", async () => {
 			const action = renderCreate();
 			const user = userEvent.setup();

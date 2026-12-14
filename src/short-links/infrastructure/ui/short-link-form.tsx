@@ -28,9 +28,12 @@ export type ShortLinkFormProps = {
 	| { readonly mode: "edit"; readonly link: ShortLinkView }
 );
 
-/** What the person sees in the destination field: the "https://" chip stands for the scheme. */
+/**
+ * What the person sees in the destination field: the "https://" chip stands for the scheme, so a
+ * stored or pasted link drops it. Another scheme stays, for the server to judge.
+ */
 function shownDestination(destination: string): string {
-	return destination.startsWith("https://") ? destination.slice("https://".length) : destination;
+	return destination.trimStart().replace(/^https:\/\//iu, "");
 }
 
 /** The form's first state: the proposed code to create, the link's details to edit. */
@@ -91,7 +94,8 @@ export function ShortLinkForm(props: ShortLinkFormProps) {
 		setValues(shown.values);
 	}
 	const change = useCallback((key: keyof ShortLinkFormValues, value: string) => {
-		setValues((previous) => ({ ...previous, [key]: value }));
+		const typed = key === "destination" ? shownDestination(value) : value;
+		setValues((previous) => ({ ...previous, [key]: typed }));
 	}, []);
 	return (
 		<form action={formAction} noValidate className="m-0 flex flex-col gap-space-6">
