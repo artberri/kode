@@ -23,6 +23,8 @@ export const RESERVED_CODES: readonly string[] = [
 	"sartu",
 	"esteka-etenda",
 	"esteka-blokeatuta",
+	// The dashboard's new-link form is at /laburdurak/berria, beside each link's /laburdurak/<code>.
+	"berria",
 ];
 
 export type ShortLinkCode = string & { readonly __brand: "ShortLinkCode" };
