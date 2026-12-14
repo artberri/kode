@@ -87,7 +87,7 @@ Generate the design-system artifact from the repo: its components bundled from `
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] Both previews render live in the test artifact with React 19 from `components/lib/`, or risk 1's fallback is in place and recorded.
 
-## Phase 2: Keep the whole artifact in the repo
+## Phase 2: Keep the whole artifact in the repo ✅
 
 > Sign-off: the user checks every component preview in the test artifact.
 
@@ -104,12 +104,12 @@ Generate the design-system artifact from the repo: its components bundled from `
 - [x] Read ASSETS.md's font rules; the build copies the two `.woff2` files and their OFL files from `src/app/fonts/` into its `fonts/` (one copy in the repo, the user's call: a second copy in `design-system/fonts/` could drift from the site's), `tokens.json` lists them in `type.fonts`, and their ASSETS.md rows say the design-system artifact gets them
 - [x] The build copies `design-system/` into its output next to the generated files
 - [x] Rewrite each preview whose props differ from the real component's, so every preview renders with the built bundle. Tabs needed `TabPanel`, which its README documents, so the bundle exports it; OptionTiles' `var frames` was `window.frames`; TicketCard's `SegmentedControl` had no `value`; DashboardNav and OverflowMenu opened their menu through the old port's class names, and now open the real `<details>` after a `flushSync` render. The build suite renders every preview and fails on an error or an empty `#root`
-- [ ] Publish the full build to the test artifact and check every preview; then delete the test artifact with the user's go-ahead
+- [x] Publish the full build to the test artifact and check every preview; then delete the test artifact with the user's go-ahead. Published 2026-12-14 as version `1797237404-0f58`; the user checked every preview
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] Every preview renders live in the test artifact (B7), checked by the user.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] Every preview renders live in the test artifact (B7), checked by the user.
 
 ## Phase 3: Publish from the build, and make it the way the artifact changes
 
@@ -133,4 +133,4 @@ Generate the design-system artifact from the repo: its components bundled from `
 
 ## Next step
 
-Phase 2: keep the whole artifact in the repo. Start it right after phase 1 merges, so the copy of the artifact's files is fresh (risk 6). Phase 3 can follow: [0032](../../../docs/decisions/0032-design-system-from-code.md) is accepted.
+Phase 3: the `sync-design-system` skill, the docs that point at it, and the first real publish. Start it after phase 2 merges. Before publishing, check the real artifact is still at version `1797170760-ee5b`, the one phase 2 copied (risk 6); if it moved, copy its changes into `design-system/` first. The test artifact was deleted at the end of phase 2.
