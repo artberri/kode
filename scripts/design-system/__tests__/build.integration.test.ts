@@ -14,7 +14,7 @@ import {
 	openPreview,
 	renderOnPage,
 } from "../__testing__/artifact-page";
-import { elementOf, isComponentName } from "../__testing__/component-props";
+import { elementOf, isComponentName, PARTS } from "../__testing__/component-props";
 import { buildDesignSystem } from "../build.mts";
 
 const MB = 1024 * 1024;
@@ -26,6 +26,7 @@ const FONTS = ["unbounded-latin-wght-normal.woff2", "dm-sans-latin-wght-normal.w
 const PREVIEWS = (await readdir("design-system/components", { withFileTypes: true }))
 	.filter((entry) => entry.isDirectory() && entry.name !== "Cover")
 	.map((entry) => entry.name);
+const FOLDERS = new Set(PREVIEWS);
 
 function ignore(): void {
 	// A stand-in that does nothing.
@@ -81,7 +82,7 @@ describe("the built bundle", () => {
 		expect(NAMES).toEqual(EXPORTS);
 	});
 
-	it("starts with a header that lists every export, in the entry's order", () => {
+	it("starts with a header that lists every export with a folder, in the entry's order", () => {
 		const firstLine = bundle.slice(0, bundle.indexOf("\n"));
 		expect(firstLine).toMatch(/^\/\* @ds-bundle: \{.*\} \*\/$/u);
 		const header: unknown = JSON.parse(
@@ -91,8 +92,14 @@ describe("the built bundle", () => {
 		expect(header).toStrictEqual({
 			format: 4,
 			namespace: "Kode",
-			components: order.map((name) => ({ name })),
+			components: order.filter((name) => FOLDERS.has(name)).map((name) => ({ name })),
 		});
+	});
+
+	it("leaves out of the header only the parts another component's preview shows", () => {
+		const withoutFolder = NAMES.filter((name) => !FOLDERS.has(name));
+		expect(withoutFolder).toStrictEqual(Object.keys(PARTS).toSorted());
+		expect(Object.values(PARTS).every((parent) => FOLDERS.has(parent))).toBe(true);
 	});
 
 	it("puts every component on window.Kode", () => {

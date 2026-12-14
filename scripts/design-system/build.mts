@@ -34,11 +34,15 @@ export async function buildDesignSystem({
 	content = SOURCES,
 }: BuildOptions): Promise<void> {
 	const components = await listComponents(entry);
-	await checkComponentFolders(content, components);
+	const folders = await checkComponentFolders(content, components);
 	await mkdir(path.join(outDir, "components/lib"), { recursive: true });
 	await copyContent(ROOT, content, outDir);
 	await Promise.all([
-		bundleComponents(entry, components, path.join(outDir, "components/bundle.js")),
+		bundleComponents(
+			entry,
+			components.filter((name) => folders.has(name)),
+			path.join(outDir, "components/bundle.js"),
+		),
 		bundleReact(path.join(outDir, "components/lib")),
 		buildStylesheet(path.join(outDir, "components/bundle.css")),
 		buildDeclarations(ROOT, path.join(outDir, "components/index.d.ts")),
