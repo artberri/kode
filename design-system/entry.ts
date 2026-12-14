@@ -10,6 +10,7 @@ export { StepLabel } from "@/shared/ui/step-label";
 export { UrlField } from "@/shared/ui/url-field";
 export { TextField } from "@/shared/ui/text-field";
 export { Tabs, TabPanel } from "@/shared/ui/tabs";
+export { SectionTabs } from "@/shared/ui/section-tabs";
 export { OptionTiles } from "@/shared/ui/option-tiles";
 export { SegmentedControl } from "@/shared/ui/segmented-control";
 export { SwatchPicker } from "@/shared/ui/swatch-picker";
