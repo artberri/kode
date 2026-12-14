@@ -1,11 +1,42 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { FormAction, PasteAnswer } from "../../web/link-list-handlers";
 import { PasteLinkForm } from "../paste-link-form";
 
+/** Where a full page load would go, in a test that stays on its page. */
+function stay(_url: string | URL): void {
+	// The page stays where it is.
+}
+
+afterEach(() => {
+	vi.restoreAllMocks();
+});
+
 describe("PasteLinkForm", () => {
+	it("keeps the pasted link, and the button pending, while the new link's page loads", async () => {
+		const assign = vi.spyOn(window.location, "assign").mockImplementation(stay);
+		const user = userEvent.setup();
+		const action = vi.fn<FormAction<PasteAnswer>>(() =>
+			Promise.resolve({ status: "created", redirectTo: "/laburdurak/abc234?sortuta=1" }),
+		);
+		render(<PasteLinkForm action={action} />);
+		const field = screen.getByRole("textbox", { name: "Esteka luzea" });
+
+		await user.type(field, "adibidea.eus/kontzertuak");
+		await user.click(screen.getByRole("button", { name: "Laburtu" }));
+
+		await vi.waitFor(() => {
+			expect(assign).toHaveBeenCalledWith("/laburdurak/abc234?sortuta=1");
+		});
+		expect(field).toHaveValue("adibidea.eus/kontzertuak");
+		expect(screen.getByRole("button", { name: "Laburtu" })).toHaveAttribute(
+			"aria-disabled",
+			"true",
+		);
+	});
+
 	it("posts what was pasted as the destination", async () => {
 		const user = userEvent.setup();
 		const action = vi.fn<FormAction<PasteAnswer>>(() =>

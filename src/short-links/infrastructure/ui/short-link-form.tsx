@@ -84,14 +84,17 @@ function HiddenFields(props: ShortLinkFormProps) {
  */
 export function ShortLinkForm(props: ShortLinkFormProps) {
 	const [state, formAction] = useActionState(props.action, initialState(props));
-	useFullPageRedirect(state);
+	const leaving = useFullPageRedirect(state);
 	const shown = "values" in state ? state : initialState(props);
 	const [values, setValues] = useState<ShortLinkFormValues>(shown.values);
-	// After a post, the fields show what the server got back, as they do without JavaScript.
+	// After a refused post, the fields show what the server got back, as they do without
+	// JavaScript. One that leads to another page keeps them, until that page shows.
 	const [answered, setAnswered] = useState(state);
 	if (answered !== state) {
 		setAnswered(state);
-		setValues(shown.values);
+		if ("values" in state) {
+			setValues(state.values);
+		}
 	}
 	const change = useCallback((key: keyof ShortLinkFormValues, value: string) => {
 		const typed = key === "destination" ? shownDestination(value) : value;
@@ -109,7 +112,7 @@ export function ShortLinkForm(props: ShortLinkFormProps) {
 				values={values}
 				onChange={change}
 			/>
-			<FormButtons creating={props.mode === "create"} />
+			<FormButtons creating={props.mode === "create"} leaving={leaving} />
 		</form>
 	);
 }

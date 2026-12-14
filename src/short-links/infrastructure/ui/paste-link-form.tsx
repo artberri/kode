@@ -44,7 +44,7 @@ function errorFor(status: PasteFormState["status"]): string | undefined {
  */
 export function PasteLinkForm({ action, size = "md", labelHidden = false }: PasteLinkFormProps) {
 	const [state, formAction] = useActionState(action, INITIAL);
-	useFullPageRedirect(state);
+	const leaving = useFullPageRedirect(state);
 	const typed = "destination" in state ? state : INITIAL;
 	return (
 		<form action={formAction} noValidate className="m-0">
@@ -58,6 +58,7 @@ export function PasteLinkForm({ action, size = "md", labelHidden = false }: Past
 				size={size}
 				defaultValue={typed.destination}
 				error={errorFor(typed.status)}
+				leaving={leaving}
 			/>
 		</form>
 	);

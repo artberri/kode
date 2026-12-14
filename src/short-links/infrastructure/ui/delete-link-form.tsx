@@ -21,7 +21,7 @@ interface DeleteLinkFormProps {
 /** "Ezabatu betiko", which deletes the link and goes back to the list, and "Utzi", back to its page. */
 export function DeleteLinkForm({ code, action }: DeleteLinkFormProps) {
 	const [state, formAction] = useActionState(action, { status: "idle" });
-	useFullPageRedirect(state);
+	const leaving = useFullPageRedirect(state);
 	return (
 		<form action={formAction} className="m-0 flex flex-col gap-space-5">
 			{state.status === "refused" && (
@@ -29,7 +29,7 @@ export function DeleteLinkForm({ code, action }: DeleteLinkFormProps) {
 			)}
 			<input type="hidden" name={LINK_CODE_FIELD} value={code} />
 			<div className="flex flex-wrap items-center gap-3">
-				<SubmitButton variant="danger" icon="trash">
+				<SubmitButton variant="danger" icon="trash" leaving={leaving}>
 					{m.dashboard_link_delete_submit()}
 				</SubmitButton>
 				<Button variant="outline" href={linkPagePath(code)}>

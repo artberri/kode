@@ -187,18 +187,29 @@ export function EditNote({ code }: { readonly code: string }) {
 }
 
 /** "Sortu laburdura" and "Utzi" to create, "Gorde aldaketak" to edit. */
-export function FormButtons({ creating }: { readonly creating: boolean }) {
+export function FormButtons({
+	creating,
+	leaving,
+}: {
+	readonly creating: boolean;
+	/** The post answered with the link's page, which is loading. */
+	readonly leaving: boolean;
+}) {
 	return (
 		<div className="flex flex-wrap items-center gap-3">
 			{creating ? (
 				<>
-					<SubmitButton>{m.dashboard_links_form_create_submit()}</SubmitButton>
+					<SubmitButton leaving={leaving}>
+						{m.dashboard_links_form_create_submit()}
+					</SubmitButton>
 					<Button variant="outline" href={LINKS_PAGE}>
 						{m.dashboard_links_form_cancel()}
 					</Button>
 				</>
 			) : (
-				<SubmitButton>{m.dashboard_links_form_edit_submit()}</SubmitButton>
+				<SubmitButton leaving={leaving}>
+					{m.dashboard_links_form_edit_submit()}
+				</SubmitButton>
 			)}
 		</div>
 	);

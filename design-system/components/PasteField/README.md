@@ -8,3 +8,4 @@ A link field with its submit button inside one pill, for pasting a long link and
 - From 640px the button sits inside the pill, on the right. Below it drops under the field, full width, and the field keeps its own pill.
 - One violet focus ring goes around the whole pill while the text field has focus; the button draws its own when it has focus.
 - `error` turns the border `danger`, marks the field invalid and is announced under it. `defaultValue` keeps what was typed after a post that came back with an error.
+- `leaving` is for a post that answered with another page, still loading: the field keeps what was typed and the button stays pending until that page shows, so the form never looks emptied or done.

@@ -7,8 +7,11 @@ import { useEffect } from "react";
  * action would have Next.js fetch the next page on the server and swap it in without one, and that
  * fetch can miss the app host's rewrite, so `/` came back as the site's home page
  * (docs/FOOTGUNS.md). Without JavaScript the action still redirects, with a plain 303.
+ *
+ * Returns whether the page is leaving: the answer named another page, which is loading. Until it
+ * shows, a form keeps what was typed and its button pending (`SubmitButton`'s `leaving`).
  */
-export function useFullPageRedirect(state: object): void {
+export function useFullPageRedirect(state: object): boolean {
 	const to =
 		"redirectTo" in state && typeof state.redirectTo === "string"
 			? state.redirectTo
@@ -18,4 +21,5 @@ export function useFullPageRedirect(state: object): void {
 			window.location.assign(to);
 		}
 	}, [to]);
+	return to !== undefined;
 }

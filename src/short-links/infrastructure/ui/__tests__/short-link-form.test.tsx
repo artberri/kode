@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CreateShortLinkInvalid } from "../../../application/create-short-link";
 import type { ShortLinkView } from "../../../application/short-link-view";
@@ -59,8 +59,44 @@ function renderEdit() {
 	return action;
 }
 
+/** Where a full page load would go, in a test that stays on its page. */
+function stay(_url: string | URL): void {
+	// The page stays where it is.
+}
+
+afterEach(() => {
+	vi.restoreAllMocks();
+});
+
 describe("ShortLinkForm", () => {
 	describe("creating a link", () => {
+		it("keeps what was typed, and the button pending, while the new link's page loads", async () => {
+			const assign = vi.spyOn(window.location, "assign").mockImplementation(stay);
+			renderCreate(
+				vi.fn<FormAction<ShortLinkFormAnswer>>(() =>
+					Promise.resolve({
+						status: "created",
+						redirectTo: "/laburdurak/udaberria?sortuta=1",
+					}),
+				),
+			);
+			const user = userEvent.setup();
+
+			await user.type(field("Nora eraman behar du?"), "adibidea.eus");
+			await user.type(field("Izenburua (aukerakoa)"), "Udaberria");
+			await post();
+
+			await vi.waitFor(() => {
+				expect(assign).toHaveBeenCalledWith("/laburdurak/udaberria?sortuta=1");
+			});
+			expect(field("Nora eraman behar du?")).toHaveValue("adibidea.eus");
+			expect(field("Izenburua (aukerakoa)")).toHaveValue("Udaberria");
+			expect(screen.getByRole("button", { name: "Sortu laburdura" })).toHaveAttribute(
+				"aria-disabled",
+				"true",
+			);
+		});
+
 		it("has the destination, a proposed code after kode.eus/k/, an optional title and a folded campaign", () => {
 			renderCreate();
 

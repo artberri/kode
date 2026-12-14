@@ -21,6 +21,11 @@ export interface PasteFieldProps {
 	readonly defaultValue?: string;
 	/** Says what is wrong; turns the border danger and is announced. */
 	readonly error?: string | undefined;
+	/**
+	 * The post answered with another page, which is loading: the field keeps what was typed and
+	 * the button stays pending until it shows. `useFullPageRedirect` says when.
+	 */
+	readonly leaving?: boolean;
 	readonly className?: string;
 }
 
@@ -57,17 +62,27 @@ function withoutHttps(text: string): string {
  */
 function useSchemeChip(
 	defaultValue: string | undefined,
-): readonly [boolean, (event: ChangeEvent<HTMLInputElement>) => void] {
-	const [chip, setChip] = useState(() => !OTHER_SCHEME.test(withoutHttps(defaultValue ?? "")));
+	leaving: boolean,
+): {
+	readonly chip: boolean;
+	/**
+	 * The field's default: what the server sent back, without its `https://`. While the page
+	 * leaves, what the field holds now, which React puts back when it empties the form.
+	 */
+	readonly shownDefault: string | undefined;
+	readonly onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+} {
+	const [text, setText] = useState(() => withoutHttps(defaultValue ?? ""));
 	const onChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
 		const field = event.target;
-		const text = withoutHttps(field.value);
-		if (text !== field.value) {
-			field.value = text;
+		const typed = withoutHttps(field.value);
+		if (typed !== field.value) {
+			field.value = typed;
 		}
-		setChip(!OTHER_SCHEME.test(text));
+		setText(typed);
 	}, []);
-	return [chip, onChange];
+	const sent = defaultValue === undefined ? defaultValue : withoutHttps(defaultValue);
+	return { chip: !OTHER_SCHEME.test(text), shownDefault: leaving ? text : sent, onChange };
 }
 
 /** The error under the field, if any. */
@@ -83,12 +98,13 @@ function Pill({
 	submitLabel,
 	size = "md",
 	defaultValue,
+	leaving = false,
 	messageId,
 }: Omit<PasteFieldProps, "label" | "labelHidden" | "error" | "className"> & {
 	/** The error's id, when there is one: the field is then invalid, and described by it. */
 	readonly messageId: string | undefined;
 }) {
-	const [chip, onChange] = useSchemeChip(defaultValue);
+	const { chip, shownDefault, onChange } = useSchemeChip(defaultValue, leaving);
 	// Whole class names, so Tailwind finds them.
 	const border =
 		messageId === undefined
@@ -110,9 +126,7 @@ function Pill({
 					autoComplete="url"
 					autoCapitalize="none"
 					spellCheck={false}
-					defaultValue={
-						defaultValue === undefined ? defaultValue : withoutHttps(defaultValue)
-					}
+					defaultValue={shownDefault}
 					onChange={onChange}
 					placeholder={placeholder}
 					aria-invalid={messageId === undefined ? undefined : true}
@@ -120,7 +134,7 @@ function Pill({
 					className={`min-w-0 flex-1 bg-transparent px-1.5 py-2 ${SIZES[size].input} text-ink placeholder:text-ink-subtle focus-visible:outline-none`}
 				/>
 			</div>
-			<SubmitButton variant="secondary" size={SIZES[size].button}>
+			<SubmitButton variant="secondary" size={SIZES[size].button} leaving={leaving}>
 				{submitLabel}
 			</SubmitButton>
 		</div>
