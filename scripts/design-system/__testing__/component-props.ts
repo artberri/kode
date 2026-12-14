@@ -200,6 +200,13 @@ export const COMPONENT_PROPS: PropsTable = {
 		defaultValue: "kode.eus",
 	}),
 	CopyButton: () => ({ text: "https://kode.eus/k/abc", name: "the short link" }),
+	SectionTabs: () => ({
+		label: "Link",
+		items: [
+			{ href: "/link", label: "Link", icon: "link", current: true },
+			{ href: "/link/qr", label: "QR", icon: "scan", current: false },
+		],
+	}),
 	OverflowMenu: ({ h, ui }) => ({
 		label: "Actions",
 		children: [

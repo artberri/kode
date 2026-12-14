@@ -36,4 +36,18 @@ describe("SubmitButton", () => {
 		});
 		expect(screen.getByRole("status")).toBeEmptyDOMElement();
 	});
+
+	it("stays pending while the page its action answered with loads", () => {
+		render(
+			<form>
+				<SubmitButton leaving>Laburtu</SubmitButton>
+			</form>,
+		);
+
+		expect(screen.getByRole("button", { name: "Laburtu" })).toHaveAttribute(
+			"aria-disabled",
+			"true",
+		);
+		expect(screen.getByRole("status")).toHaveTextContent("Bidaltzen…");
+	});
 });

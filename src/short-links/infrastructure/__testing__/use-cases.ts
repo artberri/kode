@@ -1,3 +1,5 @@
+// oxlint-disable import/max-dependencies -- it builds every use case of the slice, one import each
+
 import { CreateShortLink } from "../../application/create-short-link";
 import { DeleteAccountShortLinks } from "../../application/delete-account-short-links";
 import { DeleteShortLink } from "../../application/delete-short-link";
@@ -6,6 +8,7 @@ import { GetShortLink } from "../../application/get-short-link";
 import { ListShortLinkOwners } from "../../application/list-short-link-owners";
 import { ListShortLinks } from "../../application/list-short-links";
 import { PauseShortLink } from "../../application/pause-short-link";
+import { ProposeShortLinkCode } from "../../application/propose-short-link-code";
 import { ResumeShortLink } from "../../application/resume-short-link";
 import type { shortLinkDependencies } from "./dependencies";
 
@@ -29,5 +32,6 @@ export function shortLinkUseCases({
 		getShortLink: new GetShortLink(links),
 		listShortLinks: new ListShortLinks(links),
 		listShortLinkOwners: new ListShortLinkOwners(links),
+		proposeShortLinkCode: new ProposeShortLinkCode(random),
 	};
 }

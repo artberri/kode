@@ -20,9 +20,30 @@ export function shortLinkUrl(code: string): string {
 
 /** The dashboard's list of the account's short links, on the app host. */
 export const LINKS_PAGE = "/laburdurak";
-/** The list's query parameter that names a link just created, which the list then announces. */
-export const CREATED_LINK_PARAM = "sortuta";
+/** The list's query parameter that says a link was just deleted. */
+export const DELETED_LINK_PARAM = "ezabatuta";
 /** The list's query parameter that holds the search. */
 export const SEARCH_PARAM = "q";
 /** The list's query parameter that holds the cursor to the next page. */
 export const NEXT_PAGE_PARAM = "ondoren";
+
+/** What a link's page announces, by the query parameter that asks for it. */
+export const LINK_PAGE_NOTICES = { created: "sortuta", saved: "gordeta" } as const;
+export type LinkPageNotice = keyof typeof LINK_PAGE_NOTICES;
+
+/**
+ * A link's page in the dashboard, with its Laburdura tab: the code as the address names it, and
+ * what the page should announce, if anything.
+ */
+export function linkPagePath(code: string, notice?: LinkPageNotice): string {
+	const path = `${LINKS_PAGE}/${encodeURIComponent(code)}`;
+	return notice === undefined ? path : `${path}?${LINK_PAGE_NOTICES[notice]}=1`;
+}
+
+/** The page that confirms deleting a link. */
+export function deleteLinkPagePath(code: string): string {
+	return `${linkPagePath(code)}/ezabatu`;
+}
+
+/** The full form, for a link with a code of the person's choosing. */
+export const NEW_LINK_PAGE = `${LINKS_PAGE}/berria`;

@@ -110,6 +110,7 @@ describe("parseShortLinkCode", () => {
 		"sartu",
 		"esteka-etenda",
 		"esteka-blokeatuta",
+		"berria",
 	])("reserves %s", (word) => {
 		expect(RESERVED_CODES).toContain(word);
 		expect(parseShortLinkCode(word.toUpperCase())).toEqual({

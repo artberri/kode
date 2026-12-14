@@ -33,7 +33,7 @@ function props(changes: Partial<LinksViewProps>): LinksViewProps {
 		total: 0,
 		next: undefined,
 		search: "",
-		created: undefined,
+		deleted: false,
 		...ACTIONS,
 		...changes,
 	};
@@ -56,6 +56,18 @@ describe("the links list", () => {
 			expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
 			expect(screen.queryByRole("article")).not.toBeInTheDocument();
 		});
+	});
+
+	it.each([
+		["with no links", {}],
+		["with links", { links: THREE, total: 3 }],
+	] as const)("offers the full form %s, for a title or a campaign", (_, changes) => {
+		renderView(changes);
+
+		expect(screen.getByRole("link", { name: "Erabili formulario osoa" })).toHaveAttribute(
+			"href",
+			"/laburdurak/berria",
+		);
 	});
 
 	describe("with links", () => {
@@ -114,13 +126,20 @@ describe("the links list", () => {
 			expect(screen.queryByRole("link", { name: "Hurrengoa" })).not.toBeInTheDocument();
 		});
 
-		it("names the link just created", () => {
-			renderView({ links: THREE, total: 3, created: "abc234" });
+		it("says a link was just deleted", () => {
+			renderView({ links: THREE, total: 3, deleted: true });
 
-			expect(
-				screen.getByText("Laburdura sortu da: kode.eus/k/abc234").closest("p"),
-			).toHaveAttribute("role", "status");
-			expect(screen.getAllByRole("article")[0]).toHaveTextContent("kode.eus/k/abc234");
+			expect(screen.getByText("Laburdura ezabatu da.").closest("p")).toHaveAttribute(
+				"role",
+				"status",
+			);
+		});
+
+		it("says a link was just deleted when it was the account's last", () => {
+			renderView({ deleted: true });
+
+			expect(screen.getByText("Laburdura ezabatu da.")).toBeInTheDocument();
+			expect(screen.getByRole("textbox", { name: "Esteka luzea" })).toBeInTheDocument();
 		});
 	});
 });
