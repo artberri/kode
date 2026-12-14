@@ -47,11 +47,14 @@ export type ShortLinkFormState =
 			readonly values: ShortLinkFormValues;
 	  } & CreateShortLinkInvalid);
 
-/** Creating answers the new link's page, or the form again; `signed-out` is the action's. */
-export type CreateAnswer = ShortLinkFormState | PageRedirect<"created" | "signed-out">;
-
-/** Editing answers the link's page again, or the form again; `signed-out` is the action's. */
-export type EditAnswer = ShortLinkFormState | PageRedirect<"edited" | "not-found" | "signed-out">;
+/**
+ * What posting the full form answers: the form again, or a page to go to. Creating opens the new
+ * link's page; editing shows the link's page again, or the 404 page for a link the account doesn't
+ * own; `signed-out` is the action's, which reads the session first.
+ */
+export type ShortLinkFormAnswer =
+	| ShortLinkFormState
+	| PageRedirect<"created" | "edited" | "not-found" | "signed-out">;
 
 /** Deleting answers the list, or refused; `signed-out` is the action's. */
 export type DeleteAnswer =
@@ -84,7 +87,7 @@ export async function handleCreate(
 	useCase: Pick<CreateShortLink, "execute">,
 	form: FormData,
 	request: ShortLinkRequest,
-): Promise<CreateAnswer> {
+): Promise<ShortLinkFormAnswer> {
 	const values = valuesOf(form);
 	if (!fromAppHost(request)) {
 		return { status: "refused", values };
@@ -109,7 +112,7 @@ export async function handleEdit(
 	useCase: Pick<EditShortLink, "execute">,
 	form: FormData,
 	request: ShortLinkRequest,
-): Promise<EditAnswer> {
+): Promise<ShortLinkFormAnswer> {
 	const code = field(form, LINK_CODE_FIELD);
 	const values = { ...valuesOf(form), code };
 	if (!fromAppHost(request)) {

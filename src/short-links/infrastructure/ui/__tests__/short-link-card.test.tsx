@@ -113,13 +113,41 @@ describe("ShortLinkCard", () => {
 		expect(within(menu()).queryByRole("button", { name: "Eten" })).not.toBeInTheDocument();
 	});
 
-	it("links to no page the dashboard doesn't have yet", () => {
+	it("opens the link's page from its title", () => {
+		renderCard();
+
+		expect(
+			within(within(card()).getByRole("heading", { level: 3 })).getByRole("link", {
+				name: "Udaberriko kontzertua",
+			}),
+		).toHaveAttribute("href", "/laburdurak/abc234");
+	});
+
+	it("edits and deletes the link from its menu, on its pages", () => {
+		renderCard();
+
+		expect(within(menu()).getByRole("link", { name: "Editatu" })).toHaveAttribute(
+			"href",
+			"/laburdurak/abc234",
+		);
+		expect(within(menu()).getByRole("link", { name: "Ezabatu…" })).toHaveAttribute(
+			"href",
+			"/laburdurak/abc234/ezabatu",
+		);
+	});
+
+	it("links to no QR page, which the dashboard doesn't have yet", () => {
 		renderCard();
 
 		expect(
 			within(card())
 				.getAllByRole("link")
 				.map((link) => link.getAttribute("href")),
-		).toStrictEqual(["https://kode.eus/k/abc234"]);
+		).toStrictEqual([
+			"/laburdurak/abc234",
+			"https://kode.eus/k/abc234",
+			"/laburdurak/abc234",
+			"/laburdurak/abc234/ezabatu",
+		]);
 	});
 });

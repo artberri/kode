@@ -23,12 +23,11 @@ import {
 	type StatusChangeAnswer,
 } from "@/short-links/infrastructure/web/link-list-handlers";
 import {
-	type CreateAnswer,
 	type DeleteAnswer,
-	type EditAnswer,
 	handleCreate,
 	handleDelete,
 	handleEdit,
+	type ShortLinkFormAnswer,
 } from "@/short-links/infrastructure/web/link-page-handlers";
 
 import { requestContainer } from "./container";
@@ -73,9 +72,9 @@ export async function pasteShortLink(_previous: PasteAnswer, form: FormData): Pr
 
 /** The full form: creates a link under the code typed, then opens its page. */
 export async function createShortLink(
-	_previous: CreateAnswer,
+	_previous: ShortLinkFormAnswer,
 	form: FormData,
-): Promise<CreateAnswer> {
+): Promise<ShortLinkFormAnswer> {
 	return await asSignedIn(
 		async (request) =>
 			await handleCreate(requestContainer().get(CreateShortLink), form, request),
@@ -83,7 +82,10 @@ export async function createShortLink(
 }
 
 /** The Laburdura tab's form: changes where the link leads, its title and its campaign. */
-export async function editShortLink(_previous: EditAnswer, form: FormData): Promise<EditAnswer> {
+export async function editShortLink(
+	_previous: ShortLinkFormAnswer,
+	form: FormData,
+): Promise<ShortLinkFormAnswer> {
 	return await asSignedIn(
 		async (request) => await handleEdit(requestContainer().get(EditShortLink), form, request),
 	);

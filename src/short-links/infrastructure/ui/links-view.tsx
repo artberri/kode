@@ -4,7 +4,7 @@ import { Notice } from "@/shared/ui/notice";
 
 import type { ShortLinkView } from "../../application/short-link-view";
 import type { FormAction, PasteAnswer, StatusChangeAnswer } from "../web/link-list-handlers";
-import { LINKS_PAGE, NEXT_PAGE_PARAM, SEARCH_PARAM } from "../web/paths";
+import { LINKS_PAGE, NEW_LINK_PAGE, NEXT_PAGE_PARAM, SEARCH_PARAM } from "../web/paths";
 import { PasteLinkForm } from "./paste-link-form";
 import { ShortLinkCard } from "./short-link-card";
 
@@ -28,6 +28,21 @@ const EYEBROW = "m-0 font-display text-eyebrow text-violet uppercase";
 const HIGHLIGHT =
 	"whitespace-nowrap text-violet underline decoration-wave decoration-wavy decoration-3 " +
 	"underline-offset-[7px] [text-decoration-skip-ink:none]";
+
+/** The way to the full form, for a title, a chosen code or a campaign. */
+function FullFormPrompt() {
+	return (
+		<p className="m-0 text-small text-ink-muted">
+			{m.dashboard_links_full_form_prompt()}{" "}
+			<a
+				href={NEW_LINK_PAGE}
+				className="font-bold text-ink underline underline-offset-4 hover:text-violet"
+			>
+				{m.dashboard_links_full_form_link()}
+			</a>
+		</p>
+	);
+}
 
 /** Says a link was just deleted. */
 function DeletedNotice() {
@@ -54,6 +69,7 @@ function EmptyList({ paste, deleted }: Pick<LinksViewProps, "paste" | "deleted">
 			<div className="w-full max-w-[820px] text-left">
 				<PasteLinkForm action={paste} size="lg" labelHidden />
 			</div>
+			<FullFormPrompt />
 		</div>
 	);
 }
@@ -138,6 +154,9 @@ export function LinksView({
 			{deleted && <DeletedNotice />}
 			<div className="rounded-[28px] border-firm border-ink bg-surface-raised px-space-5 py-[22px] sm:px-6">
 				<PasteLinkForm action={paste} />
+				<div className="mt-3">
+					<FullFormPrompt />
+				</div>
 			</div>
 			<ListBar total={total} search={search} />
 			{links.length === 0 ? (

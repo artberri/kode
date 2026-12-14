@@ -58,6 +58,18 @@ describe("the links list", () => {
 		});
 	});
 
+	it.each([
+		["with no links", {}],
+		["with links", { links: THREE, total: 3 }],
+	] as const)("offers the full form %s, for a title or a campaign", (_, changes) => {
+		renderView(changes);
+
+		expect(screen.getByRole("link", { name: "Erabili formulario osoa" })).toHaveAttribute(
+			"href",
+			"/laburdurak/berria",
+		);
+	});
+
 	describe("with links", () => {
 		it("puts the paste bar above a search box and the cards, counted", () => {
 			renderView({ links: THREE, total: 3 });
