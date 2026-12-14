@@ -37,6 +37,12 @@ Add an entry when a finding is rejected with a reason that will hold next time. 
 
 **`next.config.ts` calls `void initOpenNextCloudflareForDev()`.** OpenNext requires this call so `getCloudflareContext()` returns bindings under `next dev`; the `void` intentionally discards its promise, as nothing waits on it.
 
+## Design system
+
+**The design-system artifact's page is read-only.** Its index sets `"editing": "code"`, so nobody can edit it on claude.ai: it is built from `src/shared/ui` and `design-system/`, and the `sync-design-system` skill publishes it after a merge. Change the code and `design-system/` instead. Settled in [decision 0032](./decisions/0032-design-system-from-code.md).
+
+**The QrSticker and TicketCard previews load `qrcode-generator` from jsDelivr.** Self-hosting ([decision 0001](./decisions/0001-self-host-everything.md)) covers the website, whose pages load only from their own origin; the design-system artifact is a design tool, not a page of the site, and its previews need a QR encoder the bundle doesn't ship. The build suite stands in for it. The user's call, 2026-12-14.
+
 ## Agent docs
 
 **`AGENTS.md` contains a Next.js-generated block between `nextjs-agent-rules` markers.** `next dev` adds it back whenever it is missing, so it is committed on purpose; removing it only produces an uncommitted change on the next run.

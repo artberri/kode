@@ -119,10 +119,10 @@ Generate the design-system artifact from the repo: its components bundled from `
 
 **To-do:**
 
-- [ ] Project skill `.claude/skills/sync-design-system/SKILL.md`: run `bun run design-system:build`, read the artifact's files, compare, publish only what changed, and the index last with `lastChange`, `"editing": "code"` and React's version from `package.json` in `libraries`; read back (B9). Only on `main` after a merge, or with the user's go-ahead
-- [ ] AGENTS.md, Design: replace "Keep the two in step" and "Publishing to the design system" with: change the code and `design-system/` in the same pull request; after it merges, run `sync-design-system`
-- [ ] `execute-plan`: step 4 (Shared UI or tokens; A change to how the UI looks) and Unattended runs (Sign-off; Resuming, step 4) point at `design-system/` and `sync-design-system` instead of publishing by hand; `docs/PRE_PR_REVIEW.md` (UI section) the same
-- [ ] `docs/KNOWN_NON_ISSUES.md`: the artifact's page is read-only on purpose; and the QrSticker and TicketCard previews load `qrcode-generator` from jsDelivr on purpose: self-hosting ([0001](../../../docs/decisions/0001-self-host-everything.md)) covers the website, not the design-system artifact (the user's call, 2026-12-14)
+- [x] Project skill `.claude/skills/sync-design-system/SKILL.md`: run `bun run design-system:build`, read the artifact's files, compare, publish only what changed, and the index last with `lastChange`, `"editing": "code"` and React's version from `package.json` in `libraries`; read back (B9). Only on `main` after a merge, or with the user's go-ahead
+- [x] AGENTS.md, Design: replace "Keep the two in step" and "Publishing to the design system" with: change the code and `design-system/` in the same pull request; after it merges, run `sync-design-system`
+- [x] `execute-plan`: step 4 (Shared UI or tokens; A change to how the UI looks) and Unattended runs (Sign-off; Resuming, step 4) point at `design-system/` and `sync-design-system` instead of publishing by hand; `docs/PRE_PR_REVIEW.md` (UI section) the same; `write-acceptance-criteria` reads the design system's READMEs from `design-system/` too
+- [x] `docs/KNOWN_NON_ISSUES.md`: the artifact's page is read-only on purpose; and the QrSticker and TicketCard previews load `qrcode-generator` from jsDelivr on purpose: self-hosting ([0001](../../../docs/decisions/0001-self-host-everything.md)) covers the website, not the design-system artifact (the user's call, 2026-12-14)
 - [ ] After the merge, on `main`: check the artifact's version against the one phase 2 noted, and stop if it changed (risk 6); then run `sync-design-system`
 
 **Verify:**
@@ -133,4 +133,4 @@ Generate the design-system artifact from the repo: its components bundled from `
 
 ## Next step
 
-Phase 3: the `sync-design-system` skill, the docs that point at it, and the first real publish. Start it after phase 2 merges. Before publishing, check the real artifact is still at version `1797170760-ee5b`, the one phase 2 copied (risk 6); if it moved, copy its changes into `design-system/` first. The test artifact was deleted at the end of phase 2.
+Phase 3's last to-do, after this pull request merges: on `main`, check the real artifact is still at version `1797170760-ee5b` (it was at the start of phase 3), then run `sync-design-system` for the first real publish; the user checks the page (B7, B8), and a second run publishes nothing (B9).
