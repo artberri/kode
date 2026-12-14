@@ -32,6 +32,52 @@ export function openArtifactPage(scripts: readonly string[]): {
 	};
 }
 
+/** What a preview showed: what it logged as an error or threw, and the markup in its `#root`. */
+export interface PreviewResult {
+	readonly errors: readonly string[];
+	readonly root: string;
+}
+
+/**
+ * Opens a component's `preview.html` on a fresh page that has run the artifact's scripts, as the
+ * artifact shows it: its body, then its inline scripts in order. A script it loads from another
+ * origin doesn't run; `globals` stands in for what that script would define.
+ */
+export async function openPreview(
+	scripts: readonly string[],
+	html: string,
+	globals: Readonly<Record<string, unknown>> = {},
+): Promise<PreviewResult> {
+	const window = new Window({
+		settings: { enableJavaScriptEvaluation: true, disableJavaScriptFileLoading: true },
+	});
+	const errors: string[] = [];
+	window.console.error = (...args: unknown[]) => {
+		errors.push(args.map(String).join(" "));
+	};
+	Object.assign(window, globals);
+	for (const script of scripts) window.eval(script);
+	const body = /<body>([\s\S]*)<\/body>/u.exec(html)?.[1] ?? "";
+	const inline = [...body.matchAll(/<script>([\s\S]*?)<\/script>/gu)].map(
+		([, code = ""]) => code,
+	);
+	window.document.body.innerHTML = body.replaceAll(/<script[\s\S]*?<\/script>/gu, "");
+	for (const code of inline) {
+		try {
+			window.eval(code);
+		} catch (error) {
+			errors.push(String(error));
+		}
+	}
+	// createRoot renders on a later task: let it commit before reading the page.
+	await new Promise((resolve) => {
+		setTimeout(resolve, 50);
+	});
+	const root = window.document.querySelector("#root")?.innerHTML ?? "";
+	await window.happyDOM.close();
+	return { errors, root };
+}
+
 /**
  * Renders a component of the bundle on the page, as a preview does, and returns its markup. The
  * client sets which option a select shows as a property, where the server writes an attribute, so

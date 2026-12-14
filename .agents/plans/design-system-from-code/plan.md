@@ -12,7 +12,7 @@ Generate the design-system artifact from the repo: its components bundled from `
 - **B4.** `bundle.js` is one classic script with no `import`, no network access and no literal `</script` or `<!--`, within the format's 6 MB; each `components/lib/` file is within 2 MB. — _proved by:_ `scripts/design-system/__tests__/build.integration.test.ts`, "is one classic script within the format's size", "reaches no network", "can inline %s" and "keeps %s within 2 MB"
 - **B5.** The artifact self-hosts its fonts: `bundle.css` has `@font-face` for Unbounded and DM Sans and sets `--font-unbounded` and `--font-dm-sans`, `tokens.json` lists both files in `type.fonts`, each file is in `fonts/`, copied from `src/app/fonts/`, and nothing loads from another origin. — _proved by:_ `scripts/design-system/__tests__/build.integration.test.ts`, "self-hosts %s", "sets the variables the theme's families read", "loads nothing from another origin" and "comes with %s" and `scripts/design-system/__tests__/theme-tokens.test.ts`, "lists %s in type.fonts as %s, a file the build copies from src/app/" and `build.integration.test.ts`, "copies %s from src/app/fonts/, the site's one copy"
 - **B6.** A colour, spacing, radius or stroke in `@theme` that differs from `design-system/tokens.json`, or exists in only one of them, fails a test. — _proved by:_ `scripts/design-system/__tests__/theme-tokens.test.ts`, "have the same colours", "have the same spacing", "have the same radii" and "have the same strokes"
-- **B7.** Every preview in the published artifact renders live with the built bundle. — _proved by:_ manual, on the artifact's page (an artifact page can't be driven from the test suite).
+- **B7.** Every preview in the published artifact renders live with the built bundle. — _proved by:_ manual, on the artifact's page (an artifact page can't be driven from the test suite); the build suite's "renders %s's preview with the built bundle and no error" catches a preview that breaks in happy-dom first.
 - **B8.** The artifact's page is read-only and says it is changed through code (`"editing": "code"` in its index). — _proved by:_ manual, on the artifact's page.
 - **B9.** Publishing sends only the files whose built content differs from what the artifact serves, then the index last, with its `lastChange` and React's version from `package.json` in `libraries`. — _proved by:_ manual, the `sync-design-system` skill's read-back (a skill's steps can't run in the test suite).
 
@@ -95,7 +95,7 @@ Generate the design-system artifact from the repo: its components bundled from `
 
 **Outside-in TDD checklist:**
 
-- [x] Unit test `scripts/design-system/__tests__/theme-tokens.test.ts` (B6, B5 second half): parses `@theme` in `globals.css` and `design-system/tokens.json`; each colour, spacing, radius and stroke matches by name and value; `type.fonts` lists both font files and each is in `design-system/fonts/`
+- [x] Unit test `scripts/design-system/__tests__/theme-tokens.test.ts` (B6, B5 second half): parses `@theme` in `globals.css` and `design-system/tokens.json`; each colour, spacing, radius and stroke matches by name and value; `type.fonts` lists both font files and each is in `src/app/fonts/`, which the build copies them from
 - [x] Extend the build suite (B2): a component folder with no bundled component fails the build
 
 **To-do:**
@@ -103,7 +103,7 @@ Generate the design-system artifact from the repo: its components bundled from `
 - [x] At the phase's start, read the artifact's current `project/` files and copy them into `design-system/`: `README.md`, `tokens.json`, `components/<Comp>/README.md` and `preview.html` for each component, `components/Cover/preview.html`, `assets/Logos/README.md`; the logo upload stays in the artifact's asset store. Note the artifact's version, for phase 3's check. Copied 2026-12-14 from artifact version `1797170760-ee5b`, 66 files, each matching the artifact's sha256
 - [x] Read ASSETS.md's font rules; the build copies the two `.woff2` files and their OFL files from `src/app/fonts/` into its `fonts/` (one copy in the repo, the user's call: a second copy in `design-system/fonts/` could drift from the site's), `tokens.json` lists them in `type.fonts`, and their ASSETS.md rows say the design-system artifact gets them
 - [x] The build copies `design-system/` into its output next to the generated files
-- [ ] Rewrite each preview whose props differ from the real component's, so every preview renders with the built bundle
+- [x] Rewrite each preview whose props differ from the real component's, so every preview renders with the built bundle. Tabs needed `TabPanel`, which its README documents, so the bundle exports it; OptionTiles' `var frames` was `window.frames`; TicketCard's `SegmentedControl` had no `value`; DashboardNav and OverflowMenu opened their menu through the old port's class names, and now open the real `<details>` after a `flushSync` render. The build suite renders every preview and fails on an error or an empty `#root`
 - [ ] Publish the full build to the test artifact and check every preview; then delete the test artifact with the user's go-ahead
 
 **Verify:**

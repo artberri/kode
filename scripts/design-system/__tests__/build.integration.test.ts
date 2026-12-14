@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -11,6 +11,7 @@ import {
 	type ArtifactPage,
 	normalise,
 	openArtifactPage,
+	openPreview,
 	renderOnPage,
 } from "../__testing__/artifact-page";
 import { elementOf, isComponentName } from "../__testing__/component-props";
@@ -21,6 +22,25 @@ const EXPORTS = Object.keys(Entry).toSorted();
 const NAMES = EXPORTS.filter((name) => isComponentName(name));
 const LIBRARIES = ["components/lib/react.js", "components/lib/react-dom.js"];
 const FONTS = ["unbounded-latin-wght-normal.woff2", "dm-sans-latin-wght-normal.woff2"];
+// Every component's preview folder: the cover has no component.
+const PREVIEWS = (await readdir("design-system/components", { withFileTypes: true }))
+	.filter((entry) => entry.isDirectory() && entry.name !== "Cover")
+	.map((entry) => entry.name);
+
+function ignore(): void {
+	// A stand-in that does nothing.
+}
+
+// QrSticker and TicketCard draw their code with qrcode-generator, which the page loads from a
+// CDN; this stands in for it with a code that is all dark modules.
+function qrcode() {
+	return {
+		addData: ignore,
+		make: ignore,
+		getModuleCount: () => 21,
+		isDark: () => true,
+	};
+}
 
 let outDir = "";
 let bundle = "";
@@ -177,6 +197,15 @@ describe("the fonts", () => {
 			readFile(path.join("src/app/fonts", font)),
 		]);
 		expect(built.equals(source)).toBe(true);
+	});
+});
+
+describe("the previews", () => {
+	it.each(PREVIEWS)("renders %s's preview with the built bundle and no error", async (name) => {
+		const html = await readFile(path.join(outDir, "components", name, "preview.html"), "utf8");
+		const preview = await openPreview([...libraries, bundle], html, { qrcode });
+		expect(preview.errors).toStrictEqual([]);
+		expect(preview.root).not.toBe("");
 	});
 });
 

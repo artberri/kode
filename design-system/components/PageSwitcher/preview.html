@@ -26,7 +26,25 @@
 						{ method: "post", action: "#", style: { margin: 0 } },
 						h(
 							"button",
-							{ type: "submit", className: "kd-pswitch-row" },
+							{
+								type: "submit",
+								// The app's sign-out row (SignOutForm, appearance "item"), which lives
+								// outside src/shared/ui, so its classes aren't in the bundle's CSS.
+								style: {
+									display: "flex",
+									alignItems: "center",
+									gap: 12,
+									width: "100%",
+									minHeight: 44,
+									padding: "0 14px",
+									border: 0,
+									borderRadius: 999,
+									background: "transparent",
+									font: "700 15px var(--font-body)",
+									color: "var(--ink)",
+									cursor: "pointer",
+								},
+							},
 							h(K.Icon, { name: "logout" }),
 							"Amaitu saioa",
 						),
