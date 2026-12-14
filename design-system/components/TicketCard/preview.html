@@ -1,0 +1,86 @@
+<!-- @dsCard group="Layout" height=520 width=1100 subtitle="the generator shell" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>TicketCard</title>
+		<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function qrPath(text) {
+				var qr = window.qrcode(0, "Q");
+				qr.addData(text);
+				qr.make();
+				var n = qr.getModuleCount(),
+					d = "";
+				for (var r = 0; r < n; r++)
+					for (var c = 0; c < n; c++)
+						if (qr.isDark(r, c)) d += "M" + c + " " + r + "h1v1h-1Z";
+				return { n: n, d: d };
+			}
+			var q = qrPath("https://kode.eus/");
+			var code = h(
+				"svg",
+				{
+					viewBox: "0 0 " + q.n + " " + q.n,
+					role: "img",
+					"aria-label": "QR kodea: https://kode.eus/",
+				},
+				h("path", { d: q.d, fill: "var(--ink)" }),
+			);
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(
+					K.TicketCard,
+					{
+						label: "QR sortzailea",
+						side: h(
+							React.Fragment,
+							null,
+							h(K.StepLabel, { step: 3 }, "Deskarga"),
+							h("div", { style: { alignSelf: "center", width: 220 } }, code),
+							h(K.SegmentedControl, {
+								name: "f",
+								legend: "Formatua",
+								value: "png",
+								onChange: function () {},
+								items: [
+									{ value: "png", label: "PNG" },
+									{ value: "svg", label: "SVG" },
+									{ value: "webp", label: "WebP" },
+								],
+							}),
+							h(
+								K.Button,
+								{ size: "lg", icon: "download", block: true },
+								"Deskargatu PNG",
+							),
+						),
+					},
+					h(K.StepLabel, { step: 1 }, "Esteka"),
+					h(K.UrlField, {
+						id: "tu",
+						label: "Nora eraman behar du zure QRak?",
+						value: "kode.eus",
+						onChange: function () {},
+					}),
+					h(K.StepLabel, { step: 2 }, "Diseinua"),
+					h(K.Tabs, {
+						items: [
+							{ id: "a", label: "Markoa" },
+							{ id: "b", label: "Forma" },
+							{ id: "c", label: "Koloreak" },
+						],
+						value: "a",
+						onChange: function () {},
+						label: "Diseinuaren atalak",
+						idPrefix: "tc",
+					}),
+				),
+			);
+		</script>
+	</body>
+</html>

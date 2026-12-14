@@ -1,0 +1,62 @@
+<!-- @dsCard group="Forms" height=220 subtitle="unticked · ticked · error" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Checkbox</title>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function Terms() {
+				return [
+					h("a", { key: "t", href: "#baldintzak" }, "Erabilera-baldintzak"),
+					" onartzen ditut, eta ",
+					h("a", { key: "p", href: "#pribatutasuna" }, "pribatutasun-politika"),
+					" irakurri dut.",
+				];
+			}
+			function Live() {
+				var a = React.useState(false),
+					b = React.useState(true),
+					c = React.useState(false);
+				return h(
+					"div",
+					{ className: "kd-stack" },
+					h(
+						K.Checkbox,
+						{
+							id: "baldintzak-1",
+							name: "terms",
+							checked: a[0],
+							onChange: a[1],
+							required: true,
+						},
+						Terms(),
+					),
+					h(
+						K.Checkbox,
+						{ id: "baldintzak-2", checked: b[0], onChange: b[1], required: true },
+						Terms(),
+					),
+					h(
+						K.Checkbox,
+						{
+							id: "baldintzak-3",
+							checked: c[0],
+							onChange: c[1],
+							required: true,
+							error: c[0]
+								? undefined
+								: "Kontua sortzeko, erabilera-baldintzak onartu behar dituzu.",
+						},
+						Terms(),
+					),
+				);
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

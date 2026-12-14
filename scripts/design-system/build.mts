@@ -1,10 +1,11 @@
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { build, type BuildOptions as EsbuildOptions, type Plugin } from "esbuild";
 import reactPackage from "react/package.json" with { type: "json" };
 
+import { checkComponentFolders, copyContent } from "./content.mts";
 import { buildDeclarations } from "./declarations.mts";
 import { run } from "./run.mts";
 
@@ -18,33 +19,29 @@ const ROOT = path.resolve(import.meta.dirname, "../..");
 const SOURCES = path.join(ROOT, "design-system");
 const BIN = path.join(ROOT, "node_modules/.bin");
 const NAMESPACE = "Kode";
-const FONTS = ["unbounded-latin-wght-normal.woff2", "dm-sans-latin-wght-normal.woff2"];
-
 export interface BuildOptions {
 	/** The folder that stands for the artifact's `project/`. */
 	readonly outDir: string;
 	/** The entry to bundle: design-system/entry.ts unless a test gives another. */
 	readonly entry?: string;
+	/** The hand-written files to copy: design-system/ unless a test gives another folder. */
+	readonly content?: string;
 }
 
 export async function buildDesignSystem({
 	outDir,
 	entry = path.join(SOURCES, "entry.ts"),
+	content = SOURCES,
 }: BuildOptions): Promise<void> {
 	const components = await listComponents(entry);
+	await checkComponentFolders(content, components);
 	await mkdir(path.join(outDir, "components/lib"), { recursive: true });
-	await mkdir(path.join(outDir, "fonts"), { recursive: true });
+	await copyContent(ROOT, content, outDir);
 	await Promise.all([
 		bundleComponents(entry, components, path.join(outDir, "components/bundle.js")),
 		bundleReact(path.join(outDir, "components/lib")),
 		buildStylesheet(path.join(outDir, "components/bundle.css")),
 		buildDeclarations(ROOT, path.join(outDir, "components/index.d.ts")),
-		...FONTS.map(async (font) => {
-			await copyFile(
-				path.join(ROOT, "src/app/fonts", font),
-				path.join(outDir, "fonts", font),
-			);
-		}),
 	]);
 	await checkInlinable(outDir);
 }

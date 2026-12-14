@@ -1,0 +1,40 @@
+<!-- @dsCard group="Actions" height=200 subtitle="open" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>OverflowMenu</title>
+	</head>
+	<body>
+		<div id="root" style="display: flex; justify-content: flex-end; max-width: 320px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			var root = ReactDOM.createRoot(document.getElementById("root"));
+			// Drawn at once, so the menu below can be opened: flushSync commits before it returns.
+			ReactDOM.flushSync(function () {
+				root.render(
+					h(
+						K.OverflowMenu,
+						{ label: "Aukera gehiago: Proba" },
+						h(
+							K.OverflowMenuLink,
+							{ href: "#", icon: "external-link", newTab: true },
+							"Ireki",
+						),
+						h(
+							"form",
+							{
+								onSubmit: function (e) {
+									e.preventDefault();
+								},
+							},
+							h(K.OverflowMenuButton, { icon: "pause" }, "Eten"),
+						),
+					),
+				);
+			});
+			document.querySelector("#root details").open = true;
+		</script>
+	</body>
+</html>

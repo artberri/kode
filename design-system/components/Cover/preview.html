@@ -1,0 +1,106 @@
+<!-- @dsCard height=300 -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>KODE cover</title>
+		<style>
+			html,
+			body {
+				margin: 0;
+				padding: 0;
+				background: var(--surface);
+			}
+			.cv {
+				position: relative;
+				width: 960px;
+				height: 300px;
+				overflow: hidden;
+				background: var(--surface);
+			}
+			.cv svg {
+				position: absolute;
+				left: 0;
+				top: 0;
+			}
+			.lilac {
+				fill: var(--lilac);
+			}
+			.butter {
+				fill: var(--butter);
+			}
+			.mint {
+				fill: var(--mint);
+			}
+			.ink {
+				fill: var(--ink);
+			}
+			.peach {
+				fill: var(--peach);
+			}
+			.ground {
+				fill: var(--surface);
+			}
+			.edge {
+				fill: none;
+				stroke: var(--ink);
+				stroke-width: 2.5px;
+			}
+			.perf {
+				fill: none;
+				stroke: var(--ink);
+				stroke-width: 3px;
+				stroke-dasharray: 9 7;
+			}
+			.name {
+				position: absolute;
+				left: 48px;
+				bottom: 56px;
+				margin: 0;
+				font-family: var(--font-display);
+				font-weight: 800;
+				font-size: 120px;
+				line-height: 0.92;
+				letter-spacing: -0.04em;
+				color: var(--ink);
+			}
+			.tag {
+				position: absolute;
+				left: 50px;
+				bottom: 30px;
+				margin: 0;
+				font-family: var(--font-body);
+				font-size: 14px;
+				color: var(--ink-muted);
+				max-width: 440px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="cv">
+			<!--
+blocks: lilac 216x216 (radius-md 22), butter 168x168, mint 168x168, ink 120x120 with a peach core, all with radius-md corners like the logo squares
+arrangement: the logo's 2x2 pinwheel blown up and staggered off the top and right edges, each block holding its inner square
+pattern: "a literal motif (ticket)": one dashed perforation (stroke-perforation) cutting across the blocks, like the generator's tear line
+scales: gaps space-6 (24px), inner squares at 30% of each block, radius-md 22 and radius-xs 6
+-->
+			<svg width="960" height="300" viewBox="0 0 960 300" aria-hidden="true">
+				<rect class="lilac" x="500" y="-40" width="216" height="216" rx="22"></rect>
+				<rect class="ink" x="566" y="26" width="64" height="64" rx="10"></rect>
+				<rect class="edge" x="500" y="-40" width="216" height="216" rx="22"></rect>
+				<rect class="butter" x="740" y="-24" width="168" height="168" rx="22"></rect>
+				<rect class="ink" x="790" y="26" width="50" height="50" rx="8"></rect>
+				<rect class="edge" x="740" y="-24" width="168" height="168" rx="22"></rect>
+				<rect class="mint" x="548" y="200" width="168" height="168" rx="22"></rect>
+				<rect class="ink" x="598" y="250" width="50" height="50" rx="8"></rect>
+				<rect class="edge" x="548" y="200" width="168" height="168" rx="22"></rect>
+				<rect class="ink" x="740" y="168" width="120" height="120" rx="22"></rect>
+				<rect class="peach" x="776" y="204" width="36" height="36" rx="6"></rect>
+				<rect class="peach" x="884" y="192" width="120" height="120" rx="22"></rect>
+				<path class="perf" d="M480 186 H960"></path>
+			</svg>
+			<p class="name">KODE</p>
+			<p class="tag">QR kodeak. Euskaraz. Doan.</p>
+		</div>
+	</body>
+</html>

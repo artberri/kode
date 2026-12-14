@@ -1,0 +1,44 @@
+<!-- @dsCard group="Forms" height=170 subtitle="download format · WebP disabled with a hint" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>SegmentedControl</title>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function Live() {
+				var s = React.useState("png");
+				var items = [
+					{ value: "png", label: "PNG" },
+					{ value: "svg", label: "SVG" },
+					{ value: "webp", label: "WebP" },
+				];
+				return h(
+					"div",
+					{ className: "kd-stack" },
+					h(K.SegmentedControl, {
+						name: "format",
+						legend: "Formatua",
+						value: s[0],
+						onChange: s[1],
+						items: items,
+					}),
+					h(K.SegmentedControl, {
+						name: "format-nowebp",
+						legend: "Formatua",
+						value: "png",
+						onChange: function () {},
+						items: items,
+						disabled: ["webp"],
+						hint: "Nabigatzaile honek ezin du WebP sortu. Aukeratu PNG edo SVG.",
+					}),
+				);
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

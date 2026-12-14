@@ -6,13 +6,13 @@ Generate the design-system artifact from the repo: its components bundled from `
 
 ## Behaviour
 
-- **B1.** `bun run design-system:build` writes the artifact's `project/` files from the repo into a gitignored folder: `components/bundle.js`, `bundle.css`, `index.d.ts`, the React 19 files in `components/lib/`, and the hand-written files copied as they are. — _proved by:_ `scripts/design-system/__tests__/build.integration.test.ts`, every test reads the files `buildDesignSystem` writes (the hand-written files: phase 2)
-- **B2.** The build fails when a component the bundle lists isn't exported from `src/shared/ui`, has no entry in the test props table, or a component folder in `design-system/components/` has no component in the bundle. — _proved by:_ `scripts/design-system/__tests__/build.integration.test.ts`, "fails naming a component the entry lists but src/shared/ui doesn't export" and "has an entry in the props table for every export" (the props table's type also requires an entry per export, so `bun run typecheck` fails first); the folder half: phase 2
+- **B1.** `bun run design-system:build` writes the artifact's `project/` files from the repo into a gitignored folder: `components/bundle.js`, `bundle.css`, `index.d.ts`, the React 19 files in `components/lib/`, and the hand-written files copied as they are. — _proved by:_ `scripts/design-system/__tests__/build.integration.test.ts`, every test reads the files `buildDesignSystem` writes and "copies %s from design-system/ as it is" and "leaves the build's own %s out"
+- **B2.** The build fails when a component the bundle lists isn't exported from `src/shared/ui`, has no entry in the test props table, or a component folder in `design-system/components/` has no component in the bundle. — _proved by:_ `scripts/design-system/__tests__/build.integration.test.ts`, "fails naming a component the entry lists but src/shared/ui doesn't export" and "has an entry in the props table for every export" (the props table's type also requires an entry per export, so `bun run typecheck` fails first); the folder half: "fails naming the folder" in the same suite
 - **B3.** Loaded with its React files, the built bundle puts every listed component on `window.Kode`, and each renders the same markup as the source component given the same props, Basque copy included. — _proved by:_ `scripts/design-system/__tests__/build.integration.test.ts`, "puts every component on window.Kode" and "renders %s as the source component does"
 - **B4.** `bundle.js` is one classic script with no `import`, no network access and no literal `</script` or `<!--`, within the format's 6 MB; each `components/lib/` file is within 2 MB. — _proved by:_ `scripts/design-system/__tests__/build.integration.test.ts`, "is one classic script within the format's size", "reaches no network", "can inline %s" and "keeps %s within 2 MB"
-- **B5.** The artifact self-hosts its fonts: `bundle.css` has `@font-face` for Unbounded and DM Sans and sets `--font-unbounded` and `--font-dm-sans`, `tokens.json` lists both files in `type.fonts`, each file is in `fonts/`, and nothing loads from another origin. — _proved by:_ `scripts/design-system/__tests__/build.integration.test.ts`, "self-hosts %s", "sets the variables the theme's families read", "loads nothing from another origin" and "comes with %s" (`tokens.json`: phase 2)
-- **B6.** A colour, spacing, radius or stroke in `@theme` that differs from `design-system/tokens.json`, or exists in only one of them, fails a test. — _proved by:_
-- **B7.** Every preview in the published artifact renders live with the built bundle. — _proved by:_ manual, on the artifact's page (an artifact page can't be driven from the test suite).
+- **B5.** The artifact self-hosts its fonts: `bundle.css` has `@font-face` for Unbounded and DM Sans and sets `--font-unbounded` and `--font-dm-sans`, `tokens.json` lists both files in `type.fonts`, each file is in `fonts/`, copied from `src/app/fonts/`, and nothing loads from another origin. — _proved by:_ `scripts/design-system/__tests__/build.integration.test.ts`, "self-hosts %s", "sets the variables the theme's families read", "loads nothing from another origin" and "comes with %s" and `scripts/design-system/__tests__/theme-tokens.test.ts`, "lists %s in type.fonts as %s, a file the build copies from src/app/" and `build.integration.test.ts`, "copies %s from src/app/fonts/, the site's one copy"
+- **B6.** A colour, spacing, radius or stroke in `@theme` that differs from `design-system/tokens.json`, or exists in only one of them, fails a test. — _proved by:_ `scripts/design-system/__tests__/theme-tokens.test.ts`, "have the same colours", "have the same spacing", "have the same radii" and "have the same strokes"
+- **B7.** Every preview in the published artifact renders live with the built bundle. — _proved by:_ manual, on the artifact's page (an artifact page can't be driven from the test suite); the build suite's "renders %s's preview with the built bundle and no error" catches a preview that breaks in happy-dom first.
 - **B8.** The artifact's page is read-only and says it is changed through code (`"editing": "code"` in its index). — _proved by:_ manual, on the artifact's page.
 - **B9.** Publishing sends only the files whose built content differs from what the artifact serves, then the index last, with its `lastChange` and React's version from `package.json` in `libraries`. — _proved by:_ manual, the `sync-design-system` skill's read-back (a skill's steps can't run in the test suite).
 
@@ -87,7 +87,7 @@ Generate the design-system artifact from the repo: its components bundled from `
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] Both previews render live in the test artifact with React 19 from `components/lib/`, or risk 1's fallback is in place and recorded.
 
-## Phase 2: Keep the whole artifact in the repo
+## Phase 2: Keep the whole artifact in the repo ✅
 
 > Sign-off: the user checks every component preview in the test artifact.
 
@@ -95,21 +95,21 @@ Generate the design-system artifact from the repo: its components bundled from `
 
 **Outside-in TDD checklist:**
 
-- [ ] Unit test `scripts/design-system/__tests__/theme-tokens.test.ts` (B6, B5 second half): parses `@theme` in `globals.css` and `design-system/tokens.json`; each colour, spacing, radius and stroke matches by name and value; `type.fonts` lists both font files and each is in `design-system/fonts/`
-- [ ] Extend the build suite (B2): a component folder with no bundled component fails the build
+- [x] Unit test `scripts/design-system/__tests__/theme-tokens.test.ts` (B6, B5 second half): parses `@theme` in `globals.css` and `design-system/tokens.json`; each colour, spacing, radius and stroke matches by name and value; `type.fonts` lists both font files and each is in `src/app/fonts/`, which the build copies them from
+- [x] Extend the build suite (B2): a component folder with no bundled component fails the build
 
 **To-do:**
 
-- [ ] At the phase's start, read the artifact's current `project/` files and copy them into `design-system/`: `README.md`, `tokens.json`, `components/<Comp>/README.md` and `preview.html` for each component, `components/Cover/preview.html`, `assets/Logos/README.md`; the logo upload stays in the artifact's asset store. Note the artifact's version, for phase 3's check
-- [ ] Read ASSETS.md's font rules; copy the two `.woff2` files and their OFL files into `design-system/fonts/`, list them in `tokens.json` `type.fonts`, and say in their ASSETS.md rows that the design system carries a copy
-- [ ] The build copies `design-system/` into its output next to the generated files
-- [ ] Rewrite each preview whose props differ from the real component's, so every preview renders with the built bundle
-- [ ] Publish the full build to the test artifact and check every preview; then delete the test artifact with the user's go-ahead
+- [x] At the phase's start, read the artifact's current `project/` files and copy them into `design-system/`: `README.md`, `tokens.json`, `components/<Comp>/README.md` and `preview.html` for each component, `components/Cover/preview.html`, `assets/Logos/README.md`; the logo upload stays in the artifact's asset store. Note the artifact's version, for phase 3's check. Copied 2026-12-14 from artifact version `1797170760-ee5b`, 66 files, each matching the artifact's sha256
+- [x] Read ASSETS.md's font rules; the build copies the two `.woff2` files and their OFL files from `src/app/fonts/` into its `fonts/` (one copy in the repo, the user's call: a second copy in `design-system/fonts/` could drift from the site's), `tokens.json` lists them in `type.fonts`, and their ASSETS.md rows say the design-system artifact gets them
+- [x] The build copies `design-system/` into its output next to the generated files
+- [x] Rewrite each preview whose props differ from the real component's, so every preview renders with the built bundle. Tabs needed `TabPanel`, which its README documents, so the bundle exports it; OptionTiles' `var frames` was `window.frames`; TicketCard's `SegmentedControl` had no `value`; DashboardNav and OverflowMenu opened their menu through the old port's class names, and now open the real `<details>` after a `flushSync` render. The build suite renders every preview and fails on an error or an empty `#root`
+- [x] Publish the full build to the test artifact and check every preview; then delete the test artifact with the user's go-ahead. Published 2026-12-14 as version `1797237404-0f58`; the user checked every preview
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] Every preview renders live in the test artifact (B7), checked by the user.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] Every preview renders live in the test artifact (B7), checked by the user.
 
 ## Phase 3: Publish from the build, and make it the way the artifact changes
 
@@ -122,7 +122,7 @@ Generate the design-system artifact from the repo: its components bundled from `
 - [ ] Project skill `.claude/skills/sync-design-system/SKILL.md`: run `bun run design-system:build`, read the artifact's files, compare, publish only what changed, and the index last with `lastChange`, `"editing": "code"` and React's version from `package.json` in `libraries`; read back (B9). Only on `main` after a merge, or with the user's go-ahead
 - [ ] AGENTS.md, Design: replace "Keep the two in step" and "Publishing to the design system" with: change the code and `design-system/` in the same pull request; after it merges, run `sync-design-system`
 - [ ] `execute-plan`: step 4 (Shared UI or tokens; A change to how the UI looks) and Unattended runs (Sign-off; Resuming, step 4) point at `design-system/` and `sync-design-system` instead of publishing by hand; `docs/PRE_PR_REVIEW.md` (UI section) the same
-- [ ] `docs/KNOWN_NON_ISSUES.md`: the artifact's page is read-only on purpose
+- [ ] `docs/KNOWN_NON_ISSUES.md`: the artifact's page is read-only on purpose; and the QrSticker and TicketCard previews load `qrcode-generator` from jsDelivr on purpose: self-hosting ([0001](../../../docs/decisions/0001-self-host-everything.md)) covers the website, not the design-system artifact (the user's call, 2026-12-14)
 - [ ] After the merge, on `main`: check the artifact's version against the one phase 2 noted, and stop if it changed (risk 6); then run `sync-design-system`
 
 **Verify:**
@@ -133,4 +133,4 @@ Generate the design-system artifact from the repo: its components bundled from `
 
 ## Next step
 
-Phase 2: keep the whole artifact in the repo. Start it right after phase 1 merges, so the copy of the artifact's files is fresh (risk 6). Phase 3 can follow: [0032](../../../docs/decisions/0032-design-system-from-code.md) is accepted.
+Phase 3: the `sync-design-system` skill, the docs that point at it, and the first real publish. Start it after phase 2 merges. Before publishing, check the real artifact is still at version `1797170760-ee5b`, the one phase 2 copied (risk 6); if it moved, copy its changes into `design-system/` first. The test artifact was deleted at the end of phase 2.

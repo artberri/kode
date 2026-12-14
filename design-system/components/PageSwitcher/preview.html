@@ -1,0 +1,56 @@
+<!-- @dsCard group="Dashboard" height=90 subtitle="click it to open the list" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>PageSwitcher</title>
+	</head>
+	<body>
+		<div id="root" class="kd-row" style="max-width: 280px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(
+					K.PageSwitcher,
+					{
+						limit: 3,
+						newPageHref: "#",
+						pages: [
+							{ name: "izena", href: "#", current: true },
+							{ name: "izena-denda", href: "#", current: false },
+						],
+					},
+					h(
+						"form",
+						{ method: "post", action: "#", style: { margin: 0 } },
+						h(
+							"button",
+							{
+								type: "submit",
+								// The app's sign-out row (SignOutForm, appearance "item"), which lives
+								// outside src/shared/ui, so its classes aren't in the bundle's CSS.
+								style: {
+									display: "flex",
+									alignItems: "center",
+									gap: 12,
+									width: "100%",
+									minHeight: 44,
+									padding: "0 14px",
+									border: 0,
+									borderRadius: 999,
+									background: "transparent",
+									font: "700 15px var(--font-body)",
+									color: "var(--ink)",
+									cursor: "pointer",
+								},
+							},
+							h(K.Icon, { name: "logout" }),
+							"Amaitu saioa",
+						),
+					),
+				),
+			);
+		</script>
+	</body>
+</html>

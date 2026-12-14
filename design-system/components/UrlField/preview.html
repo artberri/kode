@@ -1,0 +1,46 @@
+<!-- @dsCard group="Forms" height=360 subtitle="default · valid · error" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>UrlField</title>
+	</head>
+	<body>
+		<div id="root" class="kd-stack" style="max-width: 560px; gap: 28px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function Live() {
+				var s = React.useState("kode.eus");
+				return h(K.UrlField, {
+					id: "u1",
+					label: "Nora eraman behar du zure QRak?",
+					value: s[0],
+					onChange: s[1],
+					hint: "Zure QRak helbide hau irekiko du.",
+				});
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(
+					React.Fragment,
+					null,
+					h(Live),
+					h(K.UrlField, {
+						id: "u2",
+						label: "Esteka",
+						value: "kode.eus/menua",
+						onChange: function () {},
+						success: "https:// gehitu diogu hasieran: https://kode.eus/menua",
+					}),
+					h(K.UrlField, {
+						id: "u3",
+						label: "Esteka",
+						value: "kode eus",
+						onChange: function () {},
+						error: "Estekak ezin du hutsunerik izan. Adibidez: kode.eus/nire-menua",
+					}),
+				),
+			);
+		</script>
+	</body>
+</html>

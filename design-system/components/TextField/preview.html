@@ -1,0 +1,27 @@
+<!-- @dsCard group="Forms" height=130 subtitle="with counter" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>TextField</title>
+	</head>
+	<body>
+		<div id="root" style="max-width: 420px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function Live() {
+				var s = React.useState("Eskaneatu");
+				return h(K.TextField, {
+					id: "t1",
+					label: "Markoaren testua",
+					value: s[0],
+					maxLength: 16,
+					placeholder: "Eskaneatu",
+					onChange: s[1],
+				});
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

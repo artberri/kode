@@ -1,0 +1,36 @@
+<!-- @dsCard group="Forms" height=110 -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>ColorField</title>
+	</head>
+	<body>
+		<div
+			id="root"
+			style="
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+				gap: 12px;
+				max-width: 720px;
+			"
+		></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function Field(p) {
+				var s = React.useState(p.initial);
+				return h(K.ColorField, { id: p.id, label: p.label, value: s[0], onChange: s[1] });
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(
+					React.Fragment,
+					null,
+					h(Field, { id: "c1", label: "QRaren kolorea", initial: "#2a1740" }),
+					h(Field, { id: "c2", label: "Hondoaren kolorea", initial: "#ffffff" }),
+					h(Field, { id: "c3", label: "Markoaren kolorea", initial: "#6b3fa8" }),
+				),
+			);
+		</script>
+	</body>
+</html>

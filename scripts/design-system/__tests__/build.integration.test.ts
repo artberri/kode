@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -11,6 +11,7 @@ import {
 	type ArtifactPage,
 	normalise,
 	openArtifactPage,
+	openPreview,
 	renderOnPage,
 } from "../__testing__/artifact-page";
 import { elementOf, isComponentName } from "../__testing__/component-props";
@@ -21,6 +22,25 @@ const EXPORTS = Object.keys(Entry).toSorted();
 const NAMES = EXPORTS.filter((name) => isComponentName(name));
 const LIBRARIES = ["components/lib/react.js", "components/lib/react-dom.js"];
 const FONTS = ["unbounded-latin-wght-normal.woff2", "dm-sans-latin-wght-normal.woff2"];
+// Every component's preview folder: the cover has no component.
+const PREVIEWS = (await readdir("design-system/components", { withFileTypes: true }))
+	.filter((entry) => entry.isDirectory() && entry.name !== "Cover")
+	.map((entry) => entry.name);
+
+function ignore(): void {
+	// A stand-in that does nothing.
+}
+
+// QrSticker and TicketCard draw their code with qrcode-generator, which the page loads from a
+// CDN; this stands in for it with a code that is all dark modules.
+function qrcode() {
+	return {
+		addData: ignore,
+		make: ignore,
+		getModuleCount: () => 21,
+		isDark: () => true,
+	};
+}
 
 let outDir = "";
 let bundle = "";
@@ -141,6 +161,54 @@ describe("the built stylesheet", () => {
 	});
 });
 
+describe("the hand-written files", () => {
+	it.each([
+		"README.md",
+		"tokens.json",
+		"assets/Logos/README.md",
+		"components/Cover/preview.html",
+		"components/Button/README.md",
+		"components/Button/preview.html",
+	])("copies %s from design-system/ as it is", async (file) => {
+		const [built, source] = await Promise.all([
+			readFile(path.join(outDir, file), "utf8"),
+			readFile(path.join("design-system", file), "utf8"),
+		]);
+		expect(built).toBe(source);
+	});
+
+	it.each(["entry.ts", "tsconfig.json", "bundle.css", "fonts.css", "preview.css"])(
+		"leaves the build's own %s out",
+		async (file) => {
+			await expect(stat(path.join(outDir, file))).rejects.toThrow(/ENOENT/u);
+		},
+	);
+});
+
+describe("the fonts", () => {
+	it.each([
+		"unbounded-latin-wght-normal.woff2",
+		"OFL-unbounded.txt",
+		"dm-sans-latin-wght-normal.woff2",
+		"OFL-dm-sans.txt",
+	])("copies %s from src/app/fonts/, the site's one copy", async (font) => {
+		const [built, source] = await Promise.all([
+			readFile(path.join(outDir, "fonts", font)),
+			readFile(path.join("src/app/fonts", font)),
+		]);
+		expect(built.equals(source)).toBe(true);
+	});
+});
+
+describe("the previews", () => {
+	it.each(PREVIEWS)("renders %s's preview with the built bundle and no error", async (name) => {
+		const html = await readFile(path.join(outDir, "components", name, "preview.html"), "utf8");
+		const preview = await openPreview([...libraries, bundle], html, { qrcode });
+		expect(preview.errors).toStrictEqual([]);
+		expect(preview.root).not.toBe("");
+	});
+});
+
 describe("a build from a broken entry", () => {
 	it("fails naming a component the entry lists but src/shared/ui doesn't export", async () => {
 		const dir = await mkdtemp(path.join(tmpdir(), "kode-design-system-entry-"));
@@ -148,6 +216,20 @@ describe("a build from a broken entry", () => {
 		const button = path.resolve("src/shared/ui/button.tsx");
 		await writeFile(entry, `export { Button, Nonexistent } from ${JSON.stringify(button)};\n`);
 		await expect(buildDesignSystem({ outDir: dir, entry })).rejects.toThrow(/Nonexistent/u);
+		await rm(dir, { recursive: true, force: true });
+	});
+});
+
+describe("a build with a component folder the bundle doesn't have", () => {
+	it("fails naming the folder", async () => {
+		const dir = await mkdtemp(path.join(tmpdir(), "kode-design-system-content-"));
+		await mkdir(path.join(dir, "components/Cover"), { recursive: true });
+		await mkdir(path.join(dir, "components/Button"), { recursive: true });
+		await mkdir(path.join(dir, "components/Carousel"), { recursive: true });
+		await writeFile(path.join(dir, "components/Carousel/README.md"), "# Carousel\n");
+		await expect(
+			buildDesignSystem({ outDir: path.join(dir, "out"), content: dir }),
+		).rejects.toThrow(/Carousel/u);
 		await rm(dir, { recursive: true, force: true });
 	});
 });

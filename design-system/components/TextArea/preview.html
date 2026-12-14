@@ -1,0 +1,42 @@
+<!-- @dsCard group="Forms" height=460 subtitle="with counter · with an error" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>TextArea</title>
+	</head>
+	<body>
+		<div id="root" style="max-width: 520px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function Live() {
+				var s = React.useState("Kaixo! Mahai bat erreserbatu nahi nuke larunbaterako.");
+				var t = React.useState("€".repeat(340));
+				return h(
+					"div",
+					{ className: "kd-stack", style: { gap: 24 } },
+					h(K.TextArea, {
+						id: "mezua",
+						label: "Mezua",
+						optional: true,
+						value: s[0],
+						onChange: s[1],
+						maxLength: 300,
+						hint: "Mezua idatzita agertuko da; bidali aurretik alda daiteke.",
+					}),
+					h(K.TextArea, {
+						id: "testua",
+						label: "Zure testua",
+						value: t[0],
+						onChange: t[1],
+						maxLength: 500,
+						rows: 3,
+						error: "Testu luzeegia QR baterako: kendu 20 karaktere.",
+					}),
+				);
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

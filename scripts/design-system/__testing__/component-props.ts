@@ -73,6 +73,12 @@ export const COMPONENT_PROPS: PropsTable = {
 		label: "Content type",
 		idPrefix: "content",
 	}),
+	TabPanel: ({ h }) => ({
+		id: "link",
+		idPrefix: "content",
+		selected: true,
+		children: h("p", null, "Paste a link"),
+	}),
 	OptionTiles: ({ h, ui }) => ({
 		...radio,
 		items: [

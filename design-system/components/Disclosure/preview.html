@@ -1,0 +1,47 @@
+<!-- @dsCard group="Forms" height=280 subtitle="open · closed" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Disclosure</title>
+	</head>
+	<body>
+		<div id="root" style="max-width: 520px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			function Live() {
+				var o = React.useState("Kafetegia Elkartea");
+				return h(
+					"div",
+					null,
+					h(
+						K.Disclosure,
+						{ title: "Lana", defaultOpen: true },
+						h(K.TextField, {
+							id: "org",
+							label: "Erakundea",
+							optional: true,
+							value: o[0],
+							onChange: o[1],
+						}),
+					),
+					h(
+						K.Disclosure,
+						{ title: "Webgunea" },
+						h(K.TextField, {
+							id: "web",
+							label: "Webgunea",
+							optional: true,
+							prefix: "https://",
+							value: "",
+							onChange: function () {},
+						}),
+					),
+					h(K.Disclosure, { title: "Helbidea" }, h("p", null, "…")),
+				);
+			}
+			ReactDOM.createRoot(document.getElementById("root")).render(h(Live));
+		</script>
+	</body>
+</html>

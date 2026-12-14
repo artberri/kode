@@ -1,0 +1,32 @@
+<!-- @dsCard group="Feedback" height=230 subtitle="warning · success · error" -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Notice</title>
+	</head>
+	<body>
+		<div id="root" class="kd-stack" style="max-width: 560px; gap: 12px"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(
+					React.Fragment,
+					null,
+					h(
+						K.Notice,
+						{ tone: "warning" },
+						"Kontraste txikia: baliteke mugikor batzuek QRa ez irakurtzea. Erabili kolore ilunagoa hondo argiaren gainean.",
+					),
+					h(K.Notice, { tone: "success" }, "Prest! kode-qr.png deskargatu da."),
+					h(
+						K.Notice,
+						{ tone: "error" },
+						"Ezin izan dugu irudia sortu. Saiatu berriro edo aukeratu SVG formatua.",
+					),
+				),
+			);
+		</script>
+	</body>
+</html>

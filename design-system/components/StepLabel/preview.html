@@ -1,0 +1,24 @@
+<!-- @dsCard group="Navigation" height=110 -->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>StepLabel</title>
+	</head>
+	<body>
+		<div id="root" class="kd-stack"></div>
+		<script>
+			var K = window.Kode,
+				h = React.createElement;
+			ReactDOM.createRoot(document.getElementById("root")).render(
+				h(
+					React.Fragment,
+					null,
+					h(K.StepLabel, { step: 1 }, "Esteka"),
+					h(K.StepLabel, { step: 2 }, "Diseinua"),
+					h(K.StepLabel, { step: 3 }, "Deskarga"),
+				),
+			);
+		</script>
+	</body>
+</html>
