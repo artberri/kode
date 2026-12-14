@@ -94,7 +94,7 @@ The dashboard's link tool, on the design drafted while planning: two new section
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] With the `run-app` skill: the list, empty and full, and the open menu, at 390 px and 1440 px, against the artboards. Checked by hand by the user on `bun run dev` instead, 2026-12-13; their review moved the PasteField focus ring to the whole pill and dropped a pasted `https://`.
 
-## Phase 2: Create, edit and delete a short link on its own page
+## Phase 2: Create, edit and delete a short link on its own page ✅
 
 **Description:** The full form with the chosen code, the link's page with its Laburdura tab, the delete confirmation, and the 404 page. See risk 2 for the size.
 
@@ -118,7 +118,7 @@ The dashboard's link tool, on the design drafted while planning: two new section
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] With `run-app`: create with a chosen code, a taken one, a KODE loop; edit; pause; delete; at both widths.
+- [x] With `run-app`: create with a chosen code, a taken one, a KODE loop; edit; pause; delete; at both widths. (Checked by hand on `bun run dev` by the owner, 2026-12-14.)
 
 ## Phase 3: Show what comes later as "laster"
 
@@ -142,4 +142,4 @@ The dashboard's link tool, on the design drafted while planning: two new section
 
 ## Next step
 
-Phase 2's code is done and in review. Left before its ✅: the `run-app` Verify (create with a chosen code, a taken one, a KODE loop; edit; pause; delete; at both widths), and plan 05's B9 check on a real production link (a phone scan of its QR code and the p95 timing from two locations), then plan 05's ✅ and its board tick, in this phase's pull request.
+Phase 3: show what comes later as "laster". Before it, in phase 2's pull request: plan 05's B9 check on a real production link (a phone scan of its QR code and the p95 timing from two locations), then plan 05's ✅ and its board tick.
