@@ -55,3 +55,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0029: A plan on a board can carry its own autopilot marker](0029-autopilot-per-plan.md)
 - [0030: Keep every short-link code ever issued, and the redirect entries in KV](0030-short-link-codes.md)
 - [0031: Foreign keys stay inside a slice; other slices delete an account's data on `account.deleted`](0031-data-across-slices.md)
+- [0032: Build the design-system artifact from the code](0032-design-system-from-code.md)
