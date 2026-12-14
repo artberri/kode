@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Follows a Server Action's answer to another page with a full page load. A `redirect()` in the
@@ -9,17 +9,29 @@ import { useEffect } from "react";
  * (docs/FOOTGUNS.md). Without JavaScript the action still redirects, with a plain 303.
  *
  * Returns whether the page is leaving: the answer named another page, which is loading. Until it
- * shows, a form keeps what was typed and its button pending (`SubmitButton`'s `leaving`).
+ * shows, a form keeps what was typed and its button pending (`SubmitButton`'s `leaving`). A page
+ * the browser brings back with Back, from its back/forward cache, is no longer leaving, so its
+ * form can be sent again; each new answer loads its page, even one it already named.
  */
 export function useFullPageRedirect(state: object): boolean {
 	const to =
 		"redirectTo" in state && typeof state.redirectTo === "string"
 			? state.redirectTo
 			: undefined;
+	const [restored, setRestored] = useState<object | undefined>();
 	useEffect(() => {
 		if (to !== undefined) {
 			window.location.assign(to);
 		}
-	}, [to]);
-	return to !== undefined;
+		const comeBack = (event: PageTransitionEvent) => {
+			if (event.persisted) {
+				setRestored(state);
+			}
+		};
+		window.addEventListener("pageshow", comeBack);
+		return () => {
+			window.removeEventListener("pageshow", comeBack);
+		};
+	}, [state, to]);
+	return to !== undefined && restored !== state;
 }
