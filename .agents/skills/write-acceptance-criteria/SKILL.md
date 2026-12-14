@@ -69,9 +69,9 @@ Read them in parallel. For each, note what it says about the feature's behaviour
 
 ### Designs
 
-- Designs are two Claude Design artifacts, read with the Artifact tool (`action: "read"`, by `path`), never by fetching the URL:
+- Designs are two Claude Design artifacts; read the page designs with the Artifact tool (`action: "read"`, by `path`), never by fetching the URL:
     - the page designs canvas, <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>: read `project/canvas.json` for the artboard titles, then the `project/<name>.dc.html` of each artboard in scope. An artboard is approved when its title says so ("✓"); the others are explorations. Its comments (`ArtifactComments`, `action: "read"`) often hold decisions.
-    - the design system, <https://claude.ai/artifact/F6S7WRQ3iMjcHHgbProwWe>: `project/README.md` and the component READMEs, for components and their states.
+    - the design system, built from this repo: `design-system/README.md` and `design-system/components/<Component>/README.md`, for components and their states.
 - Extract the screens, the labels on actions, each screen's states (empty, loading, error, populated) and what changes after an action.
 - A screen the feature needs with no artboard is a gap: flag it, never invent its design.
 - Fallback: ask the user for screenshots. If the canvas can't be read, ask for screenshots before going on rather than skipping it.
