@@ -321,7 +321,7 @@
 	"dashboard_links_destination_too_long": "Helbide hori luzeegia da: 2.048 karaktere gehienez.",
 	"dashboard_links_destination_loop": "Hori KODE laburdura bat da dagoeneko. Itsatsi jatorrizko helbidea.",
 	"dashboard_links_refused": "Ezin izan dugu esteka laburtu. Kargatu orria berriro eta saiatu berriro.",
-	"dashboard_links_created": "Laburdura sortu da: {address}",
+	"dashboard_links_deleted": "Laburdura ezabatu da.",
 	"dashboard_links_count": "{count} laburdura",
 	"dashboard_links_search_label": "Bilatu laburdurak",
 	"dashboard_links_search_placeholder": "Bilatu izenburua, helbidea edo kodea",

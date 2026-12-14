@@ -4,6 +4,7 @@ import { shortLinkDependencies } from "../../__testing__/dependencies";
 import { shortLinkCode } from "../../__testing__/fixtures";
 import { shortLinkUseCases } from "../../__testing__/use-cases";
 import {
+	BACK_FIELD,
 	handlePaste,
 	handlePause,
 	handleResume,
@@ -49,16 +50,22 @@ function setup() {
 			form({ [PASTE_FIELD]: destination }),
 			request(from),
 		);
-	const pause = async (code: string, from?: From) =>
+	const pause = async (code: string, from?: From, back?: string) =>
 		await handlePause(
 			useCases.pauseShortLink,
-			form({ [LINK_CODE_FIELD]: code }),
+			form({
+				[LINK_CODE_FIELD]: code,
+				...(back === undefined ? {} : { [BACK_FIELD]: back }),
+			}),
 			request(from),
 		);
-	const resume = async (code: string, from?: From) =>
+	const resume = async (code: string, from?: From, back?: string) =>
 		await handleResume(
 			useCases.resumeShortLink,
-			form({ [LINK_CODE_FIELD]: code }),
+			form({
+				[LINK_CODE_FIELD]: code,
+				...(back === undefined ? {} : { [BACK_FIELD]: back }),
+			}),
 			request(from),
 		);
 	const statusOf = async (code: string) => {
@@ -73,7 +80,7 @@ function setup() {
 
 describe("the links list's handlers", () => {
 	describe("pasting a destination", () => {
-		it("creates the account's link under a random code and goes back to the list, which names it", async () => {
+		it("creates the account's link under a random code and opens its page", async () => {
 			const { paste, links, random } = setup();
 			random.willDraw("abc234");
 
@@ -84,7 +91,7 @@ describe("the links list's handlers", () => {
 			expect(link?.destination).toBe("https://www.adibidea.eus/kontzertuak");
 			expect(answer).toStrictEqual({
 				status: "created",
-				redirectTo: "/laburdurak?sortuta=abc234",
+				redirectTo: "/laburdurak/abc234?sortuta=1",
 			});
 		});
 
@@ -137,6 +144,20 @@ describe("the links list's handlers", () => {
 				redirectTo: "/laburdurak",
 			});
 			expect(await statusOf("gure-denda")).toBe("active");
+		});
+
+		it("goes back to the link's page when it was paused or resumed there", async () => {
+			const { createFor, pause, resume } = setup();
+			await createFor(ACCOUNT_ID, "gure-denda");
+
+			expect(await pause("gure-denda", undefined, "link")).toStrictEqual({
+				status: "paused",
+				redirectTo: "/laburdurak/gure-denda",
+			});
+			expect(await resume("gure-denda", undefined, "link")).toStrictEqual({
+				status: "resumed",
+				redirectTo: "/laburdurak/gure-denda",
+			});
 		});
 
 		it("goes back to the list, changing nothing, for another account's link or an unknown code", async () => {

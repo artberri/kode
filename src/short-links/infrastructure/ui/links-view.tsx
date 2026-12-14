@@ -4,7 +4,7 @@ import { Notice } from "@/shared/ui/notice";
 
 import type { ShortLinkView } from "../../application/short-link-view";
 import type { FormAction, PasteAnswer, StatusChangeAnswer } from "../web/link-list-handlers";
-import { LINKS_PAGE, NEXT_PAGE_PARAM, SEARCH_PARAM, SHORT_LINK_PREFIX } from "../web/paths";
+import { LINKS_PAGE, NEXT_PAGE_PARAM, SEARCH_PARAM } from "../web/paths";
 import { PasteLinkForm } from "./paste-link-form";
 import { ShortLinkCard } from "./short-link-card";
 
@@ -17,8 +17,8 @@ export interface LinksViewProps {
 	readonly next: string | undefined;
 	/** As typed; empty for every link. */
 	readonly search: string;
-	/** The code of the link just created, which the page announces. */
-	readonly created: string | undefined;
+	/** Whether a link was just deleted, which the page announces. */
+	readonly deleted: boolean;
 	readonly paste: FormAction<PasteAnswer>;
 	readonly pause: FormAction<StatusChangeAnswer<"paused">>;
 	readonly resume: FormAction<StatusChangeAnswer<"resumed">>;
@@ -29,10 +29,20 @@ const HIGHLIGHT =
 	"whitespace-nowrap text-violet underline decoration-wave decoration-wavy decoration-3 " +
 	"underline-offset-[7px] [text-decoration-skip-ink:none]";
 
+/** Says a link was just deleted. */
+function DeletedNotice() {
+	return <Notice tone="success">{m.dashboard_links_deleted()}</Notice>;
+}
+
 /** A page with no links yet: a large paste field is all it has. */
-function EmptyList({ paste }: Pick<LinksViewProps, "paste">) {
+function EmptyList({ paste, deleted }: Pick<LinksViewProps, "paste" | "deleted">) {
 	return (
 		<div className="flex flex-col items-center gap-space-7 pt-space-8 text-center lg:pt-14">
+			{deleted && (
+				<div className="w-full max-w-[820px] text-left">
+					<DeletedNotice />
+				</div>
+			)}
 			<p className={EYEBROW}>{m.dashboard_links_eyebrow()}</p>
 			<h1 className="m-0 font-display text-[length:clamp(32px,4vw,52px)] leading-[1.25] font-extrabold tracking-[-0.03em]">
 				{m.dashboard_links_empty_title_line_1()}{" "}
@@ -114,22 +124,18 @@ export function LinksView({
 	total,
 	next,
 	search,
-	created,
+	deleted,
 	paste,
 	pause,
 	resume,
 }: LinksViewProps) {
 	if (total === 0 && search === "") {
-		return <EmptyList paste={paste} />;
+		return <EmptyList paste={paste} deleted={deleted} />;
 	}
 	return (
 		<div className="flex flex-col gap-space-8">
 			<ListHeader />
-			{created !== undefined && (
-				<Notice tone="success">
-					{m.dashboard_links_created({ address: `${SHORT_LINK_PREFIX}${created}` })}
-				</Notice>
-			)}
+			{deleted && <DeletedNotice />}
 			<div className="rounded-[28px] border-firm border-ink bg-surface-raised px-space-5 py-[22px] sm:px-6">
 				<PasteLinkForm action={paste} />
 			</div>

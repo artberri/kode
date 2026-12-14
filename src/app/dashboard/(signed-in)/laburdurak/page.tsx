@@ -4,7 +4,7 @@ import { m } from "@/shared/i18n/paraglide/messages";
 import { ListShortLinks } from "@/short-links/application/list-short-links";
 import { LinksView } from "@/short-links/infrastructure/ui/links-view";
 import {
-	CREATED_LINK_PARAM,
+	DELETED_LINK_PARAM,
 	NEXT_PAGE_PARAM,
 	SEARCH_PARAM,
 } from "@/short-links/infrastructure/web/paths";
@@ -35,16 +35,13 @@ export default async function Links({ searchParams }: PageProps<"/dashboard/labu
 	const result = await requestContainer()
 		.get(ListShortLinks)
 		.execute({ accountId: session.accountId, search, after: single(query[NEXT_PAGE_PARAM]) });
-	// Announced only when it is the account's own link on this page, so no address can put
-	// another code in the notice.
-	const created = single(query[CREATED_LINK_PARAM]);
 	return (
 		<LinksView
 			links={result.links}
 			total={result.total}
 			next={result.next}
 			search={search}
-			created={result.links.some((link) => link.code === created) ? created : undefined}
+			deleted={single(query[DELETED_LINK_PARAM]) !== undefined}
 			paste={pasteShortLink}
 			pause={pauseShortLink}
 			resume={resumeShortLink}

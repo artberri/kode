@@ -23,7 +23,7 @@ The dashboard's link tool, on the design drafted while planning: two new section
 - **B11.** Another account's code, or an unknown one, gives the 404 page on every link page, the same as an unknown code. — _proved by:_
 - **B15.** Any page not found on `kode.eus` or `app.kode.eus` shows one Basque 404 page, without the dashboard's shell: the KODE wordmark, the sad QR sticker between two 4s, "Eskatutako orrialdea ez da aurkitu", a line naming the possible reasons and a single "Joan hasierara" link, and answers `404`. — _proved by:_
 - **B12.** In E2, the QR kodea and Estatistikak tabs, the QR kodeak section, the QR thumbnail's image and the click count show a "laster" state that does nothing; the QR kodeak section links to the free QR generator. — _proved by:_
-- **B13.** Every form posts to a Server Action that checks the session and the `Origin`, and works without JavaScript. — _proved by:_ `link-list-handlers.acceptance.test.ts`, "refuses a post from %s, and creates nothing" and "refuses a post from another site, and changes nothing" (the `Origin`; the action reads the session with `signedInSession()` before its handler)
+- **B13.** Every form posts to a Server Action that checks the session and the `Origin`, and works without JavaScript. — _proved by:_ `link-list-handlers.acceptance.test.ts`, "refuses a post from %s, and creates nothing" and "refuses a post from another site, and changes nothing"; `link-page-handlers.acceptance.test.ts`, "refuses a post from another site, and creates nothing", "… and changes nothing" and "… and deletes nothing" (the `Origin`; the action reads the session with `signedInSession()` before its handler)
 - **B14.** Every page and component works at 390 px and at 1440 px. — _proved by:_ manual, screenshots in the pull request
 
 ## Context
@@ -102,7 +102,7 @@ The dashboard's link tool, on the design drafted while planning: two new section
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B8, B9, B10, B11, B13): the form's, edit's and delete's handlers with the fakes, every `CreateShortLink` and `EditShortLink` error, the proposed code
+- [x] Acceptance test (B8, B9, B10, B11, B13): the form's, edit's and delete's handlers with the fakes, every `CreateShortLink` and `EditShortLink` error, the proposed code
 - [ ] Component test (B8): `ShortLinkForm`: fields, the folded campaign, each error tied to its field
 - [ ] Component test (B9): `ShortLinkHeader` and `SectionTabs`
 - [ ] Component test (B15): the 404 page: its heading, one link to `/`, no navigation
