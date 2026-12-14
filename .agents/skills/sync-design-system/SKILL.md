@@ -39,7 +39,7 @@ With nothing to send or remove, stop here and report that the artifact is up to 
 Read `project/design-system.json` with `read_file` after every other read, so you edit the current one. Write a copy to the scratchpad with every key kept, and set:
 
 - `"editing": "code"`, which keeps the page read-only.
-- `libraries`: the `version` of `react` and `react-dom` to `node -p "require('react/package.json').version"`, the React the build bundled. Keep their `global` and `file`.
+- `libraries`: `react` and `react-dom`, each with its `version` set to `node -p "require('react/package.json').version"`, the React the build bundled, its `global` (`React`, `ReactDOM`) and its `file` (`components/lib/react.js`, `components/lib/react-dom.js`).
 - `lastChange`: `by` is `git config user.name`, `at` the current time in ISO 8601, `via` "Claude Code", and `note` the merged pull request's title and number.
 
 ## 6. Publish once
