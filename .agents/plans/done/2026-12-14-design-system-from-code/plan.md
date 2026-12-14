@@ -58,7 +58,7 @@ Generate the design-system artifact from the repo: its components bundled from `
 | 3   | `tokens.json` hand-written or generated from `@theme`.                                                                                                                                                                                           | Planning     | Phase 2     | Resolved: hand-written, for its usage notes, with a drift test (B6).                                                                                                                                     |
 | 4   | When to publish.                                                                                                                                                                                                                                 | Planning     | Phase 3     | Resolved: after the pull request merges, from a Claude Code session; CI has no Artifact tool. Phases 1 and 2 check in a private test artifact.                                                           |
 | 5   | `"editing": "code"` locks the page for everyone.                                                                                                                                                                                                 | from-code.md | Phase 3     | Resolved: accepted cost, as every edit already comes from Claude Code.                                                                                                                                   |
-| 6   | Between phase 2's copy and phase 3's first publish, an edit made on the artifact's page would be lost.                                                                                                                                           | Audit        | Phases 2, 3 | Open: phase 2 copies at its start, phase 3 stops if the artifact changed since, and the two run back to back.                                                                                            |
+| 6   | Between phase 2's copy and phase 3's first publish, an edit made on the artifact's page would be lost.                                                                                                                                           | Audit        | Phases 2, 3 | Resolved 2026-12-14: the artifact hadn't changed since phase 2's copy when phase 3 first published.                                                                                                      |
 | 7   | A React upgrade leaves the index's `libraries` version stale.                                                                                                                                                                                    | Audit        | Phase 3     | Resolved: `sync-design-system` sets it from `package.json` on every publish (B9).                                                                                                                        |
 | 8   | Generating `tokens.json` from `@theme`.                                                                                                                                                                                                          | Planning     | —           | Deferred: its usage notes can't come from CSS; B6 guards drift.                                                                                                                                          |
 
@@ -111,7 +111,7 @@ Generate the design-system artifact from the repo: its components bundled from `
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] Every preview renders live in the test artifact (B7), checked by the user.
 
-## Phase 3: Publish from the build, and make it the way the artifact changes
+## Phase 3: Publish from the build, and make it the way the artifact changes ✅
 
 > Sign-off: the user accepts the decision record before this phase starts, and checks the real artifact's page after the first publish.
 
@@ -123,14 +123,14 @@ Generate the design-system artifact from the repo: its components bundled from `
 - [x] AGENTS.md, Design: replace "Keep the two in step" and "Publishing to the design system" with: change the code and `design-system/` in the same pull request; after it merges, run `sync-design-system`
 - [x] `execute-plan`: step 4 (Shared UI or tokens; A change to how the UI looks) and Unattended runs (Sign-off; Resuming, step 4) point at `design-system/` and `sync-design-system` instead of publishing by hand; `docs/PRE_PR_REVIEW.md` (UI section) the same; `write-acceptance-criteria` reads the design system's READMEs from `design-system/` too
 - [x] `docs/KNOWN_NON_ISSUES.md`: the artifact's page is read-only on purpose; and the QrSticker and TicketCard previews load `qrcode-generator` from jsDelivr on purpose: self-hosting ([0001](../../../docs/decisions/0001-self-host-everything.md)) covers the website, not the design-system artifact (the user's call, 2026-12-14)
-- [ ] After the merge, on `main`: check the artifact's version against the one phase 2 noted, and stop if it changed (risk 6); then run `sync-design-system`
+- [x] After the merge, on `main`: check the artifact's version against the one phase 2 noted, and stop if it changed (risk 6); then run `sync-design-system`. Done 2026-12-14: the artifact was still at `1797170760-ee5b`; the first publish sent 43 files and the index, as version `1797240466-f0ba`. The catalogue then showed empty cards for `TabPanel`, `OverflowMenuLink` and `OverflowMenuButton`, parts with no folder of their own, so the bundle's header now lists only components with a folder, and a test names each part and the component that shows it
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] B7 and B8 on the real artifact's page, checked by the user.
-- [ ] `sync-design-system` run again on `main` with nothing changed publishes nothing (B9).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] B7 and B8 on the real artifact's page, checked by the user.
+- [x] `sync-design-system` run again on `main` with nothing changed publishes nothing (B9).
 
 ## Next step
 
-Phase 3's last to-do, after this pull request merges: on `main`, check the real artifact is still at version `1797170760-ee5b` (it was at the start of phase 3), then run `sync-design-system` for the first real publish; the user checks the page (B7, B8), and a second run publishes nothing (B9).
+None: every phase is done. After this pull request merges, run `sync-design-system` to publish the header without the parts' cards.
