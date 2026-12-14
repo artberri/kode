@@ -80,7 +80,7 @@ Generate the design-system artifact from the repo: its components bundled from `
 - [x] `scripts/design-system/build.mts` (`.mts`, as the other Node scripts in `scripts/`): `bun run paraglide` first; esbuild the entry as an IIFE assigning `window.Kode`, with `react`, `react-dom` and `react/jsx-runtime` resolved to `window.React`/`window.ReactDOM` and `process.env.NODE_ENV` set to `production`; esbuild React into `components/lib/react.js` (`window.React`) and `react-dom` merged with `react-dom/client` into `components/lib/react-dom.js` (`window.ReactDOM`, `createRoot` included), resolving `react` to `window.React` so the page has one copy of React; Tailwind CLI over `design-system/bundle.css` (imports the `@theme` from `globals.css`, sources `src/shared/ui`, adds `@font-face` for the two fonts at `../fonts/` and sets their two variables), then appends `design-system/preview.css` (the `kd-stack` and `kd-row` layout helpers the previews use); `index.d.ts` from `tsc -p design-system/tsconfig.json`, merged into one file
 - [x] `"design-system:build"` in `package.json`; the output folder, `.design-system/`, in `.gitignore`
 - [ ] Make a private test artifact from the Design System type, publish the built files and two existing previews (`Button`, `DashboardNav`) to it, and check them live; record the result against risk 1
-- [ ] Write the design system built from code record (`Proposed`) and add it to the decision README's list
+- [x] Write the design system built from code record (`Proposed`) and add it to the decision README's list: [0032](../../../docs/decisions/0032-design-system-from-code.md)
 
 **Verify:**
 
