@@ -23,7 +23,7 @@ The artifact shows what is live, so publish from `main` after the merge: `git sw
 
 ## 3. Compare
 
-`list_files` on the artifact gives every file with its `sha256`, and the artifact's `version`: keep the version for step 6.
+`list_files` on the artifact gives every file with its `sha256`, and the artifact's `version`: keep the version for step 6. The version can move with no file changed (opening the page saves it), so only the comparison below says whether anything changed.
 
 - **Send** each file under `.design-system/` whose `shasum -a 256` differs from the artifact's `project/<path>`, or that the artifact doesn't have.
 - **Remove** each `project/…` file the build doesn't write, except `project/design-system.json`, the index. A file marked `of_type` belongs to the artifact's type: leave it.

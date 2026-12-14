@@ -121,7 +121,7 @@ When every phase of the plan is ✅:
 - **Board, other plans still open:** in the same commit that closes the last phase, tick this plan on `board.md` in place, appending the last phase's branch: `1. [x] ... | <branch>`. A commit's sha won't do: the squash merge gives it a new one on `main`. Don't archive the folder yet. Show the updated board and suggest the next plan whose dependencies are done, ideally in a fresh session.
 - **Board, this was the last plan:** tick it the same way, then move the whole board folder into `done/`, prefixed with today's date, in that same commit.
 
-Use `git mv`, never `mv` or `rm`, so history records a rename. Then tell the user the plan is complete and where it was archived, and suggest `/deliver`.
+Use `git mv`, never `mv` or `rm`, so history records a rename. Run it after the phase's other commits: it stages the rename at once, so any commit made before the closing one would carry it. Then tell the user the plan is complete and where it was archived, and suggest `/deliver`.
 
 A completed plan found unarchived (every phase ✅, or every board item ticked) gets archived in a commit of its own.
 
