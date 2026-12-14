@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -141,6 +141,31 @@ describe("the built stylesheet", () => {
 	});
 });
 
+describe("the hand-written files", () => {
+	it.each([
+		"README.md",
+		"tokens.json",
+		"assets/Logos/README.md",
+		"components/Cover/preview.html",
+		"components/Button/README.md",
+		"components/Button/preview.html",
+		"fonts/OFL-unbounded.txt",
+	])("copies %s from design-system/ as it is", async (file) => {
+		const [built, source] = await Promise.all([
+			readFile(path.join(outDir, file), "utf8"),
+			readFile(path.join("design-system", file), "utf8"),
+		]);
+		expect(built).toBe(source);
+	});
+
+	it.each(["entry.ts", "tsconfig.json", "bundle.css", "fonts.css", "preview.css"])(
+		"leaves the build's own %s out",
+		async (file) => {
+			await expect(stat(path.join(outDir, file))).rejects.toThrow(/ENOENT/u);
+		},
+	);
+});
+
 describe("a build from a broken entry", () => {
 	it("fails naming a component the entry lists but src/shared/ui doesn't export", async () => {
 		const dir = await mkdtemp(path.join(tmpdir(), "kode-design-system-entry-"));
@@ -148,6 +173,20 @@ describe("a build from a broken entry", () => {
 		const button = path.resolve("src/shared/ui/button.tsx");
 		await writeFile(entry, `export { Button, Nonexistent } from ${JSON.stringify(button)};\n`);
 		await expect(buildDesignSystem({ outDir: dir, entry })).rejects.toThrow(/Nonexistent/u);
+		await rm(dir, { recursive: true, force: true });
+	});
+});
+
+describe("a build with a component folder the bundle doesn't have", () => {
+	it("fails naming the folder", async () => {
+		const dir = await mkdtemp(path.join(tmpdir(), "kode-design-system-content-"));
+		await mkdir(path.join(dir, "components/Cover"), { recursive: true });
+		await mkdir(path.join(dir, "components/Button"), { recursive: true });
+		await mkdir(path.join(dir, "components/Carousel"), { recursive: true });
+		await writeFile(path.join(dir, "components/Carousel/README.md"), "# Carousel\n");
+		await expect(
+			buildDesignSystem({ outDir: path.join(dir, "out"), content: dir }),
+		).rejects.toThrow(/Carousel/u);
 		await rm(dir, { recursive: true, force: true });
 	});
 });
