@@ -94,7 +94,7 @@ One bounded pass: at most that one re-review, then go on to step 7.
 
 ## Step 7: Watch the checks
 
-`gh pr checks <number> --watch --interval 30`, for at most 10 minutes; past that, report the checks as pending. The required checks are `QA`, `Commit messages` and `PR title`.
+`gh pr checks <number> --watch --interval 30`, for at most 10 minutes; past that, report the checks as pending. The required checks are `QA`, `Commit messages` and `PR title`. Right after `gh pr create` the checks may not be registered yet, and `--watch` then exits at once with nothing listed: wait until `gh pr checks <number>` lists them, then watch.
 
 A failed check is a finding: name it and link its run, read its log (`gh run view <id> --log-failed`) and report the cause. If the change caused it, fix it with step 3's rules and push again; otherwise ask. Never re-run a job without asking.
 
