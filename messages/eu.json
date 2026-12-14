@@ -476,5 +476,11 @@
 	"redirect_not_found_title": "Esteka ez dago",
 	"redirect_not_found_heading": "Ez dugu esteka hau aurkitu.",
 	"redirect_not_found_lead": "Baliteke helbidea gaizki idatzita egotea edo esteka ezabatu izana.",
-	"redirect_not_found_home": "Ezagutu KODE"
+	"redirect_not_found_home": "Ezagutu KODE",
+	"not_found_title": "Ez da aurkitu",
+	"not_found_eyebrow": "404 · Ez da aurkitu",
+	"not_found_title_lead": "Eskatutako orrialdea",
+	"not_found_title_highlight": "ez da aurkitu",
+	"not_found_lead": "Agian helbidea gaizki idatzita dago, orria ezabatu egin da edo ez duzu ikusteko baimenik.",
+	"not_found_home": "Joan hasierara"
 }
