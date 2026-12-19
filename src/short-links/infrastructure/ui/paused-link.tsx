@@ -5,7 +5,7 @@ import { Icon } from "@/shared/ui/icon";
 import { REPORT_CODE_PARAM, REPORT_PAGE } from "../web/paths";
 
 /** The report form, with the paused link's code in its address when the page has one. */
-function reportHref(code: string | undefined): string {
+export function reportHref(code: string | undefined): string {
 	return code === undefined || code === ""
 		? REPORT_PAGE
 		: `${REPORT_PAGE}?${new URLSearchParams({ [REPORT_CODE_PARAM]: code }).toString()}`;

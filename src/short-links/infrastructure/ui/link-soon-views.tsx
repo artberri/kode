@@ -27,6 +27,7 @@ function LinkSoonView({
 		<LinkStatusProvider
 			code={link.code}
 			active={link.status === "active"}
+			blocked={link.status === "blocked"}
 			pause={pause}
 			resume={resume}
 		>

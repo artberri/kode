@@ -29,6 +29,8 @@ interface LinkStatus {
 	readonly code: string;
 	/** On while the link redirects, or about to: it turns as soon as it is pressed. */
 	readonly active: boolean;
+	/** Whether the link is blocked: it has no switch, and its pill says so. */
+	readonly blocked: boolean;
 	readonly pending: boolean;
 	readonly action: (form: FormData) => void;
 }
@@ -75,6 +77,8 @@ function shown(current: boolean, pausing: boolean, resuming: boolean): boolean {
 export interface LinkStatusProviderProps {
 	readonly code: string;
 	readonly active: boolean;
+	/** Whether the link is blocked for its destination; it can't be paused or resumed. */
+	readonly blocked?: boolean;
 	/** The Server Actions that pause and resume the link. */
 	readonly pause: FormAction<PauseAnswer>;
 	readonly resume: FormAction<ResumeAnswer>;
@@ -89,6 +93,7 @@ export interface LinkStatusProviderProps {
 export function LinkStatusProvider({
 	code,
 	active,
+	blocked = false,
 	pause,
 	resume,
 	children,
@@ -107,11 +112,12 @@ export function LinkStatusProvider({
 	const status = useMemo<LinkStatus>(
 		() => ({
 			code,
+			blocked,
 			active: shown(current, pausing, resuming),
 			pending,
 			action: current ? pauseAction : resumeAction,
 		}),
-		[code, current, pausing, resuming, pending, pauseAction, resumeAction],
+		[code, blocked, current, pausing, resuming, pending, pauseAction, resumeAction],
 	);
 	return <LinkStatusContext value={status}>{children}</LinkStatusContext>;
 }
@@ -126,7 +132,11 @@ function useLinkStatus(): LinkStatus {
 
 /** The link's status as a pill, turning with the switch. */
 export function LinkStatusPill() {
-	return <StatusPill active={useLinkStatus().active} />;
+	const { active, blocked } = useLinkStatus();
+	if (blocked) {
+		return <StatusPill status="blocked" />;
+	}
+	return <StatusPill status={active ? "active" : "paused"} />;
 }
 
 /** A press while the last one still posts changes nothing: the switch has already turned. */

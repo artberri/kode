@@ -6,7 +6,7 @@ import { deleteLinkPagePath, SHORT_LINK_PREFIX } from "../web/paths";
 import { LinkStatusSwitch } from "./link-status-switch";
 
 export interface LinkStatusGroupProps {
-	readonly link: Pick<ShortLinkView, "code">;
+	readonly link: Pick<ShortLinkView, "code" | "status">;
 }
 
 const ROW =
@@ -15,8 +15,8 @@ const DESCRIPTION = "m-0 max-w-[520px] text-[15px] leading-normal text-ink-muted
 
 /**
  * The Laburdura tab's Egoera card, as wide as the form above it: the Aktibo switch, with what a
- * paused link shows, and the way to delete the link, with what deleting loses. A
- * `LinkStatusProvider` drives the switch.
+ * paused link shows, and the way to delete the link, with what deleting loses. A blocked link has
+ * no switch: its notice says why. A `LinkStatusProvider` drives the switch.
  */
 export function LinkStatusGroup({ link }: LinkStatusGroupProps) {
 	const address = `${SHORT_LINK_PREFIX}${link.code}`;
@@ -32,17 +32,19 @@ export function LinkStatusGroup({ link }: LinkStatusGroupProps) {
 				{m.dashboard_link_status_title()}
 			</h2>
 			<div className="divide-y-2 divide-line">
-				<div className={ROW}>
-					<div className="flex min-w-0 flex-col gap-space-1">
-						<p className="m-0 text-small font-bold text-ink-subtle">
-							{m.dashboard_links_status_active()}
-						</p>
-						<p id="link-status-pause" className={DESCRIPTION}>
-							{m.dashboard_link_status_pause_description()}
-						</p>
+				{link.status !== "blocked" && (
+					<div className={ROW}>
+						<div className="flex min-w-0 flex-col gap-space-1">
+							<p className="m-0 text-small font-bold text-ink-subtle">
+								{m.dashboard_links_status_active()}
+							</p>
+							<p id="link-status-pause" className={DESCRIPTION}>
+								{m.dashboard_link_status_pause_description()}
+							</p>
+						</div>
+						<LinkStatusSwitch labelHidden describedBy="link-status-pause" />
 					</div>
-					<LinkStatusSwitch labelHidden describedBy="link-status-pause" />
-				</div>
+				)}
 				<div className={ROW}>
 					<p className={DESCRIPTION}>
 						{m.dashboard_link_status_delete_description({ address })}

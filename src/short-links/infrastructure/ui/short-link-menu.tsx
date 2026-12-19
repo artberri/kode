@@ -15,7 +15,7 @@ export interface ShortLinkMenuProps {
 	readonly resume: FormAction<StatusChangeAnswer<"resumed">>;
 }
 
-/** The card's "…" menu: open, edit, its QR code, pause or resume, delete. */
+/** The card's "…" menu: open, edit, its QR code, pause or resume (not for a blocked link), delete. */
 export function ShortLinkMenu({ link, name, pause, resume }: ShortLinkMenuProps) {
 	return (
 		<OverflowMenu label={m.dashboard_links_menu_label({ title: name })}>
@@ -28,11 +28,12 @@ export function ShortLinkMenu({ link, name, pause, resume }: ShortLinkMenuProps)
 			<OverflowMenuLink href={linkQrPagePath(link.code)} icon="qr-code">
 				{m.dashboard_links_menu_qr()}
 			</OverflowMenuLink>
-			{link.status === "active" ? (
+			{link.status === "active" && (
 				<LinkStatusForm action={pause} code={link.code} icon="pause">
 					{m.dashboard_links_menu_pause()}
 				</LinkStatusForm>
-			) : (
+			)}
+			{link.status === "paused" && (
 				<LinkStatusForm action={resume} code={link.code} icon="play">
 					{m.dashboard_links_menu_resume()}
 				</LinkStatusForm>

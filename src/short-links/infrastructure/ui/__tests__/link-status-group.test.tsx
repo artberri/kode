@@ -8,13 +8,15 @@ import { LinkStatusProvider } from "../link-status-switch";
 const LINKS = {
 	active: { code: "abc234", status: "active" },
 	paused: { code: "abc234", status: "paused" },
+	blocked: { code: "abc234", status: "blocked" },
 } as const;
 
-function setup(status: "active" | "paused" = "active") {
+function setup(status: "active" | "paused" | "blocked" = "active") {
 	render(
 		<LinkStatusProvider
 			code="abc234"
 			active={status === "active"}
+			blocked={status === "blocked"}
 			pause={vi.fn<FormAction<StatusChangeAnswer<"paused">>>()}
 			resume={vi.fn<FormAction<StatusChangeAnswer<"resumed">>>()}
 		>
@@ -22,6 +24,10 @@ function setup(status: "active" | "paused" = "active") {
 		</LinkStatusProvider>,
 	);
 	return screen.getByRole("region", { name: "Egoera" });
+}
+
+function setupBlocked() {
+	return setup("blocked");
 }
 
 describe("LinkStatusGroup", () => {
@@ -45,5 +51,12 @@ describe("LinkStatusGroup", () => {
 			"/laburdurak/abc234/ezabatu",
 		);
 		expect(group).toHaveTextContent("Kodea ez dugu inoiz berriro erabiliko.");
+	});
+
+	it("has no switch for a blocked link, and still leads to the delete confirmation", () => {
+		const group = setupBlocked();
+
+		expect(within(group).queryByRole("switch")).not.toBeInTheDocument();
+		expect(within(group).getByRole("link", { name: "Ezabatu laburdura…" })).toBeInTheDocument();
 	});
 });
