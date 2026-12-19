@@ -1,6 +1,6 @@
 # DashboardNav
 
-The dashboard's sections (Hasiera, Editorea, Laburdurak, Estatistikak, Ezarpenak) as plain links in a `nav` named "Arbela".
+The dashboard's sections (Hasiera, Editorea, Laburdurak, QR kodeak, Estatistikak, Ezarpenak) as plain links in a `nav` named "Arbela".
 
 - Below 1024px it is a tab bar, icon over label, in a white pill with a firm ink edge; the page fixes it to the bottom of the screen. From 1024px it is a vertical list in the sidebar, icon beside label.
 - The bar has room for five buttons. A section with `more` (a line saying what it holds: "Esteka luzeak laburtu") leaves the bar and goes in a list behind the fifth button, "Gehiago", with `dots`: a white card above the bar under a violet "Tresnak" heading, over a scrim. The sidebar lists every section in its place.

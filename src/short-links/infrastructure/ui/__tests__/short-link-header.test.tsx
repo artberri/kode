@@ -76,4 +76,12 @@ describe("ShortLinkHeader", () => {
 
 		expect(screen.getByRole("banner")).toHaveTextContent("Etenda");
 	});
+
+	it("opens the QR tab from its QR thumbnail, which is coming soon", () => {
+		setup();
+
+		expect(
+			screen.getByRole("link", { name: "QR kodea: Udaberriko kontzertua (laster)" }),
+		).toHaveAttribute("href", "/laburdurak/abc234/qr");
+	});
 });
