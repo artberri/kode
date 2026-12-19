@@ -85,9 +85,7 @@ Work through the phase's **TDD checklist** and **To-do** top to bottom, outside 
 
 The `pre-commit` hook formats the staged files and `commit-msg` runs commitlint, so neither needs running by hand.
 
-- [ ] Lint the changed files: `bun run lint <files>`.
-- [ ] Type-check the project: `bun run typecheck`.
-- [ ] Run the tests you touched, not the whole suite: `bun run test <files>`.
+- [ ] Run `bun run check:changed`: it lints the files that differ from `HEAD`, type-checks the project and runs only the tests related to those files. Pass file paths to check only those (`bun run check:changed <files>`), when the working tree holds work that won't go in this commit. The whole suite runs once, in `deliver`.
 - [ ] Update the plan file:
     - Tick the to-dos and TDD items this commit completes.
     - For each **Behaviour** rule a test in this commit proves, fill in its _proved by:_ with the test file and name.
