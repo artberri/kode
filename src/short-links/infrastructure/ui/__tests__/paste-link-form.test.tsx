@@ -22,7 +22,7 @@ describe("PasteLinkForm", () => {
 			Promise.resolve({ status: "created", redirectTo: "/laburdurak/abc234?sortuta=1" }),
 		);
 		render(<PasteLinkForm action={action} />);
-		const field = screen.getByRole("textbox", { name: "Esteka luzea" });
+		const field = screen.getByRole("textbox", { name: "Partekatzeko esteka" });
 
 		await user.type(field, "adibidea.eus/kontzertuak");
 		await user.click(screen.getByRole("button", { name: "Laburtu" }));
@@ -45,7 +45,7 @@ describe("PasteLinkForm", () => {
 		render(<PasteLinkForm action={action} />);
 
 		await user.type(
-			screen.getByRole("textbox", { name: "Esteka luzea" }),
+			screen.getByRole("textbox", { name: "Partekatzeko esteka" }),
 			"adibidea.eus/kontzertuak",
 		);
 		await user.click(screen.getByRole("button", { name: "Laburtu" }));
@@ -65,11 +65,11 @@ describe("PasteLinkForm", () => {
 		],
 		[
 			"daily-limit",
-			"Azken 24 orduetan 50 esteka sortu dituzu, gehienezkoa. Saiatu berriro bihar.",
+			"Azken 24 orduetan 50 esteka sortu dituzu, gaurko gehienezkoa da. Saiatu berriro bihar.",
 		],
 		[
 			"total-limit",
-			"1.000 esteka dituzu, gehienezkoa. Ezabatu batzuk esteka berri bat sortzeko.",
+			"1.000 esteka dituzu, gehienezkoa da. Ezabatu baten bat esteka berri sortzeko.",
 		],
 	] as const)("says why a %s destination wasn't shortened, keeping it", async (status, text) => {
 		const user = userEvent.setup();
@@ -78,11 +78,14 @@ describe("PasteLinkForm", () => {
 		);
 		render(<PasteLinkForm action={action} />);
 
-		await user.type(screen.getByRole("textbox", { name: "Esteka luzea" }), "kode.eus/k/abc234");
+		await user.type(
+			screen.getByRole("textbox", { name: "Partekatzeko esteka" }),
+			"kode.eus/k/abc234",
+		);
 		await user.click(screen.getByRole("button", { name: "Laburtu" }));
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(text);
-		expect(screen.getByRole("textbox", { name: "Esteka luzea" })).toHaveValue(
+		expect(screen.getByRole("textbox", { name: "Partekatzeko esteka" })).toHaveValue(
 			"kode.eus/k/abc234",
 		);
 	});

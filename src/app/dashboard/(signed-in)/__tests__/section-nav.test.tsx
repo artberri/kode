@@ -55,7 +55,7 @@ describe("SectionNav", () => {
 			"href",
 			"/qr-kodeak",
 		);
-		expect(moreMenu()).toHaveTextContent("Inprimatu ondoren ere aldagarriak");
+		expect(moreMenu()).toHaveTextContent("Inprimatu ondoren editagarriak");
 	});
 
 	it("marks QR kodeak, and Gehiago with it, on the QR codes page", () => {

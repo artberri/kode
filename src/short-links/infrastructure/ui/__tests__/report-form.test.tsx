@@ -68,7 +68,7 @@ describe("ReportForm", () => {
 		expect(screen.getByRole("textbox", { name: ADDRESS })).toHaveValue("");
 		expect(
 			screen.getAllByRole("radio").map((radio) => radio.closest("label")?.textContent),
-		).toStrictEqual(["Iruzurra", "Software kaltegarria", "Spama", "Beste bat"]);
+		).toStrictEqual(["Iruzurra", "Software kaltegarria", "Spam", "Beste bat"]);
 		expect(screen.getByRole("textbox", { name: /Azalpena/u })).toBeInTheDocument();
 		expect(screen.getByText("(aukerakoa)")).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Bidali salaketa" })).toBeInTheDocument();
@@ -95,7 +95,7 @@ describe("ReportForm", () => {
 		render(<ReportForm action={action} siteKey={SITE_KEY} initialAddress="" />);
 
 		await user.type(screen.getByRole("textbox", { name: ADDRESS }), "kode.eus/k/gure-denda");
-		await user.click(screen.getByRole("radio", { name: "Spama" }));
+		await user.click(screen.getByRole("radio", { name: "Spam" }));
 		await user.type(screen.getByRole("textbox", { name: /Azalpena/u }), "Spama bidaltzen du");
 		await user.click(screen.getByRole("button", { name: "Bidali salaketa" }));
 
@@ -133,7 +133,7 @@ describe("ReportForm", () => {
 	it.each([
 		["invalid-address", /Helbide hori ez da KODEren esteka labur bat/u],
 		["description-too-long", /Azalpena luzeegia da/u],
-		["invalid-reason", /Aukeratu salaketaren arrazoi bat/u],
+		["invalid-reason", /Aukeratu salaketaren arrazoia/u],
 		["bot-check-failed", /Ezin izan dugu egiaztatu pertsona bat zarela/u],
 		["rate-limited", /Saiakera gehiegi/u],
 		["refused", /Ezin izan dugu salaketa bidali/u],

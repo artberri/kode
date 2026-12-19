@@ -11,7 +11,7 @@ The user reads every Basque text E2 added, on the real pages, and changes what d
 ## Behaviour
 
 - **B1.** Every message E2 added or changed in `messages/eu.json` is listed for the user, grouped by page, with a screenshot of where it appears. — _proved by:_ manual: the review is the user's
-- **B2.** The user's changes land in `messages/eu.json` (and the privacy policy and terms MDX, if they change them), and the checks still pass. — _proved by:_ manual, then `bun run qa`
+- **B2.** The user's changes land in `messages/eu.json` (and the privacy policy and terms MDX, if they change them), and the checks still pass. — _proved by:_ manual, then `bun run qa` (passes)
 - **B3.** The glossary's Basque names (_Laburdura_, _Helbide laburra_, _Helburua_, _Kanpaina_, _Iturria_, _Bidea_, _Blokeatuta_, _Etenda_, _Salaketa_) match the copy after the review. — _proved by:_ manual
 
 ## Context
@@ -31,24 +31,24 @@ The user reads every Basque text E2 added, on the real pages, and changes what d
 
 | #   | Question or risk                                        | Source   | Affects | Status                               |
 | --- | ------------------------------------------------------- | -------- | ------- | ------------------------------------ |
-| 1   | "Bidea" for `utm_medium` is the least sure translation. | Planning | Phase 1 | Open: the user decides in the review |
+| 1   | "Bidea" for `utm_medium` is the least sure translation. | Planning | Phase 1 | Resolved: the user chose _Hedabidea_ |
 
-## Phase 1: Review every text of short links
+## Phase 1: Review every text of short links ✅
 
 **Description:** List the copy with its screenshots, apply the user's changes, and close the epic.
 
 **To-do:**
 
-- [ ] `git diff <E2's first commit>^ -- messages/eu.json` to list every new or changed key; screenshots of every E2 page with `run-app` at 390 px and 1440 px
-- [ ] Give the user the list and the screenshots; apply their changes
-- [ ] Update the glossary's Basque names if they changed
-- [ ] The finishing commit's body ends with `Closes #15`
+- [x] `git diff <E2's first commit>^ -- messages/eu.json` to list every new or changed key; screenshots of every E2 page with `run-app` at 390 px and 1440 px
+- [x] Give the user the list and the screenshots; apply their changes
+- [x] Update the glossary's Basque names if they changed
+- [x] The finishing commit's body ends with `Closes #15`
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] The user has approved every page.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The user has approved every page.
 
 ## Next step
 
-Phase 1: list the copy and its screenshots. Run `/execute-plan .agents/plans/short-links`.
+Plan complete: every phase is ✅ and the plan is archived. Run `/deliver`.

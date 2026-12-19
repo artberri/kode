@@ -42,6 +42,6 @@ describe("the paused-link page", () => {
 	it("leads to KODE's home page", () => {
 		render(<PausedLink code="gure-denda" />);
 
-		expect(screen.getByRole("link", { name: "Ezagutu KODE" })).toHaveAttribute("href", "/");
+		expect(screen.getByRole("link", { name: "Ezagutu KODE.eus" })).toHaveAttribute("href", "/");
 	});
 });

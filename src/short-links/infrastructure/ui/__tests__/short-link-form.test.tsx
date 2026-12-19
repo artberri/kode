@@ -107,9 +107,9 @@ describe("ShortLinkForm", () => {
 			const campaign = screen.getByText("Kanpaina (aukerakoa)").closest("details");
 			expect(campaign).not.toHaveAttribute("open");
 			expect(field("Iturria")).toHaveAttribute("name", "utm_source");
-			expect(field("Bidea")).toHaveAttribute("name", "utm_medium");
+			expect(field("Hedabidea")).toHaveAttribute("name", "utm_medium");
 			expect(field("Kanpaina")).toHaveAttribute("name", "utm_campaign");
-			expect(screen.getByRole("link", { name: "Utzi" })).toHaveAttribute(
+			expect(screen.getByRole("link", { name: "Ezeztatu" })).toHaveAttribute(
 				"href",
 				"/laburdurak",
 			);
@@ -183,7 +183,7 @@ describe("ShortLinkForm", () => {
 			[
 				{ field: "code", reason: "reserved" },
 				"Helbide laburra",
-				"Helbide hori KODErentzat gordeta dago.",
+				"Helbide amaiera hori ezin da erabili.",
 			],
 			[
 				{ field: "title", reason: "title-too-long" },
@@ -227,11 +227,11 @@ describe("ShortLinkForm", () => {
 		it.each([
 			[
 				"daily-limit",
-				"Azken 24 orduetan 50 esteka sortu dituzu, gehienezkoa. Saiatu berriro bihar.",
+				"Azken 24 orduetan 50 esteka sortu dituzu, gaurko gehienezkoa da. Saiatu berriro bihar.",
 			],
 			[
 				"total-limit",
-				"1.000 esteka dituzu, gehienezkoa. Ezabatu batzuk esteka berri bat sortzeko.",
+				"1.000 esteka dituzu, gehienezkoa da. Ezabatu baten bat esteka berri sortzeko.",
 			],
 		] as const)("says the %s was reached, keeping what was typed", async (reason, text) => {
 			renderCreate(answering({ status: "limited", reason, values: TYPED }));
@@ -248,7 +248,7 @@ describe("ShortLinkForm", () => {
 			await post();
 
 			expect(await screen.findByRole("alert")).toHaveTextContent(
-				"Ezin izan dugu laburdura gorde. Kargatu orria berriro eta saiatu berriro.",
+				"Ezin izan dugu laburdura gorde. Kargatu orria eta saiatu berriro.",
 			);
 		});
 	});
@@ -273,7 +273,7 @@ describe("ShortLinkForm", () => {
 
 			expect(
 				screen.getByText(
-					/kode\.eus\/k\/abc234 laburdurak eta bere QR kodeak helburu berrira eramango dute/u,
+					/kode\.eus\/k\/abc234 laburdurak eta bere QR kodeak helbidea berrira eramango dute/u,
 				),
 			).toBeInTheDocument();
 		});
@@ -281,7 +281,7 @@ describe("ShortLinkForm", () => {
 		it("posts the link's code with its details", async () => {
 			const action = renderEdit();
 
-			await userEvent.setup().click(screen.getByRole("button", { name: "Gorde aldaketak" }));
+			await userEvent.setup().click(screen.getByRole("button", { name: "Aldaketak gorde" }));
 
 			const form = action.mock.calls[0]?.[1];
 			expect(form?.get("code")).toBe("abc234");
