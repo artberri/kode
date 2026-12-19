@@ -61,6 +61,10 @@ R2 has no object versioning, so a deleted or corrupted state object, or a lost p
 2. Add an `import` block for each resource to `infra/` (the D1 id from `wrangler d1 list`, the KV id from `wrangler kv namespace list`, the bucket as `<account_id>/kode-uploads/eu`, and the zone's own import blocks, which stay in the code).
 3. Plan locally until it shows only imports and no changes, then ship it through a pull request.
 
+## Before launch
+
+[LAUNCH.md](LAUNCH.md) lists what is left before the public launch, starting with the Workers Paid plan and the blocklist import's cron.
+
 ## Reading abuse reports
 
 Nothing acts on the reports people send at `kode.eus/salatu` until the admin view exists; they are rows of `abuse_reports`, with the report's `reason`, `description` and `created_at`, and `short_link_id`, the link's id. Read them with Wrangler, which needs a token with D1 access, and join `short_links` to see which code each is about:

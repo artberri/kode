@@ -46,6 +46,14 @@ With `bun run dev:jobs` running, fire its cron and read each job's log line in i
 curl "http://localhost:<port>/__scheduled?cron=0+3+*+*+*"
 ```
 
+## Importing the blocklists
+
+The blocklist import has its own cron and is not in `wrangler.jobs.jsonc` until launch ([LAUNCH.md](LAUNCH.md)), so nothing runs it on its own. With `bun run dev:jobs` running, fire it by hand: it downloads the four public feeds and fills the local D1, and a second run writes almost nothing ([0033](decisions/0033-open-blocklists.md)):
+
+```sh
+curl "http://localhost:<port>/__scheduled?cron=30+2+*+*+*"
+```
+
 ## Starting from an empty database
 
 `bun run dev` and `bun run dev:jobs` apply the migrations in `reylo/migrations/` first. When a branch regenerated a migration your local D1 had already applied under another name, that step fails with "table … already exists". Delete the local D1 and apply them again; it loses every local account and link, and leaves the KV entries, which nothing reads without their rows:
