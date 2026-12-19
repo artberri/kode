@@ -18,6 +18,11 @@ export class InMemoryDestinationChecker implements DestinationChecker {
 		this.#entries.push({ kind: "url", host, value: `${host}${path}` });
 	}
 
+	/** Takes every entry off the list. */
+	clear(): void {
+		this.#entries.length = 0;
+	}
+
 	/** Every entry listed, as the checker's backends receive them. */
 	get entries(): readonly BlocklistEntry[] {
 		return this.#entries;

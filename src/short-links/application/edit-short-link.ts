@@ -34,8 +34,9 @@ export type EditShortLinkResult =
 
 /**
  * Changes where the owner's short link leads, its title and its campaign, and rewrites its redirect
- * entry; the code and the status stay. A new final address, with its campaign, is checked against the
- * blocklist first; any other edit isn't. The link is saved first; when its entry can't be written,
+ * entry; the code and the status stay, except that a blocked link becomes active once its final
+ * address is clean. A new final address, with its campaign, is checked against the blocklist first,
+ * and so is a blocked link's, changed or not; any other edit isn't. The link is saved first; when its entry can't be written,
  * the link is saved back as it was and the use case fails, so the person can retry.
  */
 export class EditShortLink extends Command<EditShortLinkInput, EditShortLinkResult> {
@@ -69,11 +70,12 @@ export class EditShortLink extends Command<EditShortLinkInput, EditShortLinkResu
 		const now = this.clock.now();
 		const address = finalAddress(details.details);
 		const changed = address !== destinationWithCampaign(link.destination, link.campaign);
-		if (changed && (await this.#checker.unsafe([address])).has(address)) {
+		const check = changed || link.status === "blocked";
+		if (check && (await this.#checker.unsafe([address])).has(address)) {
 			return { status: "invalid", field: "destination", reason: "unsafe-destination" };
 		}
-		const edited = changed
-			? link.edit(details.details, now).checked(now)
+		const edited = check
+			? link.edit(details.details, now).checked(now).unblock(now)
 			: link.edit(details.details, now);
 		await saveWithRedirectEntry(
 			{ links: this.#links, directory: this.#directory },

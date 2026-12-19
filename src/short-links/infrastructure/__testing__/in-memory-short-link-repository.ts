@@ -80,6 +80,27 @@ export class InMemoryShortLinkRepository implements ShortLinkRepository {
 		return await Promise.resolve([...new Set(this.#links.map((link) => link.accountId))]);
 	}
 
+	async findDueForCheck(before: Date, limit: number): Promise<readonly ShortLink[]> {
+		const due = this.#links
+			.filter((link) => link.status !== "blocked")
+			.filter((link) => link.checkedAt === undefined || link.checkedAt < before)
+			.toSorted(
+				(a, b) =>
+					(a.checkedAt?.getTime() ?? Number.NEGATIVE_INFINITY) -
+						(b.checkedAt?.getTime() ?? Number.NEGATIVE_INFINITY) ||
+					a.id.localeCompare(b.id),
+			);
+		return await Promise.resolve(due.slice(0, limit));
+	}
+
+	async markChecked(ids: readonly string[], checkedAt: Date): Promise<void> {
+		const named = new Set(ids);
+		this.#links = this.#links.map((link) =>
+			named.has(link.id) ? link.checked(checkedAt) : link,
+		);
+		await Promise.resolve();
+	}
+
 	async deleteMany(ids: readonly string[]): Promise<void> {
 		const deleted = new Set(ids);
 		this.#links = this.#links.filter((stored) => !deleted.has(stored.id));

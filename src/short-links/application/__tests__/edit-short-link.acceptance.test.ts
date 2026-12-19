@@ -210,4 +210,13 @@ describe("editShortLink", () => {
 		]);
 		expect(JSON.stringify(logger.entries)).not.toContain("evil");
 	});
+
+	it("leaves a paused link paused when its destination changes", async () => {
+		const { edit, pauseShortLink, links } = await setup();
+		await pauseShortLink.execute({ accountId: ACCOUNT_ID, code: "gure-denda" });
+
+		await edit({ destination: "https://example.org/ona" });
+
+		expect(links.all[0]?.status).toBe("paused");
+	});
 });

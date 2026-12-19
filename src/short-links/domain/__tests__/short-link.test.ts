@@ -102,6 +102,33 @@ describe("ShortLink", () => {
 		expect(active.resume(new Date())).toBe(active);
 	});
 
+	it("blocks a link from now, checked now, and a blocked link stays blocked when paused or resumed", () => {
+		const now = new Date(CREATED_AT.getTime() + 1000);
+		const active = ShortLink.restore(PROPS);
+
+		const blocked = active.block(now);
+
+		expect(blocked).toMatchObject({
+			...PROPS,
+			status: "blocked",
+			updatedAt: now,
+			checkedAt: now,
+		});
+		expect(blocked.pause(new Date())).toBe(blocked);
+		expect(blocked.resume(new Date())).toBe(blocked);
+		expect(ShortLink.restore({ ...PROPS, status: "paused" }).block(now).status).toBe("blocked");
+		expect(active.status).toBe("active");
+	});
+
+	it("unblocks a blocked link from now, and leaves any other as it is", () => {
+		const now = new Date(CREATED_AT.getTime() + 1000);
+		const blocked = ShortLink.restore(PROPS).block(CREATED_AT);
+
+		expect(blocked.unblock(now)).toMatchObject({ status: "active", updatedAt: now });
+		const paused = ShortLink.restore({ ...PROPS, status: "paused" });
+		expect(paused.unblock(now)).toBe(paused);
+	});
+
 	it("is frozen, campaign included, so nothing can change it in place", () => {
 		const link = ShortLink.restore(PROPS);
 

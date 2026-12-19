@@ -13,8 +13,13 @@ export interface PauseShortLinkInput {
 	readonly code: string;
 }
 
-/** What pausing a short link answers: `paused`, also when it was already, or `not-found`. */
-export type PauseShortLinkResult = { readonly status: "paused" } | { readonly status: "not-found" };
+/**
+ * What pausing a short link answers: `paused`, also when it was already, `blocked` for a link
+ * blocked for its destination, which only a safe destination unblocks, or `not-found`.
+ */
+export type PauseShortLinkResult =
+	| { readonly status: "paused" | "blocked" }
+	| { readonly status: "not-found" };
 
 /**
  * Pauses the owner's short link: its redirect entry sends visitors to the paused-link page. Pausing
@@ -44,6 +49,9 @@ export class PauseShortLink extends Command<PauseShortLinkInput, PauseShortLinkR
 		const link = await findOwnedShortLink(this.#links, accountId, code);
 		if (link === undefined) {
 			return { status: "not-found" };
+		}
+		if (link.status === "blocked") {
+			return { status: "blocked" };
 		}
 		const changed = link.pause(this.clock.now());
 		if (changed !== link) {

@@ -85,7 +85,7 @@ create table short_links (
 	utm_source text,
 	utm_medium text,
 	utm_campaign text,
-	status text not null check (status in ('active', 'paused')),
+	status text not null check (status in ('active', 'paused', 'blocked')),
 	created_at integer not null,
 	updated_at integer not null,
 	-- When the destination was last checked against the blocklist; null for a link never checked.

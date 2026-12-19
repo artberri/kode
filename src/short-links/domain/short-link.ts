@@ -6,8 +6,11 @@ import type { ShortLinkDetails } from "./short-link-details";
 /** The longest a short link's title can be, in characters. */
 export const TITLE_MAX_LENGTH = 100;
 
-/** Whether a short link redirects (`active`) or sends its visitors to the paused-link page. */
-export type ShortLinkStatus = "active" | "paused";
+/**
+ * Whether a short link redirects (`active`), sends its visitors to the paused-link page (`paused`)
+ * or to the blocked-link page, because its destination is on the blocklist (`blocked`).
+ */
+export type ShortLinkStatus = "active" | "paused" | "blocked";
 
 /** What a short link is made of: what `restore` takes. */
 export interface ShortLinkProps {
@@ -117,14 +120,24 @@ export class ShortLink implements ShortLinkProps {
 		return this.#with({ checkedAt: now });
 	}
 
-	/** The link sending its visitors to the paused-link page from `now`; a paused link stays as it is. */
+	/** The link sending its visitors to the paused-link page from `now`; a paused or blocked link stays as it is. */
 	pause(now: Date): ShortLink {
-		return this.status === "paused" ? this : this.#with({ status: "paused", updatedAt: now });
+		return this.status === "active" ? this.#with({ status: "paused", updatedAt: now }) : this;
 	}
 
-	/** The link redirecting again from `now`; an active link stays as it is. */
+	/** The link redirecting again from `now`; an active or blocked link stays as it is. */
 	resume(now: Date): ShortLink {
-		return this.status === "active" ? this : this.#with({ status: "active", updatedAt: now });
+		return this.status === "paused" ? this.#with({ status: "active", updatedAt: now }) : this;
+	}
+
+	/** The link sending its visitors to the blocked-link page from `now`, its destination checked `now`. */
+	block(now: Date): ShortLink {
+		return this.#with({ status: "blocked", updatedAt: now, checkedAt: now });
+	}
+
+	/** The link redirecting again from `now` once its destination is clean; any other link stays as it is. */
+	unblock(now: Date): ShortLink {
+		return this.status === "blocked" ? this.#with({ status: "active", updatedAt: now }) : this;
 	}
 
 	/** A copy of the link with some of its props changed. */

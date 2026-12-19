@@ -40,6 +40,13 @@ export abstract class ShortLinkRepository extends Repository<ShortLink> {
 	abstract countByAccount(accountId: string): Promise<number>;
 	/** Each account that owns a link, once, in no particular order. */
 	abstract ownerIds(): Promise<readonly string[]>;
+	/**
+	 * Up to `limit` links whose destination wasn't checked since `before`, those never checked
+	 * first, then the oldest check first. A blocked link isn't one: only an edit unblocks it.
+	 */
+	abstract findDueForCheck(before: Date, limit: number): Promise<readonly ShortLink[]>;
+	/** Records `checkedAt` as the check date of the links, in one go, skipping unknown ids. */
+	abstract markChecked(ids: readonly string[], checkedAt: Date): Promise<void>;
 	/** Deletes the link; its code stays taken for good. */
 	abstract delete(id: string): Promise<void>;
 	/** Deletes the links in one go, skipping unknown ids; their codes stay taken for good. */

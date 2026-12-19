@@ -13,9 +13,12 @@ export interface ResumeShortLinkInput {
 	readonly code: string;
 }
 
-/** What resuming a short link answers: `resumed`, also when it was already, or `not-found`. */
+/**
+ * What resuming a short link answers: `resumed`, also when it was already, `blocked` for a link
+ * blocked for its destination, which only a safe destination unblocks, or `not-found`.
+ */
 export type ResumeShortLinkResult =
-	| { readonly status: "resumed" }
+	| { readonly status: "resumed" | "blocked" }
 	| { readonly status: "not-found" };
 
 /**
@@ -46,6 +49,9 @@ export class ResumeShortLink extends Command<ResumeShortLinkInput, ResumeShortLi
 		const link = await findOwnedShortLink(this.#links, accountId, code);
 		if (link === undefined) {
 			return { status: "not-found" };
+		}
+		if (link.status === "blocked") {
+			return { status: "blocked" };
 		}
 		const changed = link.resume(this.clock.now());
 		if (changed !== link) {
