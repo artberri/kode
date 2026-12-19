@@ -30,7 +30,7 @@ describe("DeleteLinkView", () => {
 		expect(screen.getByText("Udaberriko kontzertua")).toBeInTheDocument();
 		const lost = within(screen.getByRole("list")).getAllByRole("listitem");
 		expect(lost[0]).toHaveTextContent(
-			"Laburdura eta bere QR kodeak ez dute gehiago funtzionatuko, inprimatuta daudenek ere.",
+			"Laburdura eta bere QR kodeek ez dute gehiago funtzionatuko, inprimatuta daudenek ere.",
 		);
 		expect(lost.at(-1)).toHaveTextContent("Kodea ez dugu inoiz berriro erabiliko");
 	});
@@ -42,7 +42,7 @@ describe("DeleteLinkView", () => {
 			"href",
 			"/laburdurak/abc234",
 		);
-		expect(screen.getByRole("link", { name: "Utzi" })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: "Ezeztatu" })).toHaveAttribute(
 			"href",
 			"/laburdurak/abc234",
 		);
@@ -52,7 +52,7 @@ describe("DeleteLinkView", () => {
 		const action = setup();
 
 		expect(action).not.toHaveBeenCalled();
-		await userEvent.setup().click(screen.getByRole("button", { name: "Ezabatu betiko" }));
+		await userEvent.setup().click(screen.getByRole("button", { name: "Ezabatu betirako" }));
 
 		expect(action.mock.calls[0]?.[1].get("code")).toBe("abc234");
 	});

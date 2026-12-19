@@ -49,9 +49,11 @@ describe("the links list", () => {
 			renderView();
 
 			expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-				"Itsatsi esteka luze bat. Laburtu egingo dugu.",
+				"Itsatsi partekatu nahi duzun esteka. Laburtuko dugu.",
 			);
-			expect(screen.getByRole("textbox", { name: "Esteka luzea" })).toBeInTheDocument();
+			expect(
+				screen.getByRole("textbox", { name: "Partekatzeko esteka" }),
+			).toBeInTheDocument();
 			expect(screen.getByRole("button", { name: "Laburtu" })).toBeInTheDocument();
 			expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
 			expect(screen.queryByRole("article")).not.toBeInTheDocument();
@@ -75,7 +77,9 @@ describe("the links list", () => {
 			renderView({ links: THREE, total: 3 });
 
 			expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Zure laburdurak.");
-			expect(screen.getByRole("textbox", { name: "Esteka luzea" })).toBeInTheDocument();
+			expect(
+				screen.getByRole("textbox", { name: "Partekatzeko esteka" }),
+			).toBeInTheDocument();
 			expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("3 laburdura");
 			expect(
 				screen.getByRole("searchbox", { name: "Bilatu laburdurak" }),
@@ -139,7 +143,9 @@ describe("the links list", () => {
 			renderView({ deleted: true });
 
 			expect(screen.getByText("Laburdura ezabatu da.")).toBeInTheDocument();
-			expect(screen.getByRole("textbox", { name: "Esteka luzea" })).toBeInTheDocument();
+			expect(
+				screen.getByRole("textbox", { name: "Partekatzeko esteka" }),
+			).toBeInTheDocument();
 		});
 	});
 });

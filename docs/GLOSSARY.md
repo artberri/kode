@@ -18,7 +18,7 @@ The agreed names for KODE's domain concepts: what each one means, and the identi
 
 ### Abuse report
 
-A report someone sends about a short link that leads somewhere harmful, kept for review: the link's id, a reason, an optional description of at most 1,000 characters and when. It keeps nothing about the reporter, and goes with its link when the link is deleted; it is about the link, so the owner's data export leaves it out. The reasons are `ReportReason`, one of `REPORT_REASONS`: `fraud`, `malware`, `spam` and `other`. Code: `AbuseReport`, an immutable class ([src/short-links/domain/abuse-report.ts](../src/short-links/domain/abuse-report.ts)), kept through `AbuseReportRepository` ([src/short-links/application/abuse-report-repository.ts](../src/short-links/application/abuse-report-repository.ts)) and made by `ReportShortLink` ([src/short-links/application/report-short-link.ts](../src/short-links/application/report-short-link.ts)). Basque: _Salaketa_; the reasons _Iruzurra_, _Software kaltegarria_, _Spama_ and _Beste bat_.
+A report someone sends about a short link that leads somewhere harmful, kept for review: the link's id, a reason, an optional description of at most 1,000 characters and when. It keeps nothing about the reporter, and goes with its link when the link is deleted; it is about the link, so the owner's data export leaves it out. The reasons are `ReportReason`, one of `REPORT_REASONS`: `fraud`, `malware`, `spam` and `other`. Code: `AbuseReport`, an immutable class ([src/short-links/domain/abuse-report.ts](../src/short-links/domain/abuse-report.ts)), kept through `AbuseReportRepository` ([src/short-links/application/abuse-report-repository.ts](../src/short-links/application/abuse-report-repository.ts)) and made by `ReportShortLink` ([src/short-links/application/report-short-link.ts](../src/short-links/application/report-short-link.ts)). Basque: _Salaketa_; the reasons _Iruzurra_, _Software kaltegarria_, _Spam_ and _Beste bat_.
 
 ### Account
 
@@ -30,7 +30,7 @@ The domains and URLs that public lists give as phishing, malware or scams, which
 
 ### Campaign
 
-The optional `utm_source`, `utm_medium` and `utm_campaign` a short link adds to its destination when it redirects, kept apart from the destination: each is trimmed and at most 100 characters, and replaces the same parameter if the destination has it, leaving every other parameter, their order and the fragment as they were. Code: `Campaign`, `parseCampaign` and `destinationWithCampaign` ([src/short-links/domain/campaign.ts](../src/short-links/domain/campaign.ts)). Basque: _Kanpaina_; its fields _Iturria_ (source), _Bidea_ (medium) and _Kanpaina_ (campaign).
+The optional `utm_source`, `utm_medium` and `utm_campaign` a short link adds to its destination when it redirects, kept apart from the destination: each is trimmed and at most 100 characters, and replaces the same parameter if the destination has it, leaving every other parameter, their order and the fragment as they were. Code: `Campaign`, `parseCampaign` and `destinationWithCampaign` ([src/short-links/domain/campaign.ts](../src/short-links/domain/campaign.ts)). Basque: _Kanpaina_; its fields _Iturria_ (source), _Hedabidea_ (medium) and _Kanpaina_ (campaign).
 
 ### Contact
 
@@ -58,7 +58,7 @@ How many modules a side a code has, and the level that says how easily it scans:
 
 ### Destination
 
-The address a short link leads to: an `http` or `https` URL with a host that has a dot, no user name or password before its host, at most 2,048 characters, never an IP address (`ip-address`), never on another URL shortener (`other-shortener`), and never one of KODE's own short links. Typed without a scheme it gets `https://`, and it is kept as the URL parser normalises it: a lowercase host, an accented domain in punycode. Code: `Destination` and `parseDestination` ([src/short-links/domain/destination.ts](../src/short-links/domain/destination.ts)). Never `url` or `link`. Basque: _Helburua_.
+The address a short link leads to: an `http` or `https` URL with a host that has a dot, no user name or password before its host, at most 2,048 characters, never an IP address (`ip-address`), never on another URL shortener (`other-shortener`), and never one of KODE's own short links. Typed without a scheme it gets `https://`, and it is kept as the URL parser normalises it: a lowercase host, an accented domain in punycode. Code: `Destination` and `parseDestination` ([src/short-links/domain/destination.ts](../src/short-links/domain/destination.ts)). Never `url` or `link`. Basque: _Helmuga_.
 
 ### Domain event
 
