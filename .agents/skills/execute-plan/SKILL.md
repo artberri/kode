@@ -7,6 +7,7 @@ description: >-
     a plan: `/execute-plan`, "execute the plan", "run the plan", "continue the plan", "work on the next phase", or when
     they point at a plan folder or file and ask to start implementing it. For creating a plan, use `create-plan`.
 argument-hint: "[plan folder | plan file]"
+model: sonnet
 metadata:
     template-revision: "3"
 ---
@@ -78,15 +79,13 @@ Work through the phase's **TDD checklist** and **To-do** top to bottom, outside 
 3. Commit **small, stable units**: one atomic change per commit, not one commit per phase.
 4. Don't silently expand scope. If you find something the phase doesn't cover, raise it with the user instead of tacking it on.
 
-**Check in on large phases.** With fewer than 5 to-dos, work straight through. With more, pause every 5 or so: summarise what's done (files changed, decisions made) and ask "Continue?".
+**Work through the phase.** Stop mid-phase only for what step 4 says to raise, or for a decision the plan doesn't settle; the phase's end (step 6) is the regular check-in.
 
 ## Step 5: Before each commit
 
 The `pre-commit` hook formats the staged files and `commit-msg` runs commitlint, so neither needs running by hand.
 
-- [ ] Lint the changed files: `bun run lint <files>`.
-- [ ] Type-check the project: `bun run typecheck`.
-- [ ] Run the tests you touched, not the whole suite: `bun run test <files>`.
+- [ ] Run `bun run check:changed`: it lints the files that differ from `HEAD`, type-checks the project and runs only the tests related to those files, or every test when copy, a migration, a query or their generator config changed. Pass file paths to check only those (`bun run check:changed <files>`), when the working tree holds work that won't go in this commit. The whole suite runs once, in `deliver`.
 - [ ] Update the plan file:
     - Tick the to-dos and TDD items this commit completes.
     - For each **Behaviour** rule a test in this commit proves, fill in its _proved by:_ with the test file and name.

@@ -8,6 +8,7 @@
 		"build": "bun run paraglide && bun run queries && next build",
 		"preview": "bun run paraglide && bun run queries && bun run db:migrate && opennextjs-cloudflare build && opennextjs-cloudflare preview",
 		"deploy": "bun run paraglide && bun run queries && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+		"check:changed": "scripts/check-changed.sh",
 		"check:hosts": "scripts/check-hosts.sh",
 		"pr:mark-viewed": "scripts/pr-mark-viewed.sh",
 		"screenshots": "node scripts/browser/shoot.mts",
