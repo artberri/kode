@@ -19,12 +19,13 @@ export function shortLinkUseCases({
 	links,
 	directory,
 	random,
+	checker,
 	clock,
 	logger,
 }: ReturnType<typeof shortLinkDependencies>) {
 	return {
-		createShortLink: new CreateShortLink(links, directory, random, clock, logger),
-		editShortLink: new EditShortLink(links, directory, clock, logger),
+		createShortLink: new CreateShortLink(links, directory, random, checker, clock, logger),
+		editShortLink: new EditShortLink(links, directory, checker, clock, logger),
 		pauseShortLink: new PauseShortLink(links, directory, clock, logger),
 		resumeShortLink: new ResumeShortLink(links, directory, clock, logger),
 		deleteShortLink: new DeleteShortLink(links, directory, clock, logger),

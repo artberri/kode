@@ -12,12 +12,12 @@ The nightly import needs the Workers Paid plan (10 ms of CPU per cron run on the
 
 ## Behaviour
 
-- **B1.** Creating a link, or changing its destination, checks the final destination (with its campaign) against the blocklist; a listed one is refused as `unsafe-destination`, nothing is stored and no redirect entry is written. — _proved by:_
-- **B2.** A destination matches when its host, or any domain its host belongs to, is a listed domain (`login.evil.example` matches `evil.example`), or when it has a listed URL's host and its path starts with that URL's path. — _proved by:_
-- **B3.** A shared host on the allowlist (`github.io`, `pages.dev`, `sites.google.com`, `docs.google.com`…) never matches as a whole: only a listed URL or a listed subdomain under it refuses a destination. — _proved by:_
-- **B4.** A destination whose host is an IP address is refused as `ip-address`; one on another URL shortener (a fixed list in the domain) is refused as `other-shortener`. Both are rules in `parseDestination`, so they need no list. — _proved by:_
-- **B5.** The form shows each refusal under the destination in Basque, keeping what was typed, and never says which list matched. — _proved by:_
-- **B6.** An edit checks whenever the final address changes, so a new campaign checks too; an edit of the title alone, pausing, resuming and deleting never check. — _proved by:_
+- **B1.** Creating a link, or changing its destination, checks the final destination (with its campaign) against the blocklist; a listed one is refused as `unsafe-destination`, nothing is stored and no redirect entry is written. — _proved by:_ `create-short-link-blocklist.acceptance.test.ts` (refuses a destination on the blocklist…), `edit-short-link.acceptance.test.ts` (refuses a new destination on the blocklist…), `destination-checker.contract.test.ts`
+- **B2.** A destination matches when its host, or any domain its host belongs to, is a listed domain (`login.evil.example` matches `evil.example`), or when it has a listed URL's host and its path starts with that URL's path. — _proved by:_ `blocklist-matching.test.ts` (lists a domain and every host under it; lists a URL's host only for…), `destination-checker.contract.test.ts`
+- **B3.** A shared host on the allowlist (`github.io`, `pages.dev`, `sites.google.com`, `docs.google.com`…) never matches as a whole: only a listed URL or a listed subdomain under it refuses a destination. — _proved by:_ `blocklist-matching.test.ts` (never lists a shared host as a whole; lists a subdomain of a shared host…), `destination-checker.contract.test.ts`
+- **B4.** A destination whose host is an IP address is refused as `ip-address`; one on another URL shortener (a fixed list in the domain) is refused as `other-shortener`. Both are rules in `parseDestination`, so they need no list. — _proved by:_ `destination.test.ts` (an IP address; on another shortener)
+- **B5.** The form shows each refusal under the destination in Basque, keeping what was typed, and never says which list matched. — _proved by:_ `paste-link-form.test.tsx`, `short-link-form.test.tsx` (shows %o under its field)
+- **B6.** An edit checks whenever the final address changes, so a new campaign checks too; an edit of the title alone, pausing, resuming and deleting never check. — _proved by:_ `edit-short-link.acceptance.test.ts` (checks a changed destination, or a changed campaign…; doesn't check an edit of the title alone…)
 - **B7.** Each night the import downloads every feed, parses it and writes to D1 only what changed (new entries in, gone entries out). A feed that fails to download, or that answers with fewer than half the entries it had, keeps its previous entries, and its log line says `feed-unavailable` or `feed-shrank`. — _proved by:_ `src/short-links/application/__tests__/import-blocklist.acceptance.test.ts` (adds the new entries and removes the gone ones; keeps a feed's entries when it is unavailable; …fewer than half of them), `blocklist-parsers.test.ts` (can't read a page that isn't a list)
 - **B8.** The import's log lines hold the feed and counts (added, removed, kept), never an entry; the check's log never holds the address. Nothing is sent to anyone: the import only downloads public files. — _proved by:_ `import-blocklist.acceptance.test.ts` (logs the feed and the counts, never an entry), `http-blocklist-feeds.test.ts` (sends nothing but the request for the file)
 - **B9.** `bun run dev` and the tests never download a feed: tests stub `fetch`, and locally the import runs only when its cron is fired by hand. — _proved by:_ `workers/__tests__/blocklist-import.integration.test.ts` (`fetch` stubbed; nothing downloads on the daily cron); `http-blocklist-feeds.test.ts` stubs `fetch` too
@@ -101,33 +101,33 @@ The nightly import needs the Workers Paid plan (10 ms of CPU per cron run on the
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] By hand on `bun run dev:jobs`: firing the import fills the local D1 from the real feeds, and a second run writes almost nothing.
 
-## Phase 2: Refuse unsafe destinations on create and edit
+## Phase 2: Refuse unsafe destinations on create and edit ✅
 
 **Description:** The rules, the check in create and edit, the error in the form, the policies and the docs that still name Google.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B1, B6, B8): `CreateShortLink` and `EditShortLink` with `InMemoryDestinationChecker`: listed, clean; which edits check; `checked_at`; the log lines
-- [ ] Unit tests (B2, B3): the matching rules: a domain and its subdomains, a URL and its path prefix, the allowlist
-- [ ] Unit tests (B4): `parseDestination` refuses IP addresses (v4 and v6) and other shorteners
-- [ ] Contract test (B2, B3): `destination-checker.contract.test.ts`, the fake and D1
-- [ ] Component test (B5): the paste field and the full form show `unsafe-destination`, `ip-address` and `other-shortener` under the destination
+- [x] Acceptance test (B1, B6, B8): `CreateShortLink` and `EditShortLink` with `InMemoryDestinationChecker`: listed, clean; which edits check; `checked_at`; the log lines
+- [x] Unit tests (B2, B3): the matching rules: a domain and its subdomains, a URL and its path prefix, the allowlist
+- [x] Unit tests (B4): `parseDestination` refuses IP addresses (v4 and v6) and other shorteners
+- [x] Contract test (B2, B3): `destination-checker.contract.test.ts`, the fake and D1
+- [x] Component test (B5): the paste field and the full form show `unsafe-destination`, `ip-address` and `other-shortener` under the destination
 
 **To-do:**
 
-- [ ] `DestinationChecker`, its adapters, registration in the app's container
-- [ ] `checked_at`: schema, migration, queries
-- [ ] The rules in `destination.ts` and the matching function in `domain/`; the messages
-- [ ] Privacy policy §5: remove Google as a processor and from the transfers sentence; say that destinations are compared with public lists of dangerous addresses on our own servers, and sent to no one
-- [ ] Terms §4: the check uses public lists and simple rules; a link whose destination becomes dangerous can be blocked (plan 09)
-- [ ] [MVP.md](../../../docs/MVP.md) and [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md): the open-blocklists check instead of Google; [FOLLOW_UPS.md](../../../docs/FOLLOW_UPS.md): a paid feed (Spamhaus) instead of Web Risk if KODE becomes a business, lookalike domains, an appeal flow
-- [ ] The _Blocklist_ and _Unsafe destination_ entries in [docs/GLOSSARY.md](../../../docs/GLOSSARY.md), and the rules in the _Destination_ entry
+- [x] `DestinationChecker`, its adapters, registration in the app's container
+- [x] `checked_at`: schema, migration, queries
+- [x] The rules in `destination.ts` and the matching function in `domain/`; the messages
+- [x] Privacy policy §5: remove Google as a processor and from the transfers sentence; say that destinations are compared with public lists of dangerous addresses on our own servers, and sent to no one
+- [x] Terms §4: the check uses public lists and simple rules; a link whose destination becomes dangerous can be blocked (plan 09)
+- [x] [MVP.md](../../../docs/MVP.md) and [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md): the open-blocklists check instead of Google; [FOLLOW_UPS.md](../../../docs/FOLLOW_UPS.md): a paid feed (Spamhaus) instead of Web Risk if KODE becomes a business, lookalike domains, an appeal flow
+- [x] The _Blocklist_ and _Unsafe destination_ entries in [docs/GLOSSARY.md](../../../docs/GLOSSARY.md), and the rules in the _Destination_ entry
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] By hand on `bun run dev` after importing locally: a domain from CERT Polska's list, a subdomain of it, an IP address and a `bit.ly` link are refused; a `github.io` page that isn't listed is accepted.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [ ] By hand (left to the user, who marked the phase done before it) on `bun run dev` after importing locally: a domain from CERT Polska's list, a subdomain of it, an IP address and a `bit.ly` link are refused; a `github.io` page that isn't listed is accepted.
 
 ## Next step
 
-Phase 2: refuse unsafe destinations on create and edit. Decision record 0033 is accepted. Run `/execute-plan .agents/plans/short-links`.
+Plan 07 is done. Next on the board: plans 08 (rate limits) and 09 (re-check), both depending on this one.

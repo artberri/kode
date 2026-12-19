@@ -45,6 +45,9 @@ export interface PasteFormState {
 		| "unsupported-scheme"
 		| "too-long"
 		| "loop"
+		| "ip-address"
+		| "other-shortener"
+		| "unsafe-destination"
 		| "refused";
 	readonly destination: string;
 }

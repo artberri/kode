@@ -151,6 +151,21 @@ describe("ShortLinkForm", () => {
 				"Hori KODE laburdura bat da dagoeneko. Itsatsi jatorrizko helbidea.",
 			],
 			[
+				{ field: "destination", reason: "ip-address" },
+				"Nora eraman behar du?",
+				"IP helbideak ezin dira laburtu. Itsatsi webgune baten helbidea.",
+			],
+			[
+				{ field: "destination", reason: "other-shortener" },
+				"Nora eraman behar du?",
+				"Hori beste laburtzaile baten esteka da. Itsatsi jatorrizko helbidea.",
+			],
+			[
+				{ field: "destination", reason: "unsafe-destination" },
+				"Nora eraman behar du?",
+				"Ezin dugu helbide hori laburtu, gure sistemak webgune arriskutsu bat dela detektatu du. Akatsa dela uste baduzu, idatzi kaixo@kode.eus helbidera.",
+			],
+			[
 				{ field: "code", reason: "code-taken" },
 				"Helbide laburra",
 				"Helbide labur hori hartuta dago. Aukeratu beste bat.",

@@ -9,7 +9,12 @@ import {
 	type ShortLinkCode,
 	type ShortLinkCodeResult,
 } from "../domain/short-link-code";
-import { parseShortLinkDetails, type ShortLinkDetailsInvalid } from "../domain/short-link-details";
+import {
+	finalAddress,
+	parseShortLinkDetails,
+	type ShortLinkDetailsInvalid,
+} from "../domain/short-link-details";
+import type { DestinationChecker, UnsafeDestination } from "./destination-checker";
 import type { RandomSource } from "./random-source";
 import { type RedirectDirectory, redirectEntryOf } from "./redirect-directory";
 import type { ShortLinkRepository } from "./short-link-repository";
@@ -36,6 +41,7 @@ export interface CreateShortLinkInput {
 /** Why a field was refused. */
 export type CreateShortLinkInvalid =
 	| ShortLinkDetailsInvalid
+	| UnsafeDestination
 	| {
 			readonly field: "code";
 			readonly reason:
@@ -63,11 +69,13 @@ export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLi
 	readonly #links: ShortLinkRepository;
 	readonly #directory: RedirectDirectory;
 	readonly #random: RandomSource;
+	readonly #checker: DestinationChecker;
 
 	constructor(
 		links: ShortLinkRepository,
 		directory: RedirectDirectory,
 		random: RandomSource,
+		checker: DestinationChecker,
 		clock: Clock,
 		logger: Logger,
 	) {
@@ -75,6 +83,7 @@ export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLi
 		this.#links = links;
 		this.#directory = directory;
 		this.#random = random;
+		this.#checker = checker;
 	}
 
 	protected async handle(input: CreateShortLinkInput): Promise<CreateShortLinkResult> {
@@ -86,6 +95,10 @@ export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLi
 		if (chosen?.status === "invalid") {
 			return { status: "invalid", field: "code", reason: chosen.reason };
 		}
+		const address = finalAddress(details.details);
+		if ((await this.#checker.unsafe([address])).has(address)) {
+			return { status: "invalid", field: "destination", reason: "unsafe-destination" };
+		}
 		const now = this.clock.now();
 		const newLink = (code: ShortLinkCode) =>
 			ShortLink.create({
@@ -94,6 +107,7 @@ export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLi
 				code,
 				...details.details,
 				now,
+				checked: true,
 			});
 		const link = await this.#saveNew(newLink, chosen?.code, input.proposedCode);
 		if (link === undefined) {

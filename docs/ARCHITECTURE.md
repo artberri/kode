@@ -101,7 +101,7 @@ Analytics Engine keeps raw data for three months, which fits the privacy model: 
 ### Abuse protection
 
 - Account required to create short links; rate limits per account and per IP on sign-up.
-- Google Safe Browsing check on create and on edit; periodic re-check of active links.
+- Open-blocklists check on create and on edit ([0033](decisions/0033-open-blocklists.md)); periodic re-check of active links.
 - `kode.eus/salatu` (report) page → `abuse_reports` → admin view, where a link or user can be disabled (KV updated at once).
 
 ## Open decisions (each gets a decision record)

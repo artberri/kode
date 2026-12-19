@@ -18,7 +18,7 @@ Related: [ROADMAP.md](ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [URLS
 - Create, edit destination, pause and delete
 - Random codes: 6 characters, lowercase, no lookalike characters, or an optional code the owner chooses (4 to 30 characters), never reused (see [URLS.md](URLS.md))
 - Optional title and UTM fields (source, medium, campaign)
-- Destination checked against Google Safe Browsing on create and edit
+- Destination checked on create and edit against open blocklists, downloaded each night and compared on our own servers, and against simple rules (no IP addresses, no other shorteners)
 - Public "report this link" page
 - Rate limits per account
 

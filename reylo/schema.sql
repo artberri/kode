@@ -88,6 +88,8 @@ create table short_links (
 	status text not null check (status in ('active', 'paused')),
 	created_at integer not null,
 	updated_at integer not null,
+	-- When the destination was last checked against the blocklist; null for a link never checked.
+	checked_at integer,
 	foreign key (code) references short_link_codes (code) on delete cascade
 );
 

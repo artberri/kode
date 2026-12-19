@@ -80,4 +80,34 @@ describe("parseDestination", () => {
 
 		expect(parseDestination(typed)).toStrictEqual({ status: "invalid", reason: "too-long" });
 	});
+
+	it.each([
+		["https://127.0.0.1/"],
+		["http://192.168.1.10:8080/login"],
+		["8.8.8.8"],
+		["http://2130706433/"],
+		["http://0x7f.1/"],
+		["https://[::1]/"],
+		["https://[2001:db8::1]/a"],
+	])("refuses %s, an IP address", (input) => {
+		expect(parseDestination(input)).toStrictEqual({ status: "invalid", reason: "ip-address" });
+	});
+
+	it.each([
+		["https://bit.ly/3abcd"],
+		["tinyurl.com/yx"],
+		["https://www.t.co/abc"],
+		["https://BIT.LY./x"],
+		["https://is.gd/x"],
+	])("refuses %s, on another shortener", (input) => {
+		expect(parseDestination(input)).toStrictEqual({
+			status: "invalid",
+			reason: "other-shortener",
+		});
+	});
+
+	it("doesn't take a host that only ends like a shortener for one", () => {
+		expect(parseDestination("https://orbit.ly/")).toMatchObject({ status: "valid" });
+		expect(parseDestination("https://example.com/bit.ly")).toMatchObject({ status: "valid" });
+	});
 });

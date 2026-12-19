@@ -70,6 +70,7 @@ export class D1ShortLinkRepository implements ShortLinkRepository {
 			status: link.status,
 			created_at: link.createdAt.getTime(),
 			updated_at: link.updatedAt.getTime(),
+			checked_at: link.checkedAt?.getTime() ?? null,
 		});
 		if (saved.error?.code === "SQLITE_CONSTRAINT_UNIQUE") {
 			return { status: "conflict" };
@@ -149,6 +150,7 @@ function toShortLink(row: ShortLinkRow): ShortLink {
 		status: toStatus(row.status),
 		createdAt: new Date(row.created_at),
 		updatedAt: new Date(row.updated_at),
+		checkedAt: row.checked_at === null ? undefined : new Date(row.checked_at),
 	});
 }
 

@@ -30,6 +30,9 @@ const ERRORS: Record<Exclude<PasteFormState["status"], "idle">, () => string> = 
 	"unsupported-scheme": m.dashboard_links_destination_unsupported_scheme,
 	"too-long": m.dashboard_links_destination_too_long,
 	loop: m.dashboard_links_destination_loop,
+	"ip-address": m.dashboard_links_destination_ip_address,
+	"other-shortener": m.dashboard_links_destination_other_shortener,
+	"unsafe-destination": m.dashboard_links_destination_unsafe,
 	refused: m.dashboard_links_refused,
 };
 

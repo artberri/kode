@@ -1,7 +1,13 @@
 import { type Clock, Command } from "@/shared/building-blocks";
 import type { Logger } from "@/shared/observability";
 
-import { parseShortLinkDetails, type ShortLinkDetailsInvalid } from "../domain/short-link-details";
+import { destinationWithCampaign } from "../domain/campaign";
+import {
+	finalAddress,
+	parseShortLinkDetails,
+	type ShortLinkDetailsInvalid,
+} from "../domain/short-link-details";
+import type { DestinationChecker, UnsafeDestination } from "./destination-checker";
 import { findOwnedShortLink } from "./find-owned-short-link";
 import type { RedirectDirectory } from "./redirect-directory";
 import { saveWithRedirectEntry } from "./save-with-redirect-entry";
@@ -24,27 +30,31 @@ export interface EditShortLinkInput {
 export type EditShortLinkResult =
 	| { readonly status: "edited"; readonly code: string }
 	| { readonly status: "not-found" }
-	| ({ readonly status: "invalid" } & ShortLinkDetailsInvalid);
+	| ({ readonly status: "invalid" } & (ShortLinkDetailsInvalid | UnsafeDestination));
 
 /**
  * Changes where the owner's short link leads, its title and its campaign, and rewrites its redirect
- * entry; the code and the status stay. The link is saved first; when its entry can't be written,
+ * entry; the code and the status stay. A new final address, with its campaign, is checked against the
+ * blocklist first; any other edit isn't. The link is saved first; when its entry can't be written,
  * the link is saved back as it was and the use case fails, so the person can retry.
  */
 export class EditShortLink extends Command<EditShortLinkInput, EditShortLinkResult> {
 	protected readonly event = "short_links.edit_short_link";
 	readonly #links: ShortLinkRepository;
 	readonly #directory: RedirectDirectory;
+	readonly #checker: DestinationChecker;
 
 	constructor(
 		links: ShortLinkRepository,
 		directory: RedirectDirectory,
+		checker: DestinationChecker,
 		clock: Clock,
 		logger: Logger,
 	) {
 		super(logger, clock);
 		this.#links = links;
 		this.#directory = directory;
+		this.#checker = checker;
 	}
 
 	protected async handle(input: EditShortLinkInput): Promise<EditShortLinkResult> {
@@ -56,7 +66,15 @@ export class EditShortLink extends Command<EditShortLinkInput, EditShortLinkResu
 		if (details.status === "invalid") {
 			return details;
 		}
-		const edited = link.edit(details.details, this.clock.now());
+		const now = this.clock.now();
+		const address = finalAddress(details.details);
+		const changed = address !== destinationWithCampaign(link.destination, link.campaign);
+		if (changed && (await this.#checker.unsafe([address])).has(address)) {
+			return { status: "invalid", field: "destination", reason: "unsafe-destination" };
+		}
+		const edited = changed
+			? link.edit(details.details, now).checked(now)
+			: link.edit(details.details, now);
 		await saveWithRedirectEntry(
 			{ links: this.#links, directory: this.#directory },
 			link,

@@ -1,4 +1,10 @@
-import { type Campaign, type CampaignField, type CampaignInput, parseCampaign } from "./campaign";
+import {
+	type Campaign,
+	type CampaignField,
+	type CampaignInput,
+	destinationWithCampaign,
+	parseCampaign,
+} from "./campaign";
 import { type Destination, type DestinationResult, parseDestination } from "./destination";
 import { parseShortLinkTitle, type ShortLinkTitleResult } from "./short-link";
 
@@ -7,6 +13,11 @@ export interface ShortLinkDetails {
 	readonly destination: Destination;
 	readonly title: string | undefined;
 	readonly campaign: Campaign;
+}
+
+/** The address a link with these details redirects to: its destination with its campaign. */
+export function finalAddress({ destination, campaign }: ShortLinkDetails): string {
+	return destinationWithCampaign(destination, campaign);
 }
 
 /** The details as typed in the form. */
