@@ -8,13 +8,13 @@
 
 ## Goal
 
-A destination that becomes dangerous after it was checked gets caught: each day the jobs Worker re-checks the links not checked in the last 7 days against Safe Browsing and blocks the listed ones. A blocked link stops redirecting, its owner sees why, and only a clean destination unblocks it.
+A destination that becomes dangerous after it was checked gets caught: each night, right after the blocklist import (plan 07), the jobs Worker re-checks the links not checked since the last import against the local blocklist and blocks the listed ones. It runs on the import's cron, so like the import it starts only at launch (`docs/LAUNCH.md`). A blocked link stops redirecting, its owner sees why, and only a clean destination unblocks it.
 
 ## Behaviour
 
-- **B1.** Each night the job checks up to 500 links whose `checked_at` is empty or older than 7 days, oldest first (never checked first), in one call to the checker. — _proved by:_
+- **B1.** Each night, after the import, the job checks up to 5,000 links whose `checked_at` is empty or older than the latest import, oldest first (never checked first), in batches of 500 to the checker. — _proved by:_
 - **B2.** A listed link becomes `blocked`: its redirect entry says `blocked` and `checked_at` is set; a clean one gets `checked_at` only. — _proved by:_
-- **B3.** When the checker is unavailable, nothing changes and the job's line says `check-unavailable`; the next night tries again. — _proved by:_
+- **B3.** When the import failed for every feed, or no import has ever run, the re-check does nothing and its line says `no-blocklist`; the next night tries again. — _proved by:_
 - **B4.** The redirect Worker answers a blocked link with `302` to `https://kode.eus/esteka-blokeatuta`, a site page in Basque saying the link was blocked for safety, with a link to `kode.eus` and "Salatu esteka hau" to `/salatu?k=<code>`. — _proved by:_
 - **B5.** In the dashboard a blocked link shows "Blokeatuta" with a notice saying why and that changing its destination to a safe one unblocks it; it can't be paused or resumed. — _proved by:_
 - **B6.** Editing a blocked link checks the new final address: clean, and the link becomes active; listed, and it stays blocked with the `unsafe-destination` error. — _proved by:_
@@ -26,14 +26,14 @@ A destination that becomes dangerous after it was checked gets caught: each day 
 ### Sources
 
 - [brief.md](brief.md), Decisions taken while planning (Re-check, Paused, unknown, deleted).
-- [0024](../../../docs/decisions/0024-jobs-worker.md); the Safe Browsing record (plan 07).
+- [0024](../../../docs/decisions/0024-jobs-worker.md); the open blocklists record (plan 07).
 - Design: the blocked state isn't drawn; it follows `EstekaEtenda` for the public page and the `Notice` component for the dashboard.
 
 ### Key files
 
 | Area      | Files                                                                                                                                                                   |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Jobs      | [workers/jobs.ts](../../../workers/jobs.ts), [wrangler.jobs.jsonc](../../../wrangler.jobs.jsonc) (needs `SAFE_BROWSING_API_KEY` in its `secrets.required`)              |
+| Jobs      | [workers/jobs.ts](../../../workers/jobs.ts) (the import's cron, plan 07), [wrangler.jobs.jsonc](../../../wrangler.jobs.jsonc)                                           |
 | Slice     | `src/short-links/domain/short-link.ts` (statuses), `src/short-links/application/` (`DestinationChecker`, plan 07; `EditShortLink`, `PauseShortLink`, `ResumeShortLink`) |
 | Redirect  | `workers/redirect.ts`, `src/short-links/application/resolve-redirect.ts` (plan 05)                                                                                      |
 | Site page | [src/shared/routing/pages.ts](../../../src/shared/routing/pages.ts), `src/app/esteka-etenda/` (plan 05)                                                                 |
@@ -42,8 +42,8 @@ A destination that becomes dangerous after it was checked gets caught: each day 
 ### Contracts
 
 - **`ShortLinkStatus`** gains `blocked`; `ShortLink.block()` and an edit that clears it; `pause`/`resume` on a blocked link answer `blocked`.
-- **Use case** `RecheckDestinations` (a command, `short-links.recheck_destinations`), registered in the jobs container, input `{ batchSize: 500, olderThanDays: 7 }`.
-- **Repository:** `findDueForCheck(before, limit)`.
+- **Use case** `RecheckDestinations` (a command, `short-links.recheck_destinations`), registered in the jobs container, run on the import's cron after `ImportBlocklist`, input `{ limit: 5000, batchSize: 500 }`.
+- **Repository:** `findDueForCheck(before, limit)`, with `before` the latest import's time from `BlocklistRepository` (plan 07).
 - **Site page:** `{ id: "blocked-link", eu: "esteka-blokeatuta", es: "enlace-bloqueado", en: "blocked-link" }`.
 - **Glossary:** the Short link entry's statuses gain `blocked` (_Blokeatuta_).
 
@@ -53,11 +53,11 @@ A destination that becomes dangerous after it was checked gets caught: each day 
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                 | Source   | Affects | Status                                                                                                       |
-| --- | -------------------------------------------------------------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------ |
-| 1   | 500 a night covers 3,500 links a week; past that, links wait longer than 7 days. | Planning | Phase 1 | Resolved: accepted for the MVP; the record of plan 07 notes the limit, and a second batch is a constant away |
-| 2   | Safe Browsing's v4/v5 choice and quota.                                          | Plan 07  | Phase 1 | Resolved: plan 07 settles them before this plan runs                                                         |
-| 3   | The blocked page and notice aren't drawn.                                        | Planning | Phase 1 | Resolved: the phase follows the paused page and `Notice`, and asks for a sign-off                            |
+| #   | Question or risk                                             | Source   | Affects | Status                                                                                               |
+| --- | ------------------------------------------------------------ | -------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| 1   | 5,000 a night; past that, some links wait more than a night. | Revision | Phase 1 | Resolved: accepted for the MVP; the check is a local D1 lookup, so the limit is a constant away      |
+| 2   | Safe Browsing's v4/v5 choice and quota.                      | Plan 07  | —       | Resolved: Safe Browsing dropped on 2026-12-19; plan 07 checks against open blocklists, with no quota |
+| 3   | The blocked page and notice aren't drawn.                    | Planning | Phase 1 | Resolved: the phase follows the paused page and `Notice`, and asks for a sign-off                    |
 
 ## Phase 1: Re-check destinations each night and block listed links
 
@@ -77,7 +77,7 @@ A destination that becomes dangerous after it was checked gets caught: each day 
 **To-do:**
 
 - [ ] `blocked` in the domain, the KV entry and the queries; `findDueForCheck`
-- [ ] `RecheckDestinations` in [workers/jobs.ts](../../../workers/jobs.ts), its bindings and `SAFE_BROWSING_API_KEY` for `kode-jobs`; `bun run cf-typegen`
+- [ ] `RecheckDestinations` in [workers/jobs.ts](../../../workers/jobs.ts), after `ImportBlocklist` on the import's cron; the re-check added to `docs/LAUNCH.md`'s item for that cron
 - [ ] The `esteka-blokeatuta` page and its slug; the messages
 - [ ] Update the Short link entry in [docs/GLOSSARY.md](../../../docs/GLOSSARY.md)
 

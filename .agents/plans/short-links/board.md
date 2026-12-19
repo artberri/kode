@@ -14,7 +14,7 @@ The order changed in the audit (2026-12-10): the report page moved before the re
 4. [x] `04-report-page.plan.md` — `kode.eus/salatu` and abuse reports, and annexes in decision records put to use (#22) (depends on: #3) | feat/report-page-phase-1
 5. [x] `05-redirect-worker.plan.md` — the redirect Worker on `/k/*` and `/q/*` in both cases, and the paused-link page (#18) (depends on: #3, #4) | feat/redirect-worker-phase-2
 6. [x] `06-links-dashboard.plan.md` — Laburdurak and QR kodeak in the dashboard, and the 404 page, on the drafted design (#17) (depends on: #5) | feat/links-dashboard-phase-3
-7. [ ] `07-safe-browsing.plan.md` — destinations checked against Google Safe Browsing on create and edit (#19) (depends on: #6)
+7. [ ] `07-open-blocklists.plan.md` — destinations checked against open blocklists, imported nightly, and simple rules on create and edit; Google Safe Browsing dropped on 2026-12-19 (#19) (depends on: #6)
 8. [ ] `08-rate-limits.plan.md` — 50 new links a day and 1,000 in all per account (#21) (depends on: #7)
-9. [ ] `09-recheck.plan.md` — a daily re-check, the blocked state and its page (#20) (depends on: #7)
+9. [ ] `09-recheck.plan.md` — a nightly re-check against the blocklist, the blocked state and its page (#20) (depends on: #7)
 10. [ ] `10-copy-review.plan.md` — the user reviews every text of the epic; closes #15 (depends on: #8, #9)
