@@ -24,6 +24,10 @@ A report someone sends about a short link that leads somewhere harmful, kept for
 
 A person's place in KODE, known by one email address, which owns everything they make. Its address is trimmed, lowercased and ASCII only, an internationalised domain in punycode. Code: `Account`, an immutable class ([src/accounts/domain/account.ts](../src/accounts/domain/account.ts)), kept through `AccountRepository` ([src/accounts/application/account-repository.ts](../src/accounts/application/account-repository.ts)); its address is an `EmailAddress`, from `parseEmailAddress` ([src/accounts/domain/email-address.ts](../src/accounts/domain/email-address.ts)). Never `user`. Basque: _Kontua_.
 
+### Blocklist
+
+The domains and URLs that public lists give as phishing, malware or scams, which the jobs Worker downloads each night and keeps by feed in D1 (`BlocklistEntry`, `BLOCKLIST_FEEDS`, [src/short-links/domain/blocklist.ts](../src/short-links/domain/blocklist.ts)). A destination is on it when its host, or a domain its host belongs to, is a listed domain, or when its host is a listed URL's and its path starts with that URL's; a shared host such as `github.io` never matches as a whole. The matching is `isListed` ([src/short-links/domain/blocklist-matching.ts](../src/short-links/domain/blocklist-matching.ts)), behind `DestinationChecker`. Basque: none.
+
 ### Campaign
 
 The optional `utm_source`, `utm_medium` and `utm_campaign` a short link adds to its destination when it redirects, kept apart from the destination: each is trimmed and at most 100 characters, and replaces the same parameter if the destination has it, leaving every other parameter, their order and the fragment as they were. Code: `Campaign`, `parseCampaign` and `destinationWithCampaign` ([src/short-links/domain/campaign.ts](../src/short-links/domain/campaign.ts)). Basque: _Kanpaina_; its fields _Iturria_ (source), _Bidea_ (medium) and _Kanpaina_ (campaign).
@@ -54,7 +58,7 @@ How many modules a side a code has, and the level that says how easily it scans:
 
 ### Destination
 
-The address a short link leads to: an `http` or `https` URL with a host that has a dot, no user name or password before its host, at most 2,048 characters, and never one of KODE's own short links. Typed without a scheme it gets `https://`, and it is kept as the URL parser normalises it: a lowercase host, an accented domain in punycode. Code: `Destination` and `parseDestination` ([src/short-links/domain/destination.ts](../src/short-links/domain/destination.ts)). Never `url` or `link`. Basque: _Helburua_.
+The address a short link leads to: an `http` or `https` URL with a host that has a dot, no user name or password before its host, at most 2,048 characters, never an IP address (`ip-address`), never on another URL shortener (`other-shortener`), and never one of KODE's own short links. Typed without a scheme it gets `https://`, and it is kept as the URL parser normalises it: a lowercase host, an accented domain in punycode. Code: `Destination` and `parseDestination` ([src/short-links/domain/destination.ts](../src/short-links/domain/destination.ts)). Never `url` or `link`. Basque: _Helburua_.
 
 ### Domain event
 
@@ -111,6 +115,10 @@ A person's profile on one social network, given by its username, which the code 
 ### Terms acceptance
 
 When an account accepted the terms of use, and which version, recorded once, when sign-up creates it: every account has one. The version is the day the terms were published, and a sign-up's email challenge carries the version in force when it was asked for. Code: `termsAcceptedAt` and `termsVersion` on `Account` ([src/accounts/domain/account.ts](../src/accounts/domain/account.ts)) and `termsVersion` on `EmailChallenge` ([src/accounts/domain/email-challenge.ts](../src/accounts/domain/email-challenge.ts)), with the version in force in `TERMS_VERSION` ([src/accounts/domain/terms.ts](../src/accounts/domain/terms.ts)). Basque: none.
+
+### Unsafe destination
+
+A destination refused because it is on the blocklist: creating a link, or changing its destination or campaign, answers the destination field with the reason `unsafe-destination`, and the form never says which list matched. Basque: only the form's message, no term.
 
 ### WiFi network
 
