@@ -7,6 +7,7 @@ description: >-
     a plan: `/execute-plan`, "execute the plan", "run the plan", "continue the plan", "work on the next phase", or when
     they point at a plan folder or file and ask to start implementing it. For creating a plan, use `create-plan`.
 argument-hint: "[plan folder | plan file]"
+model: sonnet
 metadata:
     template-revision: "3"
 ---
