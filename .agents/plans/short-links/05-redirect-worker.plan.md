@@ -103,6 +103,8 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] On `bun run dev:redirect` with a KV entry put by hand: an active code redirects, a paused one goes to `/esteka-etenda`, an unknown one answers 404.
 - [ ] After the deploy, by hand: scan a test link's `HTTPS://KODE.EUS/Q/<CODE>` with a phone, and measure p95 with a few hundred requests from two locations (B9); record the result in the pull request.
+    - 2026-12-19, from Madrid (Cloudflare `MAD`), on `kode.eus/k/zm2nk8`: 300 requests over one reused connection, all `302`, server time p50 18.8 ms, **p95 24.8 ms**, p99 45.8 ms, max 61.6 ms; with a new TLS connection each, p50 67 ms and p95 96 ms end to end. `/Q/ZM2NK8` answers the same `302`; neither sets a cookie. The pull request had merged, so the result is recorded here.
+    - Still to do: the phone scan, and the same timing from a second location.
 
 ## Next step
 
