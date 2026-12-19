@@ -101,7 +101,7 @@ The nightly import needs the Workers Paid plan (10 ms of CPU per cron run on the
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] By hand on `bun run dev:jobs`: firing the import fills the local D1 from the real feeds, and a second run writes almost nothing.
 
-## Phase 2: Refuse unsafe destinations on create and edit
+## Phase 2: Refuse unsafe destinations on create and edit ✅
 
 **Description:** The rules, the check in create and edit, the error in the form, the policies and the docs that still name Google.
 
@@ -126,8 +126,8 @@ The nightly import needs the Workers Paid plan (10 ms of CPU per cron run on the
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] By hand on `bun run dev` after importing locally: a domain from CERT Polska's list, a subdomain of it, an IP address and a `bit.ly` link are refused; a `github.io` page that isn't listed is accepted.
+- [ ] By hand (left to the user, who marked the phase done before it) on `bun run dev` after importing locally: a domain from CERT Polska's list, a subdomain of it, an IP address and a `bit.ly` link are refused; a `github.io` page that isn't listed is accepted.
 
 ## Next step
 
-Phase 2 is built and its checks pass; one item stays open, its by-hand check on `bun run dev` after importing locally (see its **Verify**). Tick it, mark the title ✅, then tick plan 07 on the board. Run `/deliver` to open phase 2's pull request.
+Plan 07 is done. Next on the board: plans 08 (rate limits) and 09 (re-check), both depending on this one.
