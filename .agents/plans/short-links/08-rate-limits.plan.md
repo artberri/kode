@@ -12,13 +12,13 @@ Stop one account from flooding KODE with links: at most 50 new links in any 24 h
 
 ## Behaviour
 
-- **B1.** An account that created 50 links in the last 24 hours can't create another; the 51st is refused as `daily-limit` and nothing is stored. A link created 24 hours ago no longer counts. — _proved by:_
-- **B2.** An account with 1,000 links can't create another (`total-limit`); deleting one frees a place. — _proved by:_
-- **B3.** Deleted links still count towards the daily limit, so deleting and re-creating doesn't get around it. — _proved by:_
-- **B7.** Each night the jobs Worker deletes the creation records older than 24 hours, and deleting an account deletes its records. — _proved by:_
-- **B4.** Editing, pausing, resuming and deleting are never limited. — _proved by:_
-- **B5.** The list page and the full form show each refusal in Basque, keeping what was typed; the daily one says to try again tomorrow, the total one says to delete links. — _proved by:_
-- **B6.** The log line's reason is `daily-limit` or `total-limit`, with no address or account detail beyond the id the logger adds. — _proved by:_
+- **B1.** An account that created 50 links in the last 24 hours can't create another; the 51st is refused as `daily-limit` and nothing is stored. A link created 24 hours ago no longer counts. — _proved by:_ create-short-link-limits.acceptance.test.ts: "refuses the link after the daily limit…", "stops counting a link 24 hours after it was created"
+- **B2.** An account with 1,000 links can't create another (`total-limit`); deleting one frees a place. — _proved by:_ create-short-link-limits.acceptance.test.ts: "refuses the link of an account that holds the most links, and a deleted one frees a place"
+- **B3.** Deleted links still count towards the daily limit, so deleting and re-creating doesn't get around it. — _proved by:_ create-short-link-limits.acceptance.test.ts: "counts deleted links towards the daily limit"
+- **B7.** Each night the jobs Worker deletes the creation records older than 24 hours, and deleting an account deletes its records. — _proved by:_ delete-old-short-link-creations.acceptance.test.ts, delete-account-short-links.acceptance.test.ts: "deletes the account's creation records…", jobs.integration.test.ts: "deletes the creation records over 24 hours old on its daily cron…"
+- **B4.** Editing, pausing, resuming and deleting are never limited. — _proved by:_ create-short-link-limits.acceptance.test.ts: "never limits editing, pausing, resuming or deleting"
+- **B5.** The list page and the full form show each refusal in Basque, keeping what was typed; the daily one says to try again tomorrow, the total one says to delete links. — _proved by:_ link-list-handlers.acceptance.test.ts, link-page-handlers-limits.acceptance.test.ts, paste-link-form.test.tsx, short-link-form.test.tsx: the limit messages
+- **B6.** The log line's reason is `daily-limit` or `total-limit`, with no address or account detail beyond the id the logger adds. — _proved by:_ create-short-link-limits.acceptance.test.ts: "refuses the link after the daily limit…" (the `short_links.check_rate_limit` line)
 
 ## Context
 
@@ -56,29 +56,29 @@ Stop one account from flooding KODE with links: at most 50 new links in any 24 h
 | 2   | Two requests at the same instant can both pass the count. | Planning | Phase 1 | Resolved: accepted; the limits are soft guards, one link over doesn't matter                                      |
 | 3   | The values (50 and 1,000).                                | Planning | Phase 1 | Resolved: agreed while planning, constants easy to change                                                         |
 
-## Phase 1: Limit new links per account
+## Phase 1: Limit new links per account ✅
 
 **Description:** The two counts, the refusal in the use case and its message in the UI.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B1, B2, B3, B4, B6): `CreateShortLink` with a `FixedClock` moved across the 24-hour window
-- [ ] Contract test: `ShortLinkCreationLog` and `countByAccount`, fake and D1
-- [ ] Acceptance test (B7): `DeleteOldShortLinkCreations`; `DeleteAccountShortLinks` deletes the account's records
-- [ ] Integration test (B7): extend `workers/__tests__/jobs.integration.test.ts` with the daily clean-up
-- [ ] Acceptance test (B5): the create handlers map `limited` to their message
-- [ ] Component test (B5): the paste field and the form show it
+- [x] Acceptance test (B1, B2, B3, B4, B6): `CreateShortLink` with a `FixedClock` moved across the 24-hour window
+- [x] Contract test: `ShortLinkCreationLog` and `countByAccount`, fake and D1
+- [x] Acceptance test (B7): `DeleteOldShortLinkCreations`; `DeleteAccountShortLinks` deletes the account's records
+- [x] Integration test (B7): extend `workers/__tests__/jobs.integration.test.ts` with the daily clean-up
+- [x] Acceptance test (B5): the create handlers map `limited` to their message
+- [x] Component test (B5): the paste field and the form show it
 
 **To-do:**
 
-- [ ] `short_link_creations`: schema, migration, queries, `ShortLinkCreationLog` and its D1 adapter; the create batch writes a row
-- [ ] The check in `CreateShortLink`, `DeleteOldShortLinkCreations` in [workers/jobs.ts](../../../workers/jobs.ts), the clean-up in `DeleteAccountShortLinks`, the messages
-- [ ] Privacy policy: KODE keeps when each link was created for 24 hours, to apply the limit
+- [x] `short_link_creations`: schema, migration, queries, `ShortLinkCreationLog` and its D1 adapter; the create batch writes a row
+- [x] The check in `CreateShortLink`, `DeleteOldShortLinkCreations` in [workers/jobs.ts](../../../workers/jobs.ts), the clean-up in `DeleteAccountShortLinks`, the messages
+- [x] Privacy policy: KODE keeps when each link was created for 24 hours, to apply the limit
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
 
 ## Next step
 
-Phase 1: the counts and the refusal. Run `/execute-plan .agents/plans/short-links`, or let the factory run it.
+Plan 08 is done. Next on the board: plan 09, `09-recheck.plan.md`. Run `/execute-plan .agents/plans/short-links`.

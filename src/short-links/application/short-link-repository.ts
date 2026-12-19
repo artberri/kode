@@ -36,6 +36,8 @@ export abstract class ShortLinkRepository extends Repository<ShortLink> {
 	): Promise<ShortLinkListPage>;
 	/** Every link of the account, newest first, as `listByAccount` orders them. */
 	abstract findAllByAccount(accountId: string): Promise<readonly ShortLink[]>;
+	/** How many links the account holds now, deleted ones not counted. */
+	abstract countByAccount(accountId: string): Promise<number>;
 	/** Each account that owns a link, once, in no particular order. */
 	abstract ownerIds(): Promise<readonly string[]>;
 	/** Deletes the link; its code stays taken for good. */

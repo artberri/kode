@@ -70,6 +70,12 @@ export class InMemoryShortLinkRepository implements ShortLinkRepository {
 		);
 	}
 
+	async countByAccount(accountId: string): Promise<number> {
+		return await Promise.resolve(
+			this.#links.filter((link) => link.accountId === accountId).length,
+		);
+	}
+
 	async ownerIds(): Promise<readonly string[]> {
 		return await Promise.resolve([...new Set(this.#links.map((link) => link.accountId))]);
 	}

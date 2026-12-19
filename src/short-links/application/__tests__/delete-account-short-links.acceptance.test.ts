@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { DAILY_LINK_LIMIT } from "../../domain/limits";
 import { shortLinkDependencies } from "../../infrastructure/__testing__/dependencies";
 import { shortLinkUseCases } from "../../infrastructure/__testing__/use-cases";
 import { LINKS_DELETED_PER_RUN } from "../delete-account-short-links";
@@ -19,6 +20,11 @@ async function setup(count = 3) {
 			destination: "https://example.com/",
 			code: `link-${index}`,
 		});
+		if (index % DAILY_LINK_LIMIT === 0) {
+			// A big account is kept under the daily limit, which has its own tests.
+			// oxlint-disable-next-line no-await-in-loop -- between two creations
+			await dependencies.creations.deleteByAccount(ACCOUNT_ID);
+		}
 	}
 	await createShortLink.execute({
 		accountId: OTHER_ACCOUNT_ID,
@@ -42,6 +48,20 @@ describe("deleteAccountShortLinks", () => {
 		expect(linksOf(ACCOUNT_ID)).toStrictEqual([]);
 		expect([...directory.entries.keys()]).toStrictEqual(["bestearena"]);
 		expect(linksOf(OTHER_ACCOUNT_ID)).toHaveLength(1);
+	});
+
+	it("deletes the account's creation records, and no other account's", async () => {
+		const { run, creations } = await setup();
+		expect(creations.all.map(({ accountId }) => accountId)).toStrictEqual([
+			ACCOUNT_ID,
+			ACCOUNT_ID,
+			ACCOUNT_ID,
+			OTHER_ACCOUNT_ID,
+		]);
+
+		await run();
+
+		expect(creations.all.map(({ accountId }) => accountId)).toStrictEqual([OTHER_ACCOUNT_ID]);
 	});
 
 	it("keeps the deleted links' codes taken for good", async () => {

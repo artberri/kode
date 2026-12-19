@@ -1,7 +1,10 @@
+// oxlint-disable import/max-dependencies -- the ports of creating a link, the limits and the domain's parsers, one file each
+
 import { type Clock, Command } from "@/shared/building-blocks";
 import { uuidv7 } from "@/shared/db/uuidv7";
 import type { Logger } from "@/shared/observability";
 
+import { CREATIONS_KEPT_MS, DAILY_LINK_LIMIT, TOTAL_LINK_LIMIT } from "../domain/limits";
 import { ShortLink } from "../domain/short-link";
 import {
 	drawShortLinkCode,
@@ -17,6 +20,7 @@ import {
 import type { DestinationChecker, UnsafeDestination } from "./destination-checker";
 import type { RandomSource } from "./random-source";
 import { type RedirectDirectory, redirectEntryOf } from "./redirect-directory";
+import type { ShortLinkCreationLog } from "./short-link-creation-log";
 import type { ShortLinkRepository } from "./short-link-repository";
 
 /** A random code is drawn at most this many times when the ones before it were taken: once, and 5 more. */
@@ -49,9 +53,16 @@ export type CreateShortLinkInvalid =
 				| "code-taken";
 	  };
 
-/** What creating a short link answers: its code, or the first field refused and why. */
+/** Which limit the account has reached: 50 new links in 24 hours, or 1,000 links in all. */
+export type CreateShortLinkLimit = "daily-limit" | "total-limit";
+
+/**
+ * What creating a short link answers: its code, the first field refused and why, or the limit the
+ * account has reached.
+ */
 export type CreateShortLinkResult =
 	| { readonly status: "created"; readonly code: string }
+	| { readonly status: "limited"; readonly reason: CreateShortLinkLimit }
 	| ({ readonly status: "invalid" } & CreateShortLinkInvalid);
 
 /** The code a person chose: `undefined` when they left the field empty. */
@@ -61,18 +72,23 @@ function chosenCode(input: string | undefined): ShortLinkCodeResult | undefined 
 
 /**
  * Creates an active short link for the signed-in account, under a code it chose or a random one,
- * and writes its redirect entry. The link is saved first; when its entry can't be written, the
- * link is deleted again, its code staying taken, and the use case fails, so the person can retry.
+ * and writes its redirect entry, unless the account has created 50 links in the last 24 hours,
+ * deleted ones included, or holds 1,000. Two requests at the same instant can both pass the count:
+ * the limits are soft guards, and one link over doesn't matter. The link is saved first; when its
+ * creation can't be noted or its entry can't be written, the link is deleted again, its code
+ * staying taken, and the use case fails, so the person can retry.
  */
 export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLinkResult> {
 	protected readonly event = "short_links.create_short_link";
 	readonly #links: ShortLinkRepository;
+	readonly #creations: ShortLinkCreationLog;
 	readonly #directory: RedirectDirectory;
 	readonly #random: RandomSource;
 	readonly #checker: DestinationChecker;
 
 	constructor(
 		links: ShortLinkRepository,
+		creations: ShortLinkCreationLog,
 		directory: RedirectDirectory,
 		random: RandomSource,
 		checker: DestinationChecker,
@@ -81,6 +97,7 @@ export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLi
 	) {
 		super(logger, clock);
 		this.#links = links;
+		this.#creations = creations;
 		this.#directory = directory;
 		this.#random = random;
 		this.#checker = checker;
@@ -94,6 +111,15 @@ export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLi
 		const chosen = chosenCode(input.code);
 		if (chosen?.status === "invalid") {
 			return { status: "invalid", field: "code", reason: chosen.reason };
+		}
+		const limit = await this.#reachedLimit(input.accountId);
+		if (limit !== undefined) {
+			this.logger.log({
+				event: "short_links.check_rate_limit",
+				outcome: "refused",
+				reason: limit,
+			});
+			return { status: "limited", reason: limit };
 		}
 		const address = finalAddress(details.details);
 		if ((await this.#checker.unsafe([address])).has(address)) {
@@ -114,12 +140,27 @@ export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLi
 			return { status: "invalid", field: "code", reason: "code-taken" };
 		}
 		try {
+			// Noted first, so a failure to note it leaves no link behind that the person would retry.
+			await this.#creations.record(link.accountId, link.createdAt);
 			await this.#directory.put(link.code, redirectEntryOf(link));
 		} catch (error) {
 			await this.#links.delete(link.id);
 			throw error;
 		}
 		return { status: "created", code: link.code };
+	}
+
+	/** The limit the account has reached, if any: the daily one first, since it lifts by itself. */
+	async #reachedLimit(accountId: string): Promise<CreateShortLinkLimit | undefined> {
+		const since = new Date(this.clock.now().getTime() - CREATIONS_KEPT_MS);
+		const [today, total] = await Promise.all([
+			this.#creations.countSince(accountId, since),
+			this.#links.countByAccount(accountId),
+		]);
+		if (today >= DAILY_LINK_LIMIT) {
+			return "daily-limit";
+		}
+		return total >= TOTAL_LINK_LIMIT ? "total-limit" : undefined;
 	}
 
 	/**

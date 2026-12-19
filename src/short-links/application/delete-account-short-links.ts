@@ -2,6 +2,7 @@ import { type Clock, Command } from "@/shared/building-blocks";
 import type { Logger } from "@/shared/observability";
 
 import type { RedirectDirectory } from "./redirect-directory";
+import type { ShortLinkCreationLog } from "./short-link-creation-log";
 import type { ShortLinkRepository } from "./short-link-repository";
 
 /**
@@ -28,7 +29,8 @@ export interface DeleteAccountShortLinksResult {
  * of them: what `account.deleted` and the nightly reconciliation run. The links lose their entries
  * first, one KV operation each, then their rows, in one query, as deleting one by hand goes entry
  * first; when an entry can't be removed, the run fails before deleting any row, and the next run
- * removes the entries again, which is harmless. The codes stay taken.
+ * removes the entries again, which is harmless. The codes stay taken. The account's creation
+ * records go too; any left expire with the nightly clean-up within 24 hours.
  */
 export class DeleteAccountShortLinks extends Command<
 	DeleteAccountShortLinksInput,
@@ -36,16 +38,19 @@ export class DeleteAccountShortLinks extends Command<
 > {
 	protected readonly event = "short_links.delete_account_short_links";
 	readonly #links: ShortLinkRepository;
+	readonly #creations: ShortLinkCreationLog;
 	readonly #directory: RedirectDirectory;
 
 	constructor(
 		links: ShortLinkRepository,
+		creations: ShortLinkCreationLog,
 		directory: RedirectDirectory,
 		clock: Clock,
 		logger: Logger,
 	) {
 		super(logger, clock);
 		this.#links = links;
+		this.#creations = creations;
 		this.#directory = directory;
 	}
 
@@ -60,6 +65,7 @@ export class DeleteAccountShortLinks extends Command<
 			await this.#directory.remove(link.code);
 		}
 		await this.#links.deleteMany(batch.map((link) => link.id));
+		await this.#creations.deleteByAccount(accountId);
 		return {
 			status: links.length > batch.length ? "more-left" : "deleted",
 			count: batch.length,

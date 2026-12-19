@@ -10,6 +10,7 @@ import { ShortLink, type ShortLinkStatus } from "../domain/short-link";
 import { type ShortLinkCode, storedShortLinkCode } from "../domain/short-link-code";
 import {
 	countShortLinksByAccount,
+	countShortLinksOwnedByAccount,
 	deleteShortLink,
 	deleteShortLinks,
 	findShortLinkByCode,
@@ -115,6 +116,13 @@ export class D1ShortLinkRepository implements ShortLinkRepository {
 
 	async delete(id: string): Promise<void> {
 		await deleteShortLink.run(this.#db, { id });
+	}
+
+	async countByAccount(accountId: string): Promise<number> {
+		const { total } = await countShortLinksOwnedByAccount.run(this.#db, {
+			account_id: accountId,
+		});
+		return total;
 	}
 
 	/** Read off the index on `(account_id, id)`, without touching the rows. */

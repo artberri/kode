@@ -330,6 +330,8 @@
 	"dashboard_links_destination_ip_address": "IP helbideak ezin dira laburtu. Itsatsi webgune baten helbidea.",
 	"dashboard_links_destination_other_shortener": "Hori beste laburtzaile baten esteka da. Itsatsi jatorrizko helbidea.",
 	"dashboard_links_destination_unsafe": "Ezin dugu helbide hori laburtu, gure sistemak webgune arriskutsu bat dela detektatu du. Akatsa dela uste baduzu, idatzi kaixo@kode.eus helbidera.",
+	"dashboard_links_limit_daily": "Azken 24 orduetan 50 esteka sortu dituzu, gehienezkoa. Saiatu berriro bihar.",
+	"dashboard_links_limit_total": "1.000 esteka dituzu, gehienezkoa. Ezabatu batzuk esteka berri bat sortzeko.",
 	"dashboard_links_refused": "Ezin izan dugu esteka laburtu. Kargatu orria berriro eta saiatu berriro.",
 	"dashboard_links_deleted": "Laburdura ezabatu da.",
 	"dashboard_links_count": "{count} laburdura",

@@ -8,6 +8,7 @@ import { BlocklistFeeds } from "../application/blocklist-feeds";
 import { BlocklistRepository } from "../application/blocklist-repository";
 import { CreateShortLink } from "../application/create-short-link";
 import { DeleteAccountShortLinks } from "../application/delete-account-short-links";
+import { DeleteOldShortLinkCreations } from "../application/delete-old-short-link-creations";
 import { DeleteShortLink } from "../application/delete-short-link";
 import { DestinationChecker } from "../application/destination-checker";
 import { EditShortLink } from "../application/edit-short-link";
@@ -24,12 +25,14 @@ import { ReportBotCheck } from "../application/report-bot-check";
 import { ReportLimiter } from "../application/report-limiter";
 import { ReportShortLink } from "../application/report-short-link";
 import { ResumeShortLink } from "../application/resume-short-link";
+import { ShortLinkCreationLog } from "../application/short-link-creation-log";
 import { ShortLinkRepository } from "../application/short-link-repository";
 import { CloudflareReportLimiter } from "./cloudflare-report-limiter";
 import { CryptoRandomSource } from "./crypto-random-source";
 import { D1AbuseReportRepository } from "./d1-abuse-report-repository";
 import { D1BlocklistRepository } from "./d1-blocklist-repository";
 import { D1DestinationChecker } from "./d1-destination-checker";
+import { D1ShortLinkCreationLog } from "./d1-short-link-creation-log";
 import { D1ShortLinkRepository } from "./d1-short-link-repository";
 import { HttpBlocklistFeeds } from "./http-blocklist-feeds";
 import { KvRedirectDirectory } from "./kv-redirect-directory";
@@ -73,7 +76,16 @@ export function registerShortLinksJobs(
 	builder.registerAndUse(ListShortLinkOwners).withDependencies([ShortLinkRepository]);
 	builder
 		.registerAndUse(DeleteAccountShortLinks)
-		.withDependencies([ShortLinkRepository, RedirectDirectory, Clock, Logger]);
+		.withDependencies([
+			ShortLinkRepository,
+			ShortLinkCreationLog,
+			RedirectDirectory,
+			Clock,
+			Logger,
+		]);
+	builder
+		.registerAndUse(DeleteOldShortLinkCreations)
+		.withDependencies([ShortLinkCreationLog, Clock, Logger]);
 	builder.register(BlocklistRepository).useFactory(() => new D1BlocklistRepository(env.DB));
 	builder.register(BlocklistFeeds).use(HttpBlocklistFeeds);
 	builder
@@ -84,6 +96,9 @@ export function registerShortLinksJobs(
 /** The D1 repository and the KV directory, over their bindings. */
 function registerStores(builder: ContainerBuilder, env: ShortLinksJobsBindings): void {
 	builder.register(ShortLinkRepository).useFactory(() => new D1ShortLinkRepository(env.DB));
+	builder
+		.register(ShortLinkCreationLog)
+		.useFactory((container) => new D1ShortLinkCreationLog(env.DB, container.get(Clock)));
 	builder.register(AbuseReportRepository).useFactory(() => new D1AbuseReportRepository(env.DB));
 	builder.register(RedirectDirectory).useFactory(() => new KvRedirectDirectory(env.LINKS));
 }
@@ -94,6 +109,7 @@ function registerUseCases(builder: ContainerBuilder): void {
 		.registerAndUse(CreateShortLink)
 		.withDependencies([
 			ShortLinkRepository,
+			ShortLinkCreationLog,
 			RedirectDirectory,
 			RandomSource,
 			DestinationChecker,
@@ -109,16 +125,20 @@ function registerUseCases(builder: ContainerBuilder): void {
 			Clock,
 			Logger,
 		]);
-	for (const command of [
-		PauseShortLink,
-		ResumeShortLink,
-		DeleteShortLink,
-		DeleteAccountShortLinks,
-	]) {
+	for (const command of [PauseShortLink, ResumeShortLink, DeleteShortLink]) {
 		builder
 			.registerAndUse(command)
 			.withDependencies([ShortLinkRepository, RedirectDirectory, Clock, Logger]);
 	}
+	builder
+		.registerAndUse(DeleteAccountShortLinks)
+		.withDependencies([
+			ShortLinkRepository,
+			ShortLinkCreationLog,
+			RedirectDirectory,
+			Clock,
+			Logger,
+		]);
 	builder
 		.registerAndUse(ReportShortLink)
 		.withDependencies([

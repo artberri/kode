@@ -6,6 +6,7 @@ import { InMemoryAbuseReportRepository } from "./in-memory-abuse-report-reposito
 import { InMemoryDestinationChecker } from "./in-memory-destination-checker";
 import { InMemoryRedirectDirectory } from "./in-memory-redirect-directory";
 import { InMemoryReportLimiter } from "./in-memory-report-limiter";
+import { InMemoryShortLinkCreationLog } from "./in-memory-short-link-creation-log";
 import { InMemoryShortLinkRepository } from "./in-memory-short-link-repository";
 import { ScriptedRandomSource } from "./scripted-random-source";
 
@@ -17,6 +18,7 @@ export function shortLinkDependencies(now: Date) {
 	const clock = new FixedClock(now);
 	return {
 		links,
+		creations: new InMemoryShortLinkCreationLog(),
 		reports: new InMemoryAbuseReportRepository(links),
 		directory: new InMemoryRedirectDirectory(),
 		random: new ScriptedRandomSource(),

@@ -2,6 +2,7 @@
 
 import { CreateShortLink } from "../../application/create-short-link";
 import { DeleteAccountShortLinks } from "../../application/delete-account-short-links";
+import { DeleteOldShortLinkCreations } from "../../application/delete-old-short-link-creations";
 import { DeleteShortLink } from "../../application/delete-short-link";
 import { EditShortLink } from "../../application/edit-short-link";
 import { GetShortLink } from "../../application/get-short-link";
@@ -17,6 +18,7 @@ import type { shortLinkDependencies } from "./dependencies";
 /** Every short-link use case, built by hand from the fakes, as the container will build them. */
 export function shortLinkUseCases({
 	links,
+	creations,
 	directory,
 	random,
 	checker,
@@ -24,12 +26,27 @@ export function shortLinkUseCases({
 	logger,
 }: ReturnType<typeof shortLinkDependencies>) {
 	return {
-		createShortLink: new CreateShortLink(links, directory, random, checker, clock, logger),
+		createShortLink: new CreateShortLink(
+			links,
+			creations,
+			directory,
+			random,
+			checker,
+			clock,
+			logger,
+		),
 		editShortLink: new EditShortLink(links, directory, checker, clock, logger),
 		pauseShortLink: new PauseShortLink(links, directory, clock, logger),
 		resumeShortLink: new ResumeShortLink(links, directory, clock, logger),
 		deleteShortLink: new DeleteShortLink(links, directory, clock, logger),
-		deleteAccountShortLinks: new DeleteAccountShortLinks(links, directory, clock, logger),
+		deleteAccountShortLinks: new DeleteAccountShortLinks(
+			links,
+			creations,
+			directory,
+			clock,
+			logger,
+		),
+		deleteOldShortLinkCreations: new DeleteOldShortLinkCreations(creations, clock, logger),
 		getShortLink: new GetShortLink(links),
 		listShortLinks: new ListShortLinks(links),
 		listShortLinkOwners: new ListShortLinkOwners(links),
