@@ -1,8 +1,11 @@
+// oxlint-disable import/max-dependencies -- it wires every fake of the slice, one import each
+
 import { FixedClock } from "@/shared/building-blocks/infrastructure/__testing__/fixed-clock";
 import { InMemoryLogger } from "@/shared/observability/infrastructure/__testing__/in-memory-logger";
 
 import { FakeReportBotCheck } from "./fake-report-bot-check";
 import { InMemoryAbuseReportRepository } from "./in-memory-abuse-report-repository";
+import { InMemoryBlocklistRepository } from "./in-memory-blocklist-repository";
 import { InMemoryDestinationChecker } from "./in-memory-destination-checker";
 import { InMemoryRedirectDirectory } from "./in-memory-redirect-directory";
 import { InMemoryReportLimiter } from "./in-memory-report-limiter";
@@ -23,6 +26,7 @@ export function shortLinkDependencies(now: Date) {
 		directory: new InMemoryRedirectDirectory(),
 		random: new ScriptedRandomSource(),
 		checker: new InMemoryDestinationChecker(),
+		blocklist: new InMemoryBlocklistRepository(),
 		botCheck: new FakeReportBotCheck(),
 		// 5 a minute, as wrangler.jsonc sets `REPORT_LIMITER`.
 		reportLimiter: new InMemoryReportLimiter(5, clock),
