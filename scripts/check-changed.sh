@@ -32,7 +32,7 @@ code=()
 generator_input=""
 for file in "${files[@]+"${files[@]}"}"; do
 	case "$file" in
-	messages/* | reylo/* | *.sql) generator_input="$file" ;;
+	messages/* | project.inlang/* | reylo/* | .reylo.yaml | scripts/generate-queries.sh | *.sql) generator_input="$file" ;;
 	esac
 	[[ -f "$file" ]] || continue
 	existing+=("$file")
