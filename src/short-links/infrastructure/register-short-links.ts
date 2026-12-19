@@ -4,12 +4,15 @@ import { Clock } from "@/shared/building-blocks";
 import { Logger } from "@/shared/observability";
 
 import { AbuseReportRepository } from "../application/abuse-report-repository";
+import { BlocklistFeeds } from "../application/blocklist-feeds";
+import { BlocklistRepository } from "../application/blocklist-repository";
 import { CreateShortLink } from "../application/create-short-link";
 import { DeleteAccountShortLinks } from "../application/delete-account-short-links";
 import { DeleteShortLink } from "../application/delete-short-link";
 import { EditShortLink } from "../application/edit-short-link";
 import { ExportShortLinkData } from "../application/export-short-link-data";
 import { GetShortLink } from "../application/get-short-link";
+import { ImportBlocklist } from "../application/import-blocklist";
 import { ListShortLinkOwners } from "../application/list-short-link-owners";
 import { ListShortLinks } from "../application/list-short-links";
 import { PauseShortLink } from "../application/pause-short-link";
@@ -24,7 +27,9 @@ import { ShortLinkRepository } from "../application/short-link-repository";
 import { CloudflareReportLimiter } from "./cloudflare-report-limiter";
 import { CryptoRandomSource } from "./crypto-random-source";
 import { D1AbuseReportRepository } from "./d1-abuse-report-repository";
+import { D1BlocklistRepository } from "./d1-blocklist-repository";
 import { D1ShortLinkRepository } from "./d1-short-link-repository";
+import { HttpBlocklistFeeds } from "./http-blocklist-feeds";
 import { KvRedirectDirectory } from "./kv-redirect-directory";
 import { TurnstileReportBotCheck } from "./turnstile-report-bot-check";
 
@@ -54,7 +59,8 @@ export function registerShortLinks(builder: ContainerBuilder, env: ShortLinksBin
 
 /**
  * Adds what the jobs Worker's nightly reconciliation needs of the short-links slice to a container
- * built for one run (docs/decisions/0024-jobs-worker.md): the accounts' links and their deletion.
+ * built for one run (docs/decisions/0024-jobs-worker.md): the accounts' links and their deletion,
+ * and the nightly import of the open blocklists.
  */
 export function registerShortLinksJobs(
 	builder: ContainerBuilder,
@@ -65,6 +71,11 @@ export function registerShortLinksJobs(
 	builder
 		.registerAndUse(DeleteAccountShortLinks)
 		.withDependencies([ShortLinkRepository, RedirectDirectory, Clock, Logger]);
+	builder.register(BlocklistRepository).useFactory(() => new D1BlocklistRepository(env.DB));
+	builder.register(BlocklistFeeds).use(HttpBlocklistFeeds);
+	builder
+		.registerAndUse(ImportBlocklist)
+		.withDependencies([BlocklistFeeds, BlocklistRepository, Clock, Logger]);
 }
 
 /** The D1 repository and the KV directory, over their bindings. */
