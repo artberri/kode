@@ -74,8 +74,9 @@ function chosenCode(input: string | undefined): ShortLinkCodeResult | undefined 
  * Creates an active short link for the signed-in account, under a code it chose or a random one,
  * and writes its redirect entry, unless the account has created 50 links in the last 24 hours,
  * deleted ones included, or holds 1,000. Two requests at the same instant can both pass the count:
- * the limits are soft guards, and one link over doesn't matter. The link is saved first; when its entry can't be written, the
- * link is deleted again, its code staying taken, and the use case fails, so the person can retry.
+ * the limits are soft guards, and one link over doesn't matter. The link is saved first; when its
+ * creation can't be noted or its entry can't be written, the link is deleted again, its code
+ * staying taken, and the use case fails, so the person can retry.
  */
 export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLinkResult> {
 	protected readonly event = "short_links.create_short_link";
@@ -139,12 +140,13 @@ export class CreateShortLink extends Command<CreateShortLinkInput, CreateShortLi
 			return { status: "invalid", field: "code", reason: "code-taken" };
 		}
 		try {
+			// Noted first, so a failure to note it leaves no link behind that the person would retry.
+			await this.#creations.record(link.accountId, link.createdAt);
 			await this.#directory.put(link.code, redirectEntryOf(link));
 		} catch (error) {
 			await this.#links.delete(link.id);
 			throw error;
 		}
-		await this.#creations.record(link.accountId, link.createdAt);
 		return { status: "created", code: link.code };
 	}
 

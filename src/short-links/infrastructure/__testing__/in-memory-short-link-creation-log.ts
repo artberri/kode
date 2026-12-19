@@ -9,6 +9,12 @@ export interface LoggedCreation {
 /** The creations per account kept in memory, for tests. */
 export class InMemoryShortLinkCreationLog implements ShortLinkCreationLog {
 	#creations: LoggedCreation[] = [];
+	#failNext = false;
+
+	/** Makes the next `record` throw, as D1 does when it is unavailable. */
+	failNextRecord(): void {
+		this.#failNext = true;
+	}
 
 	/** Every creation kept, oldest first. */
 	get all(): readonly LoggedCreation[] {
@@ -16,6 +22,10 @@ export class InMemoryShortLinkCreationLog implements ShortLinkCreationLog {
 	}
 
 	async record(accountId: string, at: Date): Promise<void> {
+		if (this.#failNext) {
+			this.#failNext = false;
+			throw new Error("The creation log is unavailable");
+		}
 		this.#creations = [...this.#creations, { accountId, createdAt: at }];
 		await Promise.resolve();
 	}

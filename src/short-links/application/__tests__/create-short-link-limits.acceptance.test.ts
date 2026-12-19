@@ -94,6 +94,18 @@ describe("createShortLink limits", () => {
 		expect(await create()).toStrictEqual({ status: "limited", reason: "daily-limit" });
 	});
 
+	it("fails without leaving a link or an entry when the creation can't be noted", async () => {
+		const { create, creations, links, directory } = setup();
+		creations.failNextRecord();
+
+		await expect(create({ destination: "example.com", code: "uno-uno" })).rejects.toThrow(
+			Error,
+		);
+
+		expect(links.all).toHaveLength(0);
+		expect(directory.entries.size).toBe(0);
+	});
+
 	it("counts each account apart", async () => {
 		const { create, noteCreations } = setup();
 		await noteCreations(DAILY_LINK_LIMIT, 60 * 1000, OTHER_ACCOUNT_ID);
