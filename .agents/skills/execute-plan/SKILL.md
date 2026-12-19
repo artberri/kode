@@ -79,7 +79,7 @@ Work through the phase's **TDD checklist** and **To-do** top to bottom, outside 
 3. Commit **small, stable units**: one atomic change per commit, not one commit per phase.
 4. Don't silently expand scope. If you find something the phase doesn't cover, raise it with the user instead of tacking it on.
 
-**Check in on large phases.** With fewer than 5 to-dos, work straight through. With more, pause every 5 or so: summarise what's done (files changed, decisions made) and ask "Continue?".
+**Work through the phase.** Stop mid-phase only for what step 4 says to raise, or for a decision the plan doesn't settle; the phase's end (step 6) is the regular check-in.
 
 ## Step 5: Before each commit
 
