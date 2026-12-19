@@ -1,6 +1,6 @@
 # 0033: Check destinations against open blocklists, imported nightly
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

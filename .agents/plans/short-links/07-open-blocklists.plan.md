@@ -130,4 +130,4 @@ The nightly import needs the Workers Paid plan (10 ms of CPU per cron run on the
 
 ## Next step
 
-Phase 2: refuse unsafe destinations on create and edit. It waits until you accept decision record 0033 (`Proposed`). Run `/execute-plan .agents/plans/short-links`.
+Phase 2: refuse unsafe destinations on create and edit. Decision record 0033 is accepted. Run `/execute-plan .agents/plans/short-links`.
