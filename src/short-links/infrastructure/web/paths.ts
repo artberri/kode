@@ -50,9 +50,6 @@ export function linkStatsPagePath(code: string): string {
 	return `${linkPagePath(code)}/estatistikak`;
 }
 
-/** The dashboard's QR kodeak section. */
-export const QR_CODES_PAGE = "/qr-kodeak";
-
 /** The page that confirms deleting a link. */
 export function deleteLinkPagePath(code: string): string {
 	return `${linkPagePath(code)}/ezabatu`;
