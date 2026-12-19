@@ -26,6 +26,11 @@ async function answer(url: string, method = "GET"): Promise<Response> {
 		status: "paused",
 		shortLinkId: "0193a1b2-0000-7000-8000-000000000002",
 	});
+	await directory.put(shortLinkCode("blocked-1"), {
+		destination: "https://evil.example/",
+		status: "blocked",
+		shortLinkId: "0193a1b2-0000-7000-8000-000000000003",
+	});
 	return await respond(new Request(url, { method }), new ResolveRedirect(directory));
 }
 
@@ -127,5 +132,16 @@ describe("the redirect Worker", () => {
 		const response = await answer(url);
 
 		expect(response.headers.get("Set-Cookie")).toBeNull();
+	});
+
+	it("sends a blocked link to its page on the site, with the code, uncached and unindexed", async () => {
+		const response = await answer("https://kode.eus/K/BLOCKED-1");
+
+		expect(response.status).toBe(302);
+		expect(response.headers.get("Location")).toBe(
+			"https://kode.eus/esteka-blokeatuta?k=blocked-1",
+		);
+		expect(response.headers.get("Cache-Control")).toBe("no-store");
+		expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
 	});
 });

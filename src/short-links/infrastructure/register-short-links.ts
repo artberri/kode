@@ -20,6 +20,7 @@ import { ListShortLinks } from "../application/list-short-links";
 import { PauseShortLink } from "../application/pause-short-link";
 import { ProposeShortLinkCode } from "../application/propose-short-link-code";
 import { RandomSource } from "../application/random-source";
+import { RecheckDestinations } from "../application/recheck-destinations";
 import { RedirectDirectory } from "../application/redirect-directory";
 import { ReportBotCheck } from "../application/report-bot-check";
 import { ReportLimiter } from "../application/report-limiter";
@@ -66,7 +67,7 @@ export function registerShortLinks(builder: ContainerBuilder, env: ShortLinksBin
 /**
  * Adds what the jobs Worker's nightly reconciliation needs of the short-links slice to a container
  * built for one run (docs/decisions/0024-jobs-worker.md): the accounts' links and their deletion,
- * and the nightly import of the open blocklists.
+ * the nightly import of the open blocklists, and the re-check of the links it leaves due.
  */
 export function registerShortLinksJobs(
 	builder: ContainerBuilder,
@@ -91,6 +92,17 @@ export function registerShortLinksJobs(
 	builder
 		.registerAndUse(ImportBlocklist)
 		.withDependencies([BlocklistFeeds, BlocklistRepository, Clock, Logger]);
+	builder.register(DestinationChecker).useFactory(() => new D1DestinationChecker(env.DB));
+	builder
+		.registerAndUse(RecheckDestinations)
+		.withDependencies([
+			ShortLinkRepository,
+			RedirectDirectory,
+			DestinationChecker,
+			BlocklistRepository,
+			Clock,
+			Logger,
+		]);
 }
 
 /** The D1 repository and the KV directory, over their bindings. */

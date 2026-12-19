@@ -32,10 +32,14 @@ export function LinkPageView({ link, notice, edit, pause, resume }: LinkPageView
 		<LinkStatusProvider
 			code={link.code}
 			active={link.status === "active"}
+			blocked={link.status === "blocked"}
 			pause={pause}
 			resume={resume}
 		>
 			{notice !== undefined && <Notice tone="success">{NOTICES[notice]()}</Notice>}
+			{link.status === "blocked" && (
+				<Notice tone="warning">{m.dashboard_link_blocked_notice()}</Notice>
+			)}
 			<ShortLinkHeader link={link} />
 			<ShortLinkTabs code={link.code} current="link" />
 			<div className="rounded-[28px] border-firm border-ink bg-surface-raised p-5 sm:p-8">

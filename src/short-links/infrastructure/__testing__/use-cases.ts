@@ -10,6 +10,7 @@ import { ListShortLinkOwners } from "../../application/list-short-link-owners";
 import { ListShortLinks } from "../../application/list-short-links";
 import { PauseShortLink } from "../../application/pause-short-link";
 import { ProposeShortLinkCode } from "../../application/propose-short-link-code";
+import { RecheckDestinations } from "../../application/recheck-destinations";
 import { ResumeShortLink } from "../../application/resume-short-link";
 import type { shortLinkDependencies } from "./dependencies";
 
@@ -22,6 +23,7 @@ export function shortLinkUseCases({
 	directory,
 	random,
 	checker,
+	blocklist,
 	clock,
 	logger,
 }: ReturnType<typeof shortLinkDependencies>) {
@@ -38,6 +40,14 @@ export function shortLinkUseCases({
 		editShortLink: new EditShortLink(links, directory, checker, clock, logger),
 		pauseShortLink: new PauseShortLink(links, directory, clock, logger),
 		resumeShortLink: new ResumeShortLink(links, directory, clock, logger),
+		recheckDestinations: new RecheckDestinations(
+			links,
+			directory,
+			checker,
+			blocklist,
+			clock,
+			logger,
+		),
 		deleteShortLink: new DeleteShortLink(links, directory, clock, logger),
 		deleteAccountShortLinks: new DeleteAccountShortLinks(
 			links,

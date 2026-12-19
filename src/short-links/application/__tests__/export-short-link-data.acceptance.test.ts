@@ -98,4 +98,19 @@ describe("exportShortLinkData", () => {
 		expect(dependencies.reports.all).toHaveLength(1);
 		expect(await dependencies.exportData.execute(ANE)).toStrictEqual(before);
 	});
+
+	it("shows a blocked link's status as blocked", async () => {
+		const { exportData, links } = await setup();
+		for (const azoka of links.all.filter(({ code }) => code === "azoka")) {
+			// oxlint-disable-next-line no-await-in-loop -- the one link
+			await links.save(azoka.block(LATER));
+		}
+
+		const { shortLinks } = await exportData.execute(ANE);
+
+		expect(shortLinks.find(({ code }) => code === "azoka")).toMatchObject({
+			status: "blocked",
+			updatedAt: LATER,
+		});
+	});
 });

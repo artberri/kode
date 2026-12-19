@@ -32,6 +32,7 @@ function setup(changes: Partial<ShortLinkView> = {}) {
 		<LinkStatusProvider
 			code={link.code}
 			active={link.status === "active"}
+			blocked={link.status === "blocked"}
 			pause={PAUSE}
 			resume={RESUME}
 		>
@@ -75,6 +76,12 @@ describe("ShortLinkHeader", () => {
 		setup({ status: "paused" });
 
 		expect(screen.getByRole("banner")).toHaveTextContent("Etenda");
+	});
+
+	it("says a blocked link is blocked", () => {
+		setup({ status: "blocked" });
+
+		expect(screen.getByRole("banner")).toHaveTextContent("Blokeatuta");
 	});
 
 	it("opens the QR tab from its QR thumbnail, which is coming soon", () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { shortLinkDependencies } from "../../infrastructure/__testing__/dependencies";
 import { shortLinkUseCases } from "../../infrastructure/__testing__/use-cases";
+import { redirectEntryOf } from "../redirect-directory";
 import { ResolveRedirect } from "../resolve-redirect";
 
 const NOW = new Date("2026-12-10T10:00:00.000Z");
@@ -76,5 +77,16 @@ describe("resolveRedirect", () => {
 		const { resolve } = await setup();
 
 		expect(await resolve(path)).toStrictEqual({ status: "not-found" });
+	});
+
+	it("answers a blocked link as blocked, with its code", async () => {
+		const { resolve, links, directory } = await setup();
+		for (const link of links.all.filter((stored) => stored.code === "abc234")) {
+			const blocked = link.block(NOW);
+			// oxlint-disable-next-line no-await-in-loop -- the one link
+			await directory.put(blocked.code, redirectEntryOf(blocked));
+		}
+
+		expect(await resolve("/K/ABC234")).toStrictEqual({ status: "blocked", code: "abc234" });
 	});
 });

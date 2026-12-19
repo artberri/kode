@@ -4,13 +4,18 @@ import {
 	type ResolveRedirectResult,
 } from "@/short-links/application/resolve-redirect";
 import { KvRedirectDirectory } from "@/short-links/infrastructure/kv-redirect-directory";
-import { PAUSED_LINK_CODE_PARAM, PAUSED_LINK_PAGE } from "@/short-links/infrastructure/web/paths";
+import {
+	BLOCKED_LINK_CODE_PARAM,
+	BLOCKED_LINK_PAGE,
+	PAUSED_LINK_CODE_PARAM,
+	PAUSED_LINK_PAGE,
+} from "@/short-links/infrastructure/web/paths";
 
 // The redirect Worker's entry (docs/decisions/0006-redirect-worker.md), on kode.eus/k/* and /q/*.
 // It reads only KV, so redirects keep working when the app or D1 are down, and it builds
 // ResolveRedirect by hand rather than through a container, which would cost CPU on every visit.
 
-/** The site, where the paused-link page and the 404 page's link lead. */
+/** The site, where the paused-link and blocked-link pages and the 404 page's link lead. */
 const SITE_ORIGIN = "https://kode.eus";
 
 /** The methods a short link answers; any other gets 405. */
@@ -74,9 +79,13 @@ function responseFor(result: ResolveRedirectResult, method: string): Response {
 	if (result.status === "redirect") {
 		return redirectTo(result.location);
 	}
-	if (result.status === "paused") {
-		const page = new URL(PAUSED_LINK_PAGE, SITE_ORIGIN);
-		page.searchParams.set(PAUSED_LINK_CODE_PARAM, result.code);
+	if (result.status === "paused" || result.status === "blocked") {
+		const [path, param] =
+			result.status === "paused"
+				? [PAUSED_LINK_PAGE, PAUSED_LINK_CODE_PARAM]
+				: [BLOCKED_LINK_PAGE, BLOCKED_LINK_CODE_PARAM];
+		const page = new URL(path, SITE_ORIGIN);
+		page.searchParams.set(param, result.code);
 		return redirectTo(page.href);
 	}
 	return new Response(method === "HEAD" ? null : notFoundPage(), {

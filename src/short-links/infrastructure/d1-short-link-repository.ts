@@ -14,17 +14,19 @@ import {
 	deleteShortLink,
 	deleteShortLinks,
 	findShortLinkByCode,
+	findShortLinksDueForCheck,
 	findShortLinksByAccount,
 	issueShortLinkCode,
 	listShortLinkOwners,
 	listShortLinksByAccount,
+	markShortLinksChecked,
 	saveShortLink,
 } from "./queries";
 
 /** A `short_links` row as the queries read it. */
 type ShortLinkRow = findShortLinkByCode.Row;
 
-const STATUSES: ReadonlySet<string> = new Set<ShortLinkStatus>(["active", "paused"]);
+const STATUSES: ReadonlySet<string> = new Set<ShortLinkStatus>(["active", "paused", "blocked"]);
 
 /**
  * Short links in D1's `short_links` table, and every code ever issued in `short_link_codes`, through
@@ -112,6 +114,25 @@ export class D1ShortLinkRepository implements ShortLinkRepository {
 	async findAllByAccount(accountId: string): Promise<readonly ShortLink[]> {
 		const rows = await findShortLinksByAccount.run(this.#db, { account_id: accountId });
 		return rows.map((row) => toShortLink(row));
+	}
+
+	async findDueForCheck(before: Date, limit: number): Promise<readonly ShortLink[]> {
+		const rows = await findShortLinksDueForCheck.run(this.#db, {
+			before: before.getTime(),
+			limit,
+		});
+		return rows.map((row) => toShortLink(row));
+	}
+
+	/** One query for every id, passed as a JSON array, as `deleteMany` does. */
+	async markChecked(ids: readonly string[], checkedAt: Date): Promise<void> {
+		if (ids.length === 0) {
+			return;
+		}
+		await markShortLinksChecked.run(this.#db, {
+			ids: JSON.stringify(ids),
+			checked_at: checkedAt.getTime(),
+		});
 	}
 
 	async delete(id: string): Promise<void> {

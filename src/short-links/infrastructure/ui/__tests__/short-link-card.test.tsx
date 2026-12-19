@@ -154,4 +154,19 @@ describe("ShortLinkCard", () => {
 		expect(card()).toHaveTextContent("Klikak: laster");
 		expect(card()).not.toHaveTextContent(/Klikak: \d/u);
 	});
+
+	it("shows a blocked link as Blokeatuta, with why, and offers neither pause nor resume", () => {
+		renderCard({ status: "blocked" });
+
+		expect(within(card()).getByText("Blokeatuta")).toBeInTheDocument();
+		expect(
+			within(card()).getByText(
+				"Segurtasunagatik blokeatu dugu. Aldatu helmuga helbide seguru batera, berriro aktibatzeko.",
+			),
+		).toBeInTheDocument();
+		const items = within(menu());
+		expect(items.queryByRole("button", { name: "Eten" })).not.toBeInTheDocument();
+		expect(items.queryByRole("button", { name: "Aktibatu" })).not.toBeInTheDocument();
+		expect(items.getByRole("link", { name: "Editatu" })).toBeInTheDocument();
+	});
 });

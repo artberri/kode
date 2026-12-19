@@ -60,9 +60,12 @@ export interface PasteFormState {
  */
 export type PasteAnswer = PasteFormState | PageRedirect<"created" | "signed-out">;
 
-/** What pausing or resuming answers: back to the list, or refused; `signed-out` is the action's. */
+/**
+ * What pausing or resuming answers: back to the list or the link's page, or refused; `blocked`
+ * says the link can't change status, and `signed-out` is the action's.
+ */
 export type StatusChangeAnswer<Status extends string> =
-	| PageRedirect<Status | "not-found" | "signed-out">
+	| PageRedirect<Status | "blocked" | "not-found" | "signed-out">
 	| { readonly status: "idle" | "refused" };
 
 /** A Server Action as a form's `useActionState` calls it. */

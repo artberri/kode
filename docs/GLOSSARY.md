@@ -98,7 +98,7 @@ One browser signed in to one account, from sign-in until it expires or signs out
 
 ### Short link
 
-A short address on `kode.eus` (`/k/<code>`, or `/q/<code>` when reached through a QR code) that redirects to a destination its owner can change, with an optional title and campaign. Its states are `ShortLinkStatus`: `active` (_Aktibo_) and `paused` (_Etenda_). A bio page button will be a short link with a bio page. Code: `ShortLink`, an immutable class, and `parseShortLinkTitle` ([src/short-links/domain/short-link.ts](../src/short-links/domain/short-link.ts)). Never `link`, which is the Esteka content type. Basque: _Esteka laburdura_, or _Laburdura_; the product is the _Esteka laburtzailea_.
+A short address on `kode.eus` (`/k/<code>`, or `/q/<code>` when reached through a QR code) that redirects to a destination its owner can change, with an optional title and campaign. Its states are `ShortLinkStatus`: `active` (_Aktibo_), `paused` (_Etenda_) and `blocked` (_Blokeatuta_): the nightly re-check blocks a link whose destination is on the blocklist, its visitors go to `kode.eus/esteka-blokeatuta`, it can't be paused or resumed, and only an edit to a destination that is not listed makes it active again. A bio page button will be a short link with a bio page. Code: `ShortLink`, an immutable class, and `parseShortLinkTitle` ([src/short-links/domain/short-link.ts](../src/short-links/domain/short-link.ts)). Never `link`, which is the Esteka content type. Basque: _Esteka laburdura_, or _Laburdura_; the product is the _Esteka laburtzailea_.
 
 ### Short link code
 
