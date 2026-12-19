@@ -27,6 +27,8 @@ export const pages = [
 	{ id: "report", eu: "salatu", es: "denunciar", en: "report" },
 	// Where a paused short link sends its visitor (docs/decisions/0006-redirect-worker.md).
 	{ id: "paused-link", eu: "esteka-etenda", es: "enlace-pausado", en: "paused-link" },
+	// Where a blocked short link sends its visitor (plan short-links/09).
+	{ id: "blocked-link", eu: "esteka-blokeatuta", es: "enlace-bloqueado", en: "blocked-link" },
 ] as const;
 
 export type SitePage = (typeof pages)[number];

@@ -10,6 +10,11 @@ export const PAUSED_LINK_PAGE = "/esteka-etenda";
 /** The query parameter that names the paused link's code. */
 export const PAUSED_LINK_CODE_PARAM = "k";
 
+/** Where the redirect Worker sends a blocked link's visitor, with its code in `?k=`. */
+export const BLOCKED_LINK_PAGE = "/esteka-blokeatuta";
+/** The query parameter that names the blocked link's code. */
+export const BLOCKED_LINK_CODE_PARAM = "k";
+
 /** How the dashboard writes a short link's address, which leads to the link's destination. */
 export const SHORT_LINK_PREFIX = "kode.eus/k/";
 
