@@ -57,11 +57,11 @@ describe("PasteLinkForm", () => {
 	it.each([
 		["invalid-destination", "Helbide hori ez da baliozkoa. Adibidez: adibidea.eus/orria"],
 		["loop", "Hori KODE laburdura bat da dagoeneko. Itsatsi jatorrizko helbidea."],
-		["ip-address", "IP helbideak ezin dira labur. Itsatsi webgune baten helbidea."],
+		["ip-address", "IP helbideak ezin dira laburtu. Itsatsi webgune baten helbidea."],
 		["other-shortener", "Hori beste laburtzaile baten esteka da. Itsatsi jatorrizko helbidea."],
 		[
 			"unsafe-destination",
-			"Ezin dugu helbide hori labur, arriskutsutzat jotzen baita. Akatsa dela uste baduzu, idatzi kaixo@kode.eus helbidera.",
+			"Ezin dugu helbide hori laburtu, gure sistemak webgune arriskutsu bat dela detektatu du. Akatsa dela uste baduzu, idatzi kaixo@kode.eus helbidera.",
 		],
 	] as const)("says why a %s destination wasn't shortened, keeping it", async (status, text) => {
 		const user = userEvent.setup();

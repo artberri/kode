@@ -153,7 +153,7 @@ describe("ShortLinkForm", () => {
 			[
 				{ field: "destination", reason: "ip-address" },
 				"Nora eraman behar du?",
-				"IP helbideak ezin dira labur. Itsatsi webgune baten helbidea.",
+				"IP helbideak ezin dira laburtu. Itsatsi webgune baten helbidea.",
 			],
 			[
 				{ field: "destination", reason: "other-shortener" },
@@ -163,7 +163,7 @@ describe("ShortLinkForm", () => {
 			[
 				{ field: "destination", reason: "unsafe-destination" },
 				"Nora eraman behar du?",
-				"Ezin dugu helbide hori labur, arriskutsutzat jotzen baita. Akatsa dela uste baduzu, idatzi kaixo@kode.eus helbidera.",
+				"Ezin dugu helbide hori laburtu, gure sistemak webgune arriskutsu bat dela detektatu du. Akatsa dela uste baduzu, idatzi kaixo@kode.eus helbidera.",
 			],
 			[
 				{ field: "code", reason: "code-taken" },
