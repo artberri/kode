@@ -31,15 +31,15 @@ export interface DashboardNavProps {
 
 const LINK =
 	"flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-pill border-2 border-transparent " +
-	"px-1 text-center text-[12px] leading-tight font-bold text-ink no-underline " +
+	"min-w-14 px-2 max-[380px]:px-1 text-center text-[11px] leading-tight font-bold text-ink no-underline " +
 	"hover:border-line-strong hover:text-ink " +
 	"aria-[current=page]:border-ink aria-[current=page]:bg-butter " +
 	"focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-violet " +
-	"lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:border-firm lg:px-4 lg:text-left lg:text-body";
+	"lg:min-h-12 lg:min-w-0 lg:flex-row lg:justify-start lg:gap-3 lg:border-firm lg:px-4 lg:text-left lg:text-body";
 
 const MORE_BUTTON =
 	"flex min-h-14 cursor-pointer list-none flex-col items-center justify-center gap-0.5 rounded-pill " +
-	"border-2 border-transparent px-1 text-center text-[12px] leading-tight font-bold text-ink " +
+	"border-2 border-transparent min-w-14 px-2 max-[380px]:px-1 text-center text-[11px] leading-tight font-bold text-ink " +
 	"hover:border-line-strong [&::-webkit-details-marker]:hidden " +
 	"group-open:border-ink group-open:bg-butter data-current:border-ink data-current:bg-butter " +
 	"focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-violet";
@@ -99,10 +99,21 @@ function MoreMenu({
 	);
 }
 
+/** A fade from the page's colour under the phone bar, so what scrolls beneath it doesn't show cut off. */
+function BarFade() {
+	return (
+		<div
+			aria-hidden="true"
+			className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-t from-surface from-35% via-surface/80 to-transparent lg:hidden"
+		/>
+	);
+}
+
 /**
  * The dashboard's sections: a vertical list in the sidebar from `lg` up, and a tab bar fixed to the
  * bottom of the screen below it, with at most five buttons: the sections marked `more` go in a
- * list behind the fifth, "Gehiago". Plain links, so the Tab key reaches each in order.
+ * list behind the fifth, "Gehiago". The buttons are as wide as their label and spread over the bar,
+ * so the longest ("Estatistikak") fits at 360px. Plain links, so the Tab key reaches each in order.
  */
 export function DashboardNav({
 	label,
@@ -115,14 +126,15 @@ export function DashboardNav({
 	return (
 		<nav
 			aria-label={label}
-			className={["fixed inset-x-3 bottom-4 z-20 lg:static", className]
+			className={["fixed inset-x-2 bottom-3 z-20 lg:static", className]
 				.filter(Boolean)
 				.join(" ")}
 		>
+			<BarFade />
 			<ul
 				className={
-					"m-0 grid list-none auto-cols-fr grid-flow-col gap-1 rounded-pill border-firm border-ink bg-surface-raised p-1.5 " +
-					"lg:flex lg:flex-col lg:gap-1.5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0"
+					"m-0 flex list-none justify-between rounded-pill border-firm border-ink bg-surface-raised p-1 " +
+					"lg:flex-col lg:justify-start lg:gap-1.5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0"
 				}
 			>
 				{items.map((item) => (
