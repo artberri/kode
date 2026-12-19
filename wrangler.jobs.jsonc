@@ -13,7 +13,8 @@
 		"enabled": true,
 	},
 	// Daily at 03:00 UTC: deletes day-old email challenges and email requests, expired sessions, and
-	// the short links of accounts that no longer exist.
+	// the short links of accounts that no longer exist. The blocklist import's cron, `30 2 * * *`,
+	// joins it on launch day, with the Workers Paid plan it needs (docs/LAUNCH.md).
 	"triggers": {
 		"crons": ["0 3 * * *"],
 	},

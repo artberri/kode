@@ -3,8 +3,10 @@ import type { Container } from "diod";
 import { DeleteExpiredChallenges } from "@/accounts/application/delete-expired-challenges";
 import { DeleteExpiredSessions } from "@/accounts/application/delete-expired-sessions";
 import { DeleteOldEmailRequests } from "@/accounts/application/delete-old-email-requests";
+import { ImportBlocklist } from "@/short-links/application/import-blocklist";
 
 import { jobsContainer } from "./jobs-container";
+import { BLOCKLIST_CRON } from "./jobs-crons";
 import { reconcileShortLinks } from "./short-link-reconciliation";
 
 // The jobs Worker's entry (docs/decisions/0024-jobs-worker.md): a composition root, like a route in
@@ -21,10 +23,15 @@ const DAILY_JOBS: readonly ((container: Container) => Promise<unknown>)[] = [
 export default {
 	/**
 	 * Runs every daily job, each even when another failed, then fails the run if any did, so the
-	 * cron's status in the dashboard shows it. Each command has already logged its error.
+	 * cron's status in the dashboard shows it. Each command has already logged its error. The
+	 * blocklist import has its own cron and runs alone on it.
 	 */
-	async scheduled(_controller, env) {
+	async scheduled(controller, env) {
 		const container = jobsContainer(env);
+		if (controller.cron === BLOCKLIST_CRON) {
+			await container.get(ImportBlocklist).execute();
+			return;
+		}
 		const results = await Promise.allSettled(
 			DAILY_JOBS.map(async (job) => await job(container)),
 		);
