@@ -10,7 +10,8 @@ const OTHER_ACCOUNT_ID = "0193a1b2-0000-7000-8000-0000000000bb";
 
 async function setup() {
 	const dependencies = shortLinkDependencies(NOW);
-	const { createShortLink, editShortLink, pauseShortLink } = shortLinkUseCases(dependencies);
+	const { createShortLink, editShortLink, pauseShortLink, resumeShortLink } =
+		shortLinkUseCases(dependencies);
 	await createShortLink.execute({
 		accountId: ACCOUNT_ID,
 		destination: "https://example.com/",
@@ -19,10 +20,11 @@ async function setup() {
 		source: "newsletter",
 	});
 	dependencies.logger.entries.length = 0;
+	dependencies.checker.asked.length = 0;
 	dependencies.clock.advance(60_000);
 	const edit = async (input: Omit<EditShortLinkInput, "accountId" | "code">) =>
 		await editShortLink.execute({ accountId: ACCOUNT_ID, code: "gure-denda", ...input });
-	return { ...dependencies, editShortLink, pauseShortLink, edit };
+	return { ...dependencies, editShortLink, pauseShortLink, resumeShortLink, edit };
 }
 
 describe("editShortLink", () => {
@@ -147,5 +149,65 @@ describe("editShortLink", () => {
 		for (const secret of ["example", "Gabonak", "udazkena", "gure-denda"]) {
 			expect(logged).not.toContain(secret);
 		}
+	});
+
+	it("refuses a new destination on the blocklist, and changes nothing", async () => {
+		const { edit, links, directory, checker } = await setup();
+		checker.listDomain("evil.example");
+		const before = { links: [...links.all], entries: new Map(directory.entries) };
+
+		expect(await edit({ destination: "https://login.evil.example/" })).toStrictEqual({
+			status: "invalid",
+			field: "destination",
+			reason: "unsafe-destination",
+		});
+
+		expect(links.all).toStrictEqual(before.links);
+		expect(directory.entries).toStrictEqual(before.entries);
+	});
+
+	it("checks a changed destination, or a changed campaign, and notes when", async () => {
+		const { edit, links, checker, clock } = await setup();
+
+		await edit({ destination: "example.org/berria", source: "newsletter" });
+
+		expect(checker.asked).toStrictEqual([["https://example.org/berria?utm_source=newsletter"]]);
+		expect(links.all[0]?.checkedAt).toStrictEqual(clock.now());
+
+		clock.advance(60_000);
+		await edit({ destination: "example.org/berria", source: "udazkena" });
+
+		expect(checker.asked).toHaveLength(2);
+		expect(links.all[0]?.checkedAt).toStrictEqual(clock.now());
+	});
+
+	it("doesn't check an edit of the title alone, nor a pause or a resume", async () => {
+		const { edit, pauseShortLink, resumeShortLink, links, checker } = await setup();
+		checker.listDomain("example.com");
+
+		expect(
+			await edit({
+				destination: "https://example.com/",
+				title: "Beste izena",
+				source: "newsletter",
+			}),
+		).toStrictEqual({ status: "edited", code: "gure-denda" });
+		await pauseShortLink.execute({ accountId: ACCOUNT_ID, code: "gure-denda" });
+		await resumeShortLink.execute({ accountId: ACCOUNT_ID, code: "gure-denda" });
+
+		expect(checker.asked).toHaveLength(0);
+		expect(links.all[0]?.checkedAt).toStrictEqual(NOW);
+	});
+
+	it("never logs the address it refused", async () => {
+		const { edit, checker, logger } = await setup();
+		checker.listDomain("evil.example");
+
+		await edit({ destination: "https://evil.example/x" });
+
+		expect(logger.entries).toStrictEqual([
+			{ event: "short_links.edit_short_link", outcome: "invalid", durationMs: 0 },
+		]);
+		expect(JSON.stringify(logger.entries)).not.toContain("evil");
 	});
 });

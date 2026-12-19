@@ -129,4 +129,24 @@ describe("parseShortLinkTitle", () => {
 			reason: "title-too-long",
 		});
 	});
+
+	it("has no check date until it is checked, and creates a checked link at its creation", () => {
+		const link = ShortLink.create({ ...NEW, now: CREATED_AT });
+
+		expect(link.checkedAt).toBeUndefined();
+		expect(
+			ShortLink.create({ ...NEW, now: CREATED_AT, checked: true }).checkedAt,
+		).toStrictEqual(CREATED_AT);
+	});
+
+	it("records a check as a new link, changing nothing else", () => {
+		const link = ShortLink.create({ ...NEW, now: CREATED_AT });
+		const later = new Date(CREATED_AT.getTime() + 1000);
+
+		const checked = link.checked(later);
+
+		expect(checked.checkedAt).toStrictEqual(later);
+		expect(checked).toMatchObject({ ...PROPS, checkedAt: later });
+		expect(link.checkedAt).toBeUndefined();
+	});
 });

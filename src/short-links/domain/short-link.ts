@@ -25,6 +25,8 @@ export interface ShortLinkProps {
 	readonly createdAt: Date;
 	/** When its destination, title, campaign or status last changed. */
 	readonly updatedAt: Date;
+	/** When its destination was last checked against the blocklist; `undefined` when it never was. */
+	readonly checkedAt?: Date | undefined;
 }
 
 /** What a new short link starts from. */
@@ -36,6 +38,8 @@ export interface NewShortLink {
 	readonly title: string | undefined;
 	readonly campaign: Campaign;
 	readonly now: Date;
+	/** Set when the destination was checked against the blocklist before the link was made. */
+	readonly checked?: boolean;
 }
 
 export type ShortLinkTitleResult =
@@ -71,6 +75,7 @@ export class ShortLink implements ShortLinkProps {
 	/** Copies of the dates it was given: `Object.freeze` can't stop a `Date` changing, so leave them as they are. */
 	readonly createdAt: Date;
 	readonly updatedAt: Date;
+	readonly checkedAt: Date | undefined;
 
 	private constructor(props: ShortLinkProps) {
 		this.id = props.id;
@@ -82,12 +87,19 @@ export class ShortLink implements ShortLinkProps {
 		this.status = props.status;
 		this.createdAt = new Date(props.createdAt);
 		this.updatedAt = new Date(props.updatedAt);
+		this.checkedAt = props.checkedAt === undefined ? undefined : new Date(props.checkedAt);
 		Object.freeze(this);
 	}
 
 	/** A new link, active from `now`, under a fresh UUIDv7. */
-	static create({ now, ...link }: NewShortLink): ShortLink {
-		return new ShortLink({ ...link, status: "active", createdAt: now, updatedAt: now });
+	static create({ now, checked = false, ...link }: NewShortLink): ShortLink {
+		return new ShortLink({
+			...link,
+			status: "active",
+			createdAt: now,
+			updatedAt: now,
+			checkedAt: checked ? now : undefined,
+		});
 	}
 
 	/** A link as it was stored. */
@@ -98,6 +110,11 @@ export class ShortLink implements ShortLinkProps {
 	/** The link leading to a new destination, under a new title and campaign, changed `now`; its code stays. */
 	edit(details: ShortLinkDetails, now: Date): ShortLink {
 		return this.#with({ ...details, updatedAt: now });
+	}
+
+	/** The link with its destination recorded as checked against the blocklist `now`; nothing else changes. */
+	checked(now: Date): ShortLink {
+		return this.#with({ checkedAt: now });
 	}
 
 	/** The link sending its visitors to the paused-link page from `now`; a paused link stays as it is. */
@@ -122,6 +139,7 @@ export class ShortLink implements ShortLinkProps {
 			status: this.status,
 			createdAt: this.createdAt,
 			updatedAt: this.updatedAt,
+			checkedAt: this.checkedAt,
 			...changes,
 		});
 	}

@@ -9,6 +9,7 @@ import { BlocklistRepository } from "../application/blocklist-repository";
 import { CreateShortLink } from "../application/create-short-link";
 import { DeleteAccountShortLinks } from "../application/delete-account-short-links";
 import { DeleteShortLink } from "../application/delete-short-link";
+import { DestinationChecker } from "../application/destination-checker";
 import { EditShortLink } from "../application/edit-short-link";
 import { ExportShortLinkData } from "../application/export-short-link-data";
 import { GetShortLink } from "../application/get-short-link";
@@ -28,6 +29,7 @@ import { CloudflareReportLimiter } from "./cloudflare-report-limiter";
 import { CryptoRandomSource } from "./crypto-random-source";
 import { D1AbuseReportRepository } from "./d1-abuse-report-repository";
 import { D1BlocklistRepository } from "./d1-blocklist-repository";
+import { D1DestinationChecker } from "./d1-destination-checker";
 import { D1ShortLinkRepository } from "./d1-short-link-repository";
 import { HttpBlocklistFeeds } from "./http-blocklist-feeds";
 import { KvRedirectDirectory } from "./kv-redirect-directory";
@@ -54,6 +56,7 @@ export function registerShortLinks(builder: ContainerBuilder, env: ShortLinksBin
 		.register(ReportBotCheck)
 		.useFactory(() => new TurnstileReportBotCheck(env.TURNSTILE_SECRET));
 	builder.register(RandomSource).use(CryptoRandomSource);
+	builder.register(DestinationChecker).useFactory(() => new D1DestinationChecker(env.DB));
 	registerUseCases(builder);
 }
 
@@ -89,9 +92,24 @@ function registerStores(builder: ContainerBuilder, env: ShortLinksJobsBindings):
 function registerUseCases(builder: ContainerBuilder): void {
 	builder
 		.registerAndUse(CreateShortLink)
-		.withDependencies([ShortLinkRepository, RedirectDirectory, RandomSource, Clock, Logger]);
+		.withDependencies([
+			ShortLinkRepository,
+			RedirectDirectory,
+			RandomSource,
+			DestinationChecker,
+			Clock,
+			Logger,
+		]);
+	builder
+		.registerAndUse(EditShortLink)
+		.withDependencies([
+			ShortLinkRepository,
+			RedirectDirectory,
+			DestinationChecker,
+			Clock,
+			Logger,
+		]);
 	for (const command of [
-		EditShortLink,
 		PauseShortLink,
 		ResumeShortLink,
 		DeleteShortLink,

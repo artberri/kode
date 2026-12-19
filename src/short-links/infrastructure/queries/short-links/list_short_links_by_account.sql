@@ -1,5 +1,5 @@
 with input as (select nullif(lower(:search::text), '') as search, nullif(:after::text, '') as after)
-select id, account_id, code, destination, title, utm_source, utm_medium, utm_campaign, status, created_at, updated_at
+select id, account_id, code, destination, title, utm_source, utm_medium, utm_campaign, status, created_at, updated_at, checked_at
 from short_links, input
 where account_id = :account_id
 	and (

@@ -3,6 +3,7 @@ import { InMemoryLogger } from "@/shared/observability/infrastructure/__testing_
 
 import { FakeReportBotCheck } from "./fake-report-bot-check";
 import { InMemoryAbuseReportRepository } from "./in-memory-abuse-report-repository";
+import { InMemoryDestinationChecker } from "./in-memory-destination-checker";
 import { InMemoryRedirectDirectory } from "./in-memory-redirect-directory";
 import { InMemoryReportLimiter } from "./in-memory-report-limiter";
 import { InMemoryShortLinkRepository } from "./in-memory-short-link-repository";
@@ -19,6 +20,7 @@ export function shortLinkDependencies(now: Date) {
 		reports: new InMemoryAbuseReportRepository(links),
 		directory: new InMemoryRedirectDirectory(),
 		random: new ScriptedRandomSource(),
+		checker: new InMemoryDestinationChecker(),
 		botCheck: new FakeReportBotCheck(),
 		// 5 a minute, as wrangler.jsonc sets `REPORT_LIMITER`.
 		reportLimiter: new InMemoryReportLimiter(5, clock),
