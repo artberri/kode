@@ -19,6 +19,13 @@ const SECTIONS = [
 		label: m.dashboard_nav_links,
 		more: m.dashboard_nav_links_more,
 	},
+	{
+		segment: "qr-kodeak",
+		href: "/qr-kodeak",
+		icon: "qr-code",
+		label: m.dashboard_nav_qr_codes,
+		more: m.dashboard_nav_qr_codes_more,
+	},
 	{ segment: "estatistikak", href: "/estatistikak", icon: "chart", label: m.dashboard_nav_stats },
 	{ segment: "ezarpenak", href: "/ezarpenak", icon: "settings", label: m.dashboard_nav_settings },
 ] as const;

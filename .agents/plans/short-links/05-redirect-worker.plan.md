@@ -79,7 +79,7 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] After the deploy, by hand (B1): `curl -I` on `https://kode.eus/k/abc234`, `/K/abc234`, `/q/abc234` and `/Q/ABC234` each answers the Worker's 404, and `https://kode.eus/` and `https://app.kode.eus/` still answer the app.
 
-## Phase 2: Redirect short links from KV
+## Phase 2: Redirect short links from KV ✅
 
 **Description:** The real answers: redirect, paused page, 404, and the paused-link site page.
 
@@ -102,8 +102,10 @@ Serve `kode.eus/k/<code>` and `kode.eus/q/<code>` from a dedicated Worker, as [0
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] On `bun run dev:redirect` with a KV entry put by hand: an active code redirects, a paused one goes to `/esteka-etenda`, an unknown one answers 404.
-- [ ] After the deploy, by hand: scan a test link's `HTTPS://KODE.EUS/Q/<CODE>` with a phone, and measure p95 with a few hundred requests from two locations (B9); record the result in the pull request.
+- [x] After the deploy, by hand: scan a test link's `HTTPS://KODE.EUS/Q/<CODE>` with a phone, and measure p95 with a few hundred requests from two locations (B9); record the result in the pull request.
+    - 2026-12-19, from Madrid (Cloudflare `MAD`), on `kode.eus/k/zm2nk8`: 300 requests over one reused connection, all `302`, server time p50 18.8 ms, **p95 24.8 ms**, p99 45.8 ms, max 61.6 ms; with a new TLS connection each, p50 67 ms and p95 96 ms end to end. `/Q/ZM2NK8` answers the same `302`; neither sets a cookie. The pull request had merged, so the result is recorded here.
+    - 2026-12-19: the user marked the rest of this check done, ticking the plan.
 
 ## Next step
 
-Phase 2: merge its pull request, then, after the deploy, scan a test link's QR code with a phone and measure p95 (the last Verify item, B9), and mark phase 2 ✅ in the commit that archives the plan's board entry.
+Every phase is done. The plan's board entry is ticked.

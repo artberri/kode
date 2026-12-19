@@ -40,6 +40,16 @@ export function linkPagePath(code: string, notice?: LinkPageNotice): string {
 	return notice === undefined ? path : `${path}?${LINK_PAGE_NOTICES[notice]}=1`;
 }
 
+/** A link's QR kodea tab. */
+export function linkQrPagePath(code: string): string {
+	return `${linkPagePath(code)}/qr`;
+}
+
+/** A link's Estatistikak tab. */
+export function linkStatsPagePath(code: string): string {
+	return `${linkPagePath(code)}/estatistikak`;
+}
+
 /** The page that confirms deleting a link. */
 export function deleteLinkPagePath(code: string): string {
 	return `${linkPagePath(code)}/ezabatu`;

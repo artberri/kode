@@ -3,7 +3,7 @@ import { OverflowMenu, OverflowMenuLink } from "@/shared/ui/overflow-menu";
 
 import type { ShortLinkView } from "../../application/short-link-view";
 import type { FormAction, StatusChangeAnswer } from "../web/link-list-handlers";
-import { deleteLinkPagePath, linkPagePath, shortLinkUrl } from "../web/paths";
+import { deleteLinkPagePath, linkPagePath, linkQrPagePath, shortLinkUrl } from "../web/paths";
 import { LinkStatusForm } from "./link-status-form";
 
 export interface ShortLinkMenuProps {
@@ -15,7 +15,7 @@ export interface ShortLinkMenuProps {
 	readonly resume: FormAction<StatusChangeAnswer<"resumed">>;
 }
 
-/** The card's "…" menu: open, edit, pause or resume, delete. */
+/** The card's "…" menu: open, edit, its QR code, pause or resume, delete. */
 export function ShortLinkMenu({ link, name, pause, resume }: ShortLinkMenuProps) {
 	return (
 		<OverflowMenu label={m.dashboard_links_menu_label({ title: name })}>
@@ -24,6 +24,9 @@ export function ShortLinkMenu({ link, name, pause, resume }: ShortLinkMenuProps)
 			</OverflowMenuLink>
 			<OverflowMenuLink href={linkPagePath(link.code)} icon="pencil">
 				{m.dashboard_links_menu_edit()}
+			</OverflowMenuLink>
+			<OverflowMenuLink href={linkQrPagePath(link.code)} icon="qr-code">
+				{m.dashboard_links_menu_qr()}
 			</OverflowMenuLink>
 			{link.status === "active" ? (
 				<LinkStatusForm action={pause} code={link.code} icon="pause">

@@ -37,7 +37,7 @@ export function LinkPageView({ link, notice, edit, pause, resume }: LinkPageView
 		>
 			{notice !== undefined && <Notice tone="success">{NOTICES[notice]()}</Notice>}
 			<ShortLinkHeader link={link} />
-			<ShortLinkTabs code={link.code} />
+			<ShortLinkTabs code={link.code} current="link" />
 			<div className="rounded-[28px] border-firm border-ink bg-surface-raised p-5 sm:p-8">
 				<ShortLinkForm mode="edit" action={edit} link={link} />
 			</div>

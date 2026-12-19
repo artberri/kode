@@ -1,24 +1,41 @@
 import { m } from "@/shared/i18n/paraglide/messages";
 import { type SectionTab, SectionTabs } from "@/shared/ui/section-tabs";
 
-import { linkPagePath } from "../web/paths";
+import { linkPagePath, linkQrPagePath, linkStatsPagePath } from "../web/paths";
 
-/**
- * The tabs of a link's page. Only Laburdura for now: QR kodea and Estatistikak join with their
- * pages (plan 06, phase 3), so no tab leads nowhere.
- */
-function tabsOf(code: string): readonly SectionTab[] {
+/** Which of a link's pages is shown. */
+export type ShortLinkTab = "link" | "qr" | "stats";
+
+function tabsOf(code: string, current: ShortLinkTab): readonly SectionTab[] {
 	return [
 		{
 			href: linkPagePath(code),
 			label: m.dashboard_link_tab_link(),
 			icon: "link",
-			current: true,
+			current: current === "link",
+		},
+		{
+			href: linkQrPagePath(code),
+			label: m.dashboard_link_tab_qr(),
+			icon: "qr-code",
+			current: current === "qr",
+		},
+		{
+			href: linkStatsPagePath(code),
+			label: m.dashboard_link_tab_stats(),
+			icon: "chart",
+			current: current === "stats",
 		},
 	];
 }
 
-/** The link page's tabs, as links, the current one marked. */
-export function ShortLinkTabs({ code }: { readonly code: string }) {
-	return <SectionTabs label={m.dashboard_link_tabs_label()} items={tabsOf(code)} />;
+/** The link page's tabs, as links: Laburdura, QR kodea and Estatistikak, the current one marked. */
+export function ShortLinkTabs({
+	code,
+	current,
+}: {
+	readonly code: string;
+	readonly current: ShortLinkTab;
+}) {
+	return <SectionTabs label={m.dashboard_link_tabs_label()} items={tabsOf(code, current)} />;
 }

@@ -29,7 +29,7 @@ describe("SectionNav", () => {
 		navigation.segment = null;
 	});
 
-	it("lists Hasiera, Editorea, Laburdurak, Estatistikak and Ezarpenak in the sidebar", () => {
+	it("lists Hasiera, Editorea, Laburdurak, QR kodeak, Estatistikak and Ezarpenak in the sidebar", () => {
 		render(<SectionNav />);
 
 		expect(sidebarLinks().map((link) => [link.textContent, link.getAttribute("href")])).toEqual(
@@ -37,19 +37,35 @@ describe("SectionNav", () => {
 				["Hasiera", "/"],
 				["Editorea", "/editorea"],
 				["Laburdurak", "/laburdurak"],
+				["QR kodeak", "/qr-kodeak"],
 				["Estatistikak", "/estatistikak"],
 				["Ezarpenak", "/ezarpenak"],
 			],
 		);
 	});
 
-	it("puts Laburdurak under Gehiago on phones", () => {
+	it("puts Laburdurak and QR kodeak under Gehiago on phones", () => {
 		render(<SectionNav />);
 
 		expect(within(moreMenu()).getByRole("link", { name: /Laburdurak/u })).toHaveAttribute(
 			"href",
 			"/laburdurak",
 		);
+		expect(within(moreMenu()).getByRole("link", { name: /QR kodeak/u })).toHaveAttribute(
+			"href",
+			"/qr-kodeak",
+		);
+		expect(moreMenu()).toHaveTextContent("Inprimatu ondoren ere aldagarriak");
+	});
+
+	it("marks QR kodeak, and Gehiago with it, on the QR codes page", () => {
+		navigation.segment = "qr-kodeak";
+		render(<SectionNav />);
+
+		for (const link of screen.getAllByRole("link", { name: /QR kodeak/u })) {
+			expect(link).toHaveAttribute("aria-current", "page");
+		}
+		expect(screen.getByText("Gehiago").closest("summary")).toHaveAttribute("data-current");
 	});
 
 	it("marks Laburdurak, and Gehiago with it, on the links pages", () => {

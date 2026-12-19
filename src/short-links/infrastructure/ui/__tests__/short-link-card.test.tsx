@@ -136,18 +136,22 @@ describe("ShortLinkCard", () => {
 		);
 	});
 
-	it("links to no QR page, which the dashboard doesn't have yet", () => {
+	it("opens the link's QR tab from its thumbnail and its menu", () => {
 		renderCard();
 
 		expect(
-			within(card())
-				.getAllByRole("link")
-				.map((link) => link.getAttribute("href")),
-		).toStrictEqual([
-			"/laburdurak/abc234",
-			"https://kode.eus/k/abc234",
-			"/laburdurak/abc234",
-			"/laburdurak/abc234/ezabatu",
-		]);
+			within(card()).getByRole("link", { name: "QR kodea: Udaberriko kontzertua (laster)" }),
+		).toHaveAttribute("href", "/laburdurak/abc234/qr");
+		expect(within(menu()).getByRole("link", { name: "QR kodea" })).toHaveAttribute(
+			"href",
+			"/laburdurak/abc234/qr",
+		);
+	});
+
+	it("says the clicks are coming soon, rather than count none", () => {
+		renderCard();
+
+		expect(card()).toHaveTextContent("Klikak: laster");
+		expect(card()).not.toHaveTextContent(/Klikak: \d/u);
 	});
 });
