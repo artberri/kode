@@ -142,4 +142,4 @@ The dashboard's link tool, on the design drafted while planning: two new section
 
 ## Next step
 
-Every phase is done. Next on the board: plan 07, Safe Browsing. Plan 05 still waits for its last check (B9): a phone scan of a test link's QR code and the p95 timing from a second location.
+Every phase is done. Next on the board: plan 07, Safe Browsing.

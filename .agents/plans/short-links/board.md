@@ -12,7 +12,7 @@ The order changed in the audit (2026-12-10): the report page moved before the re
 2. [x] `02-short-link-codes.plan.md` — random and chosen short-link codes, and the reserved codes, as pure domain (#16) (depends on: #1) | feat/short-link-codes-phase-1
 3. [x] `03-short-link-core.plan.md` — the short link aggregate and its use cases, D1 and KV, the first domain event, and the account's data (#17) (depends on: #2) | feat/short-link-core-phase-4
 4. [x] `04-report-page.plan.md` — `kode.eus/salatu` and abuse reports, and annexes in decision records put to use (#22) (depends on: #3) | feat/report-page-phase-1
-5. [ ] `05-redirect-worker.plan.md` — the redirect Worker on `/k/*` and `/q/*` in both cases, and the paused-link page (#18) (depends on: #3, #4)
+5. [x] `05-redirect-worker.plan.md` — the redirect Worker on `/k/*` and `/q/*` in both cases, and the paused-link page (#18) (depends on: #3, #4) | feat/redirect-worker-phase-2
 6. [x] `06-links-dashboard.plan.md` — Laburdurak and QR kodeak in the dashboard, and the 404 page, on the drafted design (#17) (depends on: #5) | feat/links-dashboard-phase-3
 7. [ ] `07-safe-browsing.plan.md` — destinations checked against Google Safe Browsing on create and edit (#19) (depends on: #6)
 8. [ ] `08-rate-limits.plan.md` — 50 new links a day and 1,000 in all per account (#21) (depends on: #7)
