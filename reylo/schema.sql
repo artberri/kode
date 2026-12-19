@@ -108,3 +108,23 @@ create table abuse_reports (
 );
 
 create index abuse_reports_short_link_id_idx on abuse_reports (short_link_id);
+
+-- The open blocklists the jobs Worker imports each night (docs/decisions/0033-open-blocklists.md).
+-- Public data, no account's: an entry is identified by its feed and value, with no id or
+-- timestamps, since the tables hold about 165,000 rows rewritten by a nightly difference.
+create table blocklist_entries (
+	feed text not null,
+	kind text not null check (kind in ('domain', 'url')),
+	host text not null,
+	value text not null,
+	primary key (feed, value)
+) without rowid;
+
+create index blocklist_entries_host_idx on blocklist_entries (host);
+
+-- When each feed was last imported and how many entries it has.
+create table blocklist_imports (
+	feed text primary key not null,
+	imported_at integer not null,
+	entries integer not null
+) without rowid;
