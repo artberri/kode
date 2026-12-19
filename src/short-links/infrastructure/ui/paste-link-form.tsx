@@ -33,6 +33,8 @@ const ERRORS: Record<Exclude<PasteFormState["status"], "idle">, () => string> = 
 	"ip-address": m.dashboard_links_destination_ip_address,
 	"other-shortener": m.dashboard_links_destination_other_shortener,
 	"unsafe-destination": m.dashboard_links_destination_unsafe,
+	"daily-limit": m.dashboard_links_limit_daily,
+	"total-limit": m.dashboard_links_limit_total,
 	refused: m.dashboard_links_refused,
 };
 

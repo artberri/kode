@@ -63,6 +63,14 @@ describe("PasteLinkForm", () => {
 			"unsafe-destination",
 			"Ezin dugu helbide hori laburtu, gure sistemak webgune arriskutsu bat dela detektatu du. Akatsa dela uste baduzu, idatzi kaixo@kode.eus helbidera.",
 		],
+		[
+			"daily-limit",
+			"Azken 24 orduetan 50 esteka sortu dituzu, gehienezkoa. Saiatu berriro bihar.",
+		],
+		[
+			"total-limit",
+			"1.000 esteka dituzu, gehienezkoa. Ezabatu batzuk esteka berri bat sortzeko.",
+		],
 	] as const)("says why a %s destination wasn't shortened, keeping it", async (status, text) => {
 		const user = userEvent.setup();
 		const action = vi.fn<FormAction<PasteAnswer>>(() =>

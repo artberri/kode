@@ -10,6 +10,7 @@ import { ConsoleLogger } from "@/shared/observability/infrastructure/console-log
 import { AbuseReportRepository } from "../../application/abuse-report-repository";
 import { CreateShortLink } from "../../application/create-short-link";
 import { DeleteAccountShortLinks } from "../../application/delete-account-short-links";
+import { DeleteOldShortLinkCreations } from "../../application/delete-old-short-link-creations";
 import { DeleteShortLink } from "../../application/delete-short-link";
 import { EditShortLink } from "../../application/edit-short-link";
 import { ExportShortLinkData } from "../../application/export-short-link-data";
@@ -115,6 +116,7 @@ describe("registerShortLinksJobs", () => {
 
 		expect(built.get(ListShortLinkOwners)).toBeInstanceOf(ListShortLinkOwners);
 		expect(built.get(DeleteAccountShortLinks)).toBeInstanceOf(DeleteAccountShortLinks);
+		expect(built.get(DeleteOldShortLinkCreations)).toBeInstanceOf(DeleteOldShortLinkCreations);
 		expect(built.get(RedirectDirectory).constructor.name).toBe("KvRedirectDirectory");
 	});
 });

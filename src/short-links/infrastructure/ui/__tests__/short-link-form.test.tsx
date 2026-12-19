@@ -224,6 +224,24 @@ describe("ShortLinkForm", () => {
 			);
 		});
 
+		it.each([
+			[
+				"daily-limit",
+				"Azken 24 orduetan 50 esteka sortu dituzu, gehienezkoa. Saiatu berriro bihar.",
+			],
+			[
+				"total-limit",
+				"1.000 esteka dituzu, gehienezkoa. Ezabatu batzuk esteka berri bat sortzeko.",
+			],
+		] as const)("says the %s was reached, keeping what was typed", async (reason, text) => {
+			renderCreate(answering({ status: "limited", reason, values: TYPED }));
+
+			await post();
+
+			expect(await screen.findByRole("alert")).toHaveTextContent(text);
+			expect(field("Nora eraman behar du?")).toHaveValue(TYPED.destination);
+		});
+
 		it("says a post from elsewhere was refused", async () => {
 			renderCreate(answering({ status: "refused", values: TYPED }));
 

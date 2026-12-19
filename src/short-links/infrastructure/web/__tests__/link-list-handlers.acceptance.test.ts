@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { DAILY_LINK_LIMIT, TOTAL_LINK_LIMIT } from "../../../domain/limits";
 import { shortLinkDependencies } from "../../__testing__/dependencies";
-import { shortLinkCode } from "../../__testing__/fixtures";
+import { newShortLink, shortLinkCode } from "../../__testing__/fixtures";
 import { shortLinkUseCases } from "../../__testing__/use-cases";
 import {
 	BACK_FIELD,
@@ -105,6 +106,35 @@ describe("the links list's handlers", () => {
 
 			expect(await paste(destination)).toStrictEqual({ status, destination });
 			expect(links.all).toStrictEqual([]);
+		});
+
+		it("says the daily limit was reached, keeping what was typed", async () => {
+			const { paste, links, creations } = setup();
+			for (let index = 0; index < DAILY_LINK_LIMIT; index += 1) {
+				// oxlint-disable-next-line no-await-in-loop -- noted one after the other
+				await creations.record(ACCOUNT_ID, NOW);
+			}
+
+			expect(await paste("example.com/azoka")).toStrictEqual({
+				status: "daily-limit",
+				destination: "example.com/azoka",
+			});
+			expect(links.all).toStrictEqual([]);
+		});
+
+		it("says the total limit was reached, keeping what was typed", async () => {
+			const { paste, links } = setup();
+			for (let index = 0; index < TOTAL_LINK_LIMIT; index += 1) {
+				// oxlint-disable-next-line no-await-in-loop -- saved one after the other
+				await links.save(
+					newShortLink({ accountId: ACCOUNT_ID, code: `link-${index}`, now: NOW }),
+				);
+			}
+
+			expect(await paste("example.com/azoka")).toStrictEqual({
+				status: "total-limit",
+				destination: "example.com/azoka",
+			});
 		});
 
 		it.each([

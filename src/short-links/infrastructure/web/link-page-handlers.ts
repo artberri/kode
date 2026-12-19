@@ -1,4 +1,8 @@
-import type { CreateShortLink, CreateShortLinkInvalid } from "../../application/create-short-link";
+import type {
+	CreateShortLink,
+	CreateShortLinkInvalid,
+	CreateShortLinkLimit,
+} from "../../application/create-short-link";
 import type { DeleteShortLink } from "../../application/delete-short-link";
 import type { EditShortLink } from "../../application/edit-short-link";
 import {
@@ -38,14 +42,19 @@ export const LINK_FORM_FIELDS = {
 
 /**
  * What the form shows after a post: what was typed and, when a field was refused, which one and
- * why. `refused` is a post from outside the app host.
+ * why, or which limit the account has reached. `refused` is a post from outside the app host.
  */
 export type ShortLinkFormState =
 	| { readonly status: "idle" | "refused"; readonly values: ShortLinkFormValues }
 	| ({
 			readonly status: "invalid";
 			readonly values: ShortLinkFormValues;
-	  } & CreateShortLinkInvalid);
+	  } & CreateShortLinkInvalid)
+	| {
+			readonly status: "limited";
+			readonly reason: CreateShortLinkLimit;
+			readonly values: ShortLinkFormValues;
+	  };
 
 /**
  * What posting the full form answers: the form again, or a page to go to. Creating opens the new

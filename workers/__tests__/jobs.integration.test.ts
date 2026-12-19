@@ -105,6 +105,29 @@ describe("the jobs Worker", () => {
 		expect(events).toHaveLength(2);
 	});
 
+	it("deletes the creation records over 24 hours old on its daily cron, and keeps the recent ones", async () => {
+		const now = Date.now();
+		const accountId = uuidv7(now);
+		const record = async (createdAt: number) =>
+			await env.DB.prepare(
+				"INSERT INTO short_link_creations (id, account_id, created_at, updated_at) VALUES (?, ?, ?, ?)",
+			)
+				.bind(uuidv7(now), accountId, createdAt, now)
+				.run();
+		await record(now - 25 * HOUR_MS);
+		await record(now - 23 * HOUR_MS);
+
+		const result: unknown = await server.getWorker().scheduled({ cron: "0 3 * * *" });
+
+		expect(result).toMatchObject({ outcome: "ok" });
+		const rows = await env.DB.prepare(
+			"SELECT created_at FROM short_link_creations WHERE account_id = ?",
+		)
+			.bind(accountId)
+			.all();
+		expect(rows.results).toEqual([{ created_at: now - 23 * HOUR_MS }]);
+	});
+
 	it("deletes the short links and redirect entries of accounts that are gone, and keeps the rest", async () => {
 		const now = Date.now();
 		const kept = newAccount(uuidv7(now), emailAddress("itziar@kode.eus"), new Date(now));

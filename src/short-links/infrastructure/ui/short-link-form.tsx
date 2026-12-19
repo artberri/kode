@@ -36,6 +36,14 @@ function shownDestination(destination: string): string {
 	return destination.trimStart().replace(/^https:\/\//iu, "");
 }
 
+/** What the form says above its fields when the account has reached a limit. */
+const LIMITS: {
+	readonly [Reason in Extract<ShortLinkFormState, { status: "limited" }>["reason"]]: () => string;
+} = {
+	"daily-limit": m.dashboard_links_limit_daily,
+	"total-limit": m.dashboard_links_limit_total,
+};
+
 /** The form's first state: the proposed code to create, the link's details to edit. */
 function initialState(props: ShortLinkFormProps): ShortLinkFormState {
 	if (props.mode === "create") {
@@ -79,7 +87,8 @@ function HiddenFields(props: ShortLinkFormProps) {
 
 /**
  * The full form of a short link, to create one or edit it. Each field the server refuses shows why
- * under it, keeping what was typed; a post from another site says so above the fields. `noValidate`
+ * under it, keeping what was typed; a post from another site, or a limit reached, says so above the
+ * fields. `noValidate`
  * leaves the checks to the server, whose messages are in Basque.
  */
 export function ShortLinkForm(props: ShortLinkFormProps) {
@@ -105,6 +114,7 @@ export function ShortLinkForm(props: ShortLinkFormProps) {
 			{shown.status === "refused" && (
 				<Notice tone="error">{m.dashboard_links_form_refused()}</Notice>
 			)}
+			{shown.status === "limited" && <Notice tone="error">{LIMITS[shown.reason]()}</Notice>}
 			<HiddenFields {...props} />
 			<ShortLinkFields
 				withCode={props.mode === "create"}

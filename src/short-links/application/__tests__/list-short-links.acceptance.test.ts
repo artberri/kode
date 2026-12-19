@@ -18,6 +18,9 @@ function setup() {
 			dependencies.clock.advance(1);
 			// oxlint-disable-next-line no-await-in-loop -- each link must be created after the one before it
 			await createShortLink.execute({ accountId: ACCOUNT_ID, ...input });
+			// The daily limit has its own tests: a long list needs more than 50 links in a day.
+			// oxlint-disable-next-line no-await-in-loop -- between two creations
+			await dependencies.creations.deleteByAccount(ACCOUNT_ID);
 		}
 	};
 	const list = async (input: Omit<ListShortLinksInput, "accountId"> = {}) =>

@@ -48,6 +48,8 @@ export interface PasteFormState {
 		| "ip-address"
 		| "other-shortener"
 		| "unsafe-destination"
+		| "daily-limit"
+		| "total-limit"
 		| "refused";
 	readonly destination: string;
 }
@@ -93,6 +95,9 @@ export async function handlePaste(
 	const result = await useCase.execute({ accountId: request.accountId, destination });
 	if (result.status === "created") {
 		return { status: "created", redirectTo: linkPagePath(result.code, "created") };
+	}
+	if (result.status === "limited") {
+		return { status: result.reason, destination };
 	}
 	if (result.field !== "destination") {
 		// A paste sends no code, title or campaign, so nothing else can be refused.

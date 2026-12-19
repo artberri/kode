@@ -130,3 +130,15 @@ create table blocklist_imports (
 	imported_at integer not null,
 	entries integer not null
 ) without rowid;
+
+-- When each link was created, kept for 24 hours for the daily limit, deleted links' included. Like
+-- the other tables, it has no foreign key: `account_id` is the owner's id.
+create table short_link_creations (
+	id text primary key not null,
+	account_id text not null,
+	created_at integer not null,
+	updated_at integer not null
+);
+
+create index short_link_creations_account_id_created_at_idx on short_link_creations (account_id, created_at);
+create index short_link_creations_created_at_idx on short_link_creations (created_at);
