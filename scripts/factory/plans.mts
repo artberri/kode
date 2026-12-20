@@ -26,14 +26,86 @@ export interface BoardItem {
 }
 
 const MARKER = /^\*\*Autopilot:\*\*\s+on\s*$/mu;
+const AUTOMERGE_MARKER = /^\*\*Automerge:\*\*\s+low-risk\s*$/mu;
+const PLANS_DIR = ".agents/plans";
 const PHASE = /^## Phase (\d+): (.+)$/gmu;
 const DONE = "✅";
 const BOARD_ITEM = /^(\d+)\.\s+\[([ x])\]\s+`([^`]+)`.*\(depends on: ([^)]*)\)/u;
 
 /** Whether a plan or board is on autopilot: the marker sits above its first section. */
 export function hasAutopilot(text: string): boolean {
+	return markerAboveFirstSection(text, MARKER);
+}
+
+function archived(path: string): boolean {
+	return path.startsWith(`${PLANS_DIR}/done/`);
+}
+
+function markerAboveFirstSection(text: string, marker: RegExp): boolean {
 	const firstSection = text.search(/^## /mu);
-	return MARKER.test(firstSection === -1 ? text : text.slice(0, firstSection));
+	return marker.test(firstSection === -1 ? text : text.slice(0, firstSection));
+}
+
+/**
+ * Whether a plan opts in to the merge gate (docs/decisions/0036): the `**Automerge:** low-risk`
+ * marker sits above its first section, or above its board's, which covers its plans.
+ */
+export function hasAutomerge(text: string, boardText?: string): boolean {
+	return (
+		markerAboveFirstSection(text, AUTOMERGE_MARKER) ||
+		(boardText !== undefined && markerAboveFirstSection(boardText, AUTOMERGE_MARKER))
+	);
+}
+
+/** The plan name and phase a factory branch `<type>/<plan name>-phase-<n>` stands for. */
+export function planOfBranch(branch: string): { name: string; phase: number } | undefined {
+	const match = /^[^/]+\/(.+)-phase-(\d+)$/u.exec(branch);
+	return match === null ? undefined : { name: match[1] ?? "", phase: Number(match[2]) };
+}
+
+/** A plan found by its name, with its board's text when it sits on one. */
+export interface FoundPlan {
+	path: string;
+	planText: string;
+	boardText?: string;
+}
+
+/**
+ * Finds a plan by name among the files under the plans folder: the folder of a `plan.md`, or a board
+ * plan's file name without its number, in the active folders or archived under `done/` (where the
+ * folder's name starts with a date). `read` returns a file's text.
+ */
+export function findPlan(
+	name: string,
+	paths: readonly string[],
+	read: (path: string) => string,
+): FoundPlan | undefined {
+	const matches = paths
+		.filter((path) => {
+			const parts = path.split("/");
+			const file = parts.at(-1) ?? "";
+			if (file === "plan.md") {
+				const folder = parts.at(-2) ?? "";
+				return (
+					(archived(path) ? folder.replace(/^\d{4}-\d{2}-\d{2}-/u, "") : folder) === name
+				);
+			}
+			return (
+				file.endsWith(".plan.md") &&
+				file.slice(0, -".plan.md".length).replace(/^\d+-/u, "") === name
+			);
+		})
+		.toSorted((a, b) => Number(archived(a)) - Number(archived(b)));
+	const path = matches[0];
+	if (path === undefined) {
+		return undefined;
+	}
+	const board = `${dirname(path)}/board.md`;
+	return {
+		path,
+		planText: read(path),
+		...(paths.includes(board) ? { boardText: read(board) } : {}),
+	};
 }
 
 /** The rows of the Open questions and risks table. Cells are read from the row's end, so a pipe in the question text doesn't shift them. */
