@@ -10,6 +10,7 @@ const RED_LINES = [
 	".github/workflows/factory.yml",
 	".githooks/pre-commit",
 	".claude/settings.json",
+	".agents/skills/deliver/SKILL.md",
 	"AGENTS.md",
 	"docs/decisions/0036-risk-gated-factory-merges.md",
 	"reylo/migrations/0007_x.sql",

@@ -14,6 +14,8 @@ export const RED_LINES: readonly string[] = [
 	".github/",
 	".githooks/",
 	".claude/",
+	// .claude/skills links here, and git and the API report a file by its real path.
+	".agents/skills/",
 	"AGENTS.md",
 	"CLAUDE.md",
 	"docs/decisions/",
