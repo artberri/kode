@@ -44,6 +44,11 @@ fi
 
 echo "::warning title=No OCR review::Pull request #${number} has no OCR review."
 gh pr ready "$number" --repo "$GITHUB_REPOSITORY" --undo || true
-gh pr edit "$number" --repo "$GITHUB_REPOSITORY" --add-label needs-input \
-	--add-reviewer "$GITHUB_REPOSITORY_OWNER"
+gh pr edit "$number" --repo "$GITHUB_REPOSITORY" --add-label needs-input
+# GitHub refuses a review request from a pull request's author, and a comment run may resume one the
+# owner opened: the label and the comment still go through.
+author="$(gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json author --jq .author.login)"
+if [ "$author" != "$GITHUB_REPOSITORY_OWNER" ]; then
+	gh pr edit "$number" --repo "$GITHUB_REPOSITORY" --add-reviewer "$GITHUB_REPOSITORY_OWNER"
+fi
 gh pr comment "$number" --repo "$GITHUB_REPOSITORY" --body "This run ended without an OCR review of this pull request (head \`${head}\`), which every factory pull request needs before it merges. Run \`/ocr-review ${number}\` in a session, or answer here with @claude to have a run review it. The run's log: ${RUN_URL}"
