@@ -142,3 +142,20 @@ create table short_link_creations (
 
 create index short_link_creations_account_id_created_at_idx on short_link_creations (account_id, created_at);
 create index short_link_creations_created_at_idx on short_link_creations (created_at);
+
+-- A short link's saved QR design (docs/decisions/0035-saved-qr-designs.md), in the qr-code slice.
+-- `short_link_code` is the link's code, which is never reused; like the other slices' tables, it
+-- and `account_id` have no foreign key (docs/decisions/0031-data-across-slices.md). `design` is
+-- JSON in the shape `design_version` names.
+create table qr_designs (
+	id text primary key not null,
+	account_id text not null,
+	short_link_code text not null,
+	design text not null,
+	design_version integer not null,
+	created_at integer not null,
+	updated_at integer not null
+);
+
+create unique index qr_designs_short_link_code_unique on qr_designs (short_link_code);
+create index qr_designs_account_id_idx on qr_designs (account_id);
