@@ -100,6 +100,12 @@ The [`factory` workflow](../.github/workflows/factory.yml) runs plans marked `**
 
 A run that fails, times out after 60 minutes (its wait included) or is cancelled leaves its work on a draft labelled `needs-input` with a link to its log. A run that ends with a pull request no OCR review has looked at turns it back into a draft labelled `needs-input`, with a comment saying so ([`scripts/factory/check-review.sh`](../scripts/factory/check-review.sh)). The owner merges every factory pull request; runs never merge.
 
+### The merge gate
+
+After a run's OCR review and fixes, the `gate` job of the workflow ([decision 0036](decisions/0036-risk-gated-factory-merges.md), `Proposed`) judges the pull request the run left open with [`scripts/factory/merge-gate.mts`](../scripts/factory/merge-gate.mts): red-line paths, size, the OCR review of the current head, open threads, failed checks and the plan's `**Automerge:** low-risk` marker. It leaves one comment (found by `<!-- merge-gate -->`) and one label, `gate:would-merge` or `gate:needs-owner`, replaced on each verdict by [`publish-gate.sh`](../scripts/factory/publish-gate.sh), which also creates the two labels when they are missing. It reads its rules from `main`, installs nothing and can't fail the factory run.
+
+The repository variable `FACTORY_AUTOMERGE` (_Settings → Secrets and variables → Actions → Variables_) sets what it does: `off` does nothing, `shadow` (also when unset or unknown) comments and labels, and `on` does the same until auto-merge is built. Nothing merges by itself: the owner merges every factory pull request, and compares the verdicts with their own merges before anything changes.
+
 ### Reading a run's transcripts
 
 Every run that starts Claude Code keeps its transcripts as an artifact named `transcripts-<run id>-<attempt>`, encrypted with [age](https://age-encryption.org) to the public keys in [`scripts/factory/transcripts.recipients`](../scripts/factory/transcripts.recipients), and kept 90 days ([decision 0034](decisions/0034-encrypted-factory-transcripts.md)). The repository is public, so anyone signed in can download the file, but only a key's owner can open it.
