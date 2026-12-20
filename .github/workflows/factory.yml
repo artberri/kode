@@ -178,8 +178,12 @@ jobs:
           # only on pull requests they or the owner opened, so the code it runs is the factory's own.
           restrict_untrusted_prs: false
           settings: '{"attribution": {"commit": "", "pr": "🏭 Assembled overnight by an AI that never takes coffee breaks. A human still signs for the shipment."}}'
-          # The appended system prompt is the unattended signal the skills read (docs/decisions/0014).
+          # Plans are written to be followed step by step, so Sonnet at medium effort carries them out;
+          # the OCR reviewer pins its own model and effort in its agent file. The appended system prompt
+          # is the unattended signal the skills read (docs/decisions/0014).
           claude_args: >-
+            --model sonnet
+            --effort medium
             --max-turns 300
             --allowedTools "Bash,Read,Write,Edit,MultiEdit,Glob,Grep,Skill,Agent,Task,TodoWrite,WebFetch,WebSearch"
             --append-system-prompt "This run is unattended: it runs in the factory GitHub Actions
