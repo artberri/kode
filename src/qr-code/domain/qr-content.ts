@@ -149,6 +149,15 @@ export type QrContent =
 /** The content of one type. */
 export type ContentOf<Type extends QrContent["type"]> = Extract<QrContent, { type: Type }>;
 
+/**
+ * A payload someone else already worked out, such as a short link's address: drawn as it is, with
+ * no content type behind it.
+ */
+export interface FixedPayload {
+	readonly type: "payload";
+	readonly payload: string;
+}
+
 /** The text a code holds, with what the UI needs to describe it, per type. */
 export type EncodedContent =
 	| {

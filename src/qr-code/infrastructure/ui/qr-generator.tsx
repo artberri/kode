@@ -1,67 +1,51 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback } from "react";
 
 import { m } from "@/shared/i18n/paraglide/messages";
-import { TicketCard } from "@/shared/ui/ticket-card";
 
-import type { ExportQrCodeDependencies } from "../../application/export-qr-code";
-import { BROWSER_ADAPTERS } from "./browser-adapters";
+import type { DesignQrCodeResult } from "../../application/design-qr-code";
 import { ContentStep, useContent } from "./content-step";
-import { DesignStep, useDesign } from "./design-step";
-import { DownloadStep } from "./download-step";
-import { QrPreview, usePreview } from "./qr-preview";
+import { previewLabelOf, scanSentenceOf } from "./content-types";
+import { TYPE_NAMES } from "./download-step";
+import { QrDesigner, type QrAdapterProps } from "./qr-designer";
+import { PLACEHOLDER_LINK } from "./qr-preview";
 
-/** The browser's adapters by default; tests pass in-memory fakes. */
-export type QrGeneratorProps = Partial<
-	Pick<ExportQrCodeDependencies, "rasterizer" | "saver" | "outliner">
->;
+export type QrGeneratorProps = QrAdapterProps;
 
 /**
  * The QR code generator: pick what to share and fill it in, design the code, see it as it will be
  * saved and save it. What was typed in each type stays, in memory only, while switching.
  */
-export function QrGenerator({
-	rasterizer = BROWSER_ADAPTERS.rasterizer,
-	saver = BROWSER_ADAPTERS.saver,
-	outliner = BROWSER_ADAPTERS.outliner,
-}: QrGeneratorProps) {
+export function QrGenerator(adapters: QrGeneratorProps) {
 	const { content, setType, changeContent } = useContent();
-	const { design, changeDesign, changed: designChanged } = useDesign();
-	const dependencies = useMemo(
-		() => ({ encoder: BROWSER_ADAPTERS.encoder, rasterizer, saver, outliner }),
-		[rasterizer, saver, outliner],
+	const type = content.type;
+	const previewLabel = useCallback(
+		(result: DesignQrCodeResult) => previewLabelOf(type, result, PLACEHOLDER_LINK),
+		[type],
 	);
-	const { result, svg, undrawable } = usePreview(
-		{ content, design, designChanged },
-		dependencies,
-	);
-	const preview = useMemo(
-		() => <QrPreview type={content.type} result={result} svg={svg} />,
-		[content.type, result, svg],
-	);
-	const side = useMemo(
-		() => (
-			<DownloadStep
-				content={content}
-				design={design}
-				ready={result.status === "ready"}
-				preview={preview}
-				dependencies={dependencies}
-			/>
-		),
-		[content, design, result.status, preview, dependencies],
-	);
-
-	return (
-		<TicketCard label={m.generator_title()} side={side}>
+	const lead = useCallback(
+		(result: DesignQrCodeResult) => (
 			<ContentStep
 				content={content}
 				onTypeChange={setType}
 				onChange={changeContent}
 				result={result}
 			/>
-			<DesignStep design={design} undrawable={undrawable} onChange={changeDesign} />
-		</TicketCard>
+		),
+		[content, setType, changeContent],
+	);
+	return (
+		<QrDesigner
+			{...adapters}
+			label={m.generator_title()}
+			source={content}
+			fileBase={TYPE_NAMES[content.type]()}
+			privacy={m.generator_download_privacy()}
+			previewLabel={previewLabel}
+			scanSentence={scanSentenceOf}
+			numbered
+			lead={lead}
+		/>
 	);
 }

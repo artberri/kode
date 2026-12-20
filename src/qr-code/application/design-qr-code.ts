@@ -1,14 +1,14 @@
 import { type Contrast, contrastOf } from "../domain/contrast";
-import { encodeContent } from "../domain/encode-content";
-import type { ContentProblem, EncodedContent, QrContent } from "../domain/qr-content";
+import { encodeSource } from "../domain/encode-content";
+import type { ContentProblem, EncodedContent, FixedPayload, QrContent } from "../domain/qr-content";
 import type { QrDesign } from "../domain/qr-design";
 import type { OutlineFrameText } from "../domain/qr-frames";
 import { renderQrSvg } from "../domain/render-qr-svg";
 import type { QrMatrixEncoder } from "./qr-matrix-encoder";
 
 export interface DesignQrCodeInput {
-	/** What people filled in, as they typed it. */
-	readonly content: QrContent;
+	/** What people filled in, as they typed it, or a payload that is drawn as it is. */
+	readonly content: QrContent | FixedPayload;
 	readonly design: QrDesign;
 }
 
@@ -36,7 +36,7 @@ export function designQrCode(
 	{ content, design }: DesignQrCodeInput,
 	{ encoder, outlineFrameText }: DesignQrCodeDependencies,
 ): DesignQrCodeResult {
-	const encoding = encodeContent(content);
+	const encoding = encodeSource(content);
 	if (encoding.status !== "valid") {
 		return encoding;
 	}

@@ -26,21 +26,36 @@ const PANELS: Record<DesignTab, ComponentType<PanelProps>> = {
  * The design, starting from the default with its frame text in the page's language, a stable
  * handler that sets one part of it, and whether it has changed since the page opened.
  */
-export function useDesign() {
-	const [opening] = useState(() => defaultDesign(m.generator_design_frame_text_default()));
+export function useDesign(
+	/** The design to open on, instead of the default. */
+	openingDesign?: QrDesign,
+	/** Told each new design, once it is set. */
+	onChange?: (design: QrDesign) => void,
+) {
+	const [opening] = useState(
+		() => openingDesign ?? defaultDesign(m.generator_design_frame_text_default()),
+	);
 	const [design, setDesign] = useState<QrDesign>(opening);
-	const changeDesign = useCallback<DesignChange>((key, value) => {
-		setDesign((current) => ({ ...current, [key]: value }));
-	}, []);
+	const changeDesign = useCallback<DesignChange>(
+		(key, value) => {
+			const next = { ...design, [key]: value };
+			setDesign(next);
+			onChange?.(next);
+		},
+		[design, onChange],
+	);
 	return { design, changeDesign, changed: design !== opening };
 }
 
-/** Step 2, "Diseinua": the frame, shape and colour tabs. */
+/** "Diseinua": the frame, shape and colour tabs, numbered 2 when `step` says so. */
 export function DesignStep({
 	design,
 	undrawable,
 	onChange,
+	step,
 }: {
+	/** The step's number, or none when the design isn't part of a numbered flow. */
+	readonly step?: number | undefined;
 	readonly design: QrDesign;
 	/** The characters of the frame text that won't be drawn. */
 	readonly undrawable: readonly string[];
@@ -53,7 +68,7 @@ export function DesignStep({
 			aria-labelledby="step-design"
 			className="m-0 flex min-w-0 flex-col gap-space-4 border-0 p-0"
 		>
-			<StepLabel step={2} id="step-design">
+			<StepLabel step={step} id="step-design">
 				{m.generator_design_step()}
 			</StepLabel>
 			<Tabs

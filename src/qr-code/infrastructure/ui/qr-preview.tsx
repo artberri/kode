@@ -3,15 +3,14 @@ import { useEffect, useMemo, useState } from "react";
 import { type DesignQrCodeResult, designQrCode } from "../../application/design-qr-code";
 import type { FrameTextOutliner, FrameTextOutlines } from "../../application/frame-text-outliner";
 import type { QrMatrixEncoder } from "../../application/qr-matrix-encoder";
-import { encodeContent } from "../../domain/encode-content";
-import type { QrContent } from "../../domain/qr-content";
+import { encodeSource } from "../../domain/encode-content";
+import type { EncodedContent, FixedPayload, QrContent } from "../../domain/qr-content";
 import type { QrDesign } from "../../domain/qr-design";
 import type { OutlineFrameText } from "../../domain/qr-frames";
-import { type OfferedType, previewLabelOf } from "./content-types";
 import { ScanSummary } from "./scan-summary";
 
 /** What the preview shows until the content is valid. */
-const PLACEHOLDER_LINK = "https://kode.eus/";
+export const PLACEHOLDER_LINK = "https://kode.eus/";
 const PLACEHOLDER: QrContent = { type: "link", link: PLACEHOLDER_LINK };
 
 const NONE: readonly string[] = [];
@@ -81,7 +80,7 @@ export function usePreview(
 		design,
 		designChanged,
 	}: {
-		readonly content: QrContent;
+		readonly content: QrContent | FixedPayload;
 		readonly design: QrDesign;
 		/** Whether the design has changed since the page opened. */
 		readonly designChanged: boolean;
@@ -91,7 +90,7 @@ export function usePreview(
 		outliner,
 	}: { readonly encoder: QrMatrixEncoder; readonly outliner: FrameTextOutliner },
 ): Preview {
-	const started = useMemo(() => encodeContent(content).status !== "empty", [content]);
+	const started = useMemo(() => encodeSource(content).status !== "empty", [content]);
 	const outlines = useFrameTextOutlines(outliner, started || designChanged);
 	const outlineFrameText = outlines?.outline;
 	const result = useMemo(
@@ -112,28 +111,22 @@ export function usePreview(
 	return { result, svg, undrawable };
 }
 
-/** How the preview names itself, and whether it is dimmed. */
-function previewState(
-	type: OfferedType,
-	result: DesignQrCodeResult,
-): { label: string; dimmed: boolean } {
-	// Nothing typed yet: the placeholder is a sample of the design, not a waiting state. Content
-	// that doesn't work is dimmed, so it never looks like a finished code.
-	const dimmed = result.status !== "ready" && result.status !== "empty";
-	return { label: previewLabelOf(type, result, PLACEHOLDER_LINK), dimmed };
-}
-
 /**
- * The code as an image named by its content, then what scanning it does and how dense it is. While
- * nothing is filled in it shows the kode.eus sample in the same design; while the content is
- * invalid, that sample dimmed, and neither the scan line nor the density.
+ * The code as an image with the name its caller gives, then what scanning it does (when the caller
+ * says) and how dense it is. A result that is neither ready nor empty dims the code, so it never
+ * looks finished; the density and the scan line show only for a ready one.
  */
 export function QrPreview({
-	type,
+	label,
 	result,
 	svg,
-}: Pick<Preview, "result" | "svg"> & { readonly type: OfferedType }) {
-	const { label, dimmed } = previewState(type, result);
+	scanSentence,
+}: Pick<Preview, "result" | "svg"> & {
+	readonly label: string;
+	readonly scanSentence?: ((encoded: EncodedContent) => string) | undefined;
+}) {
+	// Nothing typed yet: the placeholder is a sample of the design, not a waiting state.
+	const dimmed = result.status !== "ready" && result.status !== "empty";
 	const markup = useMemo(() => ({ __html: svg }), [svg]);
 	return (
 		<>
@@ -146,7 +139,7 @@ export function QrPreview({
 				className={`w-[250px] max-w-full self-center [&>svg]:block [&>svg]:h-auto [&>svg]:w-full ${dimmed ? "opacity-20" : ""}`}
 				dangerouslySetInnerHTML={markup}
 			/>
-			<ScanSummary result={result} />
+			<ScanSummary result={result} scanSentence={scanSentence} />
 		</>
 	);
 }
