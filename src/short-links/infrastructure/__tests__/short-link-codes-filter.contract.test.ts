@@ -34,41 +34,45 @@ describe.each(SHORT_LINK_BACKENDS)("ShortLinkRepository codes filter, $name", (b
 		}
 	}
 
-	it("keeps only the links whose code is listed, with more than 100 codes, and counts them", async () => {
-		await saveAll(
-			...Array.from({ length: 150 }, (_, index) =>
-				newShortLink({
-					accountId: ANE,
-					code: `code-${index + 1}`,
-					now: new Date(NOW.getTime() + index),
-				}),
-			),
-		);
-		const codes = Array.from({ length: 150 }, (_, index) => `code-${index + 1}`).filter(
-			(code) => Number(code.slice(5)) % 2 === 0,
-		);
+	it(
+		"keeps only the links whose code is listed, with more than 100 codes, and counts them",
+		{ timeout: 30_000 },
+		async () => {
+			await saveAll(
+				...Array.from({ length: 130 }, (_, index) =>
+					newShortLink({
+						accountId: ANE,
+						code: `code-${index + 1}`,
+						now: new Date(NOW.getTime() + index),
+					}),
+				),
+			);
+			const codes = Array.from({ length: 130 }, (_, index) => `code-${index + 1}`).filter(
+				(code) => Number(code.slice(5)) % 5 !== 0,
+			);
 
-		const page = await links.listByAccount(ANE, {
-			search: undefined,
-			after: undefined,
-			limit: 10,
-			codes: [...codes, "no-link"],
-		});
+			const page = await links.listByAccount(ANE, {
+				search: undefined,
+				after: undefined,
+				limit: 10,
+				codes: [...codes, "no-link"],
+			});
 
-		expect(page.total).toBe(75);
-		expect(page.links.map((link) => link.code)).toEqual([
-			"code-150",
-			"code-148",
-			"code-146",
-			"code-144",
-			"code-142",
-			"code-140",
-			"code-138",
-			"code-136",
-			"code-134",
-			"code-132",
-		]);
-	});
+			expect(page.total).toBe(104);
+			expect(page.links.map((link) => link.code)).toEqual([
+				"code-129",
+				"code-128",
+				"code-127",
+				"code-126",
+				"code-124",
+				"code-123",
+				"code-122",
+				"code-121",
+				"code-119",
+				"code-118",
+			]);
+		},
+	);
 
 	it("lists nothing for an empty list of codes, and every link for none", async () => {
 		await saveAll(

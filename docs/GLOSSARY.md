@@ -152,4 +152,4 @@ A person's public page on `kode.eus/<username>`, a "link in bio" page: their nam
 
 ### Hit
 
-One visit to a short link or bio page, recorded once. Its kinds are `click` (a short link reached at `/k/`), `qr` (a short link reached at `/q/`, through a QR code) and `view` (a bio page). Basque: none for now; #40 names it when the dashboard shows it.
+One visit to a short link or bio page, recorded once. Its kinds are `click` (a short link reached at `/k/`), `qr` (a short link reached at `/q/`, through a QR code) and `view` (a bio page). Basque: a `qr` hit is a scan, the noun _eskaneatzea_ and the verb _eskaneatu_; `click` and `view` have none for now, and #40 names them when the dashboard shows them.
