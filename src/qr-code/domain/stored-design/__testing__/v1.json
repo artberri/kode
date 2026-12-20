@@ -1,0 +1,13 @@
+{
+	"frame": "stamp",
+	"dots": "round",
+	"corner": "circle",
+	"centre": "circle",
+	"colours": {
+		"qr": "#2A1740",
+		"background": "#FFFFFF",
+		"frame": "#6B3FA8",
+		"frameText": "#FFFFFF"
+	},
+	"frameText": "Eskaneatu"
+}
