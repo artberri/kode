@@ -1,5 +1,5 @@
-import { encodeContent } from "../domain/encode-content";
-import type { QrContent } from "../domain/qr-content";
+import { encodeSource } from "../domain/encode-content";
+import type { FixedPayload, QrContent } from "../domain/qr-content";
 import type { QrDesign } from "../domain/qr-design";
 import { renderQrSvg } from "../domain/render-qr-svg";
 import type { FileSaver } from "./file-saver";
@@ -13,9 +13,12 @@ export type ExportFormat = "png" | "svg" | "webp";
 export const EXPORT_LONG_SIDE = 1024;
 
 export interface ExportQrCodeInput {
-	/** What people filled in, as they typed it. */
-	readonly content: QrContent;
-	/** The content's type as people see it in the file's name: "esteka" gives `kode-esteka.png`. */
+	/** What people filled in, as they typed it, or a payload that is drawn as it is. */
+	readonly content: QrContent | FixedPayload;
+	/**
+	 * Names the file: the content's type as people see it ("esteka" gives `kode-esteka.png`), or
+	 * the caller's own base name for a fixed payload.
+	 */
 	readonly typeName: string;
 	readonly design: QrDesign;
 	readonly format: ExportFormat;
@@ -41,7 +44,7 @@ export async function exportQrCode(
 	{ content, typeName, design, format }: ExportQrCodeInput,
 	{ encoder, rasterizer, saver, outliner }: ExportQrCodeDependencies,
 ): Promise<ExportQrCodeResult> {
-	const encoding = encodeContent(content);
+	const encoding = encodeSource(content);
 	if (encoding.status !== "valid") {
 		return { status: "invalid-content" };
 	}

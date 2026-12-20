@@ -14,7 +14,7 @@ import {
 	exportQrCode,
 } from "../../application/export-qr-code";
 import type { ImageRasterizer } from "../../application/image-rasterizer";
-import type { QrContent, QrContentType } from "../../domain/qr-content";
+import type { FixedPayload, QrContent, QrContentType } from "../../domain/qr-content";
 import type { QrDesign } from "../../domain/qr-design";
 
 const FORMATS = [
@@ -25,7 +25,7 @@ const FORMATS = [
 
 const FORMAT_NAMES: Record<ExportFormat, string> = { png: "PNG", svg: "SVG", webp: "WebP" };
 /** Each type as people see it in the downloaded file's name: `kode-esteka.png`. */
-const TYPE_NAMES: Readonly<Record<QrContentType, () => string>> = {
+export const TYPE_NAMES: Readonly<Record<QrContentType, () => string>> = {
 	link: m.download_name_link,
 	text: m.download_name_text,
 	phone: m.download_name_phone,
@@ -94,32 +94,65 @@ function useDownload(input: ExportQrCodeInput, dependencies: ExportQrCodeDepende
 	return { download, outcome: last?.input === input ? last.outcome : undefined };
 }
 
+/** The chosen format, whether WebP is on offer, and the download with what came of it. */
+function useExport(
+	{
+		content,
+		fileBase,
+		design,
+	}: {
+		readonly content: QrContent | FixedPayload;
+		readonly fileBase: string;
+		readonly design: QrDesign;
+	},
+	dependencies: ExportQrCodeDependencies,
+) {
+	const webp = useWebpSupport(dependencies.rasterizer);
+	const [picked, setPicked] = useState<ExportFormat>("png");
+	const format = picked === "webp" && !webp ? "png" : picked;
+	const input = useMemo(
+		() => ({ content, typeName: fileBase, design, format }),
+		[content, fileBase, design, format],
+	);
+	return { webp, format, setPicked, ...useDownload(input, dependencies) };
+}
+
 export interface DownloadStepProps {
-	readonly content: QrContent;
+	readonly content: QrContent | FixedPayload;
+	/** Names the files: `kode-<fileBase>.<format>`. */
+	readonly fileBase: string;
 	readonly design: QrDesign;
 	/** Whether the content is valid, so there is a code to save. */
 	readonly ready: boolean;
 	readonly preview: ReactNode;
+	/** The line under the button about what happens to the code. */
+	readonly privacy: ReactNode;
+	/** The step's number, or none when the download isn't part of a numbered flow. */
+	readonly step?: number | undefined;
 	readonly dependencies: ExportQrCodeDependencies;
 }
 
-/** Step 3, "Deskarga": the preview, the format and the download button. */
-export function DownloadStep({ content, design, ready, preview, dependencies }: DownloadStepProps) {
-	const webp = useWebpSupport(dependencies.rasterizer);
-	const [picked, setPicked] = useState<ExportFormat>("png");
-	const format = picked === "webp" && !webp ? "png" : picked;
-	const typeName = TYPE_NAMES[content.type]();
-	const input = useMemo(
-		() => ({ content, typeName, design, format }),
-		[content, typeName, design, format],
+/** "Deskarga": the preview, the format and the download button. */
+export function DownloadStep({
+	content,
+	fileBase,
+	design,
+	ready,
+	preview,
+	privacy,
+	step,
+	dependencies,
+}: DownloadStepProps) {
+	const { webp, format, setPicked, download, outcome } = useExport(
+		{ content, fileBase, design },
+		dependencies,
 	);
-	const { download, outcome } = useDownload(input, dependencies);
 	return (
 		<fieldset
 			aria-labelledby="step-download"
 			className="m-0 flex min-w-0 flex-col gap-space-5 border-0 p-0"
 		>
-			<StepLabel step={3} id="step-download">
+			<StepLabel step={step} id="step-download">
 				{m.generator_download_step()}
 			</StepLabel>
 			{preview}
@@ -145,9 +178,7 @@ export function DownloadStep({ content, design, ready, preview, dependencies }: 
 					</Notice>
 				)}
 			</div>
-			<p className="m-0 text-center text-small text-ink-muted">
-				{m.generator_download_privacy()}
-			</p>
+			<p className="m-0 text-center text-small text-ink-muted">{privacy}</p>
 		</fieldset>
 	);
 }

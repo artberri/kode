@@ -10,7 +10,13 @@ import { encodeSocial } from "./content/social";
 import { encodeText } from "./content/text";
 import { encodeWhatsApp } from "./content/whatsapp";
 import { encodeWifi } from "./content/wifi";
-import type { ContentEncoding, ContentOf, EncodedContent, QrContent } from "./qr-content";
+import type {
+	ContentEncoding,
+	ContentOf,
+	EncodedContent,
+	FixedPayload,
+	QrContent,
+} from "./qr-content";
 
 /**
  * The most a code may hold, in UTF-8 bytes, the same as the link limit. At level Q that is up to
@@ -36,6 +42,17 @@ export function limitPayload(encoded: EncodedContent): ContentEncoding {
 export function encodeContent(content: QrContent): ContentEncoding {
 	const result = encodeByType(content.type, content);
 	return result.status === "valid" ? limitPayload(result.encoded) : result;
+}
+
+/**
+ * What a code is made of: typed content, encoded by its type, or a ready payload, held as it is
+ * (as plain text) within the same size limit.
+ */
+export function encodeSource(source: QrContent | FixedPayload): ContentEncoding {
+	if (source.type === "payload") {
+		return limitPayload({ type: "text", payload: source.payload });
+	}
+	return encodeContent(source);
 }
 
 /** One encoder per type, so adding a type is one line here. */

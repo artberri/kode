@@ -1,5 +1,6 @@
 export interface StepLabelProps {
-	readonly step: number;
+	/** The step's number; left out, the label shows only its name. */
+	readonly step?: number | undefined;
 	/** The step's one-word name; shown uppercase. */
 	readonly children: string;
 	readonly id?: string;
@@ -15,7 +16,7 @@ export function StepLabel({ step, children, id, className }: StepLabelProps) {
 				.filter(Boolean)
 				.join(" ")}
 		>
-			{`${String(step)} · ${children}`}
+			{step === undefined ? children : `${String(step)} · ${children}`}
 		</p>
 	);
 }
