@@ -49,7 +49,7 @@ Before starting the phase:
 
 Changes reach `main` through pull requests, one per phase, squash-merged by the user ([0010](../../../docs/decisions/0010-deploy-through-pull-requests.md)). Work is tracked in GitHub issues, and a plan may name its issue in its **Issue:** line. Check the branch (`git branch --show-current`):
 
-- **`main`:** run `git fetch origin` and start the phase's branch from `origin/main`: `git switch -c <type>/<plan-name>-phase-<n> origin/main`, with `<type>` the Conventional Commits type most of the phase is (`feat`, `fix`, `refactor`…).
+- **`main`:** run `git fetch origin` and start the phase's branch from `origin/main`: `git switch -c <type>/<plan-name>-phase-<n> origin/main`, with `<type>` the Conventional Commits type most of the phase is (`feat`, `fix`, `refactor`…), and `<plan-name>` the folder of a `plan.md`, or a board plan's file name without its number and `.plan.md` (`01-qr-designer.plan.md` gives `refactor/qr-designer-phase-1`). The factory finds a phase's open pull request by this name, so a run never starts a phase twice.
 - **This phase's branch:** you're resuming (see Edge cases).
 - **Any other branch,** such as an earlier phase's whose pull request hasn't merged yet: stop and ask. A phase that needs an unmerged one waits for its merge, or branches from it if the user agrees.
 

@@ -98,7 +98,7 @@ The [`factory` workflow](../.github/workflows/factory.yml) runs plans marked `**
 - **On merge:** merging a pull request labelled `factory` starts the first ready job among the autopilot plans, usually the next phase of the same plan. A pull request still labelled `needs-input` when merged starts nothing, nor does any other pull request.
 - **From a pull request:** a comment mentioning `@claude` on a pull request labelled `factory` that the factory or the owner opened, from the owner or a collaborator, resumes the run on its branch. Comments from bots and from users without write access start nothing.
 
-A run that fails, times out after 60 minutes (its wait included) or is cancelled leaves its work on a draft labelled `needs-input` with a link to its log. The owner merges every factory pull request; runs never merge.
+A run that fails, times out after 60 minutes (its wait included) or is cancelled leaves its work on a draft labelled `needs-input` with a link to its log. A run that ends with a pull request no OCR review has looked at turns it back into a draft labelled `needs-input`, with a comment saying so ([`scripts/factory/check-review.sh`](../scripts/factory/check-review.sh)). The owner merges every factory pull request; runs never merge.
 
 ## Pushing to `main` by hand
 
