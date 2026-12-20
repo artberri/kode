@@ -1,5 +1,8 @@
 "use server";
 
+// oxlint-disable import/max-dependencies -- it wires the session check, the cache refresh and the save with its ownership check to the request, one import each
+
+import { refresh } from "next/cache";
 import { headers } from "next/headers";
 
 import { CurrentSession } from "@/accounts/application/current-session";
@@ -40,7 +43,7 @@ export async function saveLinkQrDesign(
 		if (guard.status === "signed-out") {
 			return { status: "signed-out" };
 		}
-		return await handleSaveLinkQrDesign(
+		const answer = await handleSaveLinkQrDesign(
 			container.get(SaveLinkQrDesign),
 			ownedLinkCode(container.get(GetShortLink)),
 			{ code, design },
@@ -50,5 +53,10 @@ export async function saveLinkQrDesign(
 				appHost: appHostFor(process.env.NODE_ENV === "development"),
 			},
 		);
+		if (answer.status === "saved") {
+			// The page's thumbnails come from the server: draw them in the design just saved.
+			refresh();
+		}
+		return answer;
 	});
 }
