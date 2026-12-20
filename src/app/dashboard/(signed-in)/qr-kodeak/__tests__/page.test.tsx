@@ -9,6 +9,7 @@ describe("the QR kodeak page", () => {
 
 		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("QR kodeak");
 		expect(screen.getByText("laster")).toBeInTheDocument();
+		expect(screen.getByRole("region", { name: "QR kode dinamikoak" })).toBeInTheDocument();
 		expect(screen.queryByRole("button")).not.toBeInTheDocument();
 	});
 

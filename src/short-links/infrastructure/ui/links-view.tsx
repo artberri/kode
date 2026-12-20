@@ -5,6 +5,7 @@ import { Notice } from "@/shared/ui/notice";
 import type { ShortLinkView } from "../../application/short-link-view";
 import type { FormAction, PasteAnswer, StatusChangeAnswer } from "../web/link-list-handlers";
 import { LINKS_PAGE, NEW_LINK_PAGE, NEXT_PAGE_PARAM, SEARCH_PARAM } from "../web/paths";
+import type { LinkThumbnail } from "./link-thumbnail";
 import { PasteLinkForm } from "./paste-link-form";
 import { ShortLinkCard } from "./short-link-card";
 
@@ -22,6 +23,8 @@ export interface LinksViewProps {
 	readonly paste: FormAction<PasteAnswer>;
 	readonly pause: FormAction<StatusChangeAnswer<"paused">>;
 	readonly resume: FormAction<StatusChangeAnswer<"resumed">>;
+	/** Draws each card's QR thumbnail. */
+	readonly thumbnail: LinkThumbnail;
 }
 
 const EYEBROW = "m-0 font-display text-eyebrow text-violet uppercase";
@@ -131,6 +134,31 @@ function ListHeader() {
 	);
 }
 
+/** The page's cards, or a line saying the search found none. */
+function LinkCards({
+	links,
+	pause,
+	resume,
+	thumbnail,
+}: Pick<LinksViewProps, "links" | "pause" | "resume" | "thumbnail">) {
+	if (links.length === 0) {
+		return <p className="m-0 text-body text-ink-muted">{m.dashboard_links_search_empty()}</p>;
+	}
+	return (
+		<div className="flex flex-col gap-3.5">
+			{links.map((link) => (
+				<ShortLinkCard
+					key={link.code}
+					link={link}
+					pause={pause}
+					resume={resume}
+					thumbnail={thumbnail}
+				/>
+			))}
+		</div>
+	);
+}
+
 /**
  * /laburdurak: the account's short links. With none, a large paste field; with some, the paste bar,
  * the count and search, the cards 50 at a time, and "Hurrengoa" to the next 50.
@@ -144,6 +172,7 @@ export function LinksView({
 	paste,
 	pause,
 	resume,
+	thumbnail,
 }: LinksViewProps) {
 	if (total === 0 && search === "") {
 		return <EmptyList paste={paste} deleted={deleted} />;
@@ -159,15 +188,7 @@ export function LinksView({
 				</div>
 			</div>
 			<ListBar total={total} search={search} />
-			{links.length === 0 ? (
-				<p className="m-0 text-body text-ink-muted">{m.dashboard_links_search_empty()}</p>
-			) : (
-				<div className="flex flex-col gap-3.5">
-					{links.map((link) => (
-						<ShortLinkCard key={link.code} link={link} pause={pause} resume={resume} />
-					))}
-				</div>
-			)}
+			<LinkCards links={links} pause={pause} resume={resume} thumbnail={thumbnail} />
 			{next !== undefined && (
 				<a
 					href={nextPageHref(search, next)}

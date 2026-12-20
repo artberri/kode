@@ -6,10 +6,12 @@ import type { ShortLinkView } from "../../application/short-link-view";
 import { SHORT_LINK_PREFIX, shortLinkUrl } from "../web/paths";
 import { linkName } from "./link-name";
 import { LinkStatusPill } from "./link-status-switch";
-import { QrSoonThumbnail } from "./qr-soon-thumbnail";
+import type { LinkThumbnail } from "./link-thumbnail";
 
 export interface ShortLinkHeaderProps {
 	readonly link: Pick<ShortLinkView, "code" | "destination" | "title">;
+	/** Draws the link's QR thumbnail. */
+	readonly thumbnail: LinkThumbnail;
 }
 
 const OPEN_LINK =
@@ -23,7 +25,7 @@ const OPEN_LINK =
  * its status, then Kopiatu and Ireki in a new tab, and the QR thumbnail that opens its QR tab. A
  * `LinkStatusProvider` gives the status.
  */
-export function ShortLinkHeader({ link }: ShortLinkHeaderProps) {
+export function ShortLinkHeader({ link, thumbnail }: ShortLinkHeaderProps) {
 	return (
 		<header className="flex min-w-0 flex-col gap-5 rounded-[28px] border-firm border-ink bg-surface-raised p-5 sm:flex-row sm:items-center sm:px-8 sm:py-7">
 			<div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -58,7 +60,7 @@ export function ShortLinkHeader({ link }: ShortLinkHeaderProps) {
 					</a>
 				</div>
 			</div>
-			<QrSoonThumbnail code={link.code} name={linkName(link)} size={96} />
+			{thumbnail({ code: link.code, name: linkName(link), size: 96 })}
 		</header>
 	);
 }

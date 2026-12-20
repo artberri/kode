@@ -11,6 +11,7 @@ import {
 
 import { editShortLink, pauseShortLink, resumeShortLink } from "../../../short-link-actions";
 import { BackLink } from "../back-link";
+import { linkThumbnail } from "../link-thumbnail";
 import { ownedLink } from "./link";
 
 // /laburdurak/<code>: a link's page and its Laburdura tab. Another account's code, or an unknown
@@ -45,6 +46,7 @@ export default async function ShortLinkPage({
 				edit={editShortLink}
 				pause={pauseShortLink}
 				resume={resumeShortLink}
+				thumbnail={linkThumbnail}
 			/>
 		</div>
 	);

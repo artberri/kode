@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ShortLinkView } from "../../../application/short-link-view";
 import type { FormAction, StatusChangeAnswer } from "../../web/link-list-handlers";
+import { stubThumbnail } from "../__testing__/stub-thumbnail";
 import { LinkStatusProvider } from "../link-status-switch";
 import { ShortLinkHeader } from "../short-link-header";
 
@@ -36,7 +37,7 @@ function setup(changes: Partial<ShortLinkView> = {}) {
 			pause={PAUSE}
 			resume={RESUME}
 		>
-			<ShortLinkHeader link={link} />
+			<ShortLinkHeader link={link} thumbnail={stubThumbnail} />
 		</LinkStatusProvider>,
 	);
 }
@@ -84,11 +85,11 @@ describe("ShortLinkHeader", () => {
 		expect(screen.getByRole("banner")).toHaveTextContent("Blokeatuta");
 	});
 
-	it("opens the QR tab from its QR thumbnail, which is coming soon", () => {
+	it("opens the QR tab from its QR thumbnail", () => {
 		setup();
 
 		expect(
-			screen.getByRole("link", { name: "QR kodea: Udaberriko kontzertua (laster)" }),
+			screen.getByRole("link", { name: "QR kodea: Udaberriko kontzertua" }),
 		).toHaveAttribute("href", "/laburdurak/abc234/qr");
 	});
 });

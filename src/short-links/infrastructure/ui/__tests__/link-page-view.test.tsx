@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ShortLinkView } from "../../../application/short-link-view";
 import type { FormAction, StatusChangeAnswer } from "../../web/link-list-handlers";
+import { stubThumbnail } from "../__testing__/stub-thumbnail";
 import { LinkPageView } from "../link-page-view";
 import type { ShortLinkFormProps } from "../short-link-form";
 
@@ -35,6 +36,7 @@ function renderPage(status: keyof typeof LINKS) {
 			edit={EDIT}
 			pause={PAUSE}
 			resume={RESUME}
+			thumbnail={stubThumbnail}
 		/>,
 	);
 }

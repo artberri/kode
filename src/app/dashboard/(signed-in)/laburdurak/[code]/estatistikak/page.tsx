@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 
 import { m } from "@/shared/i18n/paraglide/messages";
-import { LinkStatsView } from "@/short-links/infrastructure/ui/link-soon-views";
+import { LinkStatsView } from "@/short-links/infrastructure/ui/link-tab-views";
 import { LINKS_PAGE, SHORT_LINK_PREFIX } from "@/short-links/infrastructure/web/paths";
 
 import { pauseShortLink, resumeShortLink } from "../../../../short-link-actions";
 import { BackLink } from "../../back-link";
+import { linkThumbnail } from "../../link-thumbnail";
 import { ownedLink } from "../link";
 
 // /laburdurak/<code>/estatistikak: a link's page, its Estatistikak tab, "laster" until the stats (E5).
@@ -25,7 +26,12 @@ export default async function ShortLinkStatsPage({
 	return (
 		<div className="flex flex-col gap-space-7">
 			<BackLink href={LINKS_PAGE}>{m.dashboard_links_back_to_list()}</BackLink>
-			<LinkStatsView link={link} pause={pauseShortLink} resume={resumeShortLink} />
+			<LinkStatsView
+				link={link}
+				pause={pauseShortLink}
+				resume={resumeShortLink}
+				thumbnail={linkThumbnail}
+			/>
 		</div>
 	);
 }

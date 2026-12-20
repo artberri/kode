@@ -1,28 +1,32 @@
+import type { ReactNode } from "react";
+
 import { m } from "@/shared/i18n/paraglide/messages";
 
 import type { ShortLinkView } from "../../application/short-link-view";
 import { LinkStatusProvider, type LinkStatusProviderProps } from "./link-status-switch";
+import type { LinkThumbnail } from "./link-thumbnail";
 import { ShortLinkHeader } from "./short-link-header";
 import { type ShortLinkTab, ShortLinkTabs } from "./short-link-tabs";
-import { SoonPanel, type SoonPanelProps } from "./soon-panel";
+import { SoonPanel } from "./soon-panel";
 
-export interface LinkSoonViewProps {
+export interface LinkTabViewProps {
 	readonly link: ShortLinkView;
 	/** The Server Actions behind the header's status, as on the Laburdura tab. */
 	readonly pause: LinkStatusProviderProps["pause"];
 	readonly resume: LinkStatusProviderProps["resume"];
+	/** Draws the header's QR thumbnail. */
+	readonly thumbnail: LinkThumbnail;
 }
 
-/** A tab of a link's page that a later epic fills: the link's header, its tabs, and what comes. */
-function LinkSoonView({
+/** A tab of a link's page: the link's header, its tabs, and the tab's body. */
+export function LinkTabView({
 	link,
 	pause,
 	resume,
+	thumbnail,
 	tab,
-	icon,
-	title,
-	text,
-}: LinkSoonViewProps & SoonPanelProps & { readonly tab: ShortLinkTab }) {
+	children,
+}: LinkTabViewProps & { readonly tab: ShortLinkTab; readonly children: ReactNode }) {
 	return (
 		<LinkStatusProvider
 			code={link.code}
@@ -31,35 +35,22 @@ function LinkSoonView({
 			pause={pause}
 			resume={resume}
 		>
-			<ShortLinkHeader link={link} />
+			<ShortLinkHeader link={link} thumbnail={thumbnail} />
 			<ShortLinkTabs code={link.code} current={tab} />
-			<SoonPanel icon={icon} title={title} text={text} />
+			{children}
 		</LinkStatusProvider>
 	);
 }
 
-/** /laburdurak/<code>/qr: the QR kodea tab, "laster" until the dynamic QR codes (E3). */
-export function LinkQrView(props: LinkSoonViewProps) {
-	return (
-		<LinkSoonView
-			{...props}
-			tab="qr"
-			icon="qr-code"
-			title={m.dashboard_link_qr_soon_title()}
-			text={m.dashboard_link_qr_soon_text()}
-		/>
-	);
-}
-
 /** /laburdurak/<code>/estatistikak: the Estatistikak tab, "laster" until the stats (E5). */
-export function LinkStatsView(props: LinkSoonViewProps) {
+export function LinkStatsView(props: LinkTabViewProps) {
 	return (
-		<LinkSoonView
-			{...props}
-			tab="stats"
-			icon="chart"
-			title={m.dashboard_link_stats_soon_title()}
-			text={m.dashboard_link_stats_soon_text()}
-		/>
+		<LinkTabView {...props} tab="stats">
+			<SoonPanel
+				icon="chart"
+				title={m.dashboard_link_stats_soon_title()}
+				text={m.dashboard_link_stats_soon_text()}
+			/>
+		</LinkTabView>
 	);
 }

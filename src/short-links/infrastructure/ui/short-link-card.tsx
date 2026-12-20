@@ -6,7 +6,7 @@ import type { ShortLinkView } from "../../application/short-link-view";
 import type { FormAction, StatusChangeAnswer } from "../web/link-list-handlers";
 import { linkPagePath, SHORT_LINK_PREFIX, shortLinkUrl } from "../web/paths";
 import { linkName } from "./link-name";
-import { QrSoonThumbnail } from "./qr-soon-thumbnail";
+import type { LinkThumbnail } from "./link-thumbnail";
 import { ShortLinkCardMeta } from "./short-link-card-meta";
 import { ShortLinkMenu } from "./short-link-menu";
 
@@ -15,6 +15,8 @@ export interface ShortLinkCardProps {
 	/** The Server Actions the menu's Eten and Aktibatu post to. */
 	readonly pause: FormAction<StatusChangeAnswer<"paused">>;
 	readonly resume: FormAction<StatusChangeAnswer<"resumed">>;
+	/** Draws the link's QR thumbnail. */
+	readonly thumbnail: LinkThumbnail;
 }
 
 /**
@@ -22,13 +24,13 @@ export interface ShortLinkCardProps {
  * and date, its clicks "laster", its QR thumbnail, then Kopiatu and a "…" menu that opens it, edits it, pauses or resumes it at once, and
  * deletes it. Its name opens its page.
  */
-export function ShortLinkCard({ link, pause, resume }: ShortLinkCardProps) {
+export function ShortLinkCard({ link, pause, resume, thumbnail }: ShortLinkCardProps) {
 	const name = linkName(link);
 	const address = `${SHORT_LINK_PREFIX}${link.code}`;
 	return (
 		<article className="grid grid-cols-1 gap-3 rounded-[28px] border-firm border-ink bg-surface-raised p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-[22px] sm:py-5">
 			<div className="flex min-w-0 items-center gap-4">
-				<QrSoonThumbnail code={link.code} name={name} />
+				{thumbnail({ code: link.code, name, size: 76 })}
 				<div className="flex min-w-0 flex-col gap-1.5">
 					<h3 className="m-0 truncate text-[16px] font-bold sm:text-[18px]">
 						<a

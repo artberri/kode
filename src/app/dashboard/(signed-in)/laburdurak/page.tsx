@@ -12,6 +12,7 @@ import {
 import { requestContainer } from "../../container";
 import { pasteShortLink, pauseShortLink, resumeShortLink } from "../../short-link-actions";
 import { signedInSession } from "../session";
+import { linkThumbnail } from "./link-thumbnail";
 
 // /laburdurak: the account's short links, searched and paged by the query.
 
@@ -45,6 +46,7 @@ export default async function Links({ searchParams }: PageProps<"/dashboard/labu
 			paste={pasteShortLink}
 			pause={pauseShortLink}
 			resume={resumeShortLink}
+			thumbnail={linkThumbnail}
 		/>
 	);
 }
