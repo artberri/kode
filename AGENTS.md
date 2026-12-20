@@ -127,6 +127,7 @@ Plans and boards marked `**Autopilot:** on` run unattended in GitHub Actions, on
 - Every pull request a run opens is labelled `factory`. A draft labelled `needs-input` waits for the user: numbered questions or what to check, in its body.
 - A comment mentioning `@claude` on a factory pull request resumes the run on its branch; only users with write access can start one.
 - The user merges every factory pull request, and a merge starts the next ready phase. Runs never merge or turn on auto-merge.
+- A `gate` job judges each pull request a run leaves open and reports it as one comment and one label, `gate:would-merge` or `gate:needs-owner` ([0036](docs/decisions/0036-risk-gated-factory-merges.md)). It only reports, in shadow mode; a plan opts in with `**Automerge:** low-risk`, and its rules live in `scripts/factory/merge-gate.mts`.
 - Each run's transcripts are kept as an artifact encrypted to the owner ([0034](docs/decisions/0034-encrypted-factory-transcripts.md)). To read a run or learn from runs with `retro` or `capture-learnings`, follow [Reading a run's transcripts](docs/DEPLOYMENT.md#reading-a-runs-transcripts).
 
 ## Worktrees

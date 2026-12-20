@@ -10,6 +10,7 @@
 #   RUN_URL     the run's page
 #   PR_NUMBER   the pull request a comment run resumed, or empty
 #   PLAN_NAME   the plan's name, and PHASE the phase, for a run started by hand
+# It writes pr=<number> to GITHUB_OUTPUT for an open pull request, which the merge gate job reads.
 set -euo pipefail
 
 # The run leaves its branch checked out, as the stop rule relies on; the phase's name is the fallback.
@@ -34,6 +35,7 @@ if [ "$state" != OPEN ]; then
 	exit 0
 fi
 
+echo "pr=$number" >>"${GITHUB_OUTPUT:-/dev/null}"
 head="$(gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)"
 reviewed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${number}/reviews" \
 	--jq '.[].body' | sed -n 's/.*<!-- ocr-review reviewed-sha=\([0-9a-f]*\) -->.*/\1/p' | tail -n 1)"

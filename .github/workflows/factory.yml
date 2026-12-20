@@ -54,6 +54,9 @@ jobs:
       github.event.comment.user.type != 'Bot' &&
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
+    outputs:
+      # The pull request the run leaves open, for the merge gate job.
+      pr: ${{ steps.reviewed.outputs.pr }}
     # The stop rule: a run, its wait included, stops after an hour and leaves its work on a draft.
     timeout-minutes: 60
     permissions:
@@ -226,6 +229,7 @@ jobs:
       # The review rule: a run that ends with a pull request no OCR review has looked at turns it back
       # into a draft labelled needs-input, as the deliver skill's Unattended runs require.
       - name: Check the pull request was reviewed
+        id: reviewed
         if: steps.claude.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -254,3 +258,45 @@ jobs:
           PHASE: ${{ steps.job.outputs.phase }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: scripts/factory/leave-draft.sh
+
+  # The merge gate (docs/decisions/0036): after a run's review and fixes, judges whether its pull request
+  # is low-risk enough for the owner to skip, and reports it as a comment and a label. It reads from
+  # main, never from the pull request, so a pull request can't change the rules that judge it, and it
+  # installs nothing: the script uses only Node's own modules. It reports only; it can't fail the run.
+  gate:
+    name: Gate the pull request
+    needs: run
+    if: always() && needs.run.outputs.pr != ''
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      checks: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
+        with:
+          auto-install: false
+          cache-base: main
+
+      - name: Install Node
+        run: proto install node
+
+      - name: Judge and report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.run.outputs.pr }}
+          # off | shadow | on; unset or unknown is shadow. Set it in Settings, Secrets and variables, Variables.
+          FACTORY_AUTOMERGE: ${{ vars.FACTORY_AUTOMERGE }}
+        run: |
+          result="$(node scripts/factory/merge-gate.mts "$PR_NUMBER")"
+          jq 'del(.comment)' <<<"$result"
+          scripts/factory/publish-gate.sh "$PR_NUMBER" "$result"

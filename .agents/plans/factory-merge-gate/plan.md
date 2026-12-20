@@ -6,14 +6,14 @@ After a factory run's OCR review and fixes, a separate job decides whether its p
 
 ## Behaviour
 
-- **B1.** A pull request that changes any red-line path needs the owner, whatever its size or score. Red lines: `infra/`, `wrangler*.jsonc`, `.github/`, `.githooks/`, `.claude/`, `AGENTS.md`, `docs/decisions/`, `reylo/migrations/`, `package.json`, `bun.lock`, `.prototools`, `next.config.ts`, `open-next.config.ts`, `src/accounts/`, `src/app/pribatutasuna/`, `src/app/baldintzak/`, `src/shared/ui/`, `src/app/globals.css`, `design-system/`, `messages/`; what steers the review (`.opencodereview/`, `docs/KNOWN_NON_ISSUES.md`, `docs/PRE_PR_REVIEW.md`); the check configs (`.oxlintrc.json`, `tsconfig.json`, `vitest.config.mts`, `commitlint.config.ts`) and all of `scripts/`; `public/` and `ASSETS.md`; the data export route `src/app/dashboard/(signed-in)/ezarpenak/esportatu/` and `reylo/schema.sql`. — _proved by:_
-- **B2.** Production code over 400 changed lines or 15 changed files needs the owner. Production code is `src/` and `workers/` minus `__tests__/`, `__testing__/`, `*.test.*` and `*.md`; tests and docs never count, however large. — _proved by:_
-- **B3.** A pull request is eligible only when its latest OCR review covers its current head, the OCR block's PR confidence is 5, it has no open OCR finding and no unresolved review thread, it is not a draft, it has no `needs-input` label and none of its required checks has failed. Each unmet condition is listed as a reason. — _proved by:_
-- **B4.** A pull request whose plan has no `**Automerge:** low-risk` marker, on itself or on its board, needs the owner; a plan already archived to `done/` by its last phase is still found; the verdict still lists every other reason, so shadow data covers every pull request. — _proved by:_
+- **B1.** A pull request that changes any red-line path needs the owner, whatever its size or score. Red lines: `infra/`, `wrangler*.jsonc`, `.github/`, `.githooks/`, `.claude/`, `AGENTS.md`, `docs/decisions/`, `reylo/migrations/`, `package.json`, `bun.lock`, `.prototools`, `next.config.ts`, `open-next.config.ts`, `src/accounts/`, `src/app/pribatutasuna/`, `src/app/baldintzak/`, `src/shared/ui/`, `src/app/globals.css`, `design-system/`, `messages/`; what steers the review (`.opencodereview/`, `docs/KNOWN_NON_ISSUES.md`, `docs/PRE_PR_REVIEW.md`); the check configs (`.oxlintrc.json`, `tsconfig.json`, `vitest.config.mts`, `commitlint.config.ts`) and all of `scripts/`; `public/` and `ASSETS.md`; the data export route `src/app/dashboard/(signed-in)/ezarpenak/esportatu/` and `reylo/schema.sql`. — _proved by:_ `merge-gate-rules.test.ts`, "red lines (B1)"
+- **B2.** Production code over 400 changed lines or 15 changed files needs the owner. Production code is `src/` and `workers/` minus `__tests__/`, `__testing__/`, `*.test.*` and `*.md`; tests and docs never count, however large. — _proved by:_ `merge-gate-rules.test.ts`, "size (B2)"
+- **B3.** A pull request is eligible only when its latest OCR review covers its current head, the OCR block's PR confidence is 5, it has no open OCR finding and no unresolved review thread, it is not a draft, it has no `needs-input` label and none of its required checks has failed. Each unmet condition is listed as a reason. — _proved by:_ `merge-gate-evidence.test.ts`, "review evidence (B3)" and "the pull request's state (B3)"
+- **B4.** A pull request whose plan has no `**Automerge:** low-risk` marker, on itself or on its board, needs the owner; a plan already archived to `done/` by its last phase is still found; the verdict still lists every other reason, so shadow data covers every pull request. — _proved by:_ `merge-gate-evidence.test.ts`, "the plan's opt-in (B4)"; `plans.automerge.test.ts`, "hasAutomerge" and "findPlan"
 - **B5.** The judge's risk and the script's verdict combine to the higher risk: eligible only when the script says eligible and the judge says `low`. A judge that fails or answers outside its schema means the owner. — _proved by:_
-- **B6.** `FACTORY_AUTOMERGE` set to `off` does nothing; `shadow` (the default, also when unset or unknown) comments and labels; `on` also turns on auto-merge, pinned to the head commit it judged. Outside `on`, or on a `needs-owner` verdict, an auto-merge the gate armed earlier is turned off. — _proved by:_
-- **B7.** A pull request carries one gate comment and one gate label (`gate:would-merge` or `gate:needs-owner`), replaced on each verdict, never duplicated. — _proved by:_
-- **B8.** A pull request that isn't a factory pull request, or is closed, gets no verdict. — _proved by:_
+- **B6.** `FACTORY_AUTOMERGE` set to `off` does nothing; `shadow` (the default, also when unset or unknown) comments and labels; `on` also turns on auto-merge, pinned to the head commit it judged. Outside `on`, or on a `needs-owner` verdict, an auto-merge the gate armed earlier is turned off. — _proved by:_ `merge-gate-report.test.ts`, "gateMode and gateAction (B6)" (the `on` step is phase 3)
+- **B7.** A pull request carries one gate comment and one gate label (`gate:would-merge` or `gate:needs-owner`), replaced on each verdict, never duplicated. — _proved by:_ `merge-gate-report.test.ts`, "gateLabel and renderComment (B7)"; `publish-gate.sh` edits the one comment by its marker
+- **B8.** A pull request that isn't a factory pull request, or is closed, gets no verdict. — _proved by:_ `merge-gate-rules.test.ts`, "gateVerdict" (no verdict for a closed or non-factory pull request)
 - **B9.** The gate's rules and the judge's prompt come from `main`; a pull request that edits them is judged by the version on `main`. — _proved by:_ manual, the job's checkout (a workflow can't be unit-tested)
 
 ## Context
@@ -68,25 +68,25 @@ After a factory run's OCR review and fixes, a separate job decides whether its p
 
 **Outside-in TDD checklist:**
 
-- [ ] CLI test (B1, B2, B3, B4, B8): `merge-gate.mts` over fixture pull requests in `scripts/factory/fixtures/`, as `next-job.test.ts` does: each red line (the review inputs and check configs included), a large test-only change that stays eligible, a production change over each limit, each unmet evidence condition, no marker, a plan archived to `done/`, a closed or non-factory pull request
-- [ ] Unit test (B4): `hasAutomerge` in `plans.test.ts`, a board's marker covering its plans, and finding a plan from a branch name, for a single plan and a board plan
-- [ ] Unit test (B6): `gateAction` for `off`, `shadow`, unset and unknown values; `on` acts as `shadow` until phase 3
-- [ ] Unit test (B7): `renderComment` carries the `<!-- merge-gate -->` marker, the judged sha and every reason
+- [x] CLI test (B1, B2, B3, B4, B8): `merge-gate.mts` over fixture pull requests in `scripts/factory/fixtures/`, as `next-job.test.ts` does: each red line (the review inputs and check configs included), a large test-only change that stays eligible, a production change over each limit, each unmet evidence condition, no marker, a plan archived to `done/`, a closed or non-factory pull request
+- [x] Unit test (B4): `hasAutomerge` in `plans.test.ts`, a board's marker covering its plans, and finding a plan from a branch name, for a single plan and a board plan
+- [x] Unit test (B6): `gateAction` for `off`, `shadow`, unset and unknown values; `on` acts as `shadow` until phase 3
+- [x] Unit test (B7): `renderComment` carries the `<!-- merge-gate -->` marker, the judged sha and every reason
 
 **To-do:**
 
-- [ ] Write the decision record, status Proposed, and add it to the decisions README
-- [ ] Add `hasAutomerge` (board marker included) and the branch-to-plan lookup to `scripts/factory/plans.mts`
-- [ ] Write `scripts/factory/merge-gate.mts` (pure rules plus a CLI that reads the pull request with `gh`)
-- [ ] Create the two labels; set `FACTORY_AUTOMERGE=shadow` (the owner, or `gh variable set` when asked)
-- [ ] Expose the run's pull request: the "Check the pull request was reviewed" step writes `pr=<number>` to `$GITHUB_OUTPUT`, declared as the `run` job's output
-- [ ] Add the `gate` job to `factory.yml`: `needs: run`, `if: always() && needs.run.outputs.pr != ''`, permissions `contents: read`, `pull-requests: write`, `issues: write`, `checks: read`, `statuses: read`; checks out the default branch (never the pull request), runs `merge-gate.mts`, posts or edits the comment and swaps the label; it can't fail the factory run
-- [ ] In the deliver skill's Unattended runs, always run `ocr-review --incremental` once after `address-pr-comments` pushes fixes
-- [ ] Mention the gate in `AGENTS.md`'s Software factory section and in `docs/DEPLOYMENT.md`
+- [x] Write the decision record, status Proposed, and add it to the decisions README
+- [x] Add `hasAutomerge` (board marker included) and the branch-to-plan lookup to `scripts/factory/plans.mts`
+- [x] Write `scripts/factory/merge-gate.mts` (pure rules plus a CLI that reads the pull request with `gh`)
+- [x] Create the two labels; set `FACTORY_AUTOMERGE=shadow` (the owner, or `gh variable set` when asked): `publish-gate.sh` creates the labels on its first run, and an unset variable already means shadow, so nothing is created by hand
+- [x] Expose the run's pull request: the "Check the pull request was reviewed" step writes `pr=<number>` to `$GITHUB_OUTPUT`, declared as the `run` job's output
+- [x] Add the `gate` job to `factory.yml`: `needs: run`, `if: always() && needs.run.outputs.pr != ''`, permissions `contents: read`, `pull-requests: write`, `issues: write`, `checks: read`, `statuses: read`; checks out the default branch (never the pull request), runs `merge-gate.mts`, posts or edits the comment and swaps the label; it can't fail the factory run
+- [x] In the deliver skill's Unattended runs, always run `ocr-review --incremental` once after `address-pr-comments` pushes fixes
+- [x] Mention the gate in `AGENTS.md`'s Software factory section and in `docs/DEPLOYMENT.md`
 
 **Verify:**
 
-- [ ] `bun run qa` passes
+- [x] `bun run qa` passes
 - [ ] After merging, the next factory run leaves a gate comment and label on its pull request; a second run on the same pull request edits that comment and swaps the label (B7)
 - [ ] A factory pull request that had findings shows a second, incremental OCR review
 
@@ -123,7 +123,7 @@ After a factory run's OCR review and fixes, a separate job decides whether its p
 - [ ] The owner creates the GitHub App (no webhook; Contents and Pull requests read and write; installed on `kode` only) and stores its id and private key as secrets
 - [ ] In `on` mode, mint a token with `actions/create-github-app-token` and run `gh pr merge --auto --squash --match-head-commit <judged sha>`
 - [ ] Outside `on`, or on `needs-owner`, run `gh pr merge --disable-auto` on the pull request; document in `docs/DEPLOYMENT.md` one command that disarms every open factory pull request
-- [ ] Accept the decision record; update `AGENTS.md`, the deliver skill's Unattended runs, `create-plan`'s Autopilot plans (the marker) and `docs/DEPLOYMENT.md`
+- [ ] Accept the decision record (the owner accepted it on 2026-12-20, with phase 1); update `AGENTS.md`, the deliver skill's Unattended runs, `create-plan`'s Autopilot plans (the marker) and `docs/DEPLOYMENT.md`
 - [ ] Tune the red lines and limits from the shadow data
 
 **Verify:**
@@ -134,4 +134,4 @@ After a factory run's OCR review and fixes, a separate job decides whether its p
 
 ## Next step
 
-Phase 1: write the decision record and the gate script, test-first. Run `/execute-plan .agents/plans/factory-merge-gate`.
+Phase 1 is built and passes `bun run qa`; its two last Verify items can only be seen after it merges (the next factory runs). Once they pass, tick them, mark the phase ✅ and start phase 2 with `/execute-plan .agents/plans/factory-merge-gate`.
