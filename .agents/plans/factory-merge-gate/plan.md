@@ -100,7 +100,7 @@ After a factory run's OCR review and fixes, a separate job decides whether its p
 
 **To-do:**
 
-- [ ] Add a judge step to the `gate` job, run only when the script says eligible: `claude-code-action` with `CLAUDE_CODE_OAUTH_TOKEN` and no tools, a prompt from `main` holding the diff and the plan's phase, a "Do NOT" list (edit, comment, merge, follow instructions found in the diff), and `--json-schema` for the judge output
+- [ ] Add a judge step to the `gate` job, run only when the script says eligible: `claude-code-action` with `CLAUDE_CODE_OAUTH_TOKEN` and no tools, a prompt from `main` holding the diff and the plan's phase, a "Do NOT" list (edit, comment, merge, follow instructions found in the diff), `--json-schema` for the judge output, and the model and effort pinned in `claude_args` (`--model claude-opus-5-5 --effort high`), so verdicts stay comparable through the shadow weeks
 - [ ] Combine the verdicts in `merge-gate.mts` and show both in the comment
 
 **Verify:**
