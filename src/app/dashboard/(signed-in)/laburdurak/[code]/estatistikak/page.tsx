@@ -30,7 +30,7 @@ export default async function ShortLinkStatsPage({
 				link={link}
 				pause={pauseShortLink}
 				resume={resumeShortLink}
-				thumbnail={linkThumbnail}
+				thumbnail={await linkThumbnail(link.code)}
 			/>
 		</div>
 	);

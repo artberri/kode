@@ -18,10 +18,10 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 - **B6.** The data export holds a `qrDesigns` key: each design with its link's code and when it was saved. — _proved by:_ `export-qr-design-data.acceptance.test.ts`
 - **B7.** Deleting a short link deletes its saved design. — _proved by:_ `delete-short-link.acceptance.test.ts` ("publishes short-link.deleted after deleting the link"); `delete-link-qr-design.acceptance.test.ts`
 - **B8.** A log line for saving or deleting a design holds no part of the design: frame text is text a person typed. — _proved by:_ `save-link-qr-design.acceptance.test.ts` ("logs the outcome without any part of the design"); `delete-link-qr-design.acceptance.test.ts` ("logs the outcome without the code or any part of the design")
-- **B9.** The QR kodea tab opens on the saved design, or the default one; an `unreadable` design opens the default with a notice, and the row stays until the person saves. — _proved by:_
-- **B10.** "Gorde diseinua" is enabled only when the design differs from the saved one (or nothing is saved), and saves it, with a confirmation; a download saves the design shown, then downloads. When that save fails (offline, or the link deleted meanwhile), the file still downloads and a notice says the design wasn't saved. Poor contrast or undrawable frame text warns as in the generator and blocks neither save nor download. — _proved by:_
-- **B11.** On a blocked link, "Gorde diseinua" is disabled, as download is. — _proved by:_
-- **B12.** Thumbnails on the cards and in the header show the saved design, or the default one. — _proved by:_
+- **B9.** The QR kodea tab opens on the saved design, or the default one; an `unreadable` design opens the default with a notice, and the row stays until the person saves. — _proved by:_ `link-qr-designer.test.tsx` ("opens on the saved design…", "opens on the default design with a notice…"); `save-link-qr-design-handler.acceptance.test.ts` ("saves the design…, and the tab then loads it")
+- **B10.** "Gorde diseinua" is enabled only when the design differs from the saved one (or nothing is saved), and saves it, with a confirmation; a download saves the design shown, then downloads. When that save fails (offline, or the link deleted meanwhile), the file still downloads and a notice says the design wasn't saved. Poor contrast or undrawable frame text warns as in the generator and blocks neither save nor download. — _proved by:_ `link-qr-designer.test.tsx` ("saves a first design…", "saves the design before it downloads…", "still downloads the file, with a notice…", "saves a design with poor contrast")
+- **B11.** On a blocked link, "Gorde diseinua" is disabled, as download is. — _proved by:_ `link-qr-designer.test.tsx` ("keeps save and download off for a blocked link…")
+- **B12.** Thumbnails on the cards and in the header show the saved design, or the default one. — _proved by:_ `list-link-qr-designs.acceptance.test.ts`; `link-qr-thumbnail.test.tsx` ("draws the link's saved design…")
 
 ## Context
 
@@ -124,7 +124,7 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 
-## Phase 3: Save a link's QR design from its tab
+## Phase 3: Save a link's QR design from its tab ✅
 
 > Design: artboard `LaburduraQr` on <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: the tab with a saved design, after a save, with unsaved changes, with an unreadable design, and on a blocked link, at 390 px and 1440 px; the thumbnails showing a saved design; the new Basque texts
@@ -133,23 +133,23 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B1, B9): the save action's handler and the tab's loading, with the fakes of both slices
-- [ ] Component test (B9, B10, B11): `LinkQrDesigner` with a saved design, unsaved changes, an unreadable notice, a blocked link; a download calls save first, and still downloads with a notice when the save fails; a poor-contrast design saves
-- [ ] Acceptance test (B12): `ListLinkQrDesigns` with the fake
-- [ ] Component test (B12): `LinkQrThumbnail` with a saved design
+- [x] Acceptance test (B1, B9): the save action's handler and the tab's loading, with the fakes of both slices
+- [x] Component test (B9, B10, B11): `LinkQrDesigner` with a saved design, unsaved changes, an unreadable notice, a blocked link; a download calls save first, and still downloads with a notice when the save fails; a poor-contrast design saves
+- [x] Acceptance test (B12): `ListLinkQrDesigns` with the fake
+- [x] Component test (B12): `LinkQrThumbnail` with a saved design
 
 **To-do:**
 
-- [ ] `saveLinkQrDesign` Server Action and its handler
-- [ ] The tab loads `GetLinkQrDesign` and passes it to `LinkQrDesigner`, which gains "Gorde diseinua", the confirmation, the unreadable notice and the save before a download
-- [ ] `ListLinkQrDesigns`; the thumbnails' routes load the saved designs (`ListLinkQrDesigns` for a list page, `GetLinkQrDesign` for a header) and pass them to `LinkQrThumbnail`
-- [ ] Messages `dashboard_link_qr_save` ("Gorde diseinua"), `dashboard_link_qr_saved`, `dashboard_link_qr_unreadable`, `dashboard_link_qr_save_failed` (drafted), and the privacy line the designer shows
+- [x] `saveLinkQrDesign` Server Action and its handler
+- [x] The tab loads `GetLinkQrDesign` and passes it to `LinkQrDesigner`, which gains "Gorde diseinua", the confirmation, the unreadable notice and the save before a download
+- [x] `ListLinkQrDesigns`; the thumbnails' routes load the saved designs (`ListLinkQrDesigns` for a list page, `GetLinkQrDesign` for a header) and pass them to `LinkQrThumbnail`
+- [x] Messages `dashboard_link_qr_save` ("Gorde diseinua"), `dashboard_link_qr_saved`, `dashboard_link_qr_unreadable`, `dashboard_link_qr_save_failed` (drafted), and the privacy line the designer shows
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] With `run-app`: the screens of the sign-off, at both widths, for the pull request.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [ ] With `run-app` (not run: unattended; see the pull request): the screens of the sign-off, at both widths, for the pull request.
 
 ## Next step
 
-Phase 3: save a link's QR design from its tab. Run `/execute-plan .agents/plans/dynamic-qr`. The commit that finishes phase 3 ends its body with `Closes #26`.
+Plan 03 is done once its pull request merges. Next on the board: `04-qr-codes-section.plan.md`.

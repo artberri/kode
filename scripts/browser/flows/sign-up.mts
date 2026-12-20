@@ -24,6 +24,8 @@ export default async function signUp({ page, go, shot }: Flow): Promise<void> {
 	await go("/sortu-kontua", "app");
 	await shot("sign-up form");
 	await page.getByLabel("Helbide elektronikoa").fill(`flow${String(Date.now())}@kode.eus`);
+	// The terms checkbox is drawn by its first label; the second holds links, so a click there opens one.
+	await page.locator('label[for="terms"][aria-hidden="true"]').click();
 	await page.getByRole("button", { name: "Sortu kontua" }).click();
 	await page.waitForURL("**/hasi-saioa/kodea");
 	await shot("code page");

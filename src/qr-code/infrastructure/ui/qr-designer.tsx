@@ -10,7 +10,7 @@ import type { EncodedContent, FixedPayload, QrContent } from "../../domain/qr-co
 import type { QrDesign } from "../../domain/qr-design";
 import { BROWSER_ADAPTERS } from "./browser-adapters";
 import { DesignStep, useDesign } from "./design-step";
-import { DownloadStep } from "./download-step";
+import { type BeforeDownload, DownloadStep } from "./download-step";
 import { QrPreview, usePreview } from "./qr-preview";
 
 /** The browser's adapters by default; tests pass in-memory fakes. */
@@ -39,6 +39,10 @@ export interface QrDesignerProps extends QrAdapterProps {
 	readonly downloadDisabled?: boolean | undefined;
 	/** Number its sections: 2 for the design and 3 for the download. */
 	readonly numbered?: boolean | undefined;
+	/** Keeps the design before each download, when the code's design is saved. */
+	readonly beforeDownload?: BeforeDownload | undefined;
+	/** Under the download button. */
+	readonly beside?: ReactNode;
 	/** Above the design in the card's main half, given the code's state: the generator's content. */
 	readonly lead?: ((result: DesignQrCodeResult) => ReactNode) | undefined;
 }
@@ -65,6 +69,18 @@ function useDesignedCode(
 	return { design, changeDesign, dependencies, ...preview };
 }
 
+/** The preview, rebuilt only when what it shows changes. */
+function usePreviewElement(
+	{ previewLabel, scanSentence }: Pick<QrDesignerProps, "previewLabel" | "scanSentence">,
+	{ result, svg }: Pick<ReturnType<typeof useDesignedCode>, "result" | "svg">,
+) {
+	const name = previewLabel(result);
+	return useMemo(
+		() => <QrPreview label={name} result={result} svg={svg} scanSentence={scanSentence} />,
+		[name, result, svg, scanSentence],
+	);
+}
+
 /** The download step with its preview, rebuilt only when something it shows changes. */
 function useDownloadSide(
 	{
@@ -75,16 +91,9 @@ function useDownloadSide(
 		scanSentence,
 		numbered = false,
 		downloadDisabled = false,
-	}: Pick<
-		QrDesignerProps,
-		| "source"
-		| "fileBase"
-		| "privacy"
-		| "previewLabel"
-		| "scanSentence"
-		| "numbered"
-		| "downloadDisabled"
-	>,
+		beforeDownload,
+		beside,
+	}: Omit<QrDesignerProps, "label">,
 	{
 		design,
 		result,
@@ -92,13 +101,9 @@ function useDownloadSide(
 		dependencies,
 	}: Pick<ReturnType<typeof useDesignedCode>, "design" | "result" | "svg" | "dependencies">,
 ) {
-	const name = previewLabel(result);
-	const preview = useMemo(
-		() => <QrPreview label={name} result={result} svg={svg} scanSentence={scanSentence} />,
-		[name, result, svg, scanSentence],
-	);
+	const preview = usePreviewElement({ previewLabel, scanSentence }, { result, svg });
 	const ready = result.status === "ready" && !downloadDisabled;
-	const side = useMemo(
+	return useMemo(
 		() => (
 			<DownloadStep
 				content={source}
@@ -109,12 +114,23 @@ function useDownloadSide(
 				privacy={privacy}
 				step={numbered ? 3 : undefined}
 				dependencies={dependencies}
+				beforeDownload={beforeDownload}
+				beside={beside}
 			/>
 		),
-		[source, fileBase, design, ready, preview, privacy, numbered, dependencies],
+		[
+			source,
+			fileBase,
+			design,
+			ready,
+			preview,
+			privacy,
+			numbered,
+			dependencies,
+			beforeDownload,
+			beside,
+		],
 	);
-
-	return side;
 }
 
 /**
@@ -132,6 +148,8 @@ export function QrDesigner({
 	scanSentence,
 	numbered = false,
 	downloadDisabled = false,
+	beforeDownload,
+	beside,
 	lead,
 	...adapters
 }: QrDesignerProps) {
@@ -140,7 +158,17 @@ export function QrDesigner({
 		adapters,
 	);
 	const side = useDownloadSide(
-		{ source, fileBase, privacy, previewLabel, scanSentence, numbered, downloadDisabled },
+		{
+			source,
+			fileBase,
+			privacy,
+			previewLabel,
+			scanSentence,
+			numbered,
+			downloadDisabled,
+			beforeDownload,
+			beside,
+		},
 		{ design, result, svg, dependencies },
 	);
 	const step = numbered ? 2 : undefined;

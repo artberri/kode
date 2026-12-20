@@ -82,16 +82,27 @@ function useWebpSupport(rasterizer: ImageRasterizer): boolean {
 }
 
 /** Saves the file, and keeps what happened until the content, design or format changes. */
-function useDownload(input: ExportQrCodeInput, dependencies: ExportQrCodeDependencies) {
-	const [last, setLast] = useState<{ input: ExportQrCodeInput; outcome: Outcome }>();
+function useDownload(
+	input: ExportQrCodeInput,
+	dependencies: ExportQrCodeDependencies,
+	beforeDownload: BeforeDownload | undefined,
+) {
+	const [last, setLast] = useState<{
+		input: ExportQrCodeInput;
+		outcome: Outcome;
+		kept: boolean;
+	}>();
 	const download = useCallback(() => {
 		const save = async (): Promise<void> => {
+			// The file downloads whether or not the design was kept: the person asked for the file.
+			const kept = (await beforeDownload?.(input.design).catch(() => false)) ?? true;
 			const outcome = await exportQrCode(input, dependencies).then(outcomeOf, () => FAILED);
-			setLast({ input, outcome });
+			setLast({ input, outcome, kept });
 		};
 		void save();
-	}, [input, dependencies]);
-	return { download, outcome: last?.input === input ? last.outcome : undefined };
+	}, [input, dependencies, beforeDownload]);
+	const shown = last?.input === input ? last : undefined;
+	return { download, outcome: shown?.outcome, notKept: shown?.kept === false };
 }
 
 /** The chosen format, whether WebP is on offer, and the download with what came of it. */
@@ -106,6 +117,7 @@ function useExport(
 		readonly design: QrDesign;
 	},
 	dependencies: ExportQrCodeDependencies,
+	beforeDownload: BeforeDownload | undefined,
 ) {
 	const webp = useWebpSupport(dependencies.rasterizer);
 	const [picked, setPicked] = useState<ExportFormat>("png");
@@ -114,7 +126,35 @@ function useExport(
 		() => ({ content, typeName: fileBase, design, format }),
 		[content, fileBase, design, format],
 	);
-	return { webp, format, setPicked, ...useDownload(input, dependencies) };
+	return { webp, format, setPicked, ...useDownload(input, dependencies, beforeDownload) };
+}
+
+/** Runs before a download with the design shown; `false` when it couldn't keep the design. */
+export type BeforeDownload = (design: QrDesign) => Promise<boolean>;
+
+/** What came of the download, always on the page so screen readers announce it when it arrives. */
+function DownloadOutcome({
+	outcome,
+	notKept,
+}: {
+	readonly outcome: Outcome | undefined;
+	readonly notKept: boolean;
+}) {
+	return (
+		// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <output> may only hold phrasing content, and Notice is a <p>
+		<div role="status" className="empty:-mt-space-5">
+			{outcome !== undefined && (
+				<Notice tone={outcome.tone} live={false}>
+					{outcome.text()}
+				</Notice>
+			)}
+			{notKept && (
+				<Notice tone="warning" live={false}>
+					{m.dashboard_link_qr_download_not_saved()}
+				</Notice>
+			)}
+		</div>
+	);
 }
 
 export interface DownloadStepProps {
@@ -130,6 +170,10 @@ export interface DownloadStepProps {
 	/** The step's number, or none when the download isn't part of a numbered flow. */
 	readonly step?: number | undefined;
 	readonly dependencies: ExportQrCodeDependencies;
+	/** Keeps the design before the file downloads: a short link's "Gorde diseinua". */
+	readonly beforeDownload?: BeforeDownload | undefined;
+	/** Under the download button: the save control of a short link's design. */
+	readonly beside?: ReactNode;
 }
 
 /** "Deskarga": the preview, the format and the download button. */
@@ -142,10 +186,13 @@ export function DownloadStep({
 	privacy,
 	step,
 	dependencies,
+	beforeDownload,
+	beside,
 }: DownloadStepProps) {
-	const { webp, format, setPicked, download, outcome } = useExport(
+	const { webp, format, setPicked, download, outcome, notKept } = useExport(
 		{ content, fileBase, design },
 		dependencies,
+		beforeDownload,
 	);
 	return (
 		<fieldset
@@ -169,15 +216,8 @@ export function DownloadStep({
 			<Button size="lg" icon="download" block disabled={!ready} onClick={download}>
 				{m.generator_download_button({ format: FORMAT_NAMES[format] })}
 			</Button>
-			{/* Always on the page, so screen readers announce the message when it arrives. */}
-			{/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <output> may only hold phrasing content, and Notice is a <p> */}
-			<div role="status" className="empty:-mt-space-5">
-				{outcome !== undefined && (
-					<Notice tone={outcome.tone} live={false}>
-						{outcome.text()}
-					</Notice>
-				)}
-			</div>
+			{beside}
+			<DownloadOutcome outcome={outcome} notKept={notKept} />
 			<p className="m-0 text-center text-small text-ink-muted">{privacy}</p>
 		</fieldset>
 	);
