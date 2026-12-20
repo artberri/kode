@@ -1,3 +1,4 @@
+// oxlint-disable import/max-dependencies -- it checks each slice's job
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestHarness, type TestHarness } from "wrangler";
 
@@ -8,6 +9,9 @@ import {
 	d1Repositories,
 	type Repositories,
 } from "@/accounts/infrastructure/__testing__/repository-backends";
+import { LinkQrDesign } from "@/qr-code/domain/link-qr-design";
+import { defaultDesign } from "@/qr-code/domain/qr-design";
+import { D1LinkQrDesignRepository } from "@/qr-code/infrastructure/d1-link-qr-design-repository";
 import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
 import { applyMigrations } from "@/shared/db/__testing__";
 import { uuidv7 } from "@/shared/db/uuidv7";
@@ -143,5 +147,34 @@ describe("the jobs Worker", () => {
 		expect(rows.results).toEqual([{ code: "itziarrena" }]);
 		expect(await env.LINKS.get("joanda")).toBeNull();
 		expect(await env.LINKS.get("itziarrena")).not.toBeNull();
+	});
+
+	it("deletes the saved QR designs of accounts that are gone, and keeps the rest", async () => {
+		const now = Date.now();
+		const kept = newAccount(uuidv7(now), emailAddress("nerea@kode.eus"), new Date(now));
+		await repositories.accounts.save(kept);
+		const gone = uuidv7(now);
+		const designs = new D1LinkQrDesignRepository(env.DB);
+		for (const [accountId, code] of [
+			[kept.id, "nererena"],
+			[gone, "joandakoa"],
+		] as const) {
+			// oxlint-disable-next-line no-await-in-loop -- saved one after the other
+			await designs.save(
+				LinkQrDesign.create({
+					id: uuidv7(now),
+					accountId,
+					code,
+					design: defaultDesign("Kaixo"),
+					now: new Date(now),
+				}),
+			);
+		}
+
+		const result: unknown = await server.getWorker().scheduled({ cron: "0 3 * * *" });
+
+		expect(result).toMatchObject({ outcome: "ok" });
+		const rows = await env.DB.prepare("SELECT short_link_code FROM qr_designs").all();
+		expect(rows.results).toEqual([{ short_link_code: "nererena" }]);
 	});
 });

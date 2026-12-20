@@ -10,14 +10,14 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 
 ## Behaviour
 
-- **B1.** Saving a design for an owned link stores it; saving again replaces it. A link the account doesn't own, or an unknown code, answers `not-found` and stores nothing. — _proved by:_
-- **B2.** A design is checked before it is stored: a frame, dot or corner style not in the designer, a colour not `#RRGGBB`, or frame text over 16 characters, a field the designer doesn't have, or JSON over 2 KB answers `invalid`. — _proved by:_
-- **B3.** Reading a link's design answers `saved` with the design in the current version, `none` when nothing was saved, or `unreadable` for a corrupt row, a version newer than the code, or a design that fails B2's checks once upgraded: a stored colour goes into the SVG's attributes, so reading checks it again. — _proved by:_
-- **B4.** A design is always written in the current version (`QR_DESIGN_VERSION`); every stored row of every past version, kept as golden fixtures, reads as a valid current design. — _proved by:_
-- **B5.** Deleting an account deletes its saved designs; the nightly reconciliation deletes the designs of accounts that no longer exist; both are safe to run twice. — _proved by:_
-- **B6.** The data export holds a `qrDesigns` key: each design with its link's code and when it was saved. — _proved by:_
+- **B1.** Saving a design for an owned link stores it; saving again replaces it. A link the account doesn't own, or an unknown code, answers `not-found` and stores nothing. — _proved by:_ `save-link-qr-design.acceptance.test.ts` ("stores the design of a link", "replaces the design saved before…", "answers not-found… when another account's design holds the code"); the use case can't see short links, so an unknown code or another account's link is refused by the route in phase 3
+- **B2.** A design is checked before it is stored: a frame, dot or corner style not in the designer, a colour not `#RRGGBB`, or frame text over 16 characters, a field the designer doesn't have, or JSON over 2 KB answers `invalid`. — _proved by:_ `parse-qr-design.test.ts`; `save-link-qr-design.acceptance.test.ts` ("answers invalid and stores nothing for %s"); the 2 KB limit holds by construction, since the exact fields and their bounds never reach it
+- **B3.** Reading a link's design answers `saved` with the design in the current version, `none` when nothing was saved, or `unreadable` for a corrupt row, a version newer than the code, or a design that fails B2's checks once upgraded: a stored colour goes into the SVG's attributes, so reading checks it again. — _proved by:_ `get-link-qr-design.acceptance.test.ts`; `upgrade-stored-design.test.ts` ("answers unreadable for %s"); `d1-link-qr-design-repository.integration.test.ts` ("reads a row with %s as a design with none")
+- **B4.** A design is always written in the current version (`QR_DESIGN_VERSION`); every stored row of every past version, kept as golden fixtures, reads as a valid current design. — _proved by:_ `upgrade-stored-design.test.ts` ("reads the stored design of version $version…", "has a golden fixture for every version…"); `d1-link-qr-design-repository.integration.test.ts` ("writes the current version, as JSON")
+- **B5.** Deleting an account deletes its saved designs; the nightly reconciliation deletes the designs of accounts that no longer exist; both are safe to run twice. — _proved by:_ `delete-account-qr-designs.acceptance.test.ts`; `workers/__tests__/qr-design-reconciliation.test.ts`; `workers/__tests__/jobs.integration.test.ts` ("deletes the saved QR designs of accounts that are gone…")
+- **B6.** The data export holds a `qrDesigns` key: each design with its link's code and when it was saved. — _proved by:_ `export-qr-design-data.acceptance.test.ts`
 - **B7.** Deleting a short link deletes its saved design. — _proved by:_
-- **B8.** A log line for saving or deleting a design holds no part of the design: frame text is text a person typed. — _proved by:_
+- **B8.** A log line for saving or deleting a design holds no part of the design: frame text is text a person typed. — _proved by:_ `save-link-qr-design.acceptance.test.ts` ("logs the outcome without any part of the design"); the delete half comes with `DeleteLinkQrDesign` in phase 2
 - **B9.** The QR kodea tab opens on the saved design, or the default one; an `unreadable` design opens the default with a notice, and the row stays until the person saves. — _proved by:_
 - **B10.** "Gorde diseinua" is enabled only when the design differs from the saved one (or nothing is saved), and saves it, with a confirmation; a download saves the design shown, then downloads. When that save fails (offline, or the link deleted meanwhile), the file still downloads and a notice says the design wasn't saved. Poor contrast or undrawable frame text warns as in the generator and blocks neither save nor download. — _proved by:_
 - **B11.** On a blocked link, "Gorde diseinua" is disabled, as download is. — _proved by:_
@@ -71,7 +71,7 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 | 7   | A save fails during a download; a design has poor contrast.             | Audit          | Phase 3 | Resolved: the file still downloads, with a notice; contrast warns and blocks nothing (B10) |
 | 8   | List pages need every saved design of the account.                      | Audit          | Phase 3 | Resolved: `ListLinkQrDesigns` comes here, not in plan 04                                   |
 
-## Phase 1: Store versioned QR designs, and delete and export them with the account
+## Phase 1: Store versioned QR designs, and delete and export them with the account ✅
 
 > Sign-off: accept the saved QR designs decision record
 
@@ -79,29 +79,29 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B1, B2, B8): `SaveLinkQrDesign` with the in-memory repository and a recording logger
-- [ ] Acceptance test (B3): `GetLinkQrDesign`: saved, none, unreadable
-- [ ] Acceptance test (B5): `DeleteAccountQrDesigns` twice
-- [ ] Unit test (B5): the reconciliation with fakes for both slices, `workers/__tests__/qr-design-reconciliation.test.ts`, as `short-link-reconciliation.test.ts`; `workers/__tests__/jobs.integration.test.ts` runs it in the daily jobs
-- [ ] Acceptance test (B6): `ExportQrDesignData`
-- [ ] Unit test (B3, B4): `upgradeStoredDesign` over every golden fixture in `src/qr-code/domain/stored-design/__testing__/` (`v1.json`, …); a newer version, corrupt data, a colour that isn't `#RRGGBB` and an unknown field are `unreadable`
-- [ ] Unit test (B2): `parseQrDesign` edge cases
-- [ ] Contract test: `LinkQrDesignRepository` against the fake and D1 (`startLocalD1()`)
+- [x] Acceptance test (B1, B2, B8): `SaveLinkQrDesign` with the in-memory repository and a recording logger
+- [x] Acceptance test (B3): `GetLinkQrDesign`: saved, none, unreadable
+- [x] Acceptance test (B5): `DeleteAccountQrDesigns` twice
+- [x] Unit test (B5): the reconciliation with fakes for both slices, `workers/__tests__/qr-design-reconciliation.test.ts`, as `short-link-reconciliation.test.ts`; `workers/__tests__/jobs.integration.test.ts` runs it in the daily jobs
+- [x] Acceptance test (B6): `ExportQrDesignData`
+- [x] Unit test (B3, B4): `upgradeStoredDesign` over every golden fixture in `src/qr-code/domain/stored-design/__testing__/` (`v1.json`, …); a newer version, corrupt data, a colour that isn't `#RRGGBB` and an unknown field are `unreadable`
+- [x] Unit test (B2): `parseQrDesign` edge cases
+- [x] Contract test: `LinkQrDesignRepository` against the fake and D1 (`startLocalD1()`)
 
 **To-do:**
 
-- [ ] Write the decision record and add it to the README
-- [ ] `qr_designs` in `reylo/schema.sql`, its migration generated with `bun run db:generate qr_designs` in the same commit, and the queries under `src/qr-code/infrastructure/queries/`
-- [ ] Domain: `LinkQrDesign`, `parseQrDesign`, `stored-design/`
-- [ ] Port, D1 adapter, in-memory fake, `registerQrCode` and `registerQrCodeJobs`
-- [ ] The five use cases (not `DeleteLinkQrDesign`); wire `account.deleted` in `events.ts`, the reconciliation in `workers/jobs.ts`, the export part in `esportatu/route.ts`
-- [ ] `docs/ARCHITECTURE.md`: `qr_designs` belongs to the qr-code slice, keyed by code; no R2 for QR exports (D6)
-- [ ] Write this phase's **Terms** to their glossary
+- [x] Write the decision record and add it to the README
+- [x] `qr_designs` in `reylo/schema.sql`, its migration generated with `bun run db:generate qr_designs` in the same commit, and the queries under `src/qr-code/infrastructure/queries/`
+- [x] Domain: `LinkQrDesign`, `parseQrDesign`, `stored-design/`
+- [x] Port, D1 adapter, in-memory fake, `registerQrCode` and `registerQrCodeJobs`
+- [x] The five use cases (not `DeleteLinkQrDesign`); wire `account.deleted` in `events.ts`, the reconciliation in `workers/jobs.ts`, the export part in `esportatu/route.ts`
+- [x] `docs/ARCHITECTURE.md`: `qr_designs` belongs to the qr-code slice, keyed by code; no R2 for QR exports (D6)
+- [x] Write this phase's **Terms** to their glossary (the privacy policy's retention line gains "with the link" in phase 2, when deleting a link deletes its design)
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] `bun run queries` builds the new queries against the migration.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] `bun run queries` builds the new queries against the migration.
 
 ## Phase 2: Delete a link's design with the link
 
@@ -117,6 +117,7 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 - [ ] `ShortLinkDeleted` in `src/shared/events/` and `DomainEvent`
 - [ ] `DeleteShortLink` takes `EventPublisher` and publishes after the delete: take it out of the loop that registers it with `PauseShortLink` and `ResumeShortLink` (`register-short-links.ts`), and update `__testing__/use-cases.ts` and `register-short-links.integration.test.ts`
 - [ ] `DeleteLinkQrDesign`; wire `short-link.deleted` in `events.ts`
+- [ ] `privacy.eu.mdx`, retention: a deleted link's design goes with it (left out of phase 1, where it wasn't true yet)
 - [ ] Write this phase's **Terms** to their glossary
 
 **Verify:**
@@ -151,4 +152,4 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 
 ## Next step
 
-Phase 1: store versioned QR designs. Run `/execute-plan .agents/plans/dynamic-qr`. The commit that finishes phase 3 ends its body with `Closes #26`.
+Phase 2: delete a link's design with the link (phase 1 waits for the owner to accept decision 0035). Run `/execute-plan .agents/plans/dynamic-qr`. The commit that finishes phase 3 ends its body with `Closes #26`.

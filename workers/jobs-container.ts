@@ -1,6 +1,7 @@
 import { type Container, ContainerBuilder } from "diod";
 
 import { registerAccountsJobs } from "@/accounts/infrastructure/register-accounts";
+import { registerQrCodeJobs } from "@/qr-code/infrastructure/register-qr-code";
 import { Clock } from "@/shared/building-blocks";
 import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
 import { Logger } from "@/shared/observability";
@@ -17,5 +18,6 @@ export function jobsContainer(env: JobsEnv): Container {
 	builder.register(Logger).use(ConsoleLogger);
 	registerAccountsJobs(builder, env);
 	registerShortLinksJobs(builder, env);
+	registerQrCodeJobs(builder, env);
 	return builder.build({ autowire: false });
 }

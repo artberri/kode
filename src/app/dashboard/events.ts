@@ -1,5 +1,6 @@
 import type { ContainerBuilder } from "diod";
 
+import { DeleteAccountQrDesigns } from "@/qr-code/application/delete-account-qr-designs";
 import { EventPublisher } from "@/shared/events";
 import { InProcessEventPublisher } from "@/shared/events/infrastructure/in-process-event-publisher";
 import { Logger } from "@/shared/observability";
@@ -25,6 +26,8 @@ export function registerEventPublisher(builder: ContainerBuilder): void {
 							await container
 								.get(DeleteAccountShortLinks)
 								.execute({ accountId, limit: LINKS_DELETED_PER_RUN }),
+						async ({ accountId }) =>
+							await container.get(DeleteAccountQrDesigns).execute(accountId),
 					],
 				},
 				container.get(Logger),

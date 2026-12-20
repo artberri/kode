@@ -2,6 +2,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { type Container, ContainerBuilder } from "diod";
 
 import { registerAccounts } from "@/accounts/infrastructure/register-accounts";
+import { registerQrCode } from "@/qr-code/infrastructure/register-qr-code";
 import { Clock } from "@/shared/building-blocks";
 import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
 import { Logger } from "@/shared/observability";
@@ -22,5 +23,6 @@ export function requestContainer(): Container {
 	const { env } = getCloudflareContext();
 	registerAccounts(builder, env);
 	registerShortLinks(builder, env);
+	registerQrCode(builder, env);
 	return builder.build({ autowire: false });
 }
