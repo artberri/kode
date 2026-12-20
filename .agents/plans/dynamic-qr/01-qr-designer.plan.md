@@ -44,7 +44,7 @@ Make the generator's design options, preview and download one component, `QrDesi
 | 1   | The generator numbers its steps; a link's tab has no content step. | Audit  | Phase 1 | Resolved: `QrDesigner` numbers its sections only when asked (B2)                |
 | 2   | `src/app/hero.tsx` also calls `designQrCode`, with `QrContent`.    | Audit  | Phase 1 | Resolved: its path stays as is; checked by its page's tests and the screenshots |
 
-## Phase 1: Extract the QR designer from the generator
+## Phase 1: Extract the QR designer from the generator ✅
 
 **Description:** A pure extraction behind the generator's existing tests, plus the component's own tests for a fixed payload. Plan 02 is its first caller.
 
@@ -64,8 +64,8 @@ Make the generator's design options, preview and download one component, `QrDesi
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] With `run-app`: the home page's generator at 390 px and 1440 px, screenshots compared with `main`'s: no visible difference.
+- [x] With `run-app`: the home page's generator at 390 px and 1440 px, screenshots compared with `main`'s: no visible difference. (Checked in a session on 2026-12-20, against production, which is `main`: the same at both widths, no page errors.)
 
 ## Next step
 
-Phase 1 is built and passes `bun run qa`; what is left is the screenshot comparison of the Verify list, then plan 02.
+Every phase is done. Next on the board: plan 02, a short link's QR code.
