@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ShortLinkView } from "../../../application/short-link-view";
 import type { FormAction, StatusChangeAnswer } from "../../web/link-list-handlers";
-import { LinkQrView, LinkStatsView } from "../link-soon-views";
+import { stubThumbnail } from "../__testing__/stub-thumbnail";
+import { LinkStatsView, LinkTabView } from "../link-tab-views";
 
 const LINK: ShortLinkView = {
 	code: "abc234",
@@ -19,26 +20,47 @@ const LINK: ShortLinkView = {
 
 const pause = vi.fn<FormAction<StatusChangeAnswer<"paused">>>();
 const resume = vi.fn<FormAction<StatusChangeAnswer<"resumed">>>();
+const props = { link: LINK, pause, resume, thumbnail: stubThumbnail };
 
-describe.each([
-	{ View: LinkQrView, tab: "QR kodea", heading: "Laburdura honen QR kodea" },
-	{ View: LinkStatsView, tab: "Estatistikak", heading: "Laburdura honen estatistikak" },
-])("the link's $tab tab", ({ View, tab, heading }) => {
-	it("shows the link's header, with its tab marked", () => {
-		render(<View link={LINK} pause={pause} resume={resume} />);
+describe("the link's QR kodea tab", () => {
+	it("shows the link's header and its tab marked, around what the route gives", () => {
+		render(
+			<LinkTabView {...props} tab="qr">
+				<p>Diseinatzailea</p>
+			</LinkTabView>,
+		);
 
 		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("kode.eus/k/abc234");
 		expect(
 			within(screen.getByRole("navigation", { name: "Laburdura" })).getByRole("link", {
-				name: tab,
+				name: "QR kodea",
+			}),
+		).toHaveAttribute("aria-current", "page");
+		expect(screen.getByText("Diseinatzailea")).toBeVisible();
+		expect(
+			within(screen.getByRole("banner")).getByRole("link", {
+				name: "QR kodea: Udaberriko kontzertua",
+			}),
+		).toHaveAttribute("href", "/laburdurak/abc234/qr");
+	});
+});
+
+describe("the link's Estatistikak tab", () => {
+	it("shows the link's header, with its tab marked", () => {
+		render(<LinkStatsView {...props} />);
+
+		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("kode.eus/k/abc234");
+		expect(
+			within(screen.getByRole("navigation", { name: "Laburdura" })).getByRole("link", {
+				name: "Estatistikak",
 			}),
 		).toHaveAttribute("aria-current", "page");
 	});
 
 	it("says what is coming, and has nothing to press in its place", () => {
-		render(<View link={LINK} pause={pause} resume={resume} />);
+		render(<LinkStatsView {...props} />);
 
-		const panel = screen.getByRole("region", { name: heading });
+		const panel = screen.getByRole("region", { name: "Laburdura honen estatistikak" });
 		expect(panel).toHaveTextContent("laster");
 		expect(within(panel).queryByRole("button")).not.toBeInTheDocument();
 		expect(within(panel).queryByRole("link")).not.toBeInTheDocument();

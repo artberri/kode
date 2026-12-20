@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ShortLinkView } from "../../../application/short-link-view";
 import type { FormAction, PasteAnswer, StatusChangeAnswer } from "../../web/link-list-handlers";
+import { stubThumbnail } from "../__testing__/stub-thumbnail";
 import { LinksView, type LinksViewProps } from "../links-view";
 
 function link(code: string, title?: string): ShortLinkView {
@@ -34,6 +35,7 @@ function props(changes: Partial<LinksViewProps>): LinksViewProps {
 		next: undefined,
 		search: "",
 		deleted: false,
+		thumbnail: stubThumbnail,
 		...ACTIONS,
 		...changes,
 	};

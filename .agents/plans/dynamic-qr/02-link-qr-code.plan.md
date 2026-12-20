@@ -14,11 +14,11 @@ Give every short link its dynamic QR code: `HTTPS://KODE.EUS/Q/<CODE>` in alphan
 - **B2.** That payload is written in alphanumeric mode: at error correction Q, a 6-character code gives a 25-module code (version 2) where byte mode would give 29, and a 30-character code with hyphens gives 33 where byte mode would give 37. — _proved by:_ `src/qr-code/infrastructure/__tests__/qrcode-generator-encoder.test.ts` "writes a short link's address in alphanumeric mode…"
 - **B3.** The anonymous generator's codes don't change: every content type is still written in byte mode, with the same matrix as before. — _proved by:_ `src/qr-code/infrastructure/__tests__/qrcode-generator-encoder.bytes.test.ts` "still gives %s the same matrix"
 - **B4.** Scanned with the iPhone and Android cameras, a downloaded code opens `kode.eus/q/<code>` and lands on the link's destination. — _manual: a real phone (sign-off). A code made locally points at production (D3), so the check uses a link created in production and a local link with the same chosen code._
-- **B5.** The QR kodea tab of an owned link shows the link's header and tabs, a line naming the address the code holds, and the designer on the default design (frame text "Eskaneatu"), and downloads `kode-<code>.png`, `.svg` or `.webp`. — _proved by:_
-- **B6.** A paused link's tab works in full. A blocked link's tab shows the designer with download disabled and a notice that a blocked link's code leads to `kode.eus/esteka-blokeatuta`. — _proved by:_
-- **B7.** Each link card and the link's header show the link's code as a thumbnail in the default design, drawn in the browser, which opens the QR kodea tab and keeps its accessible name (`dashboard_link_qr_thumbnail`). Until it is drawn, and without JavaScript, the thumbnail is a still placeholder of the same size, a grey QR outline with no spinner, with the same link and name. — _proved by:_
+- **B5.** The QR kodea tab of an owned link shows the link's header and tabs, a line naming the address the code holds, and the designer on the default design (frame text "Eskaneatu"), and downloads `kode-<code>.png`, `.svg` or `.webp`. — _proved by:_ `src/qr-code/infrastructure/ui/__tests__/link-qr-designer.test.tsx` "names the address the code holds…" and "downloads kode-<code>.png"; `src/short-links/infrastructure/ui/__tests__/link-tab-views.test.tsx` "shows the link's header and its tab marked…"
+- **B6.** A paused link's tab works in full. A blocked link's tab shows the designer with download disabled and a notice that a blocked link's code leads to `kode.eus/esteka-blokeatuta`. — _proved by:_ `link-qr-designer.test.tsx` "keeps the download off for a blocked link…" (a paused link is the active path: the designer takes only `downloadable`)
+- **B7.** Each link card and the link's header show the link's code as a thumbnail in the default design without its frame (`frame: "none"`, so no frame text; colours, dots and corners kept), drawn in the browser, which opens the QR kodea tab and keeps its accessible name (`dashboard_link_qr_thumbnail`). Until it is drawn, and without JavaScript, the thumbnail is a still placeholder of the same size, a grey QR outline with no spinner, with the same link and name. — _proved by:_ `src/qr-code/infrastructure/ui/__tests__/link-qr-thumbnail.test.tsx` (three tests); `short-link-card.test.tsx` "opens the link's QR tab from its thumbnail and its menu"; `short-link-header.test.tsx` "opens the QR tab from its QR thumbnail"
 - **B8.** Another account's code, or an unknown one, still answers the 404 page on the tab. — _proved by:_ (existing `ownedLink` tests)
-- **B9.** The QR kodeak section's "laster" panel is titled "QR kode dinamikoak". — _proved by:_
+- **B9.** The QR kodeak section's "laster" panel is titled "QR kode dinamikoak". — _proved by:_ `src/app/dashboard/(signed-in)/qr-kodeak/__tests__/page.test.tsx` "says QR codes you can change are coming soon"
 
 ## Context
 
@@ -48,7 +48,7 @@ Give every short link its dynamic QR code: `HTTPS://KODE.EUS/Q/<CODE>` in alphan
 
 - **Payload:** `linkQrPayload(code)` in qr-code's `domain/`, `HTTPS://KODE.EUS/Q/` + the code in uppercase. The host is a constant, never read from the request (D3). A code's characters (`a-z`, `0-9`, `-`; `SHORT_LINK_CODE_ALPHABET` and `parseShortLinkCode` in short-links) are all in the alphanumeric set once uppercased; qr-code can't import short-links, so its unit test proves it on its own copy of the rule's edge cases.
 - **Encoder port:** `QrMatrixEncoder.encode` takes the mode (`"byte"` or `"alphanumeric"`), `"byte"` by default, so every existing caller keeps byte mode. `QrcodeGeneratorEncoder` passes `"Alphanumeric"` to `addData` for it.
-- **Thumbnail:** `LinkQrThumbnail` (qr-code `infrastructure/ui/`, a client component, D5 as changed in the audit) takes the code and a design and draws the code as inline SVG in the browser, as `QrPreview` does, at 76 or 96 px; the server renders only its placeholder, the grey QR outline of today's `QrSoonThumbnail` without "laster", so the page doesn't jump and the server's 10 ms CPU budget isn't spent drawing up to 50 codes. `ShortLinkCard` and `ShortLinkHeader` take the thumbnail as a node or a render prop from the route, so short-links never imports qr-code; `QrSoonThumbnail` is deleted.
+- **Thumbnail:** `LinkQrThumbnail` (qr-code `infrastructure/ui/`, a client component, D5 as changed in the audit) takes the code and draws it as inline SVG in the browser in the default design with `frame: "none"`, as `QrPreview` does, at 76 or 96 px; the server renders only its placeholder, the grey QR outline of today's `QrSoonThumbnail` without "laster", so the page doesn't jump and the server's 10 ms CPU budget isn't spent drawing up to 50 codes. `ShortLinkCard` and `ShortLinkHeader` take the thumbnail as a node or a render prop from the route, so short-links never imports qr-code; `QrSoonThumbnail` is deleted.
 - **Tab:** `LinkSoonView` becomes a frame that takes its body as children (`LinkTabView`); the QR route fills it with `LinkQrDesigner` (qr-code `infrastructure/ui/`, a client component over plan 01's `QrDesigner`), given the code and whether downloads are allowed (not blocked). `LinkStatsView` keeps its "laster" panel.
 - **Copy:** new `dashboard_link_qr_address` ("QR honek {address} du. Laburduraren helburua aldatzen baduzu, QR berak beste orri batera eramango du: ez duzu berriro inprimatu behar."), `dashboard_link_qr_opens` ("Eskaneatzean: {host} irekiko du."), `dashboard_link_qr_blocked` (drafted); `dashboard_link_qr_soon_title` and `_text` go; `dashboard_qr_codes_soon_title` becomes "QR kode dinamikoak". The address is a parameter.
 - **CSP:** unchanged: inline SVG, files made in the browser.
@@ -98,24 +98,24 @@ Give every short link its dynamic QR code: `HTTPS://KODE.EUS/Q/<CODE>` in alphan
 
 **Outside-in TDD checklist:**
 
-- [ ] Component test (B5, B6): `LinkQrDesigner`: the address line, the default design, downloads `kode-<code>.png` through the in-memory saver; disabled download and the notice when blocked; works when paused
-- [ ] Component test (B7): `ShortLinkCard` and `ShortLinkHeader` render the thumbnail they're given inside a link to the QR tab, with its accessible name
-- [ ] Component test (B7): `LinkQrThumbnail` renders its placeholder, link and name, then the SVG with the default design's colours for `linkQrPayload(code)`
-- [ ] Component test (B9): the QR kodeak page's "laster" title
+- [x] Component test (B5, B6): `LinkQrDesigner`: the address line, the default design, downloads `kode-<code>.png` through the in-memory saver; disabled download and the notice when blocked; works when paused
+- [x] Component test (B7): `ShortLinkCard` and `ShortLinkHeader` render the thumbnail they're given inside a link to the QR tab, with its accessible name
+- [x] Component test (B7): `LinkQrThumbnail` renders its placeholder, link and name, then the SVG with the default design's colours and no frame for `linkQrPayload(code)`
+- [x] Component test (B9): the QR kodeak page's "laster" title
 
 **To-do:**
 
-- [ ] `LinkQrDesigner` and `LinkQrThumbnail` in `src/qr-code/infrastructure/ui/`
-- [ ] `LinkTabView` from `LinkSoonView`; the QR route composes it with `LinkQrDesigner`
-- [ ] Thumbnail slot on `ShortLinkCard`, `ShortLinkHeader` and the views that render them; wire `LinkQrThumbnail` through `LinksView`, `LinkPageView` and `LinkTabView`, from the routes `laburdurak/`, `laburdurak/[code]/`, `laburdurak/[code]/qr/` and `laburdurak/[code]/estatistikak/`; delete `QrSoonThumbnail`
-- [ ] Messages under `dashboard_link_qr_…` and the "laster" title (contract above)
-- [ ] If a shared component or token changes, update `design-system/` with it (README, preview) — none expected
+- [x] `LinkQrDesigner` and `LinkQrThumbnail` in `src/qr-code/infrastructure/ui/`
+- [x] `LinkTabView` from `LinkSoonView`; the QR route composes it with `LinkQrDesigner`
+- [x] Thumbnail slot on `ShortLinkCard`, `ShortLinkHeader` and the views that render them; wire `LinkQrThumbnail` through `LinksView`, `LinkPageView` and `LinkTabView`, from the routes `laburdurak/`, `laburdurak/[code]/`, `laburdurak/[code]/qr/` and `laburdurak/[code]/estatistikak/`; delete `QrSoonThumbnail`
+- [x] Messages under `dashboard_link_qr_…` and the "laster" title (contract above)
+- [x] If a shared component or token changes, update `design-system/` with it (README, preview) — none expected
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [ ] With `run-app` on `bun run dev`: the screens of the sign-off, screenshotted at both widths for the pull request.
 
 ## Next step
 
-Phase 2: design and download a link's QR code on its tab. Run `/execute-plan .agents/plans/dynamic-qr`.
+Phase 2 is built and its checks pass; what is left is the sign-off: the screenshots and the real-phone scan (B4). Merge its pull request, then the plan is complete.

@@ -5,6 +5,7 @@ import type { ShortLinkView } from "../../application/short-link-view";
 import type { LinkPageNotice } from "../web/paths";
 import { LinkStatusGroup } from "./link-status-group";
 import { LinkStatusProvider, type LinkStatusProviderProps } from "./link-status-switch";
+import type { LinkThumbnail } from "./link-thumbnail";
 import { ShortLinkForm, type ShortLinkFormProps } from "./short-link-form";
 import { ShortLinkHeader } from "./short-link-header";
 import { ShortLinkTabs } from "./short-link-tabs";
@@ -16,6 +17,8 @@ export interface LinkPageViewProps {
 	readonly edit: ShortLinkFormProps["action"];
 	readonly pause: LinkStatusProviderProps["pause"];
 	readonly resume: LinkStatusProviderProps["resume"];
+	/** Draws the header's QR thumbnail. */
+	readonly thumbnail: LinkThumbnail;
 }
 
 const NOTICES: { readonly [Notice in LinkPageNotice]: () => string } = {
@@ -27,7 +30,7 @@ const NOTICES: { readonly [Notice in LinkPageNotice]: () => string } = {
  * /laburdurak/<code>, its Laburdura tab: the link's header, its tabs, the edit form, and the
  * Egoera group to pause or delete it.
  */
-export function LinkPageView({ link, notice, edit, pause, resume }: LinkPageViewProps) {
+export function LinkPageView({ link, notice, edit, pause, resume, thumbnail }: LinkPageViewProps) {
 	return (
 		<LinkStatusProvider
 			code={link.code}
@@ -40,7 +43,7 @@ export function LinkPageView({ link, notice, edit, pause, resume }: LinkPageView
 			{link.status === "blocked" && (
 				<Notice tone="warning">{m.dashboard_link_blocked_notice()}</Notice>
 			)}
-			<ShortLinkHeader link={link} />
+			<ShortLinkHeader link={link} thumbnail={thumbnail} />
 			<ShortLinkTabs code={link.code} current="link" />
 			<div className="rounded-[28px] border-firm border-ink bg-surface-raised p-5 sm:p-8">
 				<ShortLinkForm mode="edit" action={edit} link={link} />

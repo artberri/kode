@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ShortLinkView } from "../../../application/short-link-view";
 import type { FormAction, StatusChangeAnswer } from "../../web/link-list-handlers";
+import { stubThumbnail } from "../__testing__/stub-thumbnail";
 import { ShortLinkCard } from "../short-link-card";
 
 const LINK: ShortLinkView = {
@@ -26,7 +27,14 @@ function linkWith(changes: Partial<ShortLinkView>): ShortLinkView {
 }
 
 function renderCard(changes: Partial<ShortLinkView> = {}) {
-	return render(<ShortLinkCard link={linkWith(changes)} pause={pause} resume={resume} />);
+	return render(
+		<ShortLinkCard
+			link={linkWith(changes)}
+			pause={pause}
+			resume={resume}
+			thumbnail={stubThumbnail}
+		/>,
+	);
 }
 
 function card(): HTMLElement {
@@ -140,7 +148,7 @@ describe("ShortLinkCard", () => {
 		renderCard();
 
 		expect(
-			within(card()).getByRole("link", { name: "QR kodea: Udaberriko kontzertua (laster)" }),
+			within(card()).getByRole("link", { name: "QR kodea: Udaberriko kontzertua" }),
 		).toHaveAttribute("href", "/laburdurak/abc234/qr");
 		expect(within(menu()).getByRole("link", { name: "QR kodea" })).toHaveAttribute(
 			"href",

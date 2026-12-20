@@ -35,6 +35,8 @@ export interface QrDesignerProps extends QrAdapterProps {
 	readonly previewLabel: (result: DesignQrCodeResult) => string;
 	/** What scanning does, shown under the preview; without it, only the density shows. */
 	readonly scanSentence?: ((encoded: EncodedContent) => string) | undefined;
+	/** Keep the download button off even though the code is ready: a blocked link's code. */
+	readonly downloadDisabled?: boolean | undefined;
 	/** Number its sections: 2 for the design and 3 for the download. */
 	readonly numbered?: boolean | undefined;
 	/** Above the design in the card's main half, given the code's state: the generator's content. */
@@ -63,6 +65,58 @@ function useDesignedCode(
 	return { design, changeDesign, dependencies, ...preview };
 }
 
+/** The download step with its preview, rebuilt only when something it shows changes. */
+function useDownloadSide(
+	{
+		source,
+		fileBase,
+		privacy,
+		previewLabel,
+		scanSentence,
+		numbered = false,
+		downloadDisabled = false,
+	}: Pick<
+		QrDesignerProps,
+		| "source"
+		| "fileBase"
+		| "privacy"
+		| "previewLabel"
+		| "scanSentence"
+		| "numbered"
+		| "downloadDisabled"
+	>,
+	{
+		design,
+		result,
+		svg,
+		dependencies,
+	}: Pick<ReturnType<typeof useDesignedCode>, "design" | "result" | "svg" | "dependencies">,
+) {
+	const name = previewLabel(result);
+	const preview = useMemo(
+		() => <QrPreview label={name} result={result} svg={svg} scanSentence={scanSentence} />,
+		[name, result, svg, scanSentence],
+	);
+	const ready = result.status === "ready" && !downloadDisabled;
+	const side = useMemo(
+		() => (
+			<DownloadStep
+				content={source}
+				fileBase={fileBase}
+				design={design}
+				ready={ready}
+				preview={preview}
+				privacy={privacy}
+				step={numbered ? 3 : undefined}
+				dependencies={dependencies}
+			/>
+		),
+		[source, fileBase, design, ready, preview, privacy, numbered, dependencies],
+	);
+
+	return side;
+}
+
 /**
  * The design options, the preview and the download for one code, in the generator's ticket card.
  * It has no content step: its caller says what the code holds.
@@ -77,6 +131,7 @@ export function QrDesigner({
 	previewLabel,
 	scanSentence,
 	numbered = false,
+	downloadDisabled = false,
 	lead,
 	...adapters
 }: QrDesignerProps) {
@@ -84,27 +139,11 @@ export function QrDesigner({
 		{ source, openingDesign, onDesignChange },
 		adapters,
 	);
-	const name = previewLabel(result);
-	const preview = useMemo(
-		() => <QrPreview label={name} result={result} svg={svg} scanSentence={scanSentence} />,
-		[name, result, svg, scanSentence],
+	const side = useDownloadSide(
+		{ source, fileBase, privacy, previewLabel, scanSentence, numbered, downloadDisabled },
+		{ design, result, svg, dependencies },
 	);
-	const side = useMemo(
-		() => (
-			<DownloadStep
-				content={source}
-				fileBase={fileBase}
-				design={design}
-				ready={result.status === "ready"}
-				preview={preview}
-				privacy={privacy}
-				step={numbered ? 3 : undefined}
-				dependencies={dependencies}
-			/>
-		),
-		[source, fileBase, design, result.status, preview, privacy, numbered, dependencies],
-	);
-
+	const step = numbered ? 2 : undefined;
 	return (
 		<TicketCard label={label} side={side}>
 			{lead?.(result)}
@@ -112,7 +151,7 @@ export function QrDesigner({
 				design={design}
 				undrawable={undrawable}
 				onChange={changeDesign}
-				step={numbered ? 2 : undefined}
+				step={step}
 			/>
 		</TicketCard>
 	);
