@@ -50,7 +50,8 @@ export type ShortLinksBindings = ShortLinksJobsBindings &
 /**
  * Adds the short-links slice's use cases and adapters to a container built for one request, from
  * that request's bindings (docs/decisions/0022-command-query-classes-and-diod.md). The composition
- * root registers what every slice shares, `Clock` and `Logger`.
+ * root registers what every slice shares, `Clock` and `Logger`, and the `EventPublisher` that
+ * `DeleteShortLink` needs: diod's `build()` fails without it, even where no link is deleted.
  */
 export function registerShortLinks(builder: ContainerBuilder, env: ShortLinksBindings): void {
 	registerStores(builder, env);
