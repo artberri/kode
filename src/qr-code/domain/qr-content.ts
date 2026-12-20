@@ -1,5 +1,6 @@
 import type { InvalidLinkReason } from "./parse-link";
 import type { InvalidPhoneReason } from "./phone-number";
+import type { QrEncodingMode } from "./qr-matrix";
 
 /** Every kind of content a code can hold, in the order the page offers them. */
 export const QR_CONTENT_TYPES = [
@@ -156,6 +157,8 @@ export type ContentOf<Type extends QrContent["type"]> = Extract<QrContent, { typ
 export interface FixedPayload {
 	readonly type: "payload";
 	readonly payload: string;
+	/** How it is written into the code: `byte` when left out. */
+	readonly mode?: QrEncodingMode | undefined;
 }
 
 /** The text a code holds, with what the UI needs to describe it, per type. */

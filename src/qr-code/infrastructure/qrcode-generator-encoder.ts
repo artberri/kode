@@ -1,7 +1,7 @@
 import createQrCode from "qrcode-generator";
 
 import type { QrMatrixEncoder } from "../application/qr-matrix-encoder";
-import type { QrMatrix } from "../domain/qr-matrix";
+import type { QrEncodingMode, QrMatrix } from "../domain/qr-matrix";
 
 const UTF8 = new TextEncoder();
 
@@ -17,12 +17,16 @@ function utf8Bytes(text: string): string {
 /**
  * Encodes with `qrcode-generator`: the smallest version that fits, at error correction level Q
  * (25%), which leaves room for rounded and diamond dots. The text is written as UTF-8 bytes, so
- * accents and symbols read back exactly.
+ * accents and symbols read back exactly. A short link's address is written in alphanumeric mode.
  */
 export class QrcodeGeneratorEncoder implements QrMatrixEncoder {
-	encode(text: string): QrMatrix {
+	encode(text: string, mode: QrEncodingMode = "byte"): QrMatrix {
 		const code = createQrCode(0, "Q");
-		code.addData(utf8Bytes(text), "Byte");
+		if (mode === "alphanumeric") {
+			code.addData(text, "Alphanumeric");
+		} else {
+			code.addData(utf8Bytes(text), "Byte");
+		}
 		code.make();
 		const size = code.getModuleCount();
 		return Array.from({ length: size }, (_, row) =>

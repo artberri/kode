@@ -22,6 +22,10 @@ The scanners tested so far: the iPhone camera, Google Lens on Android, and the s
 | Kokapena                  | Google Maps and OpenStreetMap links open the right place on the iPhone camera and Google Lens.                                                                                  | —                                                                                                                                                                                       |
 | Sare sozialak             | Profile links open the profile, or the network's app, on the iPhone camera and Google Lens.                                                                                     | —                                                                                                                                                                                       |
 
+## A short link's code
+
+- **The address is uppercase, `HTTPS://KODE.EUS/Q/<CODE>`,** so QR's alphanumeric mode holds it: a smaller, less dense code. Phone cameras open it as a link, and the redirect lowercases the path, so `/Q/ABC234` reaches `/q/abc234`. A lowercase letter or a query string would leave alphanumeric mode: `scanner-compatibility.test.ts` guards it. The real-phone check is pending (plan `dynamic-qr/02`, phase 2).
+
 ## Ekitaldia: what was tried
 
 Tested on 2026-11-29 with Google Lens and the Mi scanner:

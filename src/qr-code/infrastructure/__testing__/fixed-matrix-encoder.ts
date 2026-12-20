@@ -1,5 +1,10 @@
 import type { QrMatrixEncoder } from "../../application/qr-matrix-encoder";
-import { FINDER_SIZE, isInFinder, type QrMatrix } from "../../domain/qr-matrix";
+import {
+	FINDER_SIZE,
+	isInFinder,
+	type QrEncodingMode,
+	type QrMatrix,
+} from "../../domain/qr-matrix";
 
 const SIZE = 21;
 
@@ -27,9 +32,11 @@ function fixedModule(row: number, column: number): boolean {
  */
 export class FixedMatrixEncoder implements QrMatrixEncoder {
 	readonly encoded: string[] = [];
+	readonly modes: QrEncodingMode[] = [];
 
-	encode(text: string): QrMatrix {
+	encode(text: string, mode: QrEncodingMode = "byte"): QrMatrix {
 		this.encoded.push(text);
+		this.modes.push(mode);
 		return Array.from({ length: SIZE }, (_, row) =>
 			Array.from({ length: SIZE }, (_unused, column) => fixedModule(row, column)),
 		);

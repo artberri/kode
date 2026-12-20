@@ -1,5 +1,5 @@
 import { type Contrast, contrastOf } from "../domain/contrast";
-import { encodeSource } from "../domain/encode-content";
+import { encodeSource, encodingModeOf } from "../domain/encode-content";
 import type { ContentProblem, EncodedContent, FixedPayload, QrContent } from "../domain/qr-content";
 import type { QrDesign } from "../domain/qr-design";
 import type { OutlineFrameText } from "../domain/qr-frames";
@@ -41,7 +41,7 @@ export function designQrCode(
 		return encoding;
 	}
 	const { encoded } = encoding;
-	const matrix = encoder.encode(encoded.payload);
+	const matrix = encoder.encode(encoded.payload, encodingModeOf(content));
 	return {
 		status: "ready",
 		encoded,

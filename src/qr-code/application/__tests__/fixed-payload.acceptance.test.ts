@@ -56,4 +56,54 @@ describe("a ready payload", () => {
 		expect(result).toEqual({ status: "saved", fileName: "kode-nire-esteka.png" });
 		expect(saver.saved.map((file) => file.name)).toEqual(["kode-nire-esteka.png"]);
 	});
+
+	it("writes a payload in byte mode unless it asks for another", () => {
+		const encoder = new FixedMatrixEncoder();
+		designQrCode(
+			{ content: { type: "payload", payload: "kode.eus" }, design: DESIGN },
+			{ encoder },
+		);
+		designQrCode(
+			{
+				content: {
+					type: "payload",
+					payload: "HTTPS://KODE.EUS/Q/ABC",
+					mode: "alphanumeric",
+				},
+				design: DESIGN,
+			},
+			{ encoder },
+		);
+		designQrCode(
+			{ content: { type: "text", text: "HTTPS://KODE.EUS/Q/ABC" }, design: DESIGN },
+			{ encoder },
+		);
+
+		expect(encoder.modes).toEqual(["byte", "alphanumeric", "byte"]);
+	});
+
+	it("exports a payload in the mode it asks for", async () => {
+		const encoder = new FixedMatrixEncoder();
+
+		await exportQrCode(
+			{
+				content: {
+					type: "payload",
+					payload: "HTTPS://KODE.EUS/Q/ABC",
+					mode: "alphanumeric",
+				},
+				typeName: "abc",
+				design: DESIGN,
+				format: "svg",
+			},
+			{
+				encoder,
+				rasterizer: new FakeImageRasterizer({ webp: true }),
+				saver: new InMemoryFileSaver(),
+				outliner: new BoxFrameTextOutliner(),
+			},
+		);
+
+		expect(encoder.modes).toEqual(["alphanumeric"]);
+	});
 });
