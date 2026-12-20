@@ -123,7 +123,7 @@ After a factory run's OCR review and fixes, a separate job decides whether its p
 - [ ] The owner creates the GitHub App (no webhook; Contents and Pull requests read and write; installed on `kode` only) and stores its id and private key as secrets
 - [ ] In `on` mode, mint a token with `actions/create-github-app-token` and run `gh pr merge --auto --squash --match-head-commit <judged sha>`
 - [ ] Outside `on`, or on `needs-owner`, run `gh pr merge --disable-auto` on the pull request; document in `docs/DEPLOYMENT.md` one command that disarms every open factory pull request
-- [ ] Accept the decision record; update `AGENTS.md`, the deliver skill's Unattended runs, `create-plan`'s Autopilot plans (the marker) and `docs/DEPLOYMENT.md`
+- [ ] Accept the decision record (the owner accepted it on 2026-12-20, with phase 1); update `AGENTS.md`, the deliver skill's Unattended runs, `create-plan`'s Autopilot plans (the marker) and `docs/DEPLOYMENT.md`
 - [ ] Tune the red lines and limits from the shadow data
 
 **Verify:**

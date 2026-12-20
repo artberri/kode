@@ -1,6 +1,6 @@
 # 0036: Risk-gated merges for factory pull requests
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
@@ -14,11 +14,11 @@ The practice this follows: deterministic red lines no model can override (size, 
 - **Opt-in per plan:** `**Automerge:** low-risk` above a plan's or a board's first section, read like `**Autopilot:** on` ([0029](0029-autopilot-per-plan.md)). Without it a pull request needs the owner, and the verdict still lists the other reasons.
 - **The gate comes from `main`.** The job checks out the default branch, reads the pull request through the API as data and installs nothing, so a pull request can't change the rules that judge it. It reads the plan's marker from the default branch too, so a run can't opt its own pull request in, and the skills that drive the factory (`.agents/skills/`, linked from `.claude/skills`) are red lines.
 - **Shadow first.** `FACTORY_AUTOMERGE` is `off`, `shadow` (the default) or `on`. Shadow leaves one comment and one label (`gate:would-merge` or `gate:needs-owner`) per pull request, replaced on each verdict. Nothing merges until the owner has compared the verdicts with their own merges and sets `on`.
-- **Later phases of the plan** add an independent Claude judge whose risk is combined with the script's, the higher winning, and the auto-merge itself, with a token that lets the merge start the deploy and the next phase. Accepting this record is part of that last phase; until then the owner merges every pull request.
+- **Later phases of the plan** add an independent Claude judge whose risk is combined with the script's, the higher winning, and the auto-merge itself, with a token that lets the merge start the deploy and the next phase. Until that phase sets `FACTORY_AUTOMERGE` to `on`, the owner merges every pull request.
 
 ## Consequences
 
 - Shadow mode changes no merge: it adds a comment, a label and one more incremental OCR review after fixes, which count against the subscription's limits.
 - The red lines and limits are guesses until the shadow data tunes them. They live as constants in the script, changed in a pull request that is itself a red line.
 - A factory that reads `AGENTS.md` could shape its pull requests to pass the gate. The judge and the shadow comparison are what watch for it.
-- Supersedes [0014](0014-unattended-plan-execution.md)'s rule that the owner merges every factory pull request, for gated pull requests only, once this record is accepted.
+- Supersedes [0014](0014-unattended-plan-execution.md)'s rule that the owner merges every factory pull request, for gated pull requests only, once `FACTORY_AUTOMERGE` is `on`.
