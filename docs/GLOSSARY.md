@@ -50,7 +50,7 @@ The signed-in part of KODE, where a person will manage their short links, bio pa
 
 ### Data export
 
-A copy of everything personal KODE holds about one account, downloaded as JSON from its settings: what the person gave and what was observed about them, never a secret, and never visit stats. Each slice gives its own part under a key of its own, `ExportPart`, put together by `assembleExport` ([src/app/dashboard/(signed-in)/ezarpenak/esportatu/data-export.ts](<../src/app/dashboard/(signed-in)/ezarpenak/esportatu/data-export.ts>)); the accounts slice's part is `ExportAccountData` ([src/accounts/application/export-account-data.ts](../src/accounts/application/export-account-data.ts)), and the short-links slice's, under `shortLinks`, `ExportShortLinkData` ([src/short-links/application/export-short-link-data.ts](../src/short-links/application/export-short-link-data.ts)). Basque: _Zure datuak_; the file is `kode-datuak-<YYYY-MM-DD>.json`.
+A copy of everything personal KODE holds about one account, downloaded as JSON from its settings: what the person gave and what was observed about them, never a secret, and never visit stats. Each slice gives its own part under a key of its own, `ExportPart`, put together by `assembleExport` ([src/app/dashboard/(signed-in)/ezarpenak/esportatu/data-export.ts](<../src/app/dashboard/(signed-in)/ezarpenak/esportatu/data-export.ts>)); the accounts slice's part is `ExportAccountData` ([src/accounts/application/export-account-data.ts](../src/accounts/application/export-account-data.ts)), and the short-links slice's, under `shortLinks`, `ExportShortLinkData` ([src/short-links/application/export-short-link-data.ts](../src/short-links/application/export-short-link-data.ts)), and the qr-code slice's, under `qrDesigns`, `ExportQrDesignData` ([src/qr-code/application/export-qr-design-data.ts](../src/qr-code/application/export-qr-design-data.ts)). Basque: _Zure datuak_; the file is `kode-datuak-<YYYY-MM-DD>.json`.
 
 ### Density
 
@@ -91,6 +91,10 @@ A number in international format: a country (ISO 3166-1 alpha-2), whose calling 
 ### QR code
 
 The code KODE draws from a payload and a design. Code: `QrMatrix` ([src/qr-code/domain/qr-matrix.ts](../src/qr-code/domain/qr-matrix.ts)), `renderQrSvg` ([src/qr-code/domain/render-qr-svg.ts](../src/qr-code/domain/render-qr-svg.ts)). Basque: _QR kodea_.
+
+### QR design
+
+Everything people choose about how a code looks (frame, dots, corners, colours and frame text), which a short link keeps as its saved design, in a stored shape that has a version, so later designers can change their options without breaking saved designs ([decision 0035](decisions/0035-saved-qr-designs.md)). Code: `QrDesign` ([src/qr-code/domain/qr-design.ts](../src/qr-code/domain/qr-design.ts)); saved, `LinkQrDesign` ([src/qr-code/domain/link-qr-design.ts](../src/qr-code/domain/link-qr-design.ts)), kept through `LinkQrDesignRepository` by the link's code; the version, `QR_DESIGN_VERSION`, with one frozen type per version and `upgradeStoredDesign` ([src/qr-code/domain/stored-design/index.ts](../src/qr-code/domain/stored-design/index.ts)). A design that can't be read (a corrupt row, a newer version, one that fails today's checks) is `unreadable`. Basque: _Diseinua_; the version has none.
 
 ### QR generator
 

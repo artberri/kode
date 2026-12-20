@@ -1,5 +1,6 @@
 import { CurrentSession } from "@/accounts/application/current-session";
 import { ExportAccountData } from "@/accounts/application/export-account-data";
+import { ExportQrDesignData } from "@/qr-code/application/export-qr-design-data";
 import { Clock } from "@/shared/building-blocks";
 import { runWithContext } from "@/shared/observability";
 import { ExportShortLinkData } from "@/short-links/application/export-short-link-data";
@@ -17,9 +18,11 @@ export async function GET(): Promise<Response> {
 		const container = requestContainer();
 		const accountData = container.get(ExportAccountData);
 		const shortLinkData = container.get(ExportShortLinkData);
+		const qrDesignData = container.get(ExportQrDesignData);
 		const parts: readonly ExportPart[] = [
 			async (accountId) => (await accountData.execute(accountId)) ?? {},
 			async (accountId) => await shortLinkData.execute(accountId),
+			async (accountId) => await qrDesignData.execute(accountId),
 		];
 		return await handleExport(
 			container.get(CurrentSession),

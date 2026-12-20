@@ -1,3 +1,4 @@
+// oxlint-disable import/max-dependencies -- it imports each job
 import type { Container } from "diod";
 
 import { DeleteExpiredChallenges } from "@/accounts/application/delete-expired-challenges";
@@ -9,6 +10,7 @@ import { RecheckDestinations } from "@/short-links/application/recheck-destinati
 
 import { jobsContainer } from "./jobs-container";
 import { BLOCKLIST_CRON } from "./jobs-crons";
+import { reconcileQrDesigns } from "./qr-design-reconciliation";
 import { reconcileShortLinks } from "./short-link-reconciliation";
 
 // The jobs Worker's entry (docs/decisions/0024-jobs-worker.md): a composition root, like a route in
@@ -24,6 +26,7 @@ const DAILY_JOBS: readonly ((container: Container) => Promise<unknown>)[] = [
 	async (container) => await container.get(DeleteOldEmailRequests).execute(),
 	async (container) => await container.get(DeleteOldShortLinkCreations).execute(),
 	reconcileShortLinks,
+	reconcileQrDesigns,
 ];
 
 /** Throws the first error of the settled jobs, if any, so the cron's status shows the run failed. */

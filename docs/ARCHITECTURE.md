@@ -72,13 +72,13 @@ Cloudflare **D1** (SQLite) for accounts, sessions, bio pages, short links, QR de
 - `accounts` (email), `sessions` and `email_challenges`: #11, shaped by [decision 0018](decisions/0018-accounts-and-sign-in.md)
 - `bio_pages` (account_id, username, display_name, bio, avatar_key, theme, published): #28
 - `short_links` (account_id, code, destination, title, utm_*, status, bio_page_id, position): #17. A bio page button is a short link with `bio_page_id` set, and `position` is set exactly then; there is no `kind` column. Never `links`, which clashes with the Esteka content type ([GLOSSARY.md](GLOSSARY.md)).
-- `qr_designs` (short_link_id, JSON settings): #26
+- `qr_designs` (account_id, short_link_code, JSON design, design_version): #26. Belongs to the qr-code slice and is keyed by the link's code, which is never reused, with no foreign key to `short_links` ([decision 0035](decisions/0035-saved-qr-designs.md)).
 - `abuse_reports`: #22
 - `stats_hourly` (target, hour, hit kind, `hits`, breakdowns as JSON maps) and `stats_daily` (target, day, hit kind, `visitors`), each target a `short_link_id` or a `bio_page_id`: #39, shaped by [decision 0013](decisions/0013-stats-totals-shape.md)
 
 There is no `reserved_words` table: reserved words are computed in code from the slug table and fixed lists (#8, [URLS.md](URLS.md)).
 
-**R2** for avatars and exported QR images. **KV** for the redirect lookup only.
+**R2** for avatars. QR exports are made in the browser and never stored (decision 0035). **KV** for the redirect lookup only.
 
 ### Stats pipeline
 
