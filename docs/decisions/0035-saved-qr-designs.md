@@ -1,6 +1,6 @@
 # 0035: Save a short link's QR design in the qr-code slice, versioned
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

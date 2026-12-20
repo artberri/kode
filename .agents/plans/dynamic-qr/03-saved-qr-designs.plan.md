@@ -152,4 +152,4 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 
 ## Next step
 
-Phase 2: delete a link's design with the link (phase 1 waits for the owner to accept decision 0035). Run `/execute-plan .agents/plans/dynamic-qr`. The commit that finishes phase 3 ends its body with `Closes #26`.
+Phase 2: delete a link's design with the link (the owner accepted decision 0035). Run `/execute-plan .agents/plans/dynamic-qr`. The commit that finishes phase 3 ends its body with `Closes #26`.
