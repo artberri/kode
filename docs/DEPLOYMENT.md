@@ -100,6 +100,14 @@ The [`factory` workflow](../.github/workflows/factory.yml) runs plans marked `**
 
 A run that fails, times out after 60 minutes (its wait included) or is cancelled leaves its work on a draft labelled `needs-input` with a link to its log. A run that ends with a pull request no OCR review has looked at turns it back into a draft labelled `needs-input`, with a comment saying so ([`scripts/factory/check-review.sh`](../scripts/factory/check-review.sh)). The owner merges every factory pull request; runs never merge.
 
+### Reading a run's transcripts
+
+Every run that starts Claude Code keeps its transcripts as an artifact named `transcripts-<run id>-<attempt>`, encrypted with [age](https://age-encryption.org) to the public keys in [`scripts/factory/transcripts.recipients`](../scripts/factory/transcripts.recipients), and kept 90 days ([decision 0034](decisions/0034-encrypted-factory-transcripts.md)). The repository is public, so anyone signed in can download the file, but only a key's owner can open it.
+
+- **Fetch them** with `scripts/factory/fetch-transcripts.sh [runs]` (default 30), which needs `gh` and `age` and the private key at `~/.config/age/kode-factory.key` (or `KODE_FACTORY_AGE_KEY`). It skips runs it already has, and writes under `~/.local/share/kode/factory-transcripts` (or `KODE_FACTORY_TRANSCRIPTS`): `runs/<run id>/` holds each run as the runner kept it, and `claude/projects/` holds every run's sessions laid out as Claude Code keeps them.
+- **Learn from them** with `retro` or `capture-learnings`, pointing Claude Code's config folder there for that one command: `CLAUDE_CONFIG_DIR=~/.local/share/kode/factory-transcripts/claude`, with the runner's checkout, `/home/runner/work/kode/kode`, as the project folder (`--cwd` for retro's script).
+- **Add a reader or rotate the key:** `age-keygen -o <file>` makes one and prints its public key; add or replace that line in the recipients file. Runs encrypted before keep their old readers. Keep each private key outside the repository, with a copy in a password manager: losing every key loses the transcripts encrypted to it.
+
 ## Pushing to `main` by hand
 
 A hotfix when a pull request can't merge (CI itself broken, say) is the maintainer's call, through the ruleset's admin bypass. Run `bun run qa` first, then push with the `pre-push` hook's override: `KODE_ALLOW_PUSH_TO_MAIN=1 git push origin main`. CI deploys it like any merge. Agents never do this: they run with the maintainer's credentials, which carry the bypass, so `.claude/hooks/guard-main.mts` blocks the push, the override and `--admin` for Claude Code.

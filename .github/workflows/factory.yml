@@ -188,6 +188,35 @@ jobs:
             pause or wait for the user, and end every run with the deliver skill. Commits carry no Co-authored-by trailer. On a pull request
             labelled factory, resume as execute-plan says under Resuming on a pull request."
 
+      # Keeps the run's transcripts, encrypted, as an artifact only the owner can read, whatever the
+      # run's outcome (docs/decisions/0034). Neither step can fail the job: a missing transcript must not
+      # turn a finished pull request into a draft.
+      - name: Encrypt the transcripts
+        if: always() && contains(fromJSON('["success", "failure", "cancelled"]'), steps.claude.outcome)
+        continue-on-error: true
+        env:
+          AGE_VERSION: v1.4.0
+          AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+          OUT_FILE: ${{ runner.temp }}/transcripts/transcripts-${{ github.run_id }}-${{ github.run_attempt }}.tar.age
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/age.tar.gz" \
+            "https://github.com/FiloSottile/age/releases/download/$AGE_VERSION/age-$AGE_VERSION-linux-amd64.tar.gz"
+          echo "$AGE_SHA256  $RUNNER_TEMP/age.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/age.tar.gz" -C "$RUNNER_TEMP" age/age
+          PATH="$RUNNER_TEMP/age:$PATH" scripts/factory/save-transcripts.sh
+
+      - name: Upload the encrypted transcripts
+        if: always() && contains(fromJSON('["success", "failure", "cancelled"]'), steps.claude.outcome)
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: transcripts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/transcripts/
+          retention-days: 90
+          if-no-files-found: ignore
+          # Encrypted data doesn't compress.
+          compression-level: 0
+
       # The review rule: a run that ends with a pull request no OCR review has looked at turns it back
       # into a draft labelled needs-input, as the deliver skill's Unattended runs require.
       - name: Check the pull request was reviewed
