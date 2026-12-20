@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Downloads the encrypted transcripts of recent factory runs and decrypts them, so a run can be read
-# after it ends and retro can learn from it (docs/decisions/0034). Runs already fetched are skipped,
-# so it is safe to run again. Artifacts expire after 90 days; what this fetched stays.
+# after it ends and retro can learn from it (docs/decisions/0034). Artifacts already fetched are
+# skipped, so it is safe to run again. Artifacts expire after 90 days; what this fetched stays.
 #
 # Usage: scripts/factory/fetch-transcripts.sh [runs to look at, default 30]
 # Needs gh, signed in, and age, run from the repository. Reads the private key from
@@ -9,6 +9,7 @@
 # KODE_FACTORY_TRANSCRIPTS, or ~/.local/share/kode/factory-transcripts:
 #   runs/<run id>/              each run's transcripts as the runner kept them, subagents included
 #   claude/projects/<project>/  every run's sessions, laid out as Claude Code keeps them, for retro
+#   fetched/<artifact>          a marker for each artifact already fetched, one per run attempt
 set -euo pipefail
 
 limit="${1:-30}"
@@ -26,39 +27,41 @@ if [ ! -r "$key" ]; then
 	exit 1
 fi
 
-mkdir -p "$store/runs" "$store/claude/projects"
+mkdir -p "$store/runs" "$store/claude/projects" "$store/fetched"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 fetched=0
 for id in $(gh run list --workflow factory.yml --status completed --limit "$limit" \
 	--json databaseId --jq '.[].databaseId'); do
-	if [ -d "$store/runs/$id" ]; then
-		continue
-	fi
-	# A run that did no work, ran before transcripts were kept or has expired has none.
-	count="$(gh api "repos/{owner}/{repo}/actions/runs/$id/artifacts" \
-		--jq '[.artifacts[] | select((.name | startswith("transcripts-")) and (.expired | not))] | length')"
-	if [ "$count" -eq 0 ]; then
-		continue
-	fi
-	gh run download "$id" --pattern 'transcripts-*' --dir "$tmp/$id"
-	mkdir -p "$tmp/$id.out"
-	# One artifact per attempt, each in a folder of its own.
-	for file in "$tmp/$id"/*/*.tar.age; do
-		age --decrypt --identity "$key" "$file" | tar -xzf - -C "$tmp/$id.out"
-	done
-	mv "$tmp/$id.out" "$store/runs/$id"
-	# A session's transcript is named after its id, so runs don't overwrite each other's.
-	for session in "$store/runs/$id"/*/*.jsonl; do
-		if [ -e "$session" ]; then
-			project="$(basename "$(dirname "$session")")"
-			mkdir -p "$store/claude/projects/$project"
-			cp "$session" "$store/claude/projects/$project/"
+	# One artifact per attempt. A run that did no work, ran before transcripts were kept or has
+	# expired has none.
+	names="$(gh api "repos/{owner}/{repo}/actions/runs/$id/artifacts" \
+		--jq '.artifacts[] | select((.name | startswith("transcripts-")) and (.expired | not)) | .name')"
+	for name in $names; do
+		if [ -e "$store/fetched/$name" ]; then
+			continue
 		fi
+		gh run download "$id" --name "$name" --dir "$tmp/$name"
+		mkdir -p "$tmp/$name.out"
+		for file in "$tmp/$name"/*.tar.age; do
+			age --decrypt --identity "$key" "$file" | tar -xzf - -C "$tmp/$name.out"
+		done
+		mkdir -p "$store/runs/$id"
+		cp -R "$tmp/$name.out/." "$store/runs/$id/"
+		# Each project folder whole, subagents and tool results included. Sessions are named after
+		# their ids, so runs and attempts don't overwrite each other's.
+		for project in "$tmp/$name.out"/*/; do
+			if [ -d "$project" ]; then
+				mkdir -p "$store/claude/projects/$(basename "$project")"
+				cp -R "$project." "$store/claude/projects/$(basename "$project")/"
+			fi
+		done
+		# Last, so an interrupted fetch tries this artifact again.
+		touch "$store/fetched/$name"
+		fetched=$((fetched + 1))
 	done
-	fetched=$((fetched + 1))
 done
 
-echo "Fetched $fetched run(s) into $store"
+echo "Fetched $fetched artifact(s) into $store"
 echo "For retro: CLAUDE_CONFIG_DIR=\"$store/claude\" and --cwd /home/runner/work/kode/kode"
