@@ -59,3 +59,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0033: Check destinations against open blocklists, imported nightly](0033-open-blocklists.md)
 - [0034: Keep factory transcripts as encrypted artifacts](0034-encrypted-factory-transcripts.md)
 - [0035: Save a short link's QR design in the qr-code slice, versioned](0035-saved-qr-designs.md)
+- [0036: Risk-gated merges for factory pull requests](0036-risk-gated-factory-merges.md)
