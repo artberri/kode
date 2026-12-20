@@ -10,10 +10,22 @@ export interface AccountDeleted {
 }
 
 /**
+ * The short-links slice deleted a short link. Each slice that keeps something about the link, by its
+ * code, deletes it on hearing this (docs/decisions/0021-in-process-domain-events.md).
+ */
+export interface ShortLinkDeleted {
+	readonly type: "short-link.deleted";
+	readonly accountId: string;
+	/** The link's code, which is never reused. */
+	readonly code: string;
+	readonly occurredAt: Date;
+}
+
+/**
  * A past-tense fact one slice publishes and others handle: plain, typed data, so any slice can read
  * it without importing another (docs/decisions/0021-in-process-domain-events.md).
  */
-export type DomainEvent = AccountDeleted;
+export type DomainEvent = AccountDeleted | ShortLinkDeleted;
 
 /** The event of a type. */
 export type DomainEventOf<Type extends DomainEvent["type"]> = Extract<DomainEvent, { type: Type }>;

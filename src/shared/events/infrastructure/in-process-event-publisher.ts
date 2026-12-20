@@ -28,7 +28,7 @@ export class InProcessEventPublisher implements EventPublisher {
 
 	async publish(events: readonly DomainEvent[]): Promise<void> {
 		for (const event of events) {
-			for (const handler of this.#handlers[event.type] ?? []) {
+			for (const handler of handlersOf(this.#handlers, event)) {
 				try {
 					// oxlint-disable-next-line no-await-in-loop -- handlers run one after the other, in order
 					await handler(event);
@@ -42,4 +42,13 @@ export class InProcessEventPublisher implements EventPublisher {
 			}
 		}
 	}
+}
+
+/** The handlers of the event's own type, which `EventHandlers` keys by that type. */
+function handlersOf<Event extends DomainEvent>(
+	handlers: EventHandlers,
+	event: Event,
+): readonly EventHandler<Event>[] {
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the map pairs each type with handlers of that type's event; TypeScript can't follow the correlation
+	return (handlers[event.type] ?? []) as readonly EventHandler<Event>[];
 }

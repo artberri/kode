@@ -31,6 +31,25 @@ describe("deleteShortLink", () => {
 		expect(directory.entries.size).toBe(0);
 	});
 
+	it("publishes short-link.deleted after deleting the link", async () => {
+		const { remove, events, links } = await setup();
+		events.whenPublished(async () => {
+			expect(links.all).toStrictEqual([]);
+			await Promise.resolve();
+		});
+
+		await remove();
+
+		expect(events.published).toStrictEqual([
+			{
+				type: "short-link.deleted",
+				accountId: ACCOUNT_ID,
+				code: "gure-denda",
+				occurredAt: NOW,
+			},
+		]);
+	});
+
 	it("keeps its code taken for good", async () => {
 		const { remove, createShortLink } = await setup();
 		await remove();
@@ -49,12 +68,13 @@ describe("deleteShortLink", () => {
 		["a code no link has", ACCOUNT_ID, "beste-bat"],
 		["a code that can't be one", ACCOUNT_ID, "a b"],
 	])("answers not-found for %s, and deletes nothing", async (_, accountId, code) => {
-		const { remove, links, directory } = await setup();
+		const { remove, links, directory, events } = await setup();
 		const before = { links: links.all, entries: new Map(directory.entries) };
 
 		expect(await remove(accountId, code)).toStrictEqual({ status: "not-found" });
 		expect(links.all).toStrictEqual(before.links);
 		expect(directory.entries).toStrictEqual(before.entries);
+		expect(events.published).toStrictEqual([]);
 	});
 
 	it("answers not-found for a link deleted already", async () => {
