@@ -43,11 +43,12 @@ export class InMemoryShortLinkRepository implements ShortLinkRepository {
 
 	async listByAccount(
 		accountId: string,
-		{ search, after, limit }: ShortLinkListOptions,
+		{ search, after, limit, codes }: ShortLinkListOptions,
 	): Promise<ShortLinkListPage> {
 		const needle = search === undefined ? undefined : lowerAscii(search);
 		const matching = this.#links
 			.filter((link) => link.accountId === accountId)
+			.filter((link) => codes === undefined || codes.includes(link.code))
 			.filter(
 				(link) =>
 					needle === undefined ||

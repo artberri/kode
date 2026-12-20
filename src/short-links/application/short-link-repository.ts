@@ -10,6 +10,8 @@ export interface ShortLinkListOptions {
 	/** The id of the last link of the page before: lists the links older than it, even if it was deleted since. */
 	readonly after: string | undefined;
 	readonly limit: number;
+	/** Keeps only the links with one of these codes; every link while missing, none for an empty list. */
+	readonly codes?: readonly string[] | undefined;
 }
 
 /** Up to `limit` links, and how many match the search on every page. */

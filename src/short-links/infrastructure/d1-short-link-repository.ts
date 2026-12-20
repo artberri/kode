@@ -97,16 +97,23 @@ export class D1ShortLinkRepository implements ShortLinkRepository {
 	 */
 	async listByAccount(
 		accountId: string,
-		{ search, after, limit }: ShortLinkListOptions,
+		{ search, after, limit, codes }: ShortLinkListOptions,
 	): Promise<ShortLinkListPage> {
+		// One JSON parameter: D1 allows 100 bound parameters, and an account can hold 1,000 links.
+		const codesParameter = codes === undefined ? "" : JSON.stringify(codes);
 		const [rows, { total }] = await Promise.all([
 			listShortLinksByAccount.run(this.#db, {
 				account_id: accountId,
 				search: search ?? "",
 				after: after ?? "",
 				limit,
+				codes: codesParameter,
 			}),
-			countShortLinksByAccount.run(this.#db, { account_id: accountId, search: search ?? "" }),
+			countShortLinksByAccount.run(this.#db, {
+				account_id: accountId,
+				search: search ?? "",
+				codes: codesParameter,
+			}),
 		]);
 		return { links: rows.map((row) => toShortLink(row)), total };
 	}
