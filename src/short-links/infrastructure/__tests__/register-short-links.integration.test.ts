@@ -4,6 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Clock } from "@/shared/building-blocks";
 import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
 import { type LocalD1, startLocalD1 } from "@/shared/db/__testing__";
+import { EventPublisher } from "@/shared/events";
+import { RecordingEventPublisher } from "@/shared/events/infrastructure/__testing__/recording-event-publisher";
 import { Logger } from "@/shared/observability";
 import { ConsoleLogger } from "@/shared/observability/infrastructure/console-logger";
 
@@ -45,6 +47,7 @@ describe("registerShortLinks", () => {
 		// What the composition roots register for every slice.
 		builder.register(Clock).use(SystemClock);
 		builder.register(Logger).use(ConsoleLogger);
+		builder.register(EventPublisher).use(RecordingEventPublisher);
 		registerShortLinks(builder, {
 			DB: d1.binding,
 			LINKS: kv.binding,

@@ -16,8 +16,8 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 - **B4.** A design is always written in the current version (`QR_DESIGN_VERSION`); every stored row of every past version, kept as golden fixtures, reads as a valid current design. — _proved by:_ `upgrade-stored-design.test.ts` ("reads the stored design of version $version…", "has a golden fixture for every version…"); `d1-link-qr-design-repository.integration.test.ts` ("writes the current version, as JSON")
 - **B5.** Deleting an account deletes its saved designs; the nightly reconciliation deletes the designs of accounts that no longer exist; both are safe to run twice. — _proved by:_ `delete-account-qr-designs.acceptance.test.ts`; `workers/__tests__/qr-design-reconciliation.test.ts`; `workers/__tests__/jobs.integration.test.ts` ("deletes the saved QR designs of accounts that are gone…")
 - **B6.** The data export holds a `qrDesigns` key: each design with its link's code and when it was saved. — _proved by:_ `export-qr-design-data.acceptance.test.ts`
-- **B7.** Deleting a short link deletes its saved design. — _proved by:_
-- **B8.** A log line for saving or deleting a design holds no part of the design: frame text is text a person typed. — _proved by:_ `save-link-qr-design.acceptance.test.ts` ("logs the outcome without any part of the design"); the delete half comes with `DeleteLinkQrDesign` in phase 2
+- **B7.** Deleting a short link deletes its saved design. — _proved by:_ `delete-short-link.acceptance.test.ts` ("publishes short-link.deleted after deleting the link"); `delete-link-qr-design.acceptance.test.ts`
+- **B8.** A log line for saving or deleting a design holds no part of the design: frame text is text a person typed. — _proved by:_ `save-link-qr-design.acceptance.test.ts` ("logs the outcome without any part of the design"); `delete-link-qr-design.acceptance.test.ts` ("logs the outcome without the code or any part of the design")
 - **B9.** The QR kodea tab opens on the saved design, or the default one; an `unreadable` design opens the default with a notice, and the row stays until the person saves. — _proved by:_
 - **B10.** "Gorde diseinua" is enabled only when the design differs from the saved one (or nothing is saved), and saves it, with a confirmation; a download saves the design shown, then downloads. When that save fails (offline, or the link deleted meanwhile), the file still downloads and a notice says the design wasn't saved. Poor contrast or undrawable frame text warns as in the generator and blocks neither save nor download. — _proved by:_
 - **B11.** On a blocked link, "Gorde diseinua" is disabled, as download is. — _proved by:_
@@ -103,26 +103,26 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [x] `bun run queries` builds the new queries against the migration.
 
-## Phase 2: Delete a link's design with the link
+## Phase 2: Delete a link's design with the link ✅
 
 **Description:** The first event a slice other than accounts publishes, and its handler.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B7): `DeleteShortLink` publishes `short-link.deleted` through `RecordingEventPublisher`, and not when the link isn't found
-- [ ] Acceptance test (B7, B8): `DeleteLinkQrDesign` removes the design, and is a no-op without one
+- [x] Acceptance test (B7): `DeleteShortLink` publishes `short-link.deleted` through `RecordingEventPublisher`, and not when the link isn't found
+- [x] Acceptance test (B7, B8): `DeleteLinkQrDesign` removes the design, and is a no-op without one
 
 **To-do:**
 
-- [ ] `ShortLinkDeleted` in `src/shared/events/` and `DomainEvent`
-- [ ] `DeleteShortLink` takes `EventPublisher` and publishes after the delete: take it out of the loop that registers it with `PauseShortLink` and `ResumeShortLink` (`register-short-links.ts`), and update `__testing__/use-cases.ts` and `register-short-links.integration.test.ts`
-- [ ] `DeleteLinkQrDesign`; wire `short-link.deleted` in `events.ts`
-- [ ] `privacy.eu.mdx`, retention: a deleted link's design goes with it (left out of phase 1, where it wasn't true yet)
-- [ ] Write this phase's **Terms** to their glossary
+- [x] `ShortLinkDeleted` in `src/shared/events/` and `DomainEvent`
+- [x] `DeleteShortLink` takes `EventPublisher` and publishes after the delete: take it out of the loop that registers it with `PauseShortLink` and `ResumeShortLink` (`register-short-links.ts`), and update `__testing__/use-cases.ts` and `register-short-links.integration.test.ts`
+- [x] `DeleteLinkQrDesign`; wire `short-link.deleted` in `events.ts`
+- [x] `privacy.eu.mdx`, retention: a deleted link's design goes with it (left out of phase 1, where it wasn't true yet)
+- [x] Write this phase's **Terms** to their glossary
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
 
 ## Phase 3: Save a link's QR design from its tab
 
@@ -152,4 +152,4 @@ Keep each short link's QR design in D1, versioned so later designers can change 
 
 ## Next step
 
-Phase 2: delete a link's design with the link (the owner accepted decision 0035). Run `/execute-plan .agents/plans/dynamic-qr`. The commit that finishes phase 3 ends its body with `Closes #26`.
+Phase 3: save a link's QR design from its tab. Run `/execute-plan .agents/plans/dynamic-qr`. The commit that finishes phase 3 ends its body with `Closes #26`.

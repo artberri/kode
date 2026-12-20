@@ -62,7 +62,7 @@ The address a short link leads to: an `http` or `https` URL with a host that has
 
 ### Domain event
 
-A past-tense fact one slice publishes and other slices handle, as plain, typed data: the first is `account.deleted`, which every slice that holds an account's data handles by deleting it ([decision 0021](decisions/0021-in-process-domain-events.md), [decision 0031](decisions/0031-data-across-slices.md)). Code: `DomainEvent` and `AccountDeleted` ([src/shared/events/domain/domain-event.ts](../src/shared/events/domain/domain-event.ts)), published through `EventPublisher` ([src/shared/events/application/event-publisher.ts](../src/shared/events/application/event-publisher.ts)), whose handlers are wired in [src/app/dashboard/events.ts](../src/app/dashboard/events.ts). Never `event` alone, which is the Event content type. Basque: none.
+A past-tense fact one slice publishes and other slices handle, as plain, typed data: `account.deleted`, which every slice that holds an account's data handles by deleting it, and `short-link.deleted`, which the qr-code slice handles by deleting the link's saved design ([decision 0021](decisions/0021-in-process-domain-events.md), [decision 0031](decisions/0031-data-across-slices.md)). Code: `DomainEvent`, `AccountDeleted` and `ShortLinkDeleted` ([src/shared/events/domain/domain-event.ts](../src/shared/events/domain/domain-event.ts)), published through `EventPublisher` ([src/shared/events/application/event-publisher.ts](../src/shared/events/application/event-publisher.ts)), whose handlers are wired in [src/app/dashboard/events.ts](../src/app/dashboard/events.ts). Never `event` alone, which is the Event content type. Basque: none.
 
 ### Dynamic QR code
 

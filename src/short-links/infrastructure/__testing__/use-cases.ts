@@ -24,6 +24,7 @@ export function shortLinkUseCases({
 	random,
 	checker,
 	blocklist,
+	events,
 	clock,
 	logger,
 }: ReturnType<typeof shortLinkDependencies>) {
@@ -48,7 +49,7 @@ export function shortLinkUseCases({
 			clock,
 			logger,
 		),
-		deleteShortLink: new DeleteShortLink(links, directory, clock, logger),
+		deleteShortLink: new DeleteShortLink(links, directory, events, clock, logger),
 		deleteAccountShortLinks: new DeleteAccountShortLinks(
 			links,
 			creations,

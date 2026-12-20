@@ -4,6 +4,7 @@ import { Clock } from "@/shared/building-blocks";
 import { Logger } from "@/shared/observability";
 
 import { DeleteAccountQrDesigns } from "../application/delete-account-qr-designs";
+import { DeleteLinkQrDesign } from "../application/delete-link-qr-design";
 import { ExportQrDesignData } from "../application/export-qr-design-data";
 import { GetLinkQrDesign } from "../application/get-link-qr-design";
 import { LinkQrDesignRepository } from "../application/link-qr-design-repository";
@@ -38,5 +39,8 @@ export function registerQrCodeJobs(builder: ContainerBuilder, env: QrCodeBinding
 	builder.registerAndUse(ListQrDesignOwners).withDependencies([LinkQrDesignRepository]);
 	builder
 		.registerAndUse(DeleteAccountQrDesigns)
+		.withDependencies([LinkQrDesignRepository, Clock, Logger]);
+	builder
+		.registerAndUse(DeleteLinkQrDesign)
 		.withDependencies([LinkQrDesignRepository, Clock, Logger]);
 }

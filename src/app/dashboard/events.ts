@@ -1,6 +1,7 @@
 import type { ContainerBuilder } from "diod";
 
 import { DeleteAccountQrDesigns } from "@/qr-code/application/delete-account-qr-designs";
+import { DeleteLinkQrDesign } from "@/qr-code/application/delete-link-qr-design";
 import { EventPublisher } from "@/shared/events";
 import { InProcessEventPublisher } from "@/shared/events/infrastructure/in-process-event-publisher";
 import { Logger } from "@/shared/observability";
@@ -28,6 +29,12 @@ export function registerEventPublisher(builder: ContainerBuilder): void {
 								.execute({ accountId, limit: LINKS_DELETED_PER_RUN }),
 						async ({ accountId }) =>
 							await container.get(DeleteAccountQrDesigns).execute(accountId),
+					],
+					// What a deleted link leaves in other slices, by its code. A failed handler leaves a design
+					// that the account's deletion removes (docs/decisions/0035-saved-qr-designs.md).
+					"short-link.deleted": [
+						async ({ accountId, code }) =>
+							await container.get(DeleteLinkQrDesign).execute({ accountId, code }),
 					],
 				},
 				container.get(Logger),

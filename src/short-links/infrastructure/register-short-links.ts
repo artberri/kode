@@ -1,6 +1,7 @@
 import type { ContainerBuilder } from "diod";
 
 import { Clock } from "@/shared/building-blocks";
+import { EventPublisher } from "@/shared/events";
 import { Logger } from "@/shared/observability";
 
 import { AbuseReportRepository } from "../application/abuse-report-repository";
@@ -137,11 +138,14 @@ function registerUseCases(builder: ContainerBuilder): void {
 			Clock,
 			Logger,
 		]);
-	for (const command of [PauseShortLink, ResumeShortLink, DeleteShortLink]) {
+	for (const command of [PauseShortLink, ResumeShortLink]) {
 		builder
 			.registerAndUse(command)
 			.withDependencies([ShortLinkRepository, RedirectDirectory, Clock, Logger]);
 	}
+	builder
+		.registerAndUse(DeleteShortLink)
+		.withDependencies([ShortLinkRepository, RedirectDirectory, EventPublisher, Clock, Logger]);
 	builder
 		.registerAndUse(DeleteAccountShortLinks)
 		.withDependencies([
@@ -161,6 +165,11 @@ function registerUseCases(builder: ContainerBuilder): void {
 			Clock,
 			Logger,
 		]);
+	registerQueries(builder);
+}
+
+/** The queries, which read and change nothing. */
+function registerQueries(builder: ContainerBuilder): void {
 	builder.registerAndUse(GetShortLink).withDependencies([ShortLinkRepository]);
 	builder.registerAndUse(ListShortLinks).withDependencies([ShortLinkRepository]);
 	builder.registerAndUse(ExportShortLinkData).withDependencies([ShortLinkRepository]);
