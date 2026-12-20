@@ -23,7 +23,7 @@ It doesn't replace the formatters, linters, type checks and tests. Run `bun run 
 
 ## When the diff changes how the UI looks
 
-- **Someone has seen it rendered, at a phone and a desktop width, before it was committed.** A wrap onto a second line or an icon that suggests the wrong action passes every test. Ask the user whether they want screenshots (the `run-app` skill, on `bun run dev`) or will check it by hand, and wait for their OK. A change to a shared component or a token changes `design-system/` in the same pull request, so `sync-design-system` publishes the same look after the merge.
+- **Someone has seen it rendered, at a phone and a desktop width, before the pull request is opened.** A wrap onto a second line or an icon that suggests the wrong action passes every test. Ask the user whether they want screenshots (the `run-app` skill, on `bun run dev`) or will check it by hand, and wait for their OK. A change to a shared component or a token changes `design-system/` in the same pull request, so `sync-design-system` publishes the same look after the merge.
 
 ## When the diff touches Cloudflare, caching, middleware, headers or bindings
 
