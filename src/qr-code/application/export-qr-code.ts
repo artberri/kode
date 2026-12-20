@@ -1,4 +1,4 @@
-import { encodeSource } from "../domain/encode-content";
+import { encodeSource, encodingModeOf } from "../domain/encode-content";
 import type { FixedPayload, QrContent } from "../domain/qr-content";
 import type { QrDesign } from "../domain/qr-design";
 import { renderQrSvg } from "../domain/render-qr-svg";
@@ -52,7 +52,7 @@ export async function exportQrCode(
 		return { status: "webp-unsupported" };
 	}
 	const { outline } = await outliner.load();
-	const matrix = encoder.encode(encoding.encoded.payload);
+	const matrix = encoder.encode(encoding.encoded.payload, encodingModeOf(content));
 	// The SVG file has no fixed size, so viewers scale it to fit; a canvas needs one to draw it.
 	const svg = renderQrSvg(matrix, design, { outlineFrameText: outline, sized: format !== "svg" });
 	const blob =

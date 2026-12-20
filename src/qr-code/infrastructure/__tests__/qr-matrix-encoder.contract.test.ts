@@ -58,6 +58,14 @@ describe.each([
 		}
 	});
 
+	it.each(["byte", "alphanumeric"] as const)("encodes in %s mode as a square matrix", (mode) => {
+		const matrix = create().encode("HTTPS://KODE.EUS/Q/ABC234", mode);
+		expect(matrix.length).toBeGreaterThanOrEqual(21);
+		for (const row of matrix) {
+			expect(row).toHaveLength(matrix.length);
+		}
+	});
+
 	it("encodes non-ASCII text too", () => {
 		const matrix = create().encode(NON_ASCII);
 		expect(matrix.length).toBeGreaterThanOrEqual(21);

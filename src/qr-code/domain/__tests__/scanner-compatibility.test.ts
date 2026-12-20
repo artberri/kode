@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import { encodeContent } from "../encode-content";
+import { linkQrPayload } from "../link-qr-payload";
 import type { QrContent } from "../qr-content";
 
 const DOC = "see docs/SCANNER_COMPATIBILITY.md";
@@ -63,5 +64,14 @@ describe("payloads real scanners read", () => {
 			location,
 			`Google Maps reads 5e-7 as a word; keep the typed digits: ${DOC}`,
 		).not.toMatch(/\de[+-]?\d/iu);
+	});
+
+	it("keeps a short link's address in alphanumeric characters, with no query string", () => {
+		const address = linkQrPayload("abc-234");
+		expect(
+			address,
+			`A lowercase letter or a query string leaves alphanumeric mode and densifies the code: ${DOC}`,
+		).toMatch(/^[0-9A-Z $%*+\-./:]+$/u);
+		expect(address).not.toContain("?");
 	});
 });

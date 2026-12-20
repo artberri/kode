@@ -64,6 +64,10 @@ The address a short link leads to: an `http` or `https` URL with a host that has
 
 A past-tense fact one slice publishes and other slices handle, as plain, typed data: the first is `account.deleted`, which every slice that holds an account's data handles by deleting it ([decision 0021](decisions/0021-in-process-domain-events.md), [decision 0031](decisions/0031-data-across-slices.md)). Code: `DomainEvent` and `AccountDeleted` ([src/shared/events/domain/domain-event.ts](../src/shared/events/domain/domain-event.ts)), published through `EventPublisher` ([src/shared/events/application/event-publisher.ts](../src/shared/events/application/event-publisher.ts)), whose handlers are wired in [src/app/dashboard/events.ts](../src/app/dashboard/events.ts). Never `event` alone, which is the Event content type. Basque: none.
 
+### Dynamic QR code
+
+A short link's QR code. It holds `HTTPS://KODE.EUS/Q/<CODE>` in alphanumeric mode, so the link's destination can change after printing and each scan reaches `/q/`. Code: `linkQrPayload` ([src/qr-code/domain/link-qr-payload.ts](../src/qr-code/domain/link-qr-payload.ts)). Basque: _QR kode dinamikoa_, or _QR kodea_ where the context says it.
+
 ### Email challenge
 
 A 6-digit code sent to an address to prove who owns it, valid 15 minutes and used once, only in the browser that asked, which holds the challenge's id in a cookie; completing it deletes it. There is no link ([decision 0025](decisions/0025-sign-in-by-code-only.md)). It compares at most five typed codes, each counted before it is compared; after them it is dead. A new request for the address deletes it. It is stored as the code's HMAC, never as sent. Its purposes are `CHALLENGE_PURPOSES`: sign-up, sign-in, reauthentication and email-change. Code: `EmailChallenge`, an immutable class ([src/accounts/domain/email-challenge.ts](../src/accounts/domain/email-challenge.ts)), kept through `EmailChallengeRepository` ([src/accounts/application/email-challenge-repository.ts](../src/accounts/application/email-challenge-repository.ts)), its code from `drawChallengeCode` ([src/accounts/domain/challenge-code.ts](../src/accounts/domain/challenge-code.ts)), made and emailed by `sendChallenge` ([src/accounts/application/send-challenge.ts](../src/accounts/application/send-challenge.ts)). Basque: none (the copy calls the code _egiaztapen-kodea_).
@@ -83,6 +87,14 @@ The text a code holds once its content is encoded, at most 1,000 UTF-8 bytes. En
 ### Phone number
 
 A number in international format: a country (ISO 3166-1 alpha-2), whose calling code goes in front, and the national number, without a trunk 0. The country starts on the browser's default. Code: `parsePhoneNumber` ([src/qr-code/domain/phone-number.ts](../src/qr-code/domain/phone-number.ts)), the calling codes in [src/qr-code/domain/countries.ts](../src/qr-code/domain/countries.ts) and `defaultCountry` ([src/qr-code/domain/default-country.ts](../src/qr-code/domain/default-country.ts)). Basque: _Telefono-zenbakia_; the country _Herrialdea_, the calling code _aurrezenbakia_.
+
+### QR code
+
+The code KODE draws from a payload and a design. Code: `QrMatrix` ([src/qr-code/domain/qr-matrix.ts](../src/qr-code/domain/qr-matrix.ts)), `renderQrSvg` ([src/qr-code/domain/render-qr-svg.ts](../src/qr-code/domain/render-qr-svg.ts)). Basque: _QR kodea_.
+
+### QR generator
+
+The free, account-free tool on the site that makes static QR codes in the browser. Code: `QrGenerator` ([src/qr-code/infrastructure/ui/qr-generator.tsx](../src/qr-code/infrastructure/ui/qr-generator.tsx)). Basque: _QR sortzailea_.
 
 ### Redirect entry
 

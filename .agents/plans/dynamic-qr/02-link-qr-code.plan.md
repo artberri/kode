@@ -10,9 +10,9 @@ Give every short link its dynamic QR code: `HTTPS://KODE.EUS/Q/<CODE>` in alphan
 
 ## Behaviour
 
-- **B1.** A link's QR code holds `HTTPS://KODE.EUS/Q/` and the link's code in uppercase (`abc234` gives `HTTPS://KODE.EUS/Q/ABC234`), on every host, dev and preview included. — _proved by:_
-- **B2.** That payload is written in alphanumeric mode: at error correction Q, a 6-character code gives a 25-module code (version 2) where byte mode would give 29, and a 30-character code with hyphens gives 33 where byte mode would give 37. — _proved by:_
-- **B3.** The anonymous generator's codes don't change: every content type is still written in byte mode, with the same matrix as before. — _proved by:_
+- **B1.** A link's QR code holds `HTTPS://KODE.EUS/Q/` and the link's code in uppercase (`abc234` gives `HTTPS://KODE.EUS/Q/ABC234`), on every host, dev and preview included. — _proved by:_ `src/qr-code/domain/__tests__/link-qr-payload.test.ts` "holds the production address with the code in uppercase"
+- **B2.** That payload is written in alphanumeric mode: at error correction Q, a 6-character code gives a 25-module code (version 2) where byte mode would give 29, and a 30-character code with hyphens gives 33 where byte mode would give 37. — _proved by:_ `src/qr-code/infrastructure/__tests__/qrcode-generator-encoder.test.ts` "writes a short link's address in alphanumeric mode…"
+- **B3.** The anonymous generator's codes don't change: every content type is still written in byte mode, with the same matrix as before. — _proved by:_ `src/qr-code/infrastructure/__tests__/qrcode-generator-encoder.bytes.test.ts` "still gives %s the same matrix"
 - **B4.** Scanned with the iPhone and Android cameras, a downloaded code opens `kode.eus/q/<code>` and lands on the link's destination. — _manual: a real phone (sign-off). A code made locally points at production (D3), so the check uses a link created in production and a local link with the same chosen code._
 - **B5.** The QR kodea tab of an owned link shows the link's header and tabs, a line naming the address the code holds, and the designer on the default design (frame text "Eskaneatu"), and downloads `kode-<code>.png`, `.svg` or `.webp`. — _proved by:_
 - **B6.** A paused link's tab works in full. A blocked link's tab shows the designer with download disabled and a notice that a blocked link's code leads to `kode.eus/esteka-blokeatuta`. — _proved by:_
@@ -65,29 +65,29 @@ Give every short link its dynamic QR code: `HTTPS://KODE.EUS/Q/<CODE>` in alphan
 | 6   | The artboard's reduced options, its "diseinatzaile" line and its scan-count clause.                       | Planning (D8, D11) | Phase 2             | Resolved: full options, the line dropped, the count clause left until E5                       |
 | 7   | Until plan 03 ships, a design downloaded in production isn't remembered and won't be listed in QR kodeak. | Audit              | Phases 2 to plan 03 | Resolved: accepted, before launch                                                              |
 
-## Phase 1: Encode a link's QR code in alphanumeric mode
+## Phase 1: Encode a link's QR code in alphanumeric mode ✅
 
 **Description:** The payload and the encoder's mode, as pure domain and one adapter change, with the generator proved unchanged. No UI yet.
 
 **Outside-in TDD checklist:**
 
-- [ ] Contract test (B3): `QrMatrixEncoder` against `QrcodeGeneratorEncoder` and `FixedMatrixEncoder`: either mode gives a square matrix; byte mode is the default
-- [ ] Unit test (B2): `QrcodeGeneratorEncoder` alone (`src/qr-code/infrastructure/__tests__/qrcode-generator-encoder.test.ts`): alphanumeric gives the sizes of B2 where byte mode gives the larger ones; the fake can't show this
-- [ ] Unit test (B1): `linkQrPayload`: uppercase, hyphens kept, 4 and 30 characters, every character in the alphanumeric set
-- [ ] Unit test (B3): a matrix of each content type's sample, encoded before and after, is equal (snapshot taken before the change)
-- [ ] Unit test (B1, B2): `scanner-compatibility.test.ts` gains the link payload's trap: no lowercase, no query string, so it stays alphanumeric
+- [x] Contract test (B3): `QrMatrixEncoder` against `QrcodeGeneratorEncoder` and `FixedMatrixEncoder`: either mode gives a square matrix; byte mode is the default
+- [x] Unit test (B2): `QrcodeGeneratorEncoder` alone (`src/qr-code/infrastructure/__tests__/qrcode-generator-encoder.test.ts`): alphanumeric gives the sizes of B2 where byte mode gives the larger ones; the fake can't show this
+- [x] Unit test (B1): `linkQrPayload`: uppercase, hyphens kept, 4 and 30 characters, every character in the alphanumeric set
+- [x] Unit test (B3): a matrix of each content type's sample, encoded before and after, is equal (snapshot taken before the change)
+- [x] Unit test (B1, B2): `scanner-compatibility.test.ts` gains the link payload's trap: no lowercase, no query string, so it stays alphanumeric
 
 **To-do:**
 
-- [ ] `src/qr-code/domain/link-qr-payload.ts` with `linkQrPayload`
-- [ ] The mode on `QrMatrixEncoder.encode`, in `QrcodeGeneratorEncoder` and `FixedMatrixEncoder`
-- [ ] `designQrCode` and `exportQrCode` pass a ready payload's mode to the encoder (plan 01's payload input carries it)
-- [ ] A line in `docs/SCANNER_COMPATIBILITY.md` on the uppercase address: the redirect lowercases the path, and phone cameras open `HTTPS://KODE.EUS/Q/…` as a link
-- [ ] Write this phase's **Terms** to their glossary
+- [x] `src/qr-code/domain/link-qr-payload.ts` with `linkQrPayload`
+- [x] The mode on `QrMatrixEncoder.encode`, in `QrcodeGeneratorEncoder` and `FixedMatrixEncoder`
+- [x] `designQrCode` and `exportQrCode` pass a ready payload's mode to the encoder (plan 01's payload input carries it)
+- [x] A line in `docs/SCANNER_COMPATIBILITY.md` on the uppercase address: the redirect lowercases the path, and phone cameras open `HTTPS://KODE.EUS/Q/…` as a link
+- [x] Write this phase's **Terms** to their glossary
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
 
 ## Phase 2: Design and download a link's QR code on its tab
 
@@ -118,4 +118,4 @@ Give every short link its dynamic QR code: `HTTPS://KODE.EUS/Q/<CODE>` in alphan
 
 ## Next step
 
-Phase 1: encode a link's QR code in alphanumeric mode. Run `/execute-plan .agents/plans/dynamic-qr`.
+Phase 2: design and download a link's QR code on its tab. Run `/execute-plan .agents/plans/dynamic-qr`.

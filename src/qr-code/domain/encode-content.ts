@@ -17,6 +17,7 @@ import type {
 	FixedPayload,
 	QrContent,
 } from "./qr-content";
+import type { QrEncodingMode } from "./qr-matrix";
 
 /**
  * The most a code may hold, in UTF-8 bytes, the same as the link limit. At level Q that is up to
@@ -42,6 +43,11 @@ export function limitPayload(encoded: EncodedContent): ContentEncoding {
 export function encodeContent(content: QrContent): ContentEncoding {
 	const result = encodeByType(content.type, content);
 	return result.status === "valid" ? limitPayload(result.encoded) : result;
+}
+
+/** How a code's text is written: a ready payload says so itself, typed content is always bytes. */
+export function encodingModeOf(source: QrContent | FixedPayload): QrEncodingMode {
+	return source.type === "payload" ? (source.mode ?? "byte") : "byte";
 }
 
 /**
