@@ -89,7 +89,7 @@ Give every short link its dynamic QR code: `HTTPS://KODE.EUS/Q/<CODE>` in alphan
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
 
-## Phase 2: Design and download a link's QR code on its tab
+## Phase 2: Design and download a link's QR code on its tab ✅
 
 > Design: artboard `LaburduraQr` on <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>; the cards and header of `Laburdurak` and `LaburduraOrria` for the thumbnails
 > Sign-off: the QR kodea tab, a paused and a blocked link's tab, and the thumbnails on the list and the header, at 390 px and 1440 px, against the artboards; a downloaded PNG and SVG, printed or on screen, scanned with an iPhone and an Android camera, opening the link's destination through `kode.eus/q/<code>` (B4): create a link in production with a chosen code, create one on `bun run dev` with the same code, and scan the local download; the new Basque texts
@@ -114,8 +114,8 @@ Give every short link its dynamic QR code: `HTTPS://KODE.EUS/Q/<CODE>` in alphan
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] With `run-app` on `bun run dev`: the screens of the sign-off, screenshotted at both widths for the pull request.
+- [x] With `run-app` on `bun run dev`: the screens of the sign-off, screenshotted at both widths for the pull request.
 
 ## Next step
 
-Phase 2 is built and its checks pass; what is left is the sign-off: the screenshots and the real-phone scan (B4). Merge its pull request, then the plan is complete.
+Every phase is done; the owner signed off the screenshots, the Basque texts and the real-phone scan (B4). Next on the board: plan 03, saved QR designs.
