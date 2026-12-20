@@ -149,16 +149,27 @@ function failedChecks(number: string, repo: string): string[] {
 	});
 }
 
-/** The pull request's plan, read from its head as data, `done/` included. */
-function readPlan(headRef: string, headSha: string, repo: string): Evidence["plan"] {
+/** Runs gh and returns its output; a parameter so tests can stand in for GitHub. */
+export type Gh = (args: readonly string[]) => string;
+
+/**
+ * The pull request's plan, read as data from the base branch, never from the pull request: a run
+ * could otherwise opt its own pull request in by adding the marker to its plan. The phase's plan is on
+ * the base branch when its run starts, at its active path, so the last phase, which moves it to
+ * `done/` in the pull request, still finds it.
+ */
+export function readPlan(
+	headRef: string,
+	baseRef: string,
+	repo: string,
+	run: Gh = gh,
+): Evidence["plan"] {
 	const branch = planOfBranch(headRef);
 	if (branch === undefined) {
 		return null;
 	}
-	const tree = record(
-		json(gh(["api", `repos/${repo}/git/trees/${headSha}?recursive=1`])),
-		"tree",
-	);
+	const ref = encodeURIComponent(baseRef);
+	const tree = record(json(run(["api", `repos/${repo}/git/trees/${ref}?recursive=1`])), "tree");
 	const paths = list(tree["tree"], "tree entries").flatMap((entry) => {
 		const { path, type } = record(entry, "tree entry");
 		return type === "blob" && typeof path === "string" && path.startsWith(".agents/plans/")
@@ -166,9 +177,9 @@ function readPlan(headRef: string, headSha: string, repo: string): Evidence["pla
 			: [];
 	});
 	const found = findPlan(branch.name, paths, (path) =>
-		gh([
+		run([
 			"api",
-			`repos/${repo}/contents/${path}?ref=${headSha}`,
+			`repos/${repo}/contents/${path}?ref=${ref}`,
 			"-H",
 			"Accept: application/vnd.github.raw+json",
 		]),
@@ -183,7 +194,7 @@ function readPlan(headRef: string, headSha: string, repo: string): Evidence["pla
 
 /** Reads a pull request into `Evidence`. */
 export function collect(number: string, repo: string): Evidence {
-	const fields = "state,isDraft,labels,headRefOid,headRefName,body";
+	const fields = "state,isDraft,labels,headRefOid,headRefName,baseRefName,body";
 	const pr = record(
 		json(gh(["pr", "view", number, "--repo", repo, "--json", fields])),
 		"pull request",
@@ -203,6 +214,6 @@ export function collect(number: string, repo: string): Evidence {
 		reviewedShas: reviewedShas(number, repo),
 		unresolvedThreads: unresolvedThreads(number, repo),
 		failedChecks: failedChecks(number, repo),
-		plan: readPlan(headRef, headSha, repo),
+		plan: readPlan(headRef, text(pr["baseRefName"], "base branch"), repo),
 	};
 }
