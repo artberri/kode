@@ -2,7 +2,6 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 
-import { m } from "@/shared/i18n/paraglide/messages";
 import { Icon } from "@/shared/ui/icon";
 
 import { designQrCode } from "../../application/design-qr-code";
@@ -26,7 +25,7 @@ function drawnCode(code: string): string {
 	const result = designQrCode(
 		{
 			content: { type: "payload", payload: linkQrPayload(code), mode: "alphanumeric" },
-			design: defaultDesign(m.generator_design_frame_text_default()),
+			design: { ...defaultDesign(""), frame: "none" },
 		},
 		{ encoder: BROWSER_ADAPTERS.encoder },
 	);

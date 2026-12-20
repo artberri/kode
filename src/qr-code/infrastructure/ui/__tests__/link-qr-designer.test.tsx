@@ -14,6 +14,7 @@ function setup(downloadable: boolean) {
 		<LinkQrDesigner
 			code="abc234"
 			name="Udaberriko kontzertua"
+			destinationHost="www.adibidea.eus"
 			downloadable={downloadable}
 			blockedPage="kode.eus/esteka-blokeatuta"
 			rasterizer={new FakeImageRasterizer({ webp: true })}
@@ -28,9 +29,9 @@ describe("LinkQrDesigner", () => {
 	it("names the address the code holds and opens on the default design", () => {
 		setup(true);
 
-		expect(screen.getByText(/QR honek kode\.eus\/q\/abc234 du\./u)).toBeVisible();
+		expect(screen.getByText(/QR honek HTTPS:\/\/KODE\.EUS\/Q\/ABC234 du\./u)).toBeVisible();
 		expect(screen.getByRole("textbox", { name: "Markoaren testua" })).toHaveValue("Eskaneatu");
-		expect(screen.getByText("Eskaneatzean: kode.eus/q/abc234 irekiko du.")).toBeVisible();
+		expect(screen.getByText("Eskaneatzean: www.adibidea.eus irekiko du.")).toBeVisible();
 		expect(
 			screen.getByRole("img", { name: "Udaberriko kontzertua estekaren QR kodea" }),
 		).toBeVisible();

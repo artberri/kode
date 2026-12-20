@@ -43,6 +43,7 @@ export default async function ShortLinkQrPage({
 				<LinkQrDesigner
 					code={link.code}
 					name={linkName(link)}
+					destinationHost={new URL(link.destination).host}
 					downloadable={link.status !== "blocked"}
 					blockedPage={`kode.eus${BLOCKED_LINK_PAGE}`}
 				/>

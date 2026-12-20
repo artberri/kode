@@ -20,7 +20,7 @@ describe("LinkQrThumbnail", () => {
 		);
 	});
 
-	it("draws the link's code in the default design in the browser", () => {
+	it("draws the link's code in the default design, without its frame, in the browser", () => {
 		const { container } = render(
 			<LinkQrThumbnail
 				code="abc234"
@@ -33,6 +33,8 @@ describe("LinkQrThumbnail", () => {
 		const svg = container.querySelector("a svg");
 		expect(svg).not.toBeNull();
 		expect(container.innerHTML).toContain(defaultDesign("").colours.qr);
+		expect(container.innerHTML).not.toContain(defaultDesign("").colours.frame);
+		expect(container.querySelector("a text")).toBeNull();
 		expect(screen.getByRole("link")).toHaveClass("size-24");
 	});
 

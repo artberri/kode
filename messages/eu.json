@@ -404,7 +404,7 @@
 	"dashboard_link_tab_stats": "Estatistikak",
 	"dashboard_link_qr_thumbnail": "QR kodea: {name}",
 	"dashboard_link_qr_address": "QR honek {address} du. Laburduraren helburua aldatzen baduzu, QR berak beste orri batera eramango du: ez duzu berriro inprimatu behar.",
-	"dashboard_link_qr_opens": "Eskaneatzean: {address} irekiko du.",
+	"dashboard_link_qr_opens": "Eskaneatzean: {host} irekiko du.",
 	"dashboard_link_qr_blocked": "Esteka hau blokeatuta dago, eta ezin da deskargatu. Blokeatutako esteka baten QR kodeak {page} orrira eramaten du.",
 	"dashboard_link_qr_label": "{name} estekaren QR kodea",
 	"dashboard_link_stats_soon_title": "Laburdura honen estatistikak",

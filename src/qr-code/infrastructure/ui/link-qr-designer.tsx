@@ -13,6 +13,8 @@ export interface LinkQrDesignerProps extends QrAdapterProps {
 	readonly code: string;
 	/** The link's name, for the preview's accessible name. */
 	readonly name: string;
+	/** The host of the link's destination, where a scan lands. */
+	readonly destinationHost: string;
 	/** Whether the code can be downloaded: not while the link is blocked. */
 	readonly downloadable: boolean;
 	/** Where a blocked link's code leads, as people read it. */
@@ -27,11 +29,12 @@ export interface LinkQrDesignerProps extends QrAdapterProps {
 export function LinkQrDesigner({
 	code,
 	name,
+	destinationHost,
 	downloadable,
 	blockedPage,
 	...adapters
 }: LinkQrDesignerProps) {
-	const address = `kode.eus/q/${code}`;
+	const address = linkQrPayload(code);
 	const source = useMemo(
 		() => ({ type: "payload", payload: linkQrPayload(code), mode: "alphanumeric" }) as const,
 		[code],
@@ -50,7 +53,7 @@ export function LinkQrDesigner({
 				label={m.dashboard_link_qr_label({ name })}
 				source={source}
 				fileBase={code}
-				privacy={m.dashboard_link_qr_opens({ address })}
+				privacy={m.dashboard_link_qr_opens({ host: destinationHost })}
 				previewLabel={previewLabel}
 				downloadDisabled={!downloadable}
 			/>
