@@ -177,7 +177,9 @@ jobs:
           # which the action counts as authors without write access; the job's if lets a comment run
           # only on pull requests they or the owner opened, so the code it runs is the factory's own.
           restrict_untrusted_prs: false
-          settings: '{"attribution": {"commit": "", "pr": "🏭 Assembled overnight by an AI that never takes coffee breaks. A human still signs for the shipment."}}'
+          # CLAUDE_CODE_DISABLE_BACKGROUND_TASKS makes Claude wait for its subagents: the action ends the run
+          # when the main turn ends, which killed an OCR reviewer started in the background (PR #153).
+          settings: '{"attribution": {"commit": "", "pr": "🏭 Assembled overnight by an AI that never takes coffee breaks. A human still signs for the shipment."}, "env": {"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"}}'
           # Plans are written to be followed step by step, so Sonnet at medium effort carries them out;
           # the OCR reviewer pins its own model and effort in its agent file. The appended system prompt
           # is the unattended signal the skills read (docs/decisions/0014).
