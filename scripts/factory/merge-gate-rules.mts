@@ -73,7 +73,7 @@ export interface Evidence {
 	unresolvedThreads: number;
 	/** Names of the required checks that failed. */
 	failedChecks: readonly string[];
-	/** The pull request's plan, read from its head; null when none was found. */
+	/** The pull request's plan, read from its base branch; null when none was found. */
 	plan: { planText: string; boardText?: string } | null;
 }
 
