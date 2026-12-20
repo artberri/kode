@@ -57,3 +57,4 @@ A record starts as `Proposed`. It becomes `Accepted` only when the project owner
 - [0031: Foreign keys stay inside a slice; other slices delete an account's data on `account.deleted`](0031-data-across-slices.md)
 - [0032: Build the design-system artifact from the code](0032-design-system-from-code.md)
 - [0033: Check destinations against open blocklists, imported nightly](0033-open-blocklists.md)
+- [0034: Keep factory transcripts as encrypted artifacts](0034-encrypted-factory-transcripts.md)

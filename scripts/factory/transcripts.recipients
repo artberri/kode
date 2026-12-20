@@ -1,0 +1,4 @@
+# The factory encrypts each run's Claude Code transcripts to these age public keys, one per line
+# (docs/decisions/0034-encrypted-factory-transcripts.md). Their private keys never reach GitHub. To
+# add a reader or rotate a key, add or replace a line; runs encrypted before keep their old readers.
+age1e7jfylngjrmhupvefpx972t79dr6efdtzhcf8qydnu0w74emrvrqmhncpk
