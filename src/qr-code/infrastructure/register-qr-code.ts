@@ -8,6 +8,7 @@ import { DeleteLinkQrDesign } from "../application/delete-link-qr-design";
 import { ExportQrDesignData } from "../application/export-qr-design-data";
 import { GetLinkQrDesign } from "../application/get-link-qr-design";
 import { LinkQrDesignRepository } from "../application/link-qr-design-repository";
+import { ListLinkQrDesigns } from "../application/list-link-qr-designs";
 import { ListQrDesignOwners } from "../application/list-qr-design-owners";
 import { SaveLinkQrDesign } from "../application/save-link-qr-design";
 import { D1LinkQrDesignRepository } from "./d1-link-qr-design-repository";
@@ -26,6 +27,7 @@ export function registerQrCode(builder: ContainerBuilder, env: QrCodeBindings): 
 		.registerAndUse(SaveLinkQrDesign)
 		.withDependencies([LinkQrDesignRepository, Clock, Logger]);
 	builder.registerAndUse(GetLinkQrDesign).withDependencies([LinkQrDesignRepository]);
+	builder.registerAndUse(ListLinkQrDesigns).withDependencies([LinkQrDesignRepository]);
 	builder.registerAndUse(ExportQrDesignData).withDependencies([LinkQrDesignRepository]);
 }
 

@@ -1,22 +1,17 @@
 import type { Metadata } from "next";
 
-import { LinkQrDesigner } from "@/qr-code/infrastructure/ui/link-qr-designer";
 import { m } from "@/shared/i18n/paraglide/messages";
-import { linkName } from "@/short-links/infrastructure/ui/link-name";
 import { LinkTabView } from "@/short-links/infrastructure/ui/link-tab-views";
-import {
-	BLOCKED_LINK_PAGE,
-	LINKS_PAGE,
-	SHORT_LINK_PREFIX,
-} from "@/short-links/infrastructure/web/paths";
+import { LINKS_PAGE, SHORT_LINK_PREFIX } from "@/short-links/infrastructure/web/paths";
 
 import { pauseShortLink, resumeShortLink } from "../../../../short-link-actions";
 import { BackLink } from "../../back-link";
 import { linkThumbnail } from "../../link-thumbnail";
 import { ownedLink } from "../link";
+import { SavedLinkQrDesigner } from "./saved-link-qr-designer";
 
 // /laburdurak/<code>/qr: a link's page, its QR kodea tab: the link's dynamic QR code, designed and
-// downloaded. A blocked link's code can't be downloaded. Another account's code, or an unknown
+// saved and downloaded. A blocked link's code can't be downloaded. Another account's code, or an unknown
 // one, gives the 404 page.
 
 export async function generateMetadata({
@@ -38,15 +33,9 @@ export default async function ShortLinkQrPage({
 				tab="qr"
 				pause={pauseShortLink}
 				resume={resumeShortLink}
-				thumbnail={linkThumbnail}
+				thumbnail={await linkThumbnail(link.code)}
 			>
-				<LinkQrDesigner
-					code={link.code}
-					name={linkName(link)}
-					destinationHost={new URL(link.destination).host}
-					downloadable={link.status !== "blocked"}
-					blockedPage={`kode.eus${BLOCKED_LINK_PAGE}`}
-				/>
+				<SavedLinkQrDesigner link={link} />
 			</LinkTabView>
 		</div>
 	);

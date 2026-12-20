@@ -39,3 +39,18 @@ export function defaultDesign(frameText: string): QrDesign {
 		frameText,
 	};
 }
+
+/** Whether two designs make the same code: every choice alike, whatever the order of the keys. */
+export function sameDesign(a: QrDesign, b: QrDesign): boolean {
+	return (
+		a.frame === b.frame &&
+		a.dots === b.dots &&
+		a.corner === b.corner &&
+		a.centre === b.centre &&
+		a.frameText === b.frameText &&
+		a.colours.qr === b.colours.qr &&
+		a.colours.background === b.colours.background &&
+		a.colours.frame === b.colours.frame &&
+		a.colours.frameText === b.colours.frameText
+	);
+}
