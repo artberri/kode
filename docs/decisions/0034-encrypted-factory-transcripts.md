@@ -1,6 +1,6 @@
 # 0034: Keep factory transcripts as encrypted artifacts
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
