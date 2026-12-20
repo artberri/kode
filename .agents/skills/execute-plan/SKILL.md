@@ -24,13 +24,15 @@ Plans live in **`.agents/plans/`**, the plans folder. Completed plans are archiv
 
 ## Step 1: Find the plan
 
-| The user gave               | What to do                                                                                                                                                                                                         |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A folder with `board.md`    | **Board mode:** show the board's checklist and propose the first unchecked plan whose dependencies are all checked. The user can pick another; if its dependencies aren't done, warn and let them go ahead anyway. |
-| A folder with `plan.md`     | Execute `plan.md`.                                                                                                                                                                                                 |
-| A path to a `.plan.md` file | Execute that plan. If its folder has a `board.md`, read it for context.                                                                                                                                            |
-| A topic                     | List the plan folders (not `done/`), pick the best match, and confirm it.                                                                                                                                          |
-| Nothing                     | List the plan folders (not `done/`) and ask which one.                                                                                                                                                             |
+**Ask only when the choice is unclear.** When the plan and its current phase follow from what the user gave, say which you picked and start step 2 in the same turn, without waiting for a confirmation. The skill's `model` applies only to the turn it was invoked in: once it stops to ask, the user's answer starts a new turn on the session's model, and the phase runs there.
+
+| The user gave               | What to do                                                                                                                                                                                                                                                                                                  |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A folder with `board.md`    | **Board mode:** show the board's checklist. If exactly one unchecked plan has all its dependencies checked, execute it; if several do, propose the first and ask; if none does, say what blocks them and ask. When the user names a plan whose dependencies aren't done, warn and let them go ahead anyway. |
+| A folder with `plan.md`     | Execute `plan.md`.                                                                                                                                                                                                                                                                                          |
+| A path to a `.plan.md` file | Execute that plan. If its folder has a `board.md`, read it for context.                                                                                                                                                                                                                                     |
+| A topic                     | List the plan folders (not `done/`). If one clearly matches, execute it; if several could, ask which.                                                                                                                                                                                                       |
+| Nothing                     | List the plan folders (not `done/`). If there is only one, execute it; otherwise ask which.                                                                                                                                                                                                                 |
 
 ## Step 2: Find the current phase
 
@@ -75,7 +77,7 @@ Work through the phase's **TDD checklist** and **To-do** top to bottom, outside 
     - **An encoder for a standard format:** write the failing tests for the format's edge-case rules first, before the feature's own happy path, and read [SCANNER_COMPATIBILITY.md](../../../docs/SCANNER_COMPATIBILITY.md) before choosing a payload shape.
     - **An architectural decision:** write its record in [docs/decisions/](../../../docs/decisions/README.md), numbered after the last one in the folder as you write it (a plan names it by topic), with the sections that README lists, and add it to its list. Mark it `Proposed`, never `Accepted`: only the project owner accepts a record, and a phase that depends on the decision stops until they have.
     - **Anything that records a visit, click or scan:** record only the fields in [STATS_PRIVACY.md](../../../docs/STATS_PRIVACY.md) and set no cookie on any `kode.eus` response; check the response headers on `bun run preview`.
-    - **A change to how the UI looks** (a component's style, a layout, what shows on the page): ask the user whether they want screenshots or will check it by hand. For screenshots, render it on `bun run dev` at a phone and a desktop width with the `run-app` skill, check that it fits the layout, and give them the run's review page. Either way, wait for their OK before committing it: tests can't see a wrap or a misleading icon, and once it merges, `sync-design-system` publishes it to the design-system artifact.
+    - **A change to how the UI looks** (a component's style, a layout, what shows on the page): build and commit it without stopping, and note the pages and states it touches; the user checks it at the end of the phase (step 6), so the phase runs in one go.
 3. Commit **small, stable units**: one atomic change per commit, not one commit per phase.
 4. Don't silently expand scope. If you find something the phase doesn't cover, raise it with the user instead of tacking it on.
 
@@ -105,7 +107,8 @@ When the phase title has its ✅:
 
 1. Summarise the phase: the commits, the files touched, and any deviation from the plan.
 2. Raise anything surprising: tests you had to rework, scope the plan didn't foresee, follow-ups for later phases. A follow-up the user agrees to defer goes in the plan's **Open questions and risks** as `Deferred`.
-3. If this was the plan's last phase, go to step 7. Otherwise suggest `/deliver` to open the phase's pull request, and **ask whether to start the next phase**; don't continue on your own. If the user agrees, go back to step 2.
+3. **If the phase changed how the UI looks,** list the pages and states it touches and ask whether the user wants screenshots or will check it by hand. For screenshots, render them on `bun run dev` at a phone and a desktop width with the `run-app` skill, check that they fit the layout, and give them the run's review page. Either way, wait for their OK before suggesting `/deliver`: tests can't see a wrap or a misleading icon, and once it merges, `sync-design-system` publishes it to the design-system artifact. Fixes they ask for go in new commits on the phase's branch.
+4. If this was the plan's last phase, go to step 7. Otherwise suggest `/deliver` to open the phase's pull request, and **ask whether to start the next phase**; don't continue on your own. Suggest starting it with `/execute-plan <plan folder>` rather than a plain "yes", so it runs on the skill's model; if the user just agrees, go back to step 2.
 
 ## Step 7: End of the plan: archive
 
