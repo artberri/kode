@@ -17,7 +17,7 @@ Turn on the dashboard's QR kodeak section: the account's dynamic QR codes in one
 - **B5.** `/qr-kodeak/berria` has the new-link form with the artboard's lead and "Jarraitu diseinura"; a valid form creates the link, saves the default design with it and opens its QR kodea tab. — _proved by:_ `create-qr-code-handler.acceptance.test.ts` (creates the link, saves the default design…), `short-link-form-labels.test.tsx`
 - **B6.** The form refuses and limits exactly as the new-link form does, with the same messages, and stores nothing. — _proved by:_ `create-qr-code-handler.acceptance.test.ts` (refuses a field…, refuses a post from another site, says the account's limit…)
 - **B7.** When the link is created but its design can't be saved, the person still lands on its QR kodea tab, and the failure is logged. — _proved by:_ `create-qr-code-handler.acceptance.test.ts` (still opens the tab when the design can't be saved…)
-- **B8.** "Utzi" goes back to QR kodeak. — _proved by:_ `short-link-form-labels.test.tsx`
+- **B8.** "Ezeztatu" goes back to QR kodeak. — _proved by:_ `short-link-form-labels.test.tsx`
 
 ## Context
 
@@ -54,7 +54,7 @@ Turn on the dashboard's QR kodeak section: the account's dynamic QR codes in one
 | 3   | Up to 1,000 codes in one query.                                | Audit         | Phase 1 | Resolved: one JSON parameter through `json_each` |
 | 4   | Each card's download brings opentype.js and the frame font.    | Audit         | Phase 1 | Resolved: loaded on the first click              |
 
-## Phase 1: List the account's QR codes
+## Phase 1: List the account's QR codes ✅
 
 > Design: artboard `QrKodeak` on <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: the list, a search, the empty state and a blocked card, at 390 px and 1440 px; the new Basque texts
@@ -75,9 +75,9 @@ Turn on the dashboard's QR kodeak section: the account's dynamic QR codes in one
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] With `run-app`: the screens of the sign-off.
+- [x] With `run-app`: the screens of the sign-off (checked by the user).
 
-## Phase 2: Create a QR code from QR kodeak
+## Phase 2: Create a QR code from QR kodeak ✅
 
 > Design: artboard `QrKodeaBerria` on <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: the form, its errors and the tab it opens, at 390 px and 1440 px; the new Basque texts
@@ -97,8 +97,8 @@ Turn on the dashboard's QR kodeak section: the account's dynamic QR codes in one
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] With `run-app`: the screens of the sign-off.
+- [x] With `run-app`: the screens of the sign-off (checked by the user).
 
 ## Next step
 
-Both phases are built; only the sign-off screens (`run-app`, phases 1 and 2) are unchecked. Once the user has looked at them, tick the two Verify items, mark the phases ✅, tick this plan on `board.md` and archive the board with `git mv` into `done/`. The commit that finishes phase 2 ends its body with `Closes #23`.
+The plan is complete and archived. Deliver the pull request; its last commit closes #23.
