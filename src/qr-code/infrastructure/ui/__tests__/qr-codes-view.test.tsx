@@ -76,7 +76,7 @@ describe("QrCodesView", () => {
 		const first = within(cardOf("Gabonetako azoka"));
 		expect(first.getByText("https://example.com/azoka")).toBeVisible();
 		expect(first.getByText("Aktibo")).toBeVisible();
-		expect(first.getByText("Eskaneatzeak: laster")).toBeVisible();
+		expect(first.getByText("Eskaneatzea: laster")).toBeVisible();
 		expect(first.getByRole("link", { name: "Diseinua: Gabonetako azoka" })).toHaveAttribute(
 			"href",
 			"/laburdurak/abc234/qr",
