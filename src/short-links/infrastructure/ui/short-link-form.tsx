@@ -24,6 +24,12 @@ export type ShortLinkFormProps = {
 			readonly mode: "create";
 			/** A random code, already in the code field, which the person may change. */
 			readonly proposedCode: string;
+			/** What the create button says, when it isn't "Sortu laburdura". */
+			readonly submitLabel?: string | undefined;
+			/** Where the cancel button goes back to, when it isn't the links list. */
+			readonly cancelHref?: string | undefined;
+			/** What the cancel button says, when it isn't "Ezeztatu". */
+			readonly cancelLabel?: string | undefined;
 	  }
 	| { readonly mode: "edit"; readonly link: ShortLinkView }
 );
@@ -122,7 +128,13 @@ export function ShortLinkForm(props: ShortLinkFormProps) {
 				values={values}
 				onChange={change}
 			/>
-			<FormButtons creating={props.mode === "create"} leaving={leaving} />
+			<FormButtons
+				creating={props.mode === "create"}
+				leaving={leaving}
+				submitLabel={props.mode === "create" ? props.submitLabel : undefined}
+				cancelHref={props.mode === "create" ? props.cancelHref : undefined}
+				cancelLabel={props.mode === "create" ? props.cancelLabel : undefined}
+			/>
 		</form>
 	);
 }
