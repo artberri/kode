@@ -7,7 +7,7 @@ import {
 	gateLabel,
 	gateMode,
 	renderComment,
-} from "./merge-gate-rules.mjs";
+} from "./merge-gate-report.mjs";
 
 describe("gateMode and gateAction (B6)", () => {
 	const verdict = verdictOf();

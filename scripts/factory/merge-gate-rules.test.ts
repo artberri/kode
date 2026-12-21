@@ -27,7 +27,6 @@ const RED_LINES = [
 	"src/shared/ui/button.tsx",
 	"src/app/globals.css",
 	"design-system/tokens.json",
-	"messages/eu.json",
 	".opencodereview/rules.md",
 	"docs/KNOWN_NON_ISSUES.md",
 	"docs/PRE_PR_REVIEW.md",
@@ -63,6 +62,10 @@ describe("red lines (B1)", () => {
 		const verdict = verdictOf({ files: [file(path, 1)] });
 		expect(verdict.verdict).toBe("needs-owner");
 		expect(verdict.reasons).toContain(`it changes ${path}, a red line`);
+	});
+
+	it("lets a change to the copy through: its wording is left to the judge", () => {
+		expect(reasonsOf({ files: [file("messages/eu.json", 40)] })).toStrictEqual([]);
 	});
 
 	it("counts a file moved out of a red line as touching it", () => {
