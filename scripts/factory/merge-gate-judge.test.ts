@@ -133,6 +133,14 @@ describe("judge prompt", () => {
 		expect(result).toStrictEqual({ prompt: "<diff-n>\n+a = '$&'\n</diff-n>" });
 	});
 
+	it("skips a diff GitHub wouldn't give, saying why", () => {
+		expect(
+			judgePrompt("{{DIFF}}", { phase: undefined, diff: undefined, nonce: "n" }),
+		).toStrictEqual({
+			skipped: "the diff couldn't be read for the judge",
+		});
+	});
+
 	it("skips a diff too long to send, saying why", () => {
 		const result = judgePrompt("{{DIFF}}", {
 			phase: undefined,
@@ -153,7 +161,18 @@ describe("renderComment with the judge", () => {
 		expect(comment).toContain("- the judge rates the risk medium");
 	});
 
-	it("says when the judge gave no rating", () => {
-		expect(renderComment(verdictOf({ isDraft: true }))).toContain("No rating from the judge");
+	it("says the judge doesn't read what the rules refused", () => {
+		expect(renderComment(verdictOf({ isDraft: true }))).toContain(
+			"No rating from the judge: it reads only what the rules let through.",
+		);
+	});
+
+	it.each([
+		["gave no valid answer", combine(verdictOf(), "not an answer")],
+		["was skipped", combine(verdictOf(), undefined, "the diff couldn't be read for the judge")],
+	])("says the judge was asked when it %s", (_case, verdict) => {
+		const comment = renderComment(verdict);
+		expect(comment).toContain("The judge was asked but gave no rating");
+		expect(comment).not.toContain("it reads only what the rules let through");
 	});
 });

@@ -73,16 +73,20 @@ export function phaseSection(planText: string, phase: number): string | undefine
 
 /**
  * The judge's prompt: the template from main with the phase and the diff put in, each fenced by a
- * nonce the diff can't know, so text in it can't close its own fence. A diff too long to send gives
- * the reason it was skipped instead.
+ * nonce the diff can't know, so text in it can't close its own fence. A diff that couldn't be read
+ * (GitHub refuses very large ones) or is too long to send gives the reason it was skipped instead.
  */
 export function judgePrompt(
 	template: string,
-	input: { phase: string | undefined; diff: string; nonce: string },
+	input: { phase: string | undefined; diff: string | undefined; nonce: string },
 ): { prompt: string } | { skipped: string } {
-	if (input.diff.length > MAX_DIFF_CHARS) {
+	const { diff } = input;
+	if (diff === undefined) {
+		return { skipped: "the diff couldn't be read for the judge" };
+	}
+	if (diff.length > MAX_DIFF_CHARS) {
 		return {
-			skipped: `the diff is ${String(input.diff.length)} characters, too long for the judge (${String(MAX_DIFF_CHARS)})`,
+			skipped: `the diff is ${String(diff.length)} characters, too long for the judge (${String(MAX_DIFF_CHARS)})`,
 		};
 	}
 	const fence = (name: string, body: string): string =>
@@ -93,7 +97,7 @@ export function judgePrompt(
 			.replace("{{PHASE}}", () =>
 				fence("phase", input.phase ?? "(the phase wasn't found in its plan)"),
 			)
-			.replace("{{DIFF}}", () => fence("diff", input.diff)),
+			.replace("{{DIFF}}", () => fence("diff", diff)),
 	};
 }
 
@@ -114,8 +118,9 @@ export function combine(verdict: Verdict, raw: string | undefined, skipped?: str
 	if (!needsJudge(verdict)) {
 		return verdict;
 	}
+	const asked: Verdict = { ...verdict, judgeAsked: true };
 	const refuse = (reason: string): Verdict => ({
-		...verdict,
+		...asked,
 		verdict: "needs-owner",
 		reasons: [...verdict.reasons, reason],
 	});
@@ -127,6 +132,6 @@ export function combine(verdict: Verdict, raw: string | undefined, skipped?: str
 		return refuse("the judge gave no valid answer");
 	}
 	return judge.risk === "low"
-		? { ...verdict, judge }
+		? { ...asked, judge }
 		: { ...refuse(`the judge rates the risk ${judge.risk}`), judge };
 }

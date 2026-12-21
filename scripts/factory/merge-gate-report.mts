@@ -48,7 +48,12 @@ export function renderComment(verdict: Verdict, mode?: string): string {
 		lines.push(...verdict.reasons.map((reason) => `- ${reason}`));
 	}
 	if (verdict.judge === undefined) {
-		lines.push("", "No rating from the judge: it reads only what the rules let through.");
+		lines.push(
+			"",
+			verdict.judgeAsked === true
+				? "The judge was asked but gave no rating: see the reasons above."
+				: "No rating from the judge: it reads only what the rules let through.",
+		);
 	} else {
 		lines.push(
 			"",

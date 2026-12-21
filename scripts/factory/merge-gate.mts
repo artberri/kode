@@ -52,9 +52,16 @@ function askJudge(number: string, repo: string, evidence: Evidence, verdict: Ver
 		evidence.plan === null || branch === undefined
 			? undefined
 			: phaseSection(evidence.plan.planText, branch.phase);
+	let diff: string | undefined;
+	try {
+		diff = pullRequestDiff(number, repo);
+	} catch {
+		// GitHub refuses a diff over its own limits; the pull request then goes to the owner.
+		diff = undefined;
+	}
 	const prompt = judgePrompt(readFileSync(TEMPLATE, "utf8"), {
 		phase,
-		diff: pullRequestDiff(number, repo),
+		diff,
 		nonce: randomUUID(),
 	});
 	if ("skipped" in prompt) {

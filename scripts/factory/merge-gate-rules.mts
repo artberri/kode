@@ -84,7 +84,9 @@ export interface Verdict {
 	headSha: string;
 	productionLines: number;
 	productionFiles: number;
-	/** The judge's answer, when it ran and answered (merge-gate-judge.mts). */
+	/** Whether the judge was meant to rate it (merge-gate-judge.mts), answered or not. */
+	judgeAsked?: boolean;
+	/** The judge's answer, when it ran and answered. */
 	judge?: { risk: "low" | "medium" | "high"; reasons: string[] };
 }
 
