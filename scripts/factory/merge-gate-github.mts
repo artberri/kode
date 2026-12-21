@@ -149,6 +149,11 @@ function failedChecks(number: string, repo: string): string[] {
 	});
 }
 
+/** The pull request's diff, as `gh pr diff` prints it, for the judge. */
+export function pullRequestDiff(number: string, repo: string): string {
+	return gh(["pr", "diff", number, "--repo", repo]);
+}
+
 /** Runs gh and returns its output; a parameter so tests can stand in for GitHub. */
 export type Gh = (args: readonly string[]) => string;
 

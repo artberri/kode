@@ -290,13 +290,65 @@ jobs:
       - name: Install Node
         run: proto install node
 
-      - name: Judge and report
+      - name: Check the rules
+        id: rules
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ needs.run.outputs.pr }}
           # off | shadow | on; unset or unknown is shadow. Set it in Settings, Secrets and variables, Variables.
           FACTORY_AUTOMERGE: ${{ vars.FACTORY_AUTOMERGE }}
+          JUDGE_PROMPT_FILE: ${{ runner.temp }}/judge-prompt.md
+          GATE_STATE_FILE: ${{ runner.temp }}/gate-state.json
         run: |
           result="$(node scripts/factory/merge-gate.mts "$PR_NUMBER")"
           jq 'del(.comment)' <<<"$result"
+          printf '%s\n' "$result" >"$RUNNER_TEMP/gate-result.json"
+          echo "judge=$(jq -r '.judgeNeeded // false' <<<"$result")" >>"$GITHUB_OUTPUT"
+
+      # A fresh Claude that saw none of the work rates what the rules let through. It has no tools, no
+      # MCP servers and no project settings, so nothing in the diff can make it read or run anything:
+      # the phase and the diff are in its prompt. The base action posts nothing to GitHub. The model
+      # and effort are pinned so its verdicts stay comparable through the shadow weeks.
+      - name: Read the project's Node version
+        id: node
+        if: steps.rules.outputs.judge == 'true'
+        run: echo "version=$(sed -n 's/^node = "\(.*\)"$/\1/p' .prototools)" >>"$GITHUB_OUTPUT"
+
+      - name: Ask the judge
+        id: judge
+        if: steps.rules.outputs.judge == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        uses: anthropics/claude-code-action/base-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
+        env:
+          # The base action installs this Node for the steps after it (18 without it), and the Report
+          # step runs the gate's TypeScript on it, so it is the project's, from .prototools.
+          NODE_VERSION: ${{ steps.node.outputs.version }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt_file: ${{ runner.temp }}/judge-prompt.md
+          claude_args: >-
+            --model claude-opus-5-5
+            --effort high
+            --max-turns 3
+            --tools=
+            --strict-mcp-config
+            --setting-sources user
+            --json-schema '{"type":"object","additionalProperties":false,"properties":{"risk":{"type":"string","enum":["low","medium","high"]},"reasons":{"type":"array","items":{"type":"string"},"minItems":1,"maxItems":5}},"required":["risk","reasons"]}'
+
+      - name: Report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.run.outputs.pr }}
+          FACTORY_AUTOMERGE: ${{ vars.FACTORY_AUTOMERGE }}
+          JUDGE_NEEDED: ${{ steps.rules.outputs.judge }}
+          # Empty when the judge failed or didn't answer, which sends the pull request to the owner.
+          JUDGE_OUTPUT: ${{ steps.judge.outputs.structured_output }}
+        run: |
+          if [ "$JUDGE_NEEDED" = true ]; then
+            result="$(node scripts/factory/merge-gate.mts --judged "$RUNNER_TEMP/gate-state.json")"
+            jq 'del(.comment)' <<<"$result"
+          else
+            result="$(cat "$RUNNER_TEMP/gate-result.json")"
+          fi
           scripts/factory/publish-gate.sh "$PR_NUMBER" "$result"

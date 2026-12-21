@@ -84,10 +84,9 @@ export interface Verdict {
 	headSha: string;
 	productionLines: number;
 	productionFiles: number;
+	/** The judge's answer, when it ran and answered (merge-gate-judge.mts). */
+	judge?: { risk: "low" | "medium" | "high"; reasons: string[] };
 }
-
-/** What to do with a verdict: nothing, say it, or turn on auto-merge (phase 3). */
-export type GateAction = "none" | "report" | "automerge";
 
 /** Whether a changed file is production code: under src/ or workers/, and not a test or a doc. */
 export function isProduction(path: string): boolean {
@@ -205,14 +204,15 @@ function stateReasons(evidence: Evidence): string[] {
 	return reasons;
 }
 
+/** The reason a pull request whose plan hasn't opted in carries (B4). */
+export const NOT_OPTED_IN = 'its plan doesn\'t carry "**Automerge:** low-risk"';
+
 /** The plan's opt-in (B4). */
 function planReasons(plan: Evidence["plan"]): string[] {
 	if (plan === null) {
 		return ["its plan wasn't found"];
 	}
-	return hasAutomerge(plan.planText, plan.boardText)
-		? []
-		: ['its plan doesn\'t carry "**Automerge:** low-risk"'];
+	return hasAutomerge(plan.planText, plan.boardText) ? [] : [NOT_OPTED_IN];
 }
 
 /**
@@ -238,54 +238,4 @@ export function gateVerdict(evidence: Evidence): Verdict | undefined {
 		productionLines: size.lines,
 		productionFiles: size.files,
 	};
-}
-
-/** The FACTORY_AUTOMERGE modes; anything else, or nothing, is shadow. */
-export type GateMode = "off" | "shadow" | "on";
-
-export function gateMode(value?: string): GateMode {
-	const mode = value?.trim().toLowerCase();
-	return mode === "off" || mode === "on" ? mode : "shadow";
-}
-
-/**
- * What to do for a mode and a verdict (B6). `on` reports like `shadow` until the owner switches
- * auto-merge on (phase 3).
- */
-export function gateAction(mode: string | undefined, _verdict: Verdict): GateAction {
-	return gateMode(mode) === "off" ? "none" : "report";
-}
-
-/** Marks the gate's one comment on a pull request, so a later verdict edits it. */
-export const COMMENT_MARKER = "<!-- merge-gate -->";
-export const LABEL_WOULD_MERGE = "gate:would-merge";
-export const LABEL_NEEDS_OWNER = "gate:needs-owner";
-
-/** The label a verdict carries. */
-export function gateLabel(verdict: Verdict): string {
-	return verdict.verdict === "eligible" ? LABEL_WOULD_MERGE : LABEL_NEEDS_OWNER;
-}
-
-/** The gate's comment (B7): the marker, the verdict, the judged commit and every reason. */
-export function renderComment(verdict: Verdict, mode?: string): string {
-	const eligible = verdict.verdict === "eligible";
-	const lines = [
-		COMMENT_MARKER,
-		eligible ? "## Merge gate: low risk" : "## Merge gate: needs the owner",
-		"",
-		`Judged commit \`${verdict.headSha}\`: ${String(verdict.productionLines)} lines in ${String(verdict.productionFiles)} files of production code.`,
-		"",
-	];
-	if (eligible) {
-		lines.push("Every rule passes.");
-	} else {
-		lines.push(...verdict.reasons.map((reason) => `- ${reason}`));
-	}
-	lines.push(
-		"",
-		gateMode(mode) === "shadow"
-			? "Shadow mode: this is a report, nothing merges by itself."
-			: "Auto-merge is off or not yet in use: the owner merges.",
-	);
-	return lines.join("\n");
 }

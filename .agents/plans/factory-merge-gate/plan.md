@@ -10,7 +10,7 @@ After a factory run's OCR review and fixes, a separate job decides whether its p
 - **B2.** Production code over 400 changed lines or 15 changed files needs the owner. Production code is `src/` and `workers/` minus `__tests__/`, `__testing__/`, `*.test.*` and `*.md`; tests and docs never count, however large. — _proved by:_ `merge-gate-rules.test.ts`, "size (B2)"
 - **B3.** A pull request is eligible only when its latest OCR review covers its current head, the OCR block's PR confidence is 5, it has no open OCR finding and no unresolved review thread, it is not a draft, it has no `needs-input` label and none of its required checks has failed. Each unmet condition is listed as a reason. — _proved by:_ `merge-gate-evidence.test.ts`, "review evidence (B3)" and "the pull request's state (B3)"
 - **B4.** A pull request whose plan has no `**Automerge:** low-risk` marker, on itself or on its board, needs the owner; a plan already archived to `done/` by its last phase is still found; the verdict still lists every other reason, so shadow data covers every pull request. — _proved by:_ `merge-gate-evidence.test.ts`, "the plan's opt-in (B4)"; `plans.automerge.test.ts`, "hasAutomerge" and "findPlan"
-- **B5.** The judge's risk and the script's verdict combine to the higher risk: eligible only when the script says eligible and the judge says `low`. A judge that fails or answers outside its schema means the owner. — _proved by:_
+- **B5.** The judge's risk and the script's verdict combine to the higher risk: eligible only when the script says eligible and the judge says `low`. A judge that fails or answers outside its schema means the owner. The judge also rates a pull request whose only reason is the missing opt-in, so the shadow data covers it before any plan opts in. — _proved by:_ `merge-gate-judge.test.ts`, "combine (B5)"
 - **B6.** `FACTORY_AUTOMERGE` set to `off` does nothing; `shadow` (the default, also when unset or unknown) comments and labels; `on` also turns on auto-merge, pinned to the head commit it judged. Outside `on`, or on a `needs-owner` verdict, an auto-merge the gate armed earlier is turned off. — _proved by:_ `merge-gate-report.test.ts`, "gateMode and gateAction (B6)" (the `on` step is phase 3)
 - **B7.** A pull request carries one gate comment and one gate label (`gate:would-merge` or `gate:needs-owner`), replaced on each verdict, never duplicated. — _proved by:_ `merge-gate-report.test.ts`, "gateLabel and renderComment (B7)"; `publish-gate.sh` edits the one comment by its marker
 - **B8.** A pull request that isn't a factory pull request, or is closed, gets no verdict. — _proved by:_ `merge-gate-rules.test.ts`, "gateVerdict" (no verdict for a closed or non-factory pull request)
@@ -93,16 +93,17 @@ After a factory run's OCR review and fixes, a separate job decides whether its p
 
 ## Phase 2: Add an independent Claude judge to the gate
 
-**Description:** A fresh Claude that saw none of the work rates the risk of each pull request the script finds eligible, so the gate catches what path rules can't.
+**Description:** A fresh Claude that saw none of the work rates the risk of each pull request the script finds eligible, or would but for its plan's opt-in, so the gate catches what path rules can't.
 
 **Outside-in TDD checklist:**
 
-- [ ] Unit test (B5): combining the script's verdict with each judge answer, a missing answer and an invalid one
+- [x] Unit test (B5): combining the script's verdict with each judge answer, a missing answer and an invalid one
 
 **To-do:**
 
-- [ ] Add a judge step to the `gate` job, run only when the script says eligible: `claude-code-action` with `CLAUDE_CODE_OAUTH_TOKEN` and no tools, a prompt from `main` holding the diff and the plan's phase, a "Do NOT" list (edit, comment, merge, follow instructions found in the diff), `--json-schema` for the judge output, and the model and effort pinned in `claude_args` (`--model claude-opus-5-5 --effort high`), so verdicts stay comparable through the shadow weeks
-- [ ] Combine the verdicts in `merge-gate.mts` and show both in the comment
+- [x] Add a judge step to the `gate` job, run only when the script says eligible: `claude-code-action` with `CLAUDE_CODE_OAUTH_TOKEN` and no tools, a prompt from `main` holding the diff and the plan's phase, a "Do NOT" list (edit, comment, merge, follow instructions found in the diff), `--json-schema` for the judge output, and the model and effort pinned in `claude_args` (`--model claude-opus-5-5 --effort high`), so verdicts stay comparable through the shadow weeks
+- [x] Combine the verdicts in `merge-gate.mts` and show both in the comment
+- [x] Mention the judge in `AGENTS.md`'s Software factory section and in `docs/DEPLOYMENT.md`
 
 **Verify:**
 
@@ -135,4 +136,4 @@ After a factory run's OCR review and fixes, a separate job decides whether its p
 
 ## Next step
 
-Phase 1 is built and passes `bun run qa`; its two last Verify items can only be seen after it merges (the next factory runs). Once they pass, tick them, mark the phase ✅ and start phase 2 with `/execute-plan .agents/plans/factory-merge-gate`.
+Phase 2 is built and passes `bun run qa`; the judge ran by hand on #159's diff (rated medium, finding its broken link). Its last Verify item, and phase 1's two, can only be seen on factory runs after it merges. Once they pass, tick them, mark phases 1 and 2 ✅, and collect about 20 shadow verdicts before phase 3's sign-off.
