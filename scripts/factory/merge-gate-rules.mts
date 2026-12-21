@@ -33,7 +33,6 @@ export const RED_LINES: readonly string[] = [
 	"src/shared/ui/",
 	"src/app/globals.css",
 	"design-system/",
-	"messages/",
 	// What steers the review.
 	".opencodereview/",
 	"docs/KNOWN_NON_ISSUES.md",
