@@ -13,6 +13,8 @@ export interface ListShortLinksInput {
 	readonly search?: string | undefined;
 	/** The `next` of the page before; missing for the first page. */
 	readonly after?: string | undefined;
+	/** Lists only the links with one of these codes; every link while missing, none for an empty list. */
+	readonly codes?: readonly string[] | undefined;
 }
 
 /** A page of links, newest first, the number of links the search matches, and the next page's cursor. */
@@ -40,11 +42,13 @@ export class ListShortLinks extends Query<ListShortLinksInput, ListShortLinksRes
 		accountId,
 		search,
 		after,
+		codes,
 	}: ListShortLinksInput): Promise<ListShortLinksResult> {
 		const trimmed = search?.trim() ?? "";
 		const { links, total } = await this.#links.listByAccount(accountId, {
 			search: trimmed === "" ? undefined : trimmed,
 			after,
+			codes,
 			limit: SHORT_LINKS_PAGE_SIZE + 1,
 		});
 		const page = links.slice(0, SHORT_LINKS_PAGE_SIZE);

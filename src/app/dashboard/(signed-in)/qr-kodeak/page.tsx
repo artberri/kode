@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 
+import { QrCodesView } from "@/qr-code/infrastructure/ui/qr-codes-view";
+import { QR_CODES_PAGE } from "@/qr-code/infrastructure/web/paths";
 import { m } from "@/shared/i18n/paraglide/messages";
-import { siteHomeFor } from "@/shared/routing/host-routing";
-import { pages } from "@/shared/routing/pages";
-import { Button } from "@/shared/ui/button";
-import { SoonPanel } from "@/short-links/infrastructure/ui/soon-panel";
+import { NEXT_PAGE_PARAM, SEARCH_PARAM } from "@/short-links/infrastructure/web/paths";
 
-import { SectionHeading } from "../section-heading";
+import { signedInSession } from "../session";
+import { accountQrCodes } from "./account-qr-codes";
+import { GeneratorPanel } from "./generator-panel";
 
-// /qr-kodeak: the dynamic QR codes, "laster" until E3 builds them. Until then it sends a person who
-// needs a QR code to the free generator, on the site's host.
+// /qr-kodeak: the account's dynamic QR codes, the links with a saved design. qr-code knows the
+// designs and short-links the links; this route joins them, and the free generator's panel stays
+// under the list, on the site's host.
 
 export function generateMetadata(): Metadata {
 	return {
@@ -19,29 +21,39 @@ export function generateMetadata(): Metadata {
 	};
 }
 
-/** The QR generator's address on the site: on the app host, a bare path is the dashboard's. */
-function generatorUrl(): string {
-	const generator = pages.find((page) => page.id === "qr");
-	return `${siteHomeFor(process.env.NODE_ENV === "development", process.env["PORT"])}${generator?.eu ?? ""}`;
+/** A query parameter's one value: the first when it is repeated, `undefined` when it is missing. */
+function single(value: string | readonly string[] | undefined): string | undefined {
+	return typeof value === "string" ? value : value?.[0];
 }
 
-export default function QrCodes() {
+/** The next page's address, keeping the search. */
+function nextPageHref(search: string, next: string): string {
+	const query = new URLSearchParams();
+	if (search !== "") {
+		query.set(SEARCH_PARAM, search);
+	}
+	query.set(NEXT_PAGE_PARAM, next);
+	return `${QR_CODES_PAGE}?${query.toString()}`;
+}
+
+export default async function QrCodes({ searchParams }: PageProps<"/dashboard/qr-kodeak">) {
+	const session = await signedInSession();
+	const query = await searchParams;
+	const search = single(query[SEARCH_PARAM])?.trim() ?? "";
+	const { codes, total, next } = await accountQrCodes(session.accountId, {
+		search,
+		after: single(query[NEXT_PAGE_PARAM]),
+	});
 	return (
-		<div className="flex flex-col gap-space-7">
-			<SectionHeading>{m.dashboard_nav_qr_codes()}</SectionHeading>
-			<SoonPanel
-				icon="qr-code"
-				title={m.dashboard_qr_codes_soon_title()}
-				text={m.dashboard_qr_codes_soon_text()}
+		<div className="flex flex-col gap-space-8">
+			<QrCodesView
+				codes={codes}
+				total={total}
+				nextHref={next === undefined ? undefined : nextPageHref(search, next)}
+				search={search}
+				searchName={SEARCH_PARAM}
 			/>
-			<div className="flex flex-col items-start gap-4 rounded-[28px] border-firm border-ink bg-surface-raised p-5 sm:p-8">
-				<p className="m-0 max-w-[60ch] text-body text-ink">
-					{m.dashboard_qr_codes_generator_text()}
-				</p>
-				<Button href={generatorUrl()} variant="outline" icon="arrow-right">
-					{m.dashboard_qr_codes_generator_link()}
-				</Button>
-			</div>
+			<GeneratorPanel />
 		</div>
 	);
 }

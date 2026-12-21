@@ -19,21 +19,25 @@ describe("listShortLinksByAccount", () => {
 	});
 
 	it.each([
-		["the first page", "", ""],
-		["a later page", "", "0193a1b2-0000-7000-8000-000000000001"],
-		["a search", "azoka", ""],
-	])("lists %s in the index's order, with no sort of its own", async (_, search, after) => {
-		// The compiled statement takes its values in the order of its parameters: search, after,
-		// account_id, limit.
-		const { results } = await local.binding
-			.prepare(`EXPLAIN QUERY PLAN ${listShortLinksByAccount.sql}`)
-			.bind(search, after, "0193a1b2-0000-7000-8000-0000000000aa", 51)
-			.all<{ detail: string }>();
-		const details = results.map((row) => row.detail);
+		["the first page", "", "", ""],
+		["a later page", "", "0193a1b2-0000-7000-8000-000000000001", ""],
+		["a search", "azoka", "", ""],
+		["a list of codes", "", "", '["abc234","xyz789"]'],
+	])(
+		"lists %s in the index's order, with no sort of its own",
+		async (_, search, after, codes) => {
+			// The compiled statement takes its values in the order of its parameters: search, after,
+			// codes, account_id, limit.
+			const { results } = await local.binding
+				.prepare(`EXPLAIN QUERY PLAN ${listShortLinksByAccount.sql}`)
+				.bind(search, after, codes, "0193a1b2-0000-7000-8000-0000000000aa", 51)
+				.all<{ detail: string }>();
+			const details = results.map((row) => row.detail);
 
-		expect(details).toContain(
-			"SEARCH short_links USING INDEX short_links_account_id_id_idx (account_id=?)",
-		);
-		expect(details.join("\n")).not.toContain("TEMP B-TREE");
-	});
+			expect(details).toContain(
+				"SEARCH short_links USING INDEX short_links_account_id_id_idx (account_id=?)",
+			);
+			expect(details.join("\n")).not.toContain("TEMP B-TREE");
+		},
+	);
 });

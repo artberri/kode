@@ -155,4 +155,23 @@ describe("listShortLinks", () => {
 		expect((await list({ search: "denda" })).total).toBe(3);
 		expect(await codes({ search: "" })).toHaveLength(4);
 	});
+
+	it("lists only the links with the codes it is given, searched and paged as every list", async () => {
+		const { create, list, codes } = setup();
+		await create(
+			{ destination: "https://example.com/", code: "lehena", title: "Azoka" },
+			{ destination: "https://example.org/", code: "bigarrena", title: "Azoka" },
+			{ destination: "https://example.net/", code: "hirugarrena", title: "Beste bat" },
+		);
+
+		expect(await codes({ codes: ["lehena", "hirugarrena"] })).toStrictEqual([
+			"hirugarrena",
+			"lehena",
+		]);
+		expect(await codes({ codes: ["lehena", "hirugarrena"], search: "azoka" })).toStrictEqual([
+			"lehena",
+		]);
+		expect((await list({ codes: ["lehena", "hirugarrena"] })).total).toBe(2);
+		expect(await codes({ codes: [] })).toStrictEqual([]);
+	});
 });

@@ -10,10 +10,10 @@ Turn on the dashboard's QR kodeak section: the account's dynamic QR codes in one
 
 ## Behaviour
 
-- **B1.** QR kodeak lists the account's links that have a saved design (D2), newest link first, as Laburdurak, 50 a page, with the same search as Laburdurak (title, destination, code). — _proved by:_
-- **B2.** Each card shows the code in its saved design, the link's name and destination, its status, "Eskaneatzeak: laster", "Deskargatu", which downloads `kode-<code>.png` in the saved design, and "Diseinua", which opens the link's QR kodea tab. — _proved by:_
-- **B3.** A blocked link's card has "Deskargatu" disabled. — _proved by:_
-- **B4.** With no saved design, the section shows an empty state with "Sortu QR kodea"; the generator panel ("Inoiz aldatuko ez den QR bat behar duzu?…") shows in both states. — _proved by:_
+- **B1.** QR kodeak lists the account's links that have a saved design (D2), newest link first, as Laburdurak, 50 a page, with the same search as Laburdurak (title, destination, code). — _proved by:_ `list-short-links.acceptance.test.ts` (lists only the links with the codes it is given), `short-link-codes-filter.contract.test.ts`
+- **B2.** Each card shows the code in its saved design, the link's name and destination, its status, "Eskaneatzea: laster", "Deskargatu", which downloads `kode-<code>.png` in the saved design, and "Diseinua", which opens the link's QR kodea tab. — _proved by:_ `qr-codes-view.test.tsx` (lists each code…, downloads kode-<code>.png…)
+- **B3.** A blocked link's card has "Deskargatu" disabled. — _proved by:_ `qr-codes-view.test.tsx` (keeps Deskargatu off on a blocked link's card only)
+- **B4.** With no saved design, the section shows an empty state with "Sortu QR kodea"; the generator panel ("Inoiz aldatuko ez den QR bat behar duzu?…") shows in both states. — _proved by:_ `qr-codes-view.test.tsx` (empty state), `generator-panel.test.tsx`; the page renders the panel under both
 - **B5.** `/qr-kodeak/berria` has the new-link form with the artboard's lead and "Jarraitu diseinura"; a valid form creates the link, saves the default design with it and opens its QR kodea tab. — _proved by:_
 - **B6.** The form refuses and limits exactly as the new-link form does, with the same messages, and stores nothing. — _proved by:_
 - **B7.** When the link is created but its design can't be saved, the person still lands on its QR kodea tab, and the failure is logged. — _proved by:_
@@ -43,7 +43,7 @@ Turn on the dashboard's QR kodeak section: the account's dynamic QR codes in one
 - **Listing:** the qr-code slice's `ListLinkQrDesigns` query from plan 03 (codes and designs) and short-links' `ListShortLinks` with a new `codes` filter, so search, order and paging stay in the short-links slice; the route joins the two. The codes go to D1 as one JSON parameter, `json_each(:codes::text)`, as `delete_short_links.sql` does: D1 allows 100 bound parameters, and an account can hold 1,000 links.
 - **Components:** `QrCodeCard` and `QrCodesView` in qr-code `infrastructure/ui/` take the link's fields as props (no short-links import); "Deskargatu" uses `QrDesigner`'s export path with the saved design, and calls the outliner's `load()` (which imports opentype.js and fetches the frame font, once) on the first click, never when a card mounts.
 - **New QR:** `ShortLinkForm` gains the submit label and where to go after; a `createQrCode` Server Action creates through `CreateShortLink`, then saves `defaultDesign` through `SaveLinkQrDesign`.
-- **Copy:** from the artboards: `dashboard_qr_codes_lead`, `dashboard_qr_codes_create` ("Sortu QR kodea"), `dashboard_qr_codes_search`, `dashboard_qr_codes_scans_soon` ("Eskaneatzeak: laster"), `dashboard_qr_codes_download`, `dashboard_qr_codes_design`, `dashboard_qr_codes_new_…` ("QR kode berria…", "Jarraitu diseinura"); the empty state drafted; `dashboard_qr_codes_soon_…` go.
+- **Copy:** from the artboards: `dashboard_qr_codes_lead`, `dashboard_qr_codes_create` ("Sortu QR kodea"), `dashboard_qr_codes_search`, `dashboard_qr_codes_scans_soon` ("Eskaneatzea: laster"), `dashboard_qr_codes_download`, `dashboard_qr_codes_design`, `dashboard_qr_codes_new_…` ("QR kode berria…", "Jarraitu diseinura"); the empty state drafted; `dashboard_qr_codes_soon_…` go.
 
 ## Open questions and risks
 
@@ -61,20 +61,20 @@ Turn on the dashboard's QR kodeak section: the account's dynamic QR codes in one
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B1): `ListShortLinks` with `codes`, with the fakes, joined with `ListLinkQrDesigns`'s answer
-- [ ] Contract test (B1): the `codes` filter against the fake and D1, with more than 100 codes
-- [ ] Component test (B2, B3, B4): `QrCodesView` and `QrCodeCard`: full, empty, a search, a blocked card, a download through the in-memory saver that loads the outliner only on the click
+- [x] Acceptance test (B1): `ListShortLinks` with `codes`, with the fakes, joined with `ListLinkQrDesigns`'s answer
+- [x] Contract test (B1): the `codes` filter against the fake and D1, with more than 100 codes
+- [x] Component test (B2, B3, B4): `QrCodesView` and `QrCodeCard`: full, empty, a search, a blocked card, a download through the in-memory saver that loads the outliner only on the click
 
 **To-do:**
 
-- [ ] The `codes` filter on `ListShortLinks` and its query
-- [ ] `QrCodesView`, `QrCodeCard`; the route replaces the "laster" panel
-- [ ] Messages; drop `dashboard_qr_codes_soon_…`
-- [ ] Write this phase's **Terms** to their glossary
+- [x] The `codes` filter on `ListShortLinks` and its query
+- [x] `QrCodesView`, `QrCodeCard`; the route replaces the "laster" panel
+- [x] Messages; drop `dashboard_qr_codes_soon_…`
+- [x] Write this phase's **Terms** to their glossary
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
 - [ ] With `run-app`: the screens of the sign-off.
 
 ## Phase 2: Create a QR code from QR kodeak
@@ -101,4 +101,4 @@ Turn on the dashboard's QR kodeak section: the account's dynamic QR codes in one
 
 ## Next step
 
-Phase 1: list the account's QR codes. Run `/execute-plan .agents/plans/dynamic-qr`. The commit that finishes phase 2 ends its body with `Closes #23`.
+Phase 1 is done except its Sign-off. Next: phase 2, create a QR code from QR kodeak. Run `/execute-plan .agents/plans/dynamic-qr`. The commit that finishes phase 2 ends its body with `Closes #23`.
