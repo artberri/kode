@@ -324,8 +324,9 @@
 		},
 		// A Worker's entry is a composition root, as a route in src/app/ is: it and its tests wire
 		// any slice (docs/decisions/0024-jobs-worker.md), and its tests may use their fakes.
+		// The same goes for the tests of a handler in src/app/ that joins two slices.
 		{
-			"files": ["workers/**/*.test.ts"],
+			"files": ["workers/**/*.test.ts", "src/app/**/*.test.ts", "src/app/**/*.test.tsx"],
 			"rules": {
 				"max-lines-per-function": "off",
 				"no-restricted-imports": "off"

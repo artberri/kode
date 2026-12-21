@@ -6,6 +6,9 @@ import { headers } from "next/headers";
 
 import { CurrentSession } from "@/accounts/application/current-session";
 import { guardDashboard } from "@/accounts/infrastructure/web/session-handlers";
+import { SaveLinkQrDesign } from "@/qr-code/application/save-link-qr-design";
+import { m } from "@/shared/i18n/paraglide/messages";
+import { Logger } from "@/shared/observability";
 import { runWithContext } from "@/shared/observability";
 import { appHostFor } from "@/shared/routing/host-routing";
 import { CreateShortLink } from "@/short-links/application/create-short-link";
@@ -31,6 +34,7 @@ import {
 } from "@/short-links/infrastructure/web/link-page-handlers";
 
 import { requestContainer } from "./container";
+import { handleCreateQrCode } from "./create-qr-code-handler";
 import { follow } from "./follow-redirect";
 import { cookieJar } from "./request-context";
 
@@ -79,6 +83,26 @@ export async function createShortLink(
 		async (request) =>
 			await handleCreate(requestContainer().get(CreateShortLink), form, request),
 	);
+}
+
+/** "Sortu QR kodea": the full form, which also saves the link's default design and opens its QR kodea tab. */
+export async function createQrCode(
+	_previous: ShortLinkFormAnswer,
+	form: FormData,
+): Promise<ShortLinkFormAnswer> {
+	return await asSignedIn(async (request) => {
+		const container = requestContainer();
+		return await handleCreateQrCode(
+			{
+				createShortLink: container.get(CreateShortLink),
+				saveLinkQrDesign: container.get(SaveLinkQrDesign),
+				logger: container.get(Logger),
+				frameText: m.generator_design_frame_text_default(),
+			},
+			form,
+			request,
+		);
+	});
 }
 
 /** The Laburdura tab's form: changes where the link leads, its title and its campaign. */

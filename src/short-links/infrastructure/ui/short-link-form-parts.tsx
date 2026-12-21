@@ -193,8 +193,17 @@ export function EditNote({ code }: { readonly code: string }) {
 export function FormButtons({
 	creating,
 	leaving,
+	submitLabel,
+	cancelHref,
+	cancelLabel,
 }: {
 	readonly creating: boolean;
+	/** What the create button says; the default makes a Laburdura. */
+	readonly submitLabel?: string | undefined;
+	/** Where the cancel button goes back to; the links list by default. */
+	readonly cancelHref?: string | undefined;
+	/** What the cancel button says; "Ezeztatu" by default. */
+	readonly cancelLabel?: string | undefined;
 	/** The post answered with the link's page, which is loading. */
 	readonly leaving: boolean;
 }) {
@@ -203,10 +212,10 @@ export function FormButtons({
 			{creating ? (
 				<>
 					<SubmitButton leaving={leaving}>
-						{m.dashboard_links_form_create_submit()}
+						{submitLabel ?? m.dashboard_links_form_create_submit()}
 					</SubmitButton>
-					<Button variant="outline" href={LINKS_PAGE}>
-						{m.dashboard_links_form_cancel()}
+					<Button variant="outline" href={cancelHref ?? LINKS_PAGE}>
+						{cancelLabel ?? m.dashboard_links_form_cancel()}
 					</Button>
 				</>
 			) : (
