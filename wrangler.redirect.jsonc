@@ -17,8 +17,14 @@
 	],
 	"workers_dev": false,
 	"preview_urls": false,
+	// No invocation logs: they keep every request's headers, the visitor's IP address among them
+	// (docs/decisions/0017-logging.md). Our own log lines and errors still reach Workers Logs.
 	"observability": {
 		"enabled": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+		},
 	},
 	// No secrets: redirects need none, and declaring the list keeps the app's .dev.vars out of this
 	// Worker's types.
