@@ -32,5 +32,5 @@ fi
 
 for dir in src/*/infrastructure/queries; do
 	[[ -d "$dir" ]] || continue
-	quietly "$REYLO" generate typescript "$dir" --out "$dir/index.ts"
+	quietly "$REYLO" generate:typescript "$dir" --out "$dir/index.ts"
 done

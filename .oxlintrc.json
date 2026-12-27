@@ -64,7 +64,10 @@
 				"allow": ["**/*.css", "@testing-library/jest-dom/vitest"]
 			}
 		],
-		"typescript/prefer-readonly-parameter-types": "off"
+		"typescript/prefer-readonly-parameter-types": "off",
+		// Ports are abstract classes that adapters and fakes `implements`, never extend
+		// (docs/decisions/0022-command-query-classes-and-diod.md): this rule reports every one.
+		"typescript/no-unsafe-class-instance-assignment": "off"
 	},
 	"ignorePatterns": [
 		".next",
@@ -131,6 +134,9 @@
 		{
 			"files": ["src/*/domain/**", "src/shared/*/domain/**"],
 			"rules": {
+				// An aggregate's `declare`d private member only keeps its type nominal, so nothing reads
+				// it (docs/decisions/0020-immutable-aggregates-and-repositories.md).
+				"no-unused-private-class-members": "off",
 				"no-restricted-imports": [
 					"error",
 					{
