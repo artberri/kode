@@ -1,7 +1,7 @@
-node = "26.13.1"
-bun = "1.4.4"
+node = "26.15.1"
+bun = "1.5.0"
 npm = "bundled"
-tofu = "1.13.11"
+tofu = "1.13.13"
 
 # OpenTofu has no built-in proto plugin. This community TOML plugin is pinned to
 # a commit, not a branch: an exception to 0001 granted by 0012. proto applies it

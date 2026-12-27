@@ -34,10 +34,13 @@ export function parseLink(input: string): ParsedLink {
 
 	const schemeAdded = !SCHEME.test(text);
 	const url = toUrl(schemeAdded ? `https://${text}` : text);
-	if (url !== null && url.protocol !== "http:" && url.protocol !== "https:") {
+	if (url === null) {
+		return { status: "invalid", reason: "host" };
+	}
+	if (url.protocol !== "http:" && url.protocol !== "https:") {
 		return { status: "invalid", reason: "scheme" };
 	}
-	if (url === null || !url.hostname.includes(".")) {
+	if (!url.hostname.includes(".")) {
 		return { status: "invalid", reason: "host" };
 	}
 	if (url.href.length > MAX_LINK_LENGTH) {

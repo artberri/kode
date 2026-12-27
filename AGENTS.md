@@ -36,7 +36,7 @@ User-facing text lives in `messages/eu.json` and reaches the code as `m.<key>()`
 ## Linting and types
 
 - oxlint runs type-aware rules (`oxlint-tsgolint`) and treats warnings as errors; TypeScript is strict, including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. Fix the code to satisfy a rule; a disable comment needs a reason next to it.
-- `typescript/prefer-readonly-parameter-types` is off: React props and `ReactNode` can't be deeply readonly.
+- `typescript/prefer-readonly-parameter-types` is off: React props and `ReactNode` can't be deeply readonly. `typescript/no-unsafe-class-instance-assignment` is off, and so is `no-unused-private-class-members` in `domain/`: they report the ports that adapters `implements` and the aggregates' nominal member.
 - `lint` and `typecheck` run `next typegen` first, so route types such as `LayoutProps` and `PageProps` exist.
 
 ## Architecture
