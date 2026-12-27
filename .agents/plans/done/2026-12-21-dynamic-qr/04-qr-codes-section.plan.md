@@ -14,10 +14,10 @@ Turn on the dashboard's QR kodeak section: the account's dynamic QR codes in one
 - **B2.** Each card shows the code in its saved design, the link's name and destination, its status, "Eskaneatzea: laster", "Deskargatu", which downloads `kode-<code>.png` in the saved design, and "Diseinua", which opens the link's QR kodea tab. — _proved by:_ `qr-codes-view.test.tsx` (lists each code…, downloads kode-<code>.png…)
 - **B3.** A blocked link's card has "Deskargatu" disabled. — _proved by:_ `qr-codes-view.test.tsx` (keeps Deskargatu off on a blocked link's card only)
 - **B4.** With no saved design, the section shows an empty state with "Sortu QR kodea"; the generator panel ("Inoiz aldatuko ez den QR bat behar duzu?…") shows in both states. — _proved by:_ `qr-codes-view.test.tsx` (empty state), `generator-panel.test.tsx`; the page renders the panel under both
-- **B5.** `/qr-kodeak/berria` has the new-link form with the artboard's lead and "Jarraitu diseinura"; a valid form creates the link, saves the default design with it and opens its QR kodea tab. — _proved by:_
-- **B6.** The form refuses and limits exactly as the new-link form does, with the same messages, and stores nothing. — _proved by:_
-- **B7.** When the link is created but its design can't be saved, the person still lands on its QR kodea tab, and the failure is logged. — _proved by:_
-- **B8.** "Utzi" goes back to QR kodeak. — _proved by:_
+- **B5.** `/qr-kodeak/berria` has the new-link form with the artboard's lead and "Jarraitu diseinura"; a valid form creates the link, saves the default design with it and opens its QR kodea tab. — _proved by:_ `create-qr-code-handler.acceptance.test.ts` (creates the link, saves the default design…), `short-link-form-labels.test.tsx`
+- **B6.** The form refuses and limits exactly as the new-link form does, with the same messages, and stores nothing. — _proved by:_ `create-qr-code-handler.acceptance.test.ts` (refuses a field…, refuses a post from another site, says the account's limit…)
+- **B7.** When the link is created but its design can't be saved, the person still lands on its QR kodea tab, and the failure is logged. — _proved by:_ `create-qr-code-handler.acceptance.test.ts` (still opens the tab when the design can't be saved…)
+- **B8.** "Ezeztatu" goes back to QR kodeak. — _proved by:_ `short-link-form-labels.test.tsx`
 
 ## Context
 
@@ -54,7 +54,7 @@ Turn on the dashboard's QR kodeak section: the account's dynamic QR codes in one
 | 3   | Up to 1,000 codes in one query.                                | Audit         | Phase 1 | Resolved: one JSON parameter through `json_each` |
 | 4   | Each card's download brings opentype.js and the frame font.    | Audit         | Phase 1 | Resolved: loaded on the first click              |
 
-## Phase 1: List the account's QR codes
+## Phase 1: List the account's QR codes ✅
 
 > Design: artboard `QrKodeak` on <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: the list, a search, the empty state and a blocked card, at 390 px and 1440 px; the new Basque texts
@@ -75,30 +75,30 @@ Turn on the dashboard's QR kodeak section: the account's dynamic QR codes in one
 **Verify:**
 
 - [x] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] With `run-app`: the screens of the sign-off.
+- [x] With `run-app`: the screens of the sign-off (checked by the user).
 
-## Phase 2: Create a QR code from QR kodeak
+## Phase 2: Create a QR code from QR kodeak ✅
 
 > Design: artboard `QrKodeaBerria` on <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>
 > Sign-off: the form, its errors and the tab it opens, at 390 px and 1440 px; the new Basque texts
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B5, B6, B7): the `createQrCode` handler with the fakes of both slices: created and saved, invalid, limited, the save failing
-- [ ] Component test (B5, B8): the form's lead, button and "Utzi"
+- [x] Acceptance test (B5, B6, B7): the `createQrCode` handler with the fakes of both slices: created and saved, invalid, limited, the save failing
+- [x] Component test (B5, B8): the form's lead, button and "Utzi"
 
 **To-do:**
 
-- [ ] Route `qr-kodeak/berria/`, the `createQrCode` action and its handler
-- [ ] `ShortLinkForm`'s label and destination props
-- [ ] Messages
-- [ ] `docs/ROADMAP.md` and `docs/MVP.md`: mark dynamic QR codes done if they track it
+- [x] Route `qr-kodeak/berria/`, the `createQrCode` action and its handler
+- [x] `ShortLinkForm`'s label and destination props
+- [x] Messages
+- [x] `docs/ROADMAP.md` and `docs/MVP.md`: mark dynamic QR codes done if they track it (they don't)
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`).
-- [ ] With `run-app`: the screens of the sign-off.
+- [x] The project's checks pass for what this phase touched (see `execute-plan`).
+- [x] With `run-app`: the screens of the sign-off (checked by the user).
 
 ## Next step
 
-Phase 1 is done except its Sign-off. Next: phase 2, create a QR code from QR kodeak. Run `/execute-plan .agents/plans/dynamic-qr`. The commit that finishes phase 2 ends its body with `Closes #23`.
+The plan is complete and archived. Deliver the pull request; its last commit closes #23.
