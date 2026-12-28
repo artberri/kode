@@ -18,8 +18,14 @@
 		"directory": ".open-next/assets",
 		"binding": "ASSETS",
 	},
+	// No invocation logs: they keep every request's headers, the visitor's IP address among them
+	// (docs/decisions/0017-logging.md). Our own log lines and errors still reach Workers Logs.
 	"observability": {
 		"enabled": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+		},
 	},
 	// The data stores, created by OpenTofu in infra/storage.tf (docs/decisions/0012). Their ids come
 	// from `tofu output`, and the deploy job fails when they differ (scripts/check-binding-ids.mts).
