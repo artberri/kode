@@ -11,15 +11,17 @@ Replace the "laster" parts with real numbers: a link's Estatistikak tab, the vis
 ## Behaviour
 
 - **B1.** Only a link's owner sees its stats; another account's code, or an unknown one, gives the 404 page. — _proved by:_
-- **B2.** The tab shows visits over time and splits them into clicks and scans, for the period chosen. — _proved by:_
-- **B3.** Visitors are shown per day, and no figure adds them up over several days. — _proved by:_
+- **B2.** The tab shows visits over time and splits them into clicks and scans, for the period chosen: 7 days, 30 days (the default) or 12 months, with a bar per day, or per month over 12 months. — _proved by:_
+- **B3.** Visitors are shown per day, and no figure adds them up over several days: the main number and the 12-month bars are daily averages. — _proved by:_
 - **B4.** A link card shows all its visits; a QR kodeak card shows its scans. — _proved by:_
 - **B5.** A link with no totals shows the empty state, and its card shows 0. — _proved by:_
 - **B6.** Breakdowns cover country, region, language, device, browser, operating system, in-app browser, referrer and campaign. — _proved by:_
 - **B7.** A region or language with fewer than 5 visits in the period is added to "Other", and nothing on the page reveals which it was. — _proved by:_
-- **B8.** Visits by hour of day and day of week use the Basque Country's time, on the days the clocks change too; they are the only figures that do. — _proved by:_
+- **B8.** Visits by hour of day and day of week use the Basque Country's time, on the days the clocks change too; with the hours of the last 24, they are the only figures that do. — _proved by:_
 - **B9.** Every chart's numbers are also available as text to a screen reader. — _proved by:_
 - **B10.** Visits and visitors over time use the same UTC days, so no day shows more visitors than visits. — _proved by:_
+- **B11.** Whatever the period, the tab shows the visits of the last 24 hours, a bar per hour, with their clicks and scans and the time the totals were last updated. It changes when the page loads, not by itself. — _proved by:_
+- **B12.** A link with totals but no visits in the last 24 hours says so there. — _proved by:_
 
 ## Context
 
@@ -38,38 +40,39 @@ Replace the "laster" parts with real numbers: a link's Estatistikak tab, the vis
 
 ### Contracts
 
-- **Queries** in `src/stats/application/`, each filtered by `account_id`: `GetLinkStats` (a link and a period) and `CountHits` (up to a page of links, from the daily totals, so a card costs few rows).
+- **Queries** in `src/stats/application/`, each filtered by `account_id`: `GetLinkStats` (a link and a period; the last 24 hours come from the hourly totals, and the time they were updated from `stats_roll_up`) and `CountHits` (up to a page of links, from the daily totals, so a card costs few rows).
 - **`ShortLinkView`** gains `id`, which the stats are kept by. Ripple: `shortLinkViewOf`, and the tests that build a view.
 - **Slices:** the pages in `src/app/` join the two slices; short-links and qr-code take the counts as props.
 - **Copy:** new `dashboard_link_stats_…` messages; `dashboard_links_clicks` ("Klikak:") gives way to "Bisitak:"; `dashboard_qr_codes_scans_soon`, the two `dashboard_link_stats_soon_…` messages and any unused "laster" component go.
-- **Content Security Policy:** unchanged; charts are drawn without loading anything from another origin.
+- **Content Security Policy:** unchanged; the charts are our own HTML and CSS bars, with no library.
 
-### Dependencies
+### Design
 
-- The user's approval of the tab's design, as an artboard on <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>, with its empty state and the live view. It blocks phase 1.
+Approved on 2027-01-01, on <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>: `LaburduraEstatistikakDatuekin` (desktop), `LaburduraEstatistikakMugikorra` (phone) and `LaburduraEstatistikak` (the empty state), with the rules in the note beside them. Clicks are `violet`, scans `butter` and everything else `lilac`, always with the `ink` outline, which gives the pale fills their contrast.
 
 ## Open questions and risks
 
-| #   | Question or risk                                                                                  | Source   | Affects | Status                                                                        |
-| --- | ------------------------------------------------------------------------------------------------- | -------- | ------- | ----------------------------------------------------------------------------- |
-| 1   | The tab's design.                                                                                 | D8       | Phase 1 | Open                                                                          |
-| 2   | Which periods can be chosen. Recommended: 7 days, 30 days, 12 months.                             | Planning | Phase 1 | Open: settle with the design                                                  |
-| 3   | A chart library or our own SVG. Recommended: our own, since the charts are simple bars and lines. | Planning | Phase 1 | Open: settle with the design                                                  |
-| 4   | Until launch the roll-up is off, so production shows the empty state even for a visited link.     | D5       | Phase 1 | Resolved: accepted; check with the sample data LOCAL_DEVELOPMENT.md describes |
+| #   | Question or risk                                                                              | Source   | Affects | Status                                                                             |
+| --- | --------------------------------------------------------------------------------------------- | -------- | ------- | ---------------------------------------------------------------------------------- |
+| 1   | The tab's design.                                                                             | D8       | Phase 1 | Resolved: approved, see Design                                                     |
+| 2   | Which periods can be chosen.                                                                  | Planning | Phase 1 | Resolved: 7 days, 30 days, 12 months                                               |
+| 3   | A chart library or our own.                                                                   | Planning | Phase 1 | Resolved: our own, plain bars are the easy option                                  |
+| 4   | Until launch the roll-up is off, so production shows the empty state even for a visited link. | D5       | Phase 1 | Resolved: accepted; check with the sample data LOCAL_DEVELOPMENT.md describes      |
+| 5   | The last 30 minutes would be empty for most links.                                            | Design   | Phase 1 | Resolved: the last 24 hours instead, from the hourly totals, so plan 04 is removed |
 
 ## Phase 1: Show visits and visitors over time
 
-> Design: to be added once approved
+> Design: `LaburduraEstatistikakDatuekin`, `LaburduraEstatistikakMugikorra` and `LaburduraEstatistikak` on <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>, down to the day-by-day card
 > Sign-off: the tab with and without data, and both kinds of card, at 390 px and 1440 px; the new Basque texts
 
 **Description:** The main numbers on the tab and the cards.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B1, B2, B3, B5, B10): `GetLinkStats`
+- [ ] Acceptance test (B1, B2, B3, B5, B10, B11, B12): `GetLinkStats`, with a fixed clock
 - [ ] Acceptance test (B4, B5): `CountHits`
 - [ ] Contract test: the new reads of `HitTotalsRepository`, against the fake and a local D1
-- [ ] Component test (B2, B3, B5, B9): the tab; (B4) both cards
+- [ ] Component test (B2, B3, B5, B9, B11, B12): the tab; (B4) both cards
 
 **To-do:**
 
@@ -85,7 +88,7 @@ Replace the "laster" parts with real numbers: a link's Estatistikak tab, the vis
 
 ## Phase 2: Show where visits come from and when
 
-> Design: to be added once approved
+> Design: `LaburduraEstatistikakDatuekin` and `LaburduraEstatistikakMugikorra` on <https://claude.ai/artifact/2wW9ukFJgUKkkZY7ozi2SA>, from "Nondik etorri diren" down
 > Sign-off: the breakdowns and the hour and day charts, at 390 px and 1440 px; the new Basque texts
 
 **Description:** The breakdowns, the hour of day and the day of week.
@@ -101,6 +104,7 @@ Replace the "laster" parts with real numbers: a link's Estatistikak tab, the vis
 - [ ] Merge the JSON maps over the period, and fold small values before they leave the use case
 - [ ] Group referrers (Instagram, TikTok, WhatsApp, direct, other) in the UI, as STATS_PRIVACY.md says
 - [ ] Name countries, regions and languages in Basque
+- [ ] End the last commit with `Closes #40`; #36 stays open for #37, #41 and #163
 
 **Verify:**
 
@@ -109,4 +113,4 @@ Replace the "laster" parts with real numbers: a link's Estatistikak tab, the vis
 
 ## Next step
 
-Design the Estatistikak tab and get it approved; then phase 1, with `/execute-plan .agents/plans/link-stats`.
+Phase 1, once plan 02 is done. Run `/execute-plan .agents/plans/link-stats`.

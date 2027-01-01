@@ -2,6 +2,8 @@
 
 # Plan: Show the last 30 minutes
 
+**Removed on 2027-01-01, don't execute:** plan 03 shows the last 24 hours instead, from the hourly totals. Kept for reference.
+
 **Issue:** #40 (epic #36)
 
 ## Goal

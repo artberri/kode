@@ -51,7 +51,7 @@ Settle how hits are counted, bio page buttons included, then have the redirect W
 - **Decision record:** `docs/decisions/<next number>-bio-page-button-clicks.md`, holding D1 to D4 of the brief with the alternatives (every button through `/k/`; showing the real URL but navigating through `/k/`), added to the README's list.
 - **Amendments,** each with a dated `Amended` line:
     - 0007: the salt expires by itself, written a day ahead by the daily job, not the 5-minute one; the totals are read through the Analytics SQL binding.
-    - 0013: no foreign keys to other slices; `account_id` on every row; `stats_daily` also keeps `hits`, and a row of kind `all` with the visitors over every kind; figures per day use UTC days, for visits and visitors alike, and only the hour of day and the day of week are shown in `TIME_ZONE` ([dates.ts](../../../src/shared/i18n/dates.ts)); each breakdown keeps its 100 commonest values per hour and the rest as "Other".
+    - 0013: no foreign keys to other slices; `account_id` on every row; `stats_daily` also keeps `hits`, and a row of kind `all` with the visitors over every kind; figures per day use UTC days, for visits and visitors alike, and only the hour of day, the day of week and the last 24 hours are shown in `TIME_ZONE` ([dates.ts](../../../src/shared/i18n/dates.ts)); each breakdown keeps its 100 commonest values per hour and the rest as "Other"; the live view of the last 30 minutes, and its finer buckets, give way to the last 24 hours, from the hourly totals.
 - **Slice:** `src/stats/`, with `domain/`, `application/` and `infrastructure/`.
 - **Use cases:** commands `RecordHit` (input: the kind, the link's id and the request's facts, the IP address among them, used in memory only) and `PrepareDailySalts`. Their log lines hold the outcome only.
 - **Ports:** `HitRecorder` (adapter over `AnalyticsEngineDataset.writeDataPoint`) and `DailySaltStore` (adapter over KV).
@@ -83,6 +83,7 @@ Settle how hits are counted, bio page buttons included, then have the redirect W
 - [ ] Amend 0007 and 0013
 - [ ] Update `docs/ARCHITECTURE.md`: the bio page button paragraph, the stats tables and pipeline, and open decisions 2 and 7
 - [ ] Update `docs/STATS_PRIVACY.md`: the `button` kind, the salt that expires at the end of its day, and the region, which is the first level Cloudflare gives (Euskadi, not Gipuzkoa), since a finer one would need the city
+- [ ] Replace the live view of the last 30 minutes with the last 24 hours in `docs/STATS_PRIVACY.md` and `docs/MVP.md`
 - [ ] Correct `docs/SCANNER_COMPATIBILITY.md`: the real-phone check of the uppercase `/Q/` address is done, as plan 02 of the dynamic QR board records
 
 **Verify:**
