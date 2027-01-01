@@ -62,6 +62,8 @@ describe("parseUserAgent", () => {
 		"Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
 		"Twitterbot/1.0",
 		"LinkedInBot/1.0 (compatible; Mozilla/5.0)",
+		"Mozilla/5.0 (compatible; Pinterestbot/1.0; +http://www.pinterest.com/bot.html)",
+		"Mozilla/5.0 (Linux; Android 8.0) Snap URL Preview Service; bot; snapchat; https://developers.snap.com/robots",
 		"curl/8.4.0",
 		"python-requests/2.31.0",
 	])("flags %s as a bot", (userAgent) => {

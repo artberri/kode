@@ -69,12 +69,13 @@ export function parseUserAgent(userAgent: string | null): UserAgentFacts {
 	if (text === "") {
 		return { device: "", browser: "", os: "", inApp: "", bot: true };
 	}
-	const inApp = firstMatch(IN_APP, text);
+	// A crawler can carry an in-app name (Pinterestbot, Snap URL Preview Service): it is no person.
+	const bot = BOTS.test(text);
 	return {
 		device: deviceOf(text),
 		browser: cut(firstMatch(BROWSERS, text) || "Other", SHORT_TEXT_MAX),
 		os: cut(firstMatch(OSES, text) || "Other", SHORT_TEXT_MAX),
-		inApp,
-		bot: inApp === "" && BOTS.test(text),
+		inApp: bot ? "" : firstMatch(IN_APP, text),
+		bot,
 	};
 }
