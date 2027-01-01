@@ -35,11 +35,12 @@ describe("resolveRedirect", () => {
 	it.each(["/k/abc234", "/q/abc234", "/K/ABC234", "/Q/ABC234", "/k/abc234/", "/q/AbC234/"])(
 		"redirects %s to the active link's destination, campaign included",
 		async (path) => {
-			const { resolve } = await setup();
+			const { resolve, links } = await setup();
 
 			expect(await resolve(path)).toStrictEqual({
 				status: "redirect",
 				location: ACTIVE_DESTINATION,
+				shortLinkId: links.all.find((link) => link.code === "abc234")?.id,
 			});
 		},
 	);

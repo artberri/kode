@@ -10,7 +10,11 @@ export interface ResolveRedirectInput {
 
 /** Where a short link sends its visitor. */
 export type ResolveRedirectResult =
-	| { readonly status: "redirect"; readonly location: string }
+	| {
+			readonly status: "redirect";
+			readonly location: string;
+			readonly shortLinkId: string;
+	  }
 	| { readonly status: "paused" | "blocked"; readonly code: string }
 	| { readonly status: "not-found" };
 
@@ -45,7 +49,7 @@ export class ResolveRedirect extends Query<ResolveRedirectInput, ResolveRedirect
 			return { status: "not-found" };
 		}
 		return entry.status === "active"
-			? { status: "redirect", location: entry.destination }
+			? { status: "redirect", location: entry.destination, shortLinkId: entry.shortLinkId }
 			: { status: entry.status, code };
 	}
 }
