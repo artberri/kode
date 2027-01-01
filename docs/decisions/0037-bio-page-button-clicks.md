@@ -1,6 +1,6 @@
 # 0037: Count bio page button clicks with a background request
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
