@@ -4,6 +4,10 @@ import { Clock } from "@/shared/building-blocks";
 import { Logger } from "@/shared/observability";
 
 import { DailySaltStore } from "../application/daily-salt-store";
+import { DeleteAccountStats } from "../application/delete-account-stats";
+import { DeleteLinkStats } from "../application/delete-link-stats";
+import { DeleteOldStats } from "../application/delete-old-stats";
+import { DeleteOrphanedStats } from "../application/delete-orphaned-stats";
 import { HitTotalsRepository } from "../application/hit-totals-repository";
 import { HitTotalsSource } from "../application/hit-totals-source";
 import { LinkOwners } from "../application/link-owners";
@@ -40,9 +44,30 @@ export function registerStatsJobs(builder: ContainerBuilder, env: StatsJobsBindi
 		return new AnalyticsEngineHitTotalsSource(env.ANALYTICS_SQL);
 	});
 	builder
-		.register(HitTotalsRepository)
-		.useFactory((container) => new D1HitTotalsRepository(env.DB, container.get(Clock)));
-	builder
 		.registerAndUse(RollUpHits)
 		.withDependencies([HitTotalsSource, HitTotalsRepository, LinkOwners, Clock, Logger]);
+	builder.registerAndUse(DeleteOldStats).withDependencies([HitTotalsRepository, Clock, Logger]);
+	builder
+		.registerAndUse(DeleteOrphanedStats)
+		.withDependencies([HitTotalsRepository, LinkOwners, Clock, Logger]);
+	registerStatsDeletion(builder, env);
+}
+
+/**
+ * Adds what the dashboard needs of the stats slice: the deletion of a link's or an account's
+ * totals, which the event publisher runs. `registerStatsJobs` includes the repository they use, so
+ * a container takes one of the two.
+ */
+export function registerStats(builder: ContainerBuilder, env: Pick<CloudflareEnv, "DB">): void {
+	registerStatsDeletion(builder, env);
+}
+
+function registerStatsDeletion(builder: ContainerBuilder, env: Pick<CloudflareEnv, "DB">): void {
+	builder
+		.register(HitTotalsRepository)
+		.useFactory((container) => new D1HitTotalsRepository(env.DB, container.get(Clock)));
+	builder.registerAndUse(DeleteLinkStats).withDependencies([HitTotalsRepository, Clock, Logger]);
+	builder
+		.registerAndUse(DeleteAccountStats)
+		.withDependencies([HitTotalsRepository, Clock, Logger]);
 }

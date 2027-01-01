@@ -115,4 +115,70 @@ describe.each(HIT_TOTALS_BACKENDS)("HitTotalsRepository, $name", (backend) => {
 
 		expect(await store.repository.rolledUpTo()).toBe(HOUR + 1000);
 	});
+
+	it("deletes the totals of some links, hourly and daily, and no other link's", async () => {
+		await store.repository.replaceHourly([hourly(), hourly({ shortLinkId: "link-2" })]);
+		await store.repository.replaceDaily([daily(), daily({ shortLinkId: "link-2" })]);
+
+		await store.repository.deleteByShortLinks(["link-1"]);
+		await store.repository.deleteByShortLinks(["link-1"]);
+
+		expect((await store.hourly()).map((row) => row.shortLinkId)).toStrictEqual(["link-2"]);
+		expect((await store.daily()).map((row) => row.shortLinkId)).toStrictEqual(["link-2"]);
+	});
+
+	it("deletes the totals of an account's links", async () => {
+		await store.repository.replaceHourly([
+			hourly(),
+			hourly({ shortLinkId: "link-2", accountId: "jon" }),
+		]);
+		await store.repository.replaceDaily([
+			daily(),
+			daily({ shortLinkId: "link-2", accountId: "jon" }),
+		]);
+
+		await store.repository.deleteByAccount("ane");
+
+		expect((await store.hourly()).map((row) => row.accountId)).toStrictEqual(["jon"]);
+		expect((await store.daily()).map((row) => row.accountId)).toStrictEqual(["jon"]);
+	});
+
+	it("deletes the totals of buckets before a time and keeps the others", async () => {
+		await store.repository.replaceHourly([hourly(), hourly({ hourMs: HOUR + 3_600_000 })]);
+		await store.repository.replaceDaily([daily(), daily({ dayMs: DAY + 86_400_000 })]);
+
+		await store.repository.deleteOlderThan(HOUR + 3_600_000);
+
+		expect((await store.hourly()).map((row) => row.hourMs)).toStrictEqual([HOUR + 3_600_000]);
+		expect((await store.daily()).map((row) => row.dayMs)).toStrictEqual([DAY + 86_400_000]);
+	});
+
+	it("lists the links with totals in order, after a given one, without repeats", async () => {
+		await store.repository.replaceHourly([
+			hourly({ shortLinkId: "b" }),
+			hourly({ shortLinkId: "b", kind: "all" }),
+			hourly({ shortLinkId: "a" }),
+		]);
+		await store.repository.replaceDaily([daily({ shortLinkId: "c" })]);
+
+		expect(await store.repository.shortLinkIdsAfter(undefined, 10)).toStrictEqual([
+			"a",
+			"b",
+			"c",
+		]);
+		expect(await store.repository.shortLinkIdsAfter("a", 1)).toStrictEqual(["b"]);
+		expect(await store.repository.shortLinkIdsAfter("c", 10)).toStrictEqual([]);
+	});
+
+	it("remembers the last link the clean-up checked, and forgets it on request", async () => {
+		await store.repository.saveRolledUpTo(HOUR);
+		expect(await store.repository.lastCheckedLinkId()).toBeUndefined();
+
+		await store.repository.saveLastCheckedLinkId("link-5");
+		expect(await store.repository.lastCheckedLinkId()).toBe("link-5");
+		expect(await store.repository.rolledUpTo()).toBe(HOUR);
+
+		await store.repository.saveLastCheckedLinkId();
+		expect(await store.repository.lastCheckedLinkId()).toBeUndefined();
+	});
 });

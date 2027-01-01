@@ -214,3 +214,20 @@ export function rollUpWindow(nowMs: number, upToMs: number | undefined): RollUpW
 		dayToMs: startOfDay(Math.max(toMs - 1, fromMs)) + DAY_MS,
 	};
 }
+
+/** How long totals are kept: 25 months, after which the daily job deletes them (docs/decisions/0013). */
+export const TOTALS_RETENTION_MONTHS = 25;
+
+/** The time before which a total is too old to keep, at `nowMs`: 25 calendar months back. */
+export function retentionLimit(nowMs: number): number {
+	const now = new Date(nowMs);
+	return Date.UTC(
+		now.getUTCFullYear(),
+		now.getUTCMonth() - TOTALS_RETENTION_MONTHS,
+		now.getUTCDate(),
+		now.getUTCHours(),
+		now.getUTCMinutes(),
+		now.getUTCSeconds(),
+		now.getUTCMilliseconds(),
+	);
+}

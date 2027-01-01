@@ -11,11 +11,13 @@ export interface AccountDeleted {
 
 /**
  * The short-links slice deleted a short link. Each slice that keeps something about the link, by its
- * code, deletes it on hearing this (docs/decisions/0021-in-process-domain-events.md).
+ * code or id, deletes it on hearing this (docs/decisions/0021-in-process-domain-events.md).
  */
 export interface ShortLinkDeleted {
 	readonly type: "short-link.deleted";
 	readonly accountId: string;
+	/** The link's id, by which its stats are kept. */
+	readonly shortLinkId: string;
 	/** The link's code, which is never reused. */
 	readonly code: string;
 	readonly occurredAt: Date;

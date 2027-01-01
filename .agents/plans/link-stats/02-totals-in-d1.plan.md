@@ -18,9 +18,9 @@ Turn the recorded hits into hourly and daily totals in D1 that a repeated or mis
 - **B4.** A run starts from where the last one that worked ended, minus the last three hours, and covers at most one day of hits, so after a pause the next runs catch up. The first run starts at the first whole UTC day Analytics Engine still holds. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "starts three hours before…", "covers at most a day…" and "starts the first run at the first whole UTC day…"
 - **B5.** When reading the hits fails, no total changes and the next run covers the same time. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "changes nothing when reading fails…"
 - **B6.** Hits on a link that no longer exists are not totalled. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "leaves out the hits of a link that no longer exists"
-- **B7.** Deleting a link deletes its totals, and deleting an account deletes the totals of all its links; both are safe to run twice. — _proved by:_
-- **B8.** The nightly run deletes the totals of links that no longer exist. It checks the links in batches, within a budget per run, and the next night goes on from where it stopped, so it never reads a whole table. — _proved by:_
-- **B9.** The nightly run deletes totals older than 25 months. — _proved by:_
+- **B7.** Deleting a link deletes its totals, and deleting an account deletes the totals of all its links; both are safe to run twice. — _proved by:_ `src/stats/application/__tests__/delete-stats.acceptance.test.ts`, "deletes the hourly and daily totals of the link…", "deletes the totals of every link of the account…" and both "is safe to run twice"; `workers/__tests__/stats-deletion.integration.test.ts`
+- **B8.** The nightly run deletes the totals of links that no longer exist. It checks the links in batches, within a budget per run, and the next night goes on from where it stopped, so it never reads a whole table. — _proved by:_ `src/stats/application/__tests__/delete-orphaned-stats.acceptance.test.ts`, "checks at most its budget of batches…"; `workers/__tests__/stats-reconciliation.test.ts`, "checks a night's budget of links…"
+- **B9.** The nightly run deletes totals older than 25 months. — _proved by:_ `src/stats/application/__tests__/delete-old-stats.acceptance.test.ts`, "deletes totals older than 25 months…"
 - **B10.** The daily totals of every UTC day a run touches are counted again over that whole day, never over the part the run covers, so a day's visitors are never replaced by a partial count. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "counts a touched day again over the whole day…"
 - **B11.** Each breakdown keeps its 100 commonest values per hour, link and kind, and adds the rest up as "Other", so invented campaigns or referrers can't grow a row without limit. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "keeps the 100 commonest values of a breakdown…"
 
@@ -95,30 +95,30 @@ Turn the recorded hits into hourly and daily totals in D1 that a repeated or mis
 - [x] The project's checks pass for what this phase touched (see `execute-plan`)
 - [x] `wrangler.jobs.jsonc` still has only the daily cron
 
-## Phase 2: Delete totals with their link, their account and their age
+## Phase 2: Delete totals with their link, their account and their age ✅
 
 **Description:** Totals go when what they describe goes. These jobs run in the daily cron, which is already on.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B7): `DeleteLinkStats` and `DeleteAccountStats`
-- [ ] Acceptance test (B9): `DeleteOldStats`, on both sides of 25 months
-- [ ] Worker test (B8): the reconciliation, with its budget, over two nights
-- [ ] Integration test (B7, B8): the daily run on a local D1
+- [x] Acceptance test (B7): `DeleteLinkStats` and `DeleteAccountStats`
+- [x] Acceptance test (B9): `DeleteOldStats`, on both sides of 25 months
+- [x] Worker test (B8): the reconciliation, with its budget, over two nights
+- [x] Integration test (B7, B8): the daily run on a local D1
 
 **To-do:**
 
-- [ ] Add `shortLinkId` to `ShortLinkDeleted` and publish it
-- [ ] Add the use cases and wire them in `src/app/dashboard/events.ts`
-- [ ] Add the reconciliation beside the other two, through `FindOwnersOfShortLinks`, and `DeleteOldStats` to `DAILY_JOBS`
-- [ ] Check the retention lines of `privacy.eu.mdx` still hold; the data export leaves stats out, as `AGENTS.md` says
-- [ ] Remove the condition "phase 2 is live" from the roll-up section of `docs/LAUNCH.md`
-- [ ] End the last commit with `Closes #39` and `Closes #42`
+- [x] Add `shortLinkId` to `ShortLinkDeleted` and publish it
+- [x] Add the use cases and wire them in `src/app/dashboard/events.ts`
+- [x] Add the reconciliation beside the other two, through `FindOwnersOfShortLinks`, and `DeleteOldStats` to `DAILY_JOBS`
+- [x] Check the retention lines of `privacy.eu.mdx` still hold; the data export leaves stats out, as `AGENTS.md` says
+- [x] Remove the condition "phase 2 is live" from the roll-up section of `docs/LAUNCH.md`
+- [x] End the last commit with `Closes #39` and `Closes #42`
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`)
+- [x] The project's checks pass for what this phase touched (see `execute-plan`)
 
 ## Next step
 
-Phase 2: delete totals with their link, account and age. Run `/execute-plan .agents/plans/link-stats`.
+Plan complete and ticked on the board. Run `/deliver`, then plan 03.

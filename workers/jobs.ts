@@ -7,6 +7,7 @@ import { DeleteOldEmailRequests } from "@/accounts/application/delete-old-email-
 import { DeleteOldShortLinkCreations } from "@/short-links/application/delete-old-short-link-creations";
 import { ImportBlocklist } from "@/short-links/application/import-blocklist";
 import { RecheckDestinations } from "@/short-links/application/recheck-destinations";
+import { DeleteOldStats } from "@/stats/application/delete-old-stats";
 import { PrepareDailySalts } from "@/stats/application/prepare-daily-salts";
 import { RollUpHits } from "@/stats/application/roll-up-hits";
 
@@ -14,6 +15,7 @@ import { jobsContainer } from "./jobs-container";
 import { BLOCKLIST_CRON, STATS_CRON } from "./jobs-crons";
 import { reconcileQrDesigns } from "./qr-design-reconciliation";
 import { reconcileShortLinks } from "./short-link-reconciliation";
+import { reconcileStats } from "./stats-reconciliation";
 
 // The jobs Worker's entry (docs/decisions/0024-jobs-worker.md): a composition root, like a route in
 // src/app/, that builds a container for each run from that run's bindings and runs the jobs.
@@ -28,8 +30,10 @@ const DAILY_JOBS: readonly ((container: Container) => Promise<unknown>)[] = [
 	async (container) => await container.get(DeleteOldEmailRequests).execute(),
 	async (container) => await container.get(DeleteOldShortLinkCreations).execute(),
 	async (container) => await container.get(PrepareDailySalts).execute(),
+	async (container) => await container.get(DeleteOldStats).execute(),
 	reconcileShortLinks,
 	reconcileQrDesigns,
+	reconcileStats,
 ];
 
 /** Throws the first error of the settled jobs, if any, so the cron's status shows the run failed. */
