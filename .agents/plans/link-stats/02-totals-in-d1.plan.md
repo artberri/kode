@@ -112,6 +112,7 @@ Turn the recorded hits into hourly and daily totals in D1 that a repeated or mis
 - [ ] Add the use cases and wire them in `src/app/dashboard/events.ts`
 - [ ] Add the reconciliation beside the other two, through `FindOwnersOfShortLinks`, and `DeleteOldStats` to `DAILY_JOBS`
 - [ ] Check the retention lines of `privacy.eu.mdx` still hold; the data export leaves stats out, as `AGENTS.md` says
+- [ ] Remove the condition "phase 2 is live" from the roll-up section of `docs/LAUNCH.md`
 - [ ] End the last commit with `Closes #39` and `Closes #42`
 
 **Verify:**

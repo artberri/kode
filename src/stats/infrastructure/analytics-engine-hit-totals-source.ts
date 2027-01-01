@@ -57,9 +57,11 @@ export const HOURLY_QUERY = `SELECT index1 AS link, toUnixTimestamp(toStartOfHou
 
 // A hit with no salt or no IP has an empty visitor: it counts as a hit, and as no visitor.
 // `count(DISTINCT)` counts the empty value as one visitor, so one is taken off when the group has
-// any (`nullIf` is not a supported function, nor is `count(DISTINCT` with a condition): a group
-// with only empty visitors has 0.
-const VISITORS = `count(DISTINCT ${blob("visitor")}) - max(if(isEmpty(${blob("visitor")}), 1, 0))`;
+// any: a group with only empty visitors has 0. `nullIf` is not a supported function, and exact
+// `MIN` and `MAX` are rejected on adaptively sampled datasets such as this one, so `countIf` does
+// the test. Aggregate `DISTINCT` is one of the exceptions the datasets page lists for Workers
+// Analytics Engine datasets (https://developers.cloudflare.com/analytics/sql-api/datasets/).
+const VISITORS = `count(DISTINCT ${blob("visitor")}) - if(countIf(isEmpty(${blob("visitor")})) > 0, 1, 0)`;
 export const DAILY_BY_KIND_QUERY = `SELECT index1 AS link, toUnixTimestamp(toStartOfDay(timestamp)) AS day, ${blob("kind")} AS kind, count() AS hits, ${VISITORS} AS visitors FROM ${DATASET} WHERE timestamp >= $from AND timestamp < $to AND double1 = 0 GROUP BY link, day, kind`;
 export const DAILY_ALL_QUERY = `SELECT index1 AS link, toUnixTimestamp(toStartOfDay(timestamp)) AS day, count() AS hits, ${VISITORS} AS visitors FROM ${DATASET} WHERE timestamp >= $from AND timestamp < $to AND double1 = 0 GROUP BY link, day`;
 

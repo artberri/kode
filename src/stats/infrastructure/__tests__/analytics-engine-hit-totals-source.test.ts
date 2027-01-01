@@ -86,6 +86,7 @@ describe("the Analytics Engine hit totals source", () => {
 		for (const query of [HOURLY_QUERY, DAILY_BY_KIND_QUERY, DAILY_ALL_QUERY]) {
 			expect(query).toContain("FROM events.analyticsEngine.kode_hits ");
 			expect(query).not.toContain("nullIf");
+			expect(query).not.toMatch(/\b(max|min)\(/iu);
 			expect(query).not.toContain("toDateTime");
 			expect(query).toContain("timestamp >= $from AND timestamp < $to");
 		}
@@ -93,7 +94,7 @@ describe("the Analytics Engine hit totals source", () => {
 
 	it("leaves an empty visitor out of the visitors", () => {
 		expect(DAILY_ALL_QUERY).toContain(
-			"count(DISTINCT blob13) - max(if(isEmpty(blob13), 1, 0)) AS visitors",
+			"count(DISTINCT blob13) - if(countIf(isEmpty(blob13)) > 0, 1, 0) AS visitors",
 		);
 	});
 
