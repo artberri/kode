@@ -16,8 +16,12 @@ export interface AnalyticsSql {
 	}): Promise<{ readonly data: readonly Readonly<Record<string, unknown>>[] }>;
 }
 
-/** The dataset `HITS` writes to (wrangler.redirect.jsonc). */
-const DATASET = "kode_hits";
+/**
+ * The dataset `HITS` writes to (wrangler.redirect.jsonc), as the Analytics SQL binding names it:
+ * `events.analyticsEngine.<DATASET_NAME>`.
+ * https://developers.cloudflare.com/analytics/sql-api/datasets/
+ */
+const DATASET = "events.analyticsEngine.kode_hits";
 
 /** The blob column of a hit field: blobs are numbered from 1 in `HIT_BLOBS` order. */
 function blob(name: (typeof HIT_BLOBS)[number]): string {
@@ -38,19 +42,26 @@ const FIELD_BLOBS: Readonly<Record<BreakdownField, string>> = {
 	utmCampaign: blob("utmCampaign"),
 };
 
-// Sampling: the Analytics SQL binding weights `count()` by the sample interval itself, so the
-// queries never sum `_sample_interval` (counting both ways would count twice). Bots are
-// `double1 = 1`. Time comes in as Unix seconds, and buckets go out as Unix seconds in UTC.
+// Sampling: Workers Analytics Engine datasets are adaptively sampled, and "the SQL API applies
+// sample weights to supported aggregates" (https://developers.cloudflare.com/analytics/sql-api/datasets/),
+// `COUNT` among them. So the queries use `count()` and never sum `_sample_interval` (counting both
+// ways would count twice). Only functions from https://developers.cloudflare.com/analytics/sql-api/sql-reference/functions/
+// are used. Bots are `double1 = 1`. The range comes in as ISO 8601 UTC strings, as the binding's
+// example does (https://developers.cloudflare.com/analytics/sql-api/workers-binding/), and buckets
+// go out as Unix seconds in UTC.
 const BREAKDOWN_COLUMNS = BREAKDOWN_FIELDS.map((field) => `${FIELD_BLOBS[field]} AS ${field}`).join(
 	", ",
 );
 
-export const HOURLY_QUERY = `SELECT index1 AS link, toUnixTimestamp(toStartOfHour(timestamp)) AS hour, ${blob("kind")} AS kind, ${BREAKDOWN_COLUMNS}, count() AS hits FROM ${DATASET} WHERE timestamp >= toDateTime($from) AND timestamp < toDateTime($to) AND double1 = 0 GROUP BY link, hour, kind, ${BREAKDOWN_FIELDS.join(", ")}`;
+export const HOURLY_QUERY = `SELECT index1 AS link, toUnixTimestamp(toStartOfHour(timestamp)) AS hour, ${blob("kind")} AS kind, ${BREAKDOWN_COLUMNS}, count() AS hits FROM ${DATASET} WHERE timestamp >= $from AND timestamp < $to AND double1 = 0 GROUP BY link, hour, kind, ${BREAKDOWN_FIELDS.join(", ")}`;
 
 // A hit with no salt or no IP has an empty visitor: it counts as a hit, and as no visitor.
-const VISITOR = `nullIf(${blob("visitor")}, '')`;
-export const DAILY_BY_KIND_QUERY = `SELECT index1 AS link, toUnixTimestamp(toStartOfDay(timestamp)) AS day, ${blob("kind")} AS kind, count() AS hits, count(DISTINCT ${VISITOR}) AS visitors FROM ${DATASET} WHERE timestamp >= toDateTime($from) AND timestamp < toDateTime($to) AND double1 = 0 GROUP BY link, day, kind`;
-export const DAILY_ALL_QUERY = `SELECT index1 AS link, toUnixTimestamp(toStartOfDay(timestamp)) AS day, count() AS hits, count(DISTINCT ${VISITOR}) AS visitors FROM ${DATASET} WHERE timestamp >= toDateTime($from) AND timestamp < toDateTime($to) AND double1 = 0 GROUP BY link, day`;
+// `count(DISTINCT)` counts the empty value as one visitor, so one is taken off when the group has
+// any (`nullIf` is not a supported function, nor is `count(DISTINCT` with a condition): a group
+// with only empty visitors has 0.
+const VISITORS = `count(DISTINCT ${blob("visitor")}) - max(if(isEmpty(${blob("visitor")}), 1, 0))`;
+export const DAILY_BY_KIND_QUERY = `SELECT index1 AS link, toUnixTimestamp(toStartOfDay(timestamp)) AS day, ${blob("kind")} AS kind, count() AS hits, ${VISITORS} AS visitors FROM ${DATASET} WHERE timestamp >= $from AND timestamp < $to AND double1 = 0 GROUP BY link, day, kind`;
+export const DAILY_ALL_QUERY = `SELECT index1 AS link, toUnixTimestamp(toStartOfDay(timestamp)) AS day, count() AS hits, ${VISITORS} AS visitors FROM ${DATASET} WHERE timestamp >= $from AND timestamp < $to AND double1 = 0 GROUP BY link, day`;
 
 type Row = Readonly<Record<string, unknown>>;
 
@@ -104,12 +115,12 @@ export class AnalyticsEngineHitTotalsSource implements HitTotalsSource {
 	}
 
 	async hitGroups(range: TimeRange): Promise<readonly HitGroup[]> {
-		const { data } = await this.#sql.query({ query: HOURLY_QUERY, params: seconds(range) });
+		const { data } = await this.#sql.query({ query: HOURLY_QUERY, params: bounds(range) });
 		return hitGroupsFromRows(data);
 	}
 
 	async dailyCounts(range: TimeRange): Promise<readonly DailyCount[]> {
-		const params = seconds(range);
+		const params = bounds(range);
 		const [byKind, all] = await Promise.all([
 			this.#sql.query({ query: DAILY_BY_KIND_QUERY, params }),
 			this.#sql.query({ query: DAILY_ALL_QUERY, params }),
@@ -118,6 +129,6 @@ export class AnalyticsEngineHitTotalsSource implements HitTotalsSource {
 	}
 }
 
-function seconds({ fromMs, toMs }: TimeRange): { from: number; to: number } {
-	return { from: fromMs / 1000, to: toMs / 1000 };
+function bounds({ fromMs, toMs }: TimeRange): { from: string; to: string } {
+	return { from: new Date(fromMs).toISOString(), to: new Date(toMs).toISOString() };
 }

@@ -4,6 +4,7 @@ import {
 	type AnalyticsSql,
 	AnalyticsEngineHitTotalsSource,
 	DAILY_ALL_QUERY,
+	DAILY_BY_KIND_QUERY,
 	HOURLY_QUERY,
 	dailyCountsFromRows,
 	hitGroupsFromRows,
@@ -81,7 +82,22 @@ describe("the Analytics Engine hit totals source", () => {
 		}
 	});
 
-	it("asks for the range in seconds, and passes a failure on", async () => {
+	it("reads the dataset through the binding's name, with supported functions only", () => {
+		for (const query of [HOURLY_QUERY, DAILY_BY_KIND_QUERY, DAILY_ALL_QUERY]) {
+			expect(query).toContain("FROM events.analyticsEngine.kode_hits ");
+			expect(query).not.toContain("nullIf");
+			expect(query).not.toContain("toDateTime");
+			expect(query).toContain("timestamp >= $from AND timestamp < $to");
+		}
+	});
+
+	it("leaves an empty visitor out of the visitors", () => {
+		expect(DAILY_ALL_QUERY).toContain(
+			"count(DISTINCT blob13) - max(if(isEmpty(blob13), 1, 0)) AS visitors",
+		);
+	});
+
+	it("asks for the range as ISO times, and passes a failure on", async () => {
 		const asked: unknown[] = [];
 		const sql: AnalyticsSql = {
 			query: async (request) => {
@@ -93,7 +109,9 @@ describe("the Analytics Engine hit totals source", () => {
 
 		await source.hitGroups({ fromMs: 3_000, toMs: 9_000 });
 
-		expect(asked).toStrictEqual([{ from: 3, to: 9 }]);
+		expect(asked).toStrictEqual([
+			{ from: "1970-01-01T00:00:03.000Z", to: "1970-01-01T00:00:09.000Z" },
+		]);
 		const failing = new AnalyticsEngineHitTotalsSource({
 			query: async () => await Promise.reject(new Error("down")),
 		});
