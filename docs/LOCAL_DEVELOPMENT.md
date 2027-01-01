@@ -54,6 +54,22 @@ The blocklist import has its own cron and is not in `wrangler.jobs.jsonc` until 
 curl "http://localhost:<port>/__scheduled?cron=30+2+*+*+*"
 ```
 
+## Filling the stats totals with sample data
+
+The hits can't be read locally (the Analytics SQL binding has no local simulation), so the roll-up doesn't run on `bun run dev:jobs`. To see a link's totals in the dashboard, insert rows in the local D1 for one of your links, the `short_link_id` being its `id` in `short_links` and `account_id` its owner's (`stats_hourly` has one JSON map per breakdown column, `{}` when empty):
+
+```sh
+node_modules/.bin/wrangler d1 execute DB --local --command "
+insert into stats_hourly (id, account_id, short_link_id, hour_ms, kind, hits, country, created_at, updated_at)
+select lower(hex(randomblob(16))), account_id, id, (unixepoch() / 3600 - 1) * 3600000, 'all', 12, '{\"ES\": 9, \"FR\": 3}', unixepoch() * 1000, unixepoch() * 1000
+from short_links limit 1;
+insert into stats_daily (id, account_id, short_link_id, day_ms, kind, hits, visitors, created_at, updated_at)
+select lower(hex(randomblob(16))), account_id, id, (unixepoch() / 86400) * 86400000, 'all', 12, 7, unixepoch() * 1000, unixepoch() * 1000
+from short_links limit 1;"
+```
+
+A row per hour, kind (`click`, `qr`, `button`, `view` or `all`) and day is what the roll-up writes: change `hour_ms` and `day_ms` for more buckets.
+
 ## Starting from an empty database
 
 `bun run dev` and `bun run dev:jobs` apply the migrations in `reylo/migrations/` first. When a branch regenerated a migration your local D1 had already applied under another name, that step fails with "table … already exists". Delete the local D1 and apply them again; it loses every local account and link, and leaves the KV entries, which nothing reads without their rows:

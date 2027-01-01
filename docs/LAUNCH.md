@@ -2,6 +2,21 @@
 
 What is left before KODE's short links and bio pages open to the public. Each item says why it waits, so it can be done in order on the day. Remove an item once it is done.
 
+## Start the stats roll-up
+
+Hits are recorded in Analytics Engine from the first visit, but the roll-up that turns them into the hourly and daily totals the dashboard reads ([0007](decisions/0007-analytics-engine-stats.md), [0013](decisions/0013-stats-totals-shape.md)) stays off: a cron run on the free plan gets 10 ms of CPU. Until it runs the totals stay empty. Analytics Engine keeps hits for three months, so the first run starts at the first whole UTC day it still holds.
+
+1. With the Workers Paid plan on (next section), add `*/5 * * * *` to `triggers.crons` in `wrangler.jobs.jsonc`, and `"analytics": { "binding": "ANALYTICS_SQL" }` beside `d1_databases`; run `bun run cf-typegen` and ship it through a pull request ([DEPLOYMENT.md](DEPLOYMENT.md)). `STATS_CRON` in `workers/jobs-crons.ts` must match. The binding has no local simulation, so it is not there before: `wrangler dev` would ask for a Cloudflare login.
+2. Watch the first runs catch up: a run covers at most one day of hits and the next starts three hours before where it ended, so a backlog of 90 days takes a few hundred runs, about a day. Read the `stats.roll_up_hits` lines in the jobs Worker's Workers Logs: `rolled-up` with a `count`, or `error`.
+3. The query has never run against the real dataset. Check the three things it assumes: that `count()` is already weighted by the sample interval (compare a link's total with the visits you made by hand, and with `select sum(_sample_interval)` in the dashboard's Analytics Engine SQL console), that `count(DISTINCT nullIf(blob13, ''))` counts distinct visitors, and that no answer is cut off at a row limit. Fix `analytics-engine-hit-totals-source.ts` if not.
+4. Compare a link's total with visits made by hand: click it five times and scan its QR code twice, then read `stats_hourly` and `stats_daily`:
+
+```sh
+node_modules/.bin/wrangler d1 execute DB --remote --command "select kind, hits from stats_hourly order by hour_ms desc limit 6"
+```
+
+5. Measure how long a visit takes to show in the totals (the time from a visit to its row, at most the cron's 5 minutes plus Analytics Engine's ingestion delay, which is undocumented) and write it in [MVP.md](MVP.md) if it is over a few minutes.
+
 ## Switch the jobs Worker to the Workers Paid plan, and start the blocklist import and re-check
 
 The nightly import of the open blocklists ([0033](decisions/0033-open-blocklists.md)) is built and tested, but it stays off while KODE is on the free plan: a cron run there gets 10 ms of CPU, which isn't enough to parse about 165,000 lines, and 100,000 D1 row writes a day, which its first run exceeds. Until it runs, the list is empty and a destination is checked only against the simple rules. The same cron run then re-checks the links not checked since the import (`short_links.recheck_destinations`), up to 5,000 a night, and blocks the listed ones; it does nothing, and says `no-blocklist`, when no feed was imported that night.

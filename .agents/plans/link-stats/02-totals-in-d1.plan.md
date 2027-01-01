@@ -12,17 +12,17 @@ Turn the recorded hits into hourly and daily totals in D1 that a repeated or mis
 
 ## Behaviour
 
-- **B1.** A run replaces the totals of the hours and days it covers; running it twice gives the same totals. — _proved by:_
-- **B2.** Bots are in no total. — _proved by:_
-- **B3.** A day's visitors are its distinct visitor hashes, per kind and for the whole link: someone who clicks and scans on one day is one visitor of the link. — _proved by:_
-- **B4.** A run starts from where the last one that worked ended, minus the last three hours, and covers at most one day of hits, so after a pause the next runs catch up. The first run starts at the first whole UTC day Analytics Engine still holds. — _proved by:_
-- **B5.** When reading the hits fails, no total changes and the next run covers the same time. — _proved by:_
-- **B6.** Hits on a link that no longer exists are not totalled. — _proved by:_
+- **B1.** A run replaces the totals of the hours and days it covers; running it twice gives the same totals. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "gives the same totals when it runs twice" and the contract test "replaces the row of a link, hour and kind"
+- **B2.** Bots are in no total. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "leaves bots out of every total", and `analytics-engine-hit-totals-source.test.ts`, "leaves bots out in every query"
+- **B3.** A day's visitors are its distinct visitor hashes, per kind and for the whole link: someone who clicks and scans on one day is one visitor of the link. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "counts a visitor who clicks and scans on one day once for the link"
+- **B4.** A run starts from where the last one that worked ended, minus the last three hours, and covers at most one day of hits, so after a pause the next runs catch up. The first run starts at the first whole UTC day Analytics Engine still holds. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "starts three hours before…", "covers at most a day…" and "starts the first run at the first whole UTC day…"
+- **B5.** When reading the hits fails, no total changes and the next run covers the same time. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "changes nothing when reading fails…"
+- **B6.** Hits on a link that no longer exists are not totalled. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "leaves out the hits of a link that no longer exists"
 - **B7.** Deleting a link deletes its totals, and deleting an account deletes the totals of all its links; both are safe to run twice. — _proved by:_
 - **B8.** The nightly run deletes the totals of links that no longer exist. It checks the links in batches, within a budget per run, and the next night goes on from where it stopped, so it never reads a whole table. — _proved by:_
 - **B9.** The nightly run deletes totals older than 25 months. — _proved by:_
-- **B10.** The daily totals of every UTC day a run touches are counted again over that whole day, never over the part the run covers, so a day's visitors are never replaced by a partial count. — _proved by:_
-- **B11.** Each breakdown keeps its 100 commonest values per hour, link and kind, and adds the rest up as "Other", so invented campaigns or referrers can't grow a row without limit. — _proved by:_
+- **B10.** The daily totals of every UTC day a run touches are counted again over that whole day, never over the part the run covers, so a day's visitors are never replaced by a partial count. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "counts a touched day again over the whole day…"
+- **B11.** Each breakdown keeps its 100 commonest values per hour, link and kind, and adds the rest up as "Other", so invented campaigns or referrers can't grow a row without limit. — _proved by:_ `src/stats/application/__tests__/roll-up-hits.acceptance.test.ts`, "keeps the 100 commonest values of a breakdown…"
 
 ## Context
 
@@ -69,31 +69,31 @@ Turn the recorded hits into hourly and daily totals in D1 that a repeated or mis
 | 5   | Hits older than three months at launch are lost.                                                                                            | Planning        | Launch  | Resolved: accepted, there is no real traffic yet                                                                                                          |
 | 6   | Counting whole days again reads more hits per run.                                                                                          | Audit           | Phase 1 | Resolved: accepted, it is one or two days per run                                                                                                         |
 
-## Phase 1: Roll the hits up into D1
+## Phase 1: Roll the hits up into D1 ✅
 
 **Description:** The tables and the job that fills them, off in production.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B1 to B6, B10, B11): `RollUpHits`, with in-memory ports and a fixed clock, including a run that starts mid-day and one that crosses midnight UTC
-- [ ] Contract test: `HitTotalsRepository`, against the fake and a local D1, replacing a bucket included
-- [ ] Unit test: turning the source's rows into totals, over saved answers
-- [ ] Integration test: the jobs Worker runs the roll-up on `STATS_CRON` and on no other cron
+- [x] Acceptance test (B1 to B6, B10, B11): `RollUpHits`, with in-memory ports and a fixed clock, including a run that starts mid-day and one that crosses midnight UTC
+- [x] Contract test: `HitTotalsRepository`, against the fake and a local D1, replacing a bucket included
+- [x] Unit test: turning the source's rows into totals, over saved answers
+- [x] Integration test: the jobs Worker runs the roll-up on `STATS_CRON` and on no other cron
 
 **To-do:**
 
-- [ ] Change `reylo/schema.sql` and generate the migration
-- [ ] Add the ports, their fakes and adapters, and `RollUpHits`
-- [ ] Add `FindOwnersOfShortLinks` to short-links and wire `LinkOwners` in `workers/`
-- [ ] Add the binding, `STATS_CRON` and its branch in `workers/jobs.ts`; regenerate the types
-- [ ] Add a section to `docs/LAUNCH.md`: add the cron after switching to Workers Paid, watch the first runs catch up, compare a link's total with visits made by hand, and measure how long a visit takes to show
-- [ ] Say in `docs/LOCAL_DEVELOPMENT.md` how to fill the totals with sample data, which plan 03 needs
-- [ ] Write this phase's **Terms** to the glossary
+- [x] Change `reylo/schema.sql` and generate the migration
+- [x] Add the ports, their fakes and adapters, and `RollUpHits`
+- [x] Add `FindOwnersOfShortLinks` to short-links and wire `LinkOwners` in `workers/`
+- [x] Add the binding, `STATS_CRON` and its branch in `workers/jobs.ts`; regenerate the types
+- [x] Add a section to `docs/LAUNCH.md`: add the cron after switching to Workers Paid, watch the first runs catch up, compare a link's total with visits made by hand, and measure how long a visit takes to show
+- [x] Say in `docs/LOCAL_DEVELOPMENT.md` how to fill the totals with sample data, which plan 03 needs
+- [x] Write this phase's **Terms** to the glossary
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`)
-- [ ] `wrangler.jobs.jsonc` still has only the daily cron
+- [x] The project's checks pass for what this phase touched (see `execute-plan`)
+- [x] `wrangler.jobs.jsonc` still has only the daily cron
 
 ## Phase 2: Delete totals with their link, their account and their age
 
@@ -120,4 +120,4 @@ Turn the recorded hits into hourly and daily totals in D1 that a repeated or mis
 
 ## Next step
 
-Phase 1: change the schema and write `RollUpHits`. Run `/execute-plan .agents/plans/link-stats`.
+Phase 2: delete totals with their link, account and age. Run `/execute-plan .agents/plans/link-stats`.

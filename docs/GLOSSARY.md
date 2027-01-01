@@ -11,7 +11,12 @@ The agreed names for KODE's domain concepts: what each one means, and the identi
 - **A kind, state or other member of a set belongs to its concept's entry**, not an entry of its own.
 - **The Basque name is confirmed by the user** before the entry is written, and only asked for when the concept is shown to people: never translate a concept that stays in the code. Where the code maps one name to the other in a table, such as `TYPE_NAMES` in `download-step.tsx`, the entry points at it.
 - **Rename pending:** a rename agreed before the code follows. The entry takes the agreed name and a `**Rename pending:**` line naming the identifiers still on the old name and the plan that renames them; the rename removes the line. Code and glossary disagreeing without that line is a bug in the glossary.
-- **Planned terms** go under `## Planned terms`, with a definition and no identifier, until the phase that builds them moves them up. **Open naming decisions** go under `## Open naming decisions`, with a proposal, until a plan settles them.
+- **Planned terms** go under `### Hit totals
+
+A link's stored counts for one hour or one UTC day and one kind of hit (`click`, `qr`, `button`, `view`, or `all` of them), the hour's with a breakdown per field that keeps its 100 commonest values and adds the rest up as `*other*`. The jobs Worker's roll-up replaces them from the recorded hits, never adding to them, and they are deleted with their link, their account or after 25 months. Code: `HourlyTotals` and `DailyTotals` ([src/stats/domain/hit-totals.ts](../src/stats/domain/hit-totals.ts)), kept through `HitTotalsRepository` and written by `RollUpHits`. Basque: none.
+
+## Planned terms`, with a definition and no identifier, until the phase that builds them moves them up. **Open naming decisions** go under `## Open naming decisions`, with a proposal, until a plan settles them.
+
 - **When entries are written:** the phase that introduces a concept's code writes its entry, in the same commit, so the glossary only describes code that exists.
 
 ## Terms
@@ -150,7 +155,7 @@ The random key of one UTC day that turns a visitor into that day's hash: made ah
 
 ### Daily visitor
 
-One person counted once per day on one short link or bio page, through the daily visitor hash: `hash(salt + IP address + user agent + link id)`, kept as the `visitor` field of a hit ([STATS_PRIVACY.md](STATS_PRIVACY.md)). Never summed over days: there is no weekly or monthly visitor. Code: `visitorHash` ([src/stats/domain/visitor-hash.ts](../src/stats/domain/visitor-hash.ts)). Basque: _Bisitari bakarra_.
+One person counted once per day on one short link or bio page, through the daily visitor hash: `hash(salt + IP address + user agent + link id)`, kept as the `visitor` field of a hit ([STATS_PRIVACY.md](STATS_PRIVACY.md)). Never summed over days: there is no weekly or monthly visitor. Code: `visitorHash` ([src/stats/domain/visitor-hash.ts](../src/stats/domain/visitor-hash.ts)), and the `visitors` of the daily totals, the distinct hashes of a day per kind and for the link as a whole. Basque: _Bisitari bakarra_.
 
 ## Planned terms
 
