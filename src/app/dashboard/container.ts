@@ -1,3 +1,4 @@
+// oxlint-disable import/max-dependencies -- it registers each slice
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { type Container, ContainerBuilder } from "diod";
 
@@ -8,6 +9,7 @@ import { SystemClock } from "@/shared/building-blocks/infrastructure/system-cloc
 import { Logger } from "@/shared/observability";
 import { ConsoleLogger } from "@/shared/observability/infrastructure/console-logger";
 import { registerShortLinks } from "@/short-links/infrastructure/register-short-links";
+import { registerStats } from "@/stats/infrastructure/register-stats";
 
 import { registerEventPublisher } from "./events";
 
@@ -24,5 +26,6 @@ export function requestContainer(): Container {
 	registerAccounts(builder, env);
 	registerShortLinks(builder, env);
 	registerQrCode(builder, env);
+	registerStats(builder, env);
 	return builder.build({ autowire: false });
 }

@@ -8,7 +8,20 @@ import {
 	type DailyTotals,
 	type HourlyTotals,
 } from "../domain/hit-totals";
-import { findRollUp, replaceDailyTotals, replaceHourlyTotals, saveRollUpTime } from "./queries";
+import {
+	deleteDailyByAccount,
+	deleteDailyByLinks,
+	deleteDailyOlderThan,
+	deleteHourlyByAccount,
+	deleteHourlyByLinks,
+	deleteHourlyOlderThan,
+	findRollUp,
+	findStatsLinkIdsAfter,
+	replaceDailyTotals,
+	replaceHourlyTotals,
+	saveLastCheckedLinkId,
+	saveRollUpTime,
+} from "./queries";
 
 /** Rows to a statement: D1 takes SQL of at most 100 KB, and a busy hour's breakdowns are big. */
 const ROWS_PER_STATEMENT = 20;
@@ -111,5 +124,44 @@ export class D1HitTotalsRepository implements HitTotalsRepository {
 	async saveRolledUpTo(upToMs: number): Promise<void> {
 		const now = this.#clock.now().getTime();
 		await saveRollUpTime.run(this.#db, { up_to_ms: upToMs, created_at: now, updated_at: now });
+	}
+
+	async deleteByShortLinks(shortLinkIds: readonly string[]): Promise<void> {
+		if (shortLinkIds.length === 0) {
+			return;
+		}
+		const ids = JSON.stringify(shortLinkIds);
+		await deleteHourlyByLinks.run(this.#db, { ids });
+		await deleteDailyByLinks.run(this.#db, { ids });
+	}
+
+	async deleteByAccount(accountId: string): Promise<void> {
+		await deleteHourlyByAccount.run(this.#db, { account_id: accountId });
+		await deleteDailyByAccount.run(this.#db, { account_id: accountId });
+	}
+
+	async deleteOlderThan(beforeMs: number): Promise<void> {
+		await deleteHourlyOlderThan.run(this.#db, { before: beforeMs });
+		await deleteDailyOlderThan.run(this.#db, { before: beforeMs });
+	}
+
+	async shortLinkIdsAfter(
+		afterId: string | undefined,
+		limit: number,
+	): Promise<readonly string[]> {
+		const rows = await findStatsLinkIdsAfter.run(this.#db, { after: afterId ?? "", limit });
+		return rows.map((row) => row.short_link_id);
+	}
+
+	async lastCheckedLinkId(): Promise<string | undefined> {
+		const row = await findRollUp.run(this.#db, {});
+		return row?.last_checked_link_id ?? undefined;
+	}
+
+	async saveLastCheckedLinkId(shortLinkId?: string): Promise<void> {
+		await saveLastCheckedLinkId.run(this.#db, {
+			last_checked_link_id: shortLinkId ?? "",
+			updated_at: this.#clock.now().getTime(),
+		});
 	}
 }

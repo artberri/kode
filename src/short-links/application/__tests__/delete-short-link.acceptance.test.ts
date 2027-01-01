@@ -33,6 +33,7 @@ describe("deleteShortLink", () => {
 
 	it("publishes short-link.deleted after deleting the link", async () => {
 		const { remove, events, links } = await setup();
+		const shortLinkId = links.all[0]?.id;
 		events.whenPublished(async () => {
 			expect(links.all).toStrictEqual([]);
 			await Promise.resolve();
@@ -44,6 +45,7 @@ describe("deleteShortLink", () => {
 			{
 				type: "short-link.deleted",
 				accountId: ACCOUNT_ID,
+				shortLinkId,
 				code: "gure-denda",
 				occurredAt: NOW,
 			},

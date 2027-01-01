@@ -9,6 +9,8 @@ import {
 	DeleteAccountShortLinks,
 	LINKS_DELETED_PER_RUN,
 } from "@/short-links/application/delete-account-short-links";
+import { DeleteAccountStats } from "@/stats/application/delete-account-stats";
+import { DeleteLinkStats } from "@/stats/application/delete-link-stats";
 
 /**
  * Registers the dashboard's event publisher, mapping each event to the use cases of other slices
@@ -29,12 +31,17 @@ export function registerEventPublisher(builder: ContainerBuilder): void {
 								.execute({ accountId, limit: LINKS_DELETED_PER_RUN }),
 						async ({ accountId }) =>
 							await container.get(DeleteAccountQrDesigns).execute(accountId),
+						async ({ accountId }) =>
+							await container.get(DeleteAccountStats).execute(accountId),
 					],
 					// What a deleted link leaves in other slices, by its code. A failed handler leaves a design
-					// that the account's deletion removes (docs/decisions/0035-saved-qr-designs.md).
+					// that the account's deletion removes (docs/decisions/0035-saved-qr-designs.md), and
+					// totals that the account's deletion or the nightly reconciliation removes.
 					"short-link.deleted": [
 						async ({ accountId, code }) =>
 							await container.get(DeleteLinkQrDesign).execute({ accountId, code }),
+						async ({ shortLinkId }) =>
+							await container.get(DeleteLinkStats).execute(shortLinkId),
 					],
 				},
 				container.get(Logger),
