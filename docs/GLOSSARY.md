@@ -11,11 +11,7 @@ The agreed names for KODE's domain concepts: what each one means, and the identi
 - **A kind, state or other member of a set belongs to its concept's entry**, not an entry of its own.
 - **The Basque name is confirmed by the user** before the entry is written, and only asked for when the concept is shown to people: never translate a concept that stays in the code. Where the code maps one name to the other in a table, such as `TYPE_NAMES` in `download-step.tsx`, the entry points at it.
 - **Rename pending:** a rename agreed before the code follows. The entry takes the agreed name and a `**Rename pending:**` line naming the identifiers still on the old name and the plan that renames them; the rename removes the line. Code and glossary disagreeing without that line is a bug in the glossary.
-- **Planned terms** go under `### Hit totals
-
-A link's stored counts for one hour or one UTC day and one kind of hit (`click`, `qr`, `button`, `view`, or `all` of them), the hour's with a breakdown per field that keeps its 100 commonest values and adds the rest up as `*other*`. The jobs Worker's roll-up replaces them from the recorded hits, never adding to them, and they are deleted with their link, their account or after 25 months. Code: `HourlyTotals` and `DailyTotals` ([src/stats/domain/hit-totals.ts](../src/stats/domain/hit-totals.ts)), kept through `HitTotalsRepository` and written by `RollUpHits`. Basque: none.
-
-## Planned terms`, with a definition and no identifier, until the phase that builds them moves them up. **Open naming decisions** go under `## Open naming decisions`, with a proposal, until a plan settles them.
+- **Planned terms** go under `## Planned terms`, with a definition and no identifier, until the phase that builds them moves them up. **Open naming decisions** go under `## Open naming decisions`, with a proposal, until a plan settles them.
 
 - **When entries are written:** the phase that introduces a concept's code writes its entry, in the same commit, so the glossary only describes code that exists.
 
@@ -84,6 +80,10 @@ Something on a date, added to the phone's calendar: a title and a start, which i
 ### Hit
 
 One visit to a short link or bio page, recorded once, with only the fields [STATS_PRIVACY.md](STATS_PRIVACY.md) lists: never the IP address, the full user agent or a referrer's path. Its kinds are `click` (a short link reached at `/k/`), `qr` (a short link reached at `/q/`, through a QR code), `button` (a bio page button that leads straight to its destination, built with the bio pages) and `view` (a bio page, built with the bio pages). A visit by a known bot, a link-preview fetcher or a request with no user agent is recorded and flagged as a bot; an in-app browser (Instagram, TikTok…) is a person. Code: `Hit` and `HitKind` ([src/stats/domain/hit.ts](../src/stats/domain/hit.ts)), written through `HitRecorder` ([src/stats/application/hit-recorder.ts](../src/stats/application/hit-recorder.ts)) by `RecordHit` ([src/stats/application/record-hit.ts](../src/stats/application/record-hit.ts)); its Analytics Engine layout is `HIT_BLOBS`. Never `event`, which is the Event content type. Basque: _Bisita_; a `click` is a _Klika_, a `qr` an _Eskaneatzea_; `button` and `view` are named with the bio pages.
+
+### Hit totals
+
+A link's stored counts for one hour or one UTC day and one kind of hit (`click`, `qr`, `button`, `view`, or `all` of them), the hour's with a breakdown per field that keeps its 100 commonest values and adds the rest up as `*other*`. The jobs Worker's roll-up replaces them from the recorded hits, never adding to them, and they are deleted with their link, their account or after 25 months. Code: `HourlyTotals` and `DailyTotals` ([src/stats/domain/hit-totals.ts](../src/stats/domain/hit-totals.ts)), kept through `HitTotalsRepository` and written by `RollUpHits`. Basque: none.
 
 ### Location
 

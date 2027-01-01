@@ -106,19 +106,10 @@ function isKind(kind: string): kind is TotalsKind {
 /** The 100 commonest values, ties by value, and the rest added up as "Other". */
 function capped(counts: ReadonlyMap<string, number>): Breakdown {
 	const sorted = [...counts].toSorted(([a, x], [b, y]) => y - x || a.localeCompare(b));
-	const result: Record<string, number> = {};
-	let other = 0;
-	for (const [index, [value, hits]] of sorted.entries()) {
-		if (index < BREAKDOWN_LIMIT) {
-			result[value] = hits;
-		} else {
-			other += hits;
-		}
-	}
-	if (other > 0) {
-		result[OTHER_VALUE] = (result[OTHER_VALUE] ?? 0) + other;
-	}
-	return result;
+	const kept = sorted.slice(0, BREAKDOWN_LIMIT);
+	const other = sorted.slice(BREAKDOWN_LIMIT).reduce((sum, [, hits]) => sum + hits, 0);
+	// `Object.fromEntries` keeps a value such as `__proto__` as a key, which assigning to `{}` wouldn't.
+	return Object.fromEntries(other > 0 ? [...kept, [OTHER_VALUE, other]] : kept);
 }
 
 /**

@@ -226,6 +226,18 @@ describe("rollUpHits", () => {
 		expect(row.hits).toBe(121);
 	});
 
+	it("keeps a campaign named __proto__ in the breakdown like any other value", async () => {
+		const { source, totals, roll } = setup("2027-01-10T12:30:00Z");
+		await totals.saveRolledUpTo(at("2027-01-10T12:00:00Z"));
+		source.add(hit("2027-01-10T11:05:00Z", { values: { utmCampaign: "__proto__" } }));
+
+		await roll.execute();
+
+		const row = totals.hourly.get(`${LINK}|${at("2027-01-10T11:00:00Z")}|all`);
+		assert(row);
+		expect(Object.keys(row.breakdowns.utmCampaign)).toStrictEqual(["__proto__"]);
+	});
+
 	it("logs the outcome and how many hourly rows it wrote", async () => {
 		const { source, totals, roll, logger } = setup("2027-01-10T12:30:00Z");
 		source.add(hit("2027-01-10T11:05:00Z"));
