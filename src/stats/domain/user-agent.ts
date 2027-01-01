@@ -14,10 +14,11 @@ export interface UserAgentFacts {
 
 /**
  * Crawlers, and the fetchers that build a link's preview when it is shared (WhatsApp, Telegram,
- * Slack…): no person is behind them. The in-app browsers are not here.
+ * Slack…): no person is behind them. The chat apps' own browsers carry the app's name too, so the
+ * fetchers go by their exact names (`TelegramBot`, `Slackbot`), and CUBOT is a brand of phones.
  */
 const BOTS =
-	/bot\b|bot[/;) ]|crawl|spider|slurp|preview|fetcher|facebookexternalhit|whatsapp|telegram|slack|discord|skypeuripreview|embedly|curl\/|wget|python-requests|python-urllib|go-http-client|okhttp\/|java\/|libwww|headless|lighthouse|pingdom|uptime|monitor|scrapy|httpclient|axios|node-fetch|postman/iu;
+	/(?<!\bcu)bot\b|crawl|spider|slurp|preview|fetcher|facebookexternalhit|whatsapp|slack-imgproxy|skypeuripreview|embedly|curl\/|wget|python-requests|python-urllib|go-http-client|okhttp\/|java\/|libwww|headless|lighthouse|pingdom|uptime|monitor|scrapy|httpclient|axios|node-fetch|postman/iu;
 
 /** The in-app browsers a visit can come from: each is a person, so none of them is a bot. */
 const IN_APP: readonly (readonly [RegExp, string])[] = [
@@ -29,6 +30,7 @@ const IN_APP: readonly (readonly [RegExp, string])[] = [
 	[/\bLine\//u, "line"],
 	[/twitter for|twitterandroid/iu, "twitter"],
 	[/pinterest/iu, "pinterest"],
+	[/telegram/iu, "telegram"],
 ];
 
 const BROWSERS: readonly (readonly [RegExp, string])[] = [
