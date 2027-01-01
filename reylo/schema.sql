@@ -159,3 +159,67 @@ create table qr_designs (
 
 create unique index qr_designs_short_link_code_unique on qr_designs (short_link_code);
 create index qr_designs_account_id_idx on qr_designs (account_id);
+
+-- Hourly hit totals per target and kind (docs/decisions/0013-stats-totals-shape.md), in the stats
+-- slice. `account_id` is the owner's id and the targets' ids belong to other slices: no foreign
+-- keys (docs/decisions/0031-data-across-slices.md). Exactly one target is set; `bio_page_id` stays
+-- empty until bio pages exist, since adding it later would rebuild the table for the check. `kind`
+-- is a hit kind, or `all` for every kind together. Each breakdown is a JSON map from value to hits.
+create table stats_hourly (
+	id text primary key not null,
+	account_id text not null,
+	short_link_id text,
+	bio_page_id text,
+	hour_ms integer not null,
+	kind text not null check (kind in ('click', 'qr', 'button', 'view', 'all')),
+	hits integer not null,
+	country text not null default '{}',
+	region text not null default '{}',
+	language text not null default '{}',
+	device text not null default '{}',
+	browser text not null default '{}',
+	os text not null default '{}',
+	in_app text not null default '{}',
+	referrer text not null default '{}',
+	utm_source text not null default '{}',
+	utm_medium text not null default '{}',
+	utm_campaign text not null default '{}',
+	created_at integer not null,
+	updated_at integer not null,
+	check ((short_link_id is not null) + (bio_page_id is not null) = 1)
+);
+
+create unique index stats_hourly_short_link_unique on stats_hourly (short_link_id, hour_ms, kind) where short_link_id is not null;
+create unique index stats_hourly_bio_page_unique on stats_hourly (bio_page_id, hour_ms, kind) where bio_page_id is not null;
+create index stats_hourly_account_id_idx on stats_hourly (account_id);
+create index stats_hourly_hour_ms_idx on stats_hourly (hour_ms);
+
+-- Daily totals: `visitors` are the distinct daily visitor hashes of a UTC day, never summed over days.
+create table stats_daily (
+	id text primary key not null,
+	account_id text not null,
+	short_link_id text,
+	bio_page_id text,
+	day_ms integer not null,
+	kind text not null check (kind in ('click', 'qr', 'button', 'view', 'all')),
+	hits integer not null,
+	visitors integer not null,
+	created_at integer not null,
+	updated_at integer not null,
+	check ((short_link_id is not null) + (bio_page_id is not null) = 1)
+);
+
+create unique index stats_daily_short_link_unique on stats_daily (short_link_id, day_ms, kind) where short_link_id is not null;
+create unique index stats_daily_bio_page_unique on stats_daily (bio_page_id, day_ms, kind) where bio_page_id is not null;
+create index stats_daily_account_id_idx on stats_daily (account_id);
+create index stats_daily_day_ms_idx on stats_daily (day_ms);
+
+-- The roll-up's place: one row, the time up to which hits are totalled and the last short link id
+-- the nightly clean-up checked.
+create table stats_roll_up (
+	id text primary key not null check (id = 'roll-up'),
+	up_to_ms integer not null,
+	last_checked_link_id text,
+	created_at integer not null,
+	updated_at integer not null
+);

@@ -8,9 +8,10 @@ import { DeleteOldShortLinkCreations } from "@/short-links/application/delete-ol
 import { ImportBlocklist } from "@/short-links/application/import-blocklist";
 import { RecheckDestinations } from "@/short-links/application/recheck-destinations";
 import { PrepareDailySalts } from "@/stats/application/prepare-daily-salts";
+import { RollUpHits } from "@/stats/application/roll-up-hits";
 
 import { jobsContainer } from "./jobs-container";
-import { BLOCKLIST_CRON } from "./jobs-crons";
+import { BLOCKLIST_CRON, STATS_CRON } from "./jobs-crons";
 import { reconcileQrDesigns } from "./qr-design-reconciliation";
 import { reconcileShortLinks } from "./short-link-reconciliation";
 
@@ -55,6 +56,10 @@ export default {
 				container.get(RecheckDestinations).execute(RECHECK),
 			]);
 			throwFirstFailure([...imported, ...rechecked]);
+			return;
+		}
+		if (controller.cron === STATS_CRON) {
+			throwFirstFailure(await Promise.allSettled([container.get(RollUpHits).execute()]));
 			return;
 		}
 		throwFirstFailure(

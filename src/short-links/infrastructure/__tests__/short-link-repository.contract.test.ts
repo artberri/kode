@@ -1,3 +1,4 @@
+// oxlint-disable max-lines -- one test for each repository behaviour
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import type { ShortLinkRepository } from "../../application/short-link-repository";
@@ -148,6 +149,23 @@ describe.each(SHORT_LINK_BACKENDS)("ShortLinkRepository, $name", (backend) => {
 		expect(
 			await links.save(newShortLink({ accountId: JON, code: first.code, now: LATER })),
 		).toEqual({ status: "conflict" });
+	});
+
+	it("answers the owner of each link that exists, and leaves out unknown ids", async () => {
+		const first = newShortLink({ accountId: ANE, code: "abc234", now: NOW });
+		const second = newShortLink({ accountId: JON, code: "abc235", now: NOW });
+		await saveAll(first, second);
+		const unknown = newShortLink({ accountId: ANE, code: "xyz789" }).id;
+
+		const owners = await links.findOwners([first.id, second.id, unknown]);
+
+		expect(owners.toSorted((a, b) => a.id.localeCompare(b.id))).toStrictEqual(
+			[
+				{ id: first.id, accountId: ANE },
+				{ id: second.id, accountId: JON },
+			].toSorted((a, b) => a.id.localeCompare(b.id)),
+		);
+		expect(await links.findOwners([])).toStrictEqual([]);
 	});
 
 	it("deletes nothing for no ids, or unknown ones", async () => {

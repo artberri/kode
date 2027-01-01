@@ -81,6 +81,16 @@ export class InMemoryShortLinkRepository implements ShortLinkRepository {
 		return await Promise.resolve([...new Set(this.#links.map((link) => link.accountId))]);
 	}
 
+	async findOwners(
+		ids: readonly string[],
+	): Promise<readonly { readonly id: string; readonly accountId: string }[]> {
+		return await Promise.resolve(
+			this.#links
+				.filter((link) => ids.includes(link.id))
+				.map((link) => ({ id: link.id, accountId: link.accountId })),
+		);
+	}
+
 	async findDueForCheck(before: Date, limit: number): Promise<readonly ShortLink[]> {
 		const due = this.#links
 			.filter((link) => link.status !== "blocked")

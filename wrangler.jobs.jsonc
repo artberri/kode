@@ -14,7 +14,8 @@
 	},
 	// Daily at 03:00 UTC: deletes day-old email challenges and email requests, expired sessions, and
 	// the short links of accounts that no longer exist. The blocklist import's cron, `30 2 * * *`,
-	// joins it on launch day, with the Workers Paid plan it needs (docs/LAUNCH.md).
+	// joins it on launch day, with the Workers Paid plan it needs (docs/LAUNCH.md), and so does the
+	// stats roll-up's, `*/5 * * * *` (`STATS_CRON` in workers/jobs-crons.ts).
 	"triggers": {
 		"crons": ["0 3 * * *"],
 	},
@@ -32,6 +33,9 @@
 			"database_id": "5e3d839f-bfb2-44c7-912e-d24dccc6494b",
 		},
 	],
+	// Launch day adds the Analytics SQL binding the stats roll-up reads the hits with, beside its cron
+	// (docs/LAUNCH.md): `"analytics": { "binding": "ANALYTICS_SQL" }`. It has no local simulation, so
+	// with it here `wrangler dev` and the jobs Worker's tests would ask for a Cloudflare login.
 	// The app's redirect entries, the same id as in wrangler.jsonc, checked the same way: the
 	// reconciliation removes the entries of the links it deletes.
 	"kv_namespaces": [
