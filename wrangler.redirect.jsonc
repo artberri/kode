@@ -40,4 +40,7 @@
 			"id": "88e85ef309384012a81e02286a9bf6ca",
 		},
 	],
+	// One event per visit to a short link, in Analytics Engine (docs/decisions/0007-analytics-engine-stats.md).
+	// Enable Analytics Engine on the Cloudflare account first, or the deploy fails with error 10089.
+	"analytics_engine_datasets": [{ "binding": "HITS", "dataset": "kode_hits" }],
 }

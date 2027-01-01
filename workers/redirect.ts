@@ -1,4 +1,6 @@
+import { SystemClock } from "@/shared/building-blocks/infrastructure/system-clock";
 import { m } from "@/shared/i18n/paraglide/messages";
+import { ConsoleLogger } from "@/shared/observability/infrastructure/console-logger";
 import {
 	ResolveRedirect,
 	type ResolveRedirectResult,
@@ -10,10 +12,13 @@ import {
 	PAUSED_LINK_CODE_PARAM,
 	PAUSED_LINK_PAGE,
 } from "@/short-links/infrastructure/web/paths";
+import { RecordHit } from "@/stats/application/record-hit";
+import { AnalyticsEngineHitRecorder } from "@/stats/infrastructure/analytics-engine-hit-recorder";
 
 // The redirect Worker's entry (docs/decisions/0006-redirect-worker.md), on kode.eus/k/* and /q/*.
 // It reads only KV, so redirects keep working when the app or D1 are down, and it builds
-// ResolveRedirect by hand rather than through a container, which would cost CPU on every visit.
+// ResolveRedirect and RecordHit by hand rather than through a container, which would cost CPU on
+// every visit. A hit is recorded after the answer is sent, and never changes it.
 
 /** The site, where the paused-link and blocked-link pages and the 404 page's link lead. */
 const SITE_ORIGIN = "https://kode.eus";
@@ -98,20 +103,84 @@ function responseFor(result: ResolveRedirectResult, method: string): Response {
 	});
 }
 
-/** The Worker's answer to a request, resolved by `resolveRedirect`; its query string is ignored. */
+/** What the Worker needs to record a visit without making anyone wait for it. */
+export interface HitRecording {
+	readonly recordHit: RecordHit;
+	/** Keeps the Worker running until the promise settles, after the answer is sent. */
+	readonly waitUntil: (promise: Promise<unknown>) => void;
+}
+
+/** A browser fetching a page before anyone asks for it: no visit has happened. */
+function isPrefetch(headers: Headers): boolean {
+	return (
+		/prefetch|prerender/iu.test(headers.get("Sec-Purpose") ?? "") ||
+		/prefetch|prerender/iu.test(headers.get("Purpose") ?? "")
+	);
+}
+
+/** Records the visit in the background: a failure or a slow write never reaches the visitor. */
+function recordVisit(
+	request: Request,
+	pathname: string,
+	shortLinkId: string,
+	{ recordHit, waitUntil }: HitRecording,
+): void {
+	const { cf } = request;
+	const country: unknown = cf?.country;
+	const regionCode: unknown = cf?.regionCode;
+	waitUntil(
+		recordHit
+			.execute({
+				kind: pathname.toLowerCase().startsWith("/q/") ? "qr" : "click",
+				shortLinkId,
+				url: request.url,
+				userAgent: request.headers.get("User-Agent"),
+				acceptLanguage: request.headers.get("Accept-Language"),
+				referer: request.headers.get("Referer"),
+				country: typeof country === "string" ? country : undefined,
+				regionCode: typeof regionCode === "string" ? regionCode : undefined,
+			})
+			// The command has already logged the failure; the redirect answered long ago.
+			.catch(() => null),
+	);
+}
+
+/**
+ * The Worker's answer to a request, resolved by `resolveRedirect`. A GET that redirects is
+ * recorded as a hit; the query string is read only for the visit's `utm_*`, and the redirect
+ * ignores it.
+ */
 export async function respond(
 	request: Request,
 	resolveRedirect: ResolveRedirect,
+	recording: HitRecording,
 ): Promise<Response> {
 	if (request.method !== "GET" && request.method !== "HEAD") {
 		return new Response(null, { status: 405, headers: { Allow: ALLOWED_METHODS } });
 	}
 	const { pathname } = new URL(request.url);
-	return responseFor(await resolveRedirect.execute({ path: pathname }), request.method);
+	const result = await resolveRedirect.execute({ path: pathname });
+	if (result.status === "redirect" && request.method === "GET" && !isPrefetch(request.headers)) {
+		try {
+			recordVisit(request, pathname, result.shortLinkId, recording);
+		} catch {
+			// Recording is never worth a failed redirect.
+		}
+	}
+	return responseFor(result, request.method);
 }
 
 export default {
-	async fetch(request, env) {
-		return await respond(request, new ResolveRedirect(new KvRedirectDirectory(env.LINKS)));
+	async fetch(request, env, ctx) {
+		return await respond(request, new ResolveRedirect(new KvRedirectDirectory(env.LINKS)), {
+			recordHit: new RecordHit(
+				new AnalyticsEngineHitRecorder(env.HITS),
+				new SystemClock(),
+				new ConsoleLogger(),
+			),
+			waitUntil: (promise) => {
+				ctx.waitUntil(promise);
+			},
+		});
 	},
 } satisfies ExportedHandler<RedirectEnv>;

@@ -76,6 +76,10 @@ A 6-digit code sent to an address to prove who owns it, valid 15 minutes and use
 
 Something on a date, added to the phone's calendar: a title and a start, which it needs, an optional end, place, description and web address, or whole days. Its times are floating local times, read as the scanning phone's own clock time, and the page names the browser's time zone they were typed in. Where it happens is `place` and its web address `url`, not `location` and `link`, which are the Kokapena and Esteka content types. Code: the `event` member of `QrContent` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeEvent` and `moveStart` ([src/qr-code/domain/content/event.ts](../src/qr-code/domain/content/event.ts)). Basque: _Ekitaldia_, never _Gertaera_; all day _Egun osoa_.
 
+### Hit
+
+One visit to a short link or bio page, recorded once, with only the fields [STATS_PRIVACY.md](STATS_PRIVACY.md) lists: never the IP address, the full user agent or a referrer's path. Its kinds are `click` (a short link reached at `/k/`), `qr` (a short link reached at `/q/`, through a QR code), `button` (a bio page button that leads straight to its destination, built with the bio pages) and `view` (a bio page, built with the bio pages). A visit by a known bot, a link-preview fetcher or a request with no user agent is recorded and flagged as a bot; an in-app browser (Instagram, TikTok…) is a person. Code: `Hit` and `HitKind` ([src/stats/domain/hit.ts](../src/stats/domain/hit.ts)), written through `HitRecorder` ([src/stats/application/hit-recorder.ts](../src/stats/application/hit-recorder.ts)) by `RecordHit` ([src/stats/application/record-hit.ts](../src/stats/application/record-hit.ts)); its Analytics Engine layout is `HIT_BLOBS`. Never `event`, which is the Event content type. Basque: _Bisita_; a `click` is a _Klika_, a `qr` an _Eskaneatzea_; `button` and `view` are named with the bio pages.
+
 ### Location
 
 A place, opened in a map: given by its address, as the map would search it, or by its coordinates, a latitude from -90 to 90 and a longitude from -180 to 180 in decimal degrees, typed with a comma or a point. How it is given is `LocationMode`, one of `LOCATION_MODES`: address (_Helbidea_) and coordinates (_Koordenatuak_). The map is `LocationMap`, one of `LOCATION_MAPS`: google-maps (_Google Maps_) and openstreetmap (_OpenStreetMap_). An event's place is `place`, not a location. Code: the `location` member of `QrContent`, with `mode`, `address`, `latitude`, `longitude` and `map` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeLocation` ([src/qr-code/domain/content/location.ts](../src/qr-code/domain/content/location.ts)). Basque: _Kokapena_; the latitude _Latitudea_, the longitude _Longitudea_.
@@ -149,7 +153,3 @@ One person counted once per day on one short link or bio page, through the daily
 ### Bio page
 
 A person's public page on `kode.eus/<username>`, a "link in bio" page: their name, picture and bio, and a list of buttons, each a short link. Code: the planned `bio-pages` slice. Basque: _Esteka-orria_, or just _Orria_ where the context makes it clear; never _Bio orria_.
-
-### Hit
-
-One visit to a short link or bio page, recorded once. Its kinds are `click` (a short link reached at `/k/`), `qr` (a short link reached at `/q/`, through a QR code) and `view` (a bio page). Basque: a `qr` hit is a scan, the noun _eskaneatzea_ and the verb _eskaneatu_; `click` and `view` have none for now, and #40 names them when the dashboard shows them.
