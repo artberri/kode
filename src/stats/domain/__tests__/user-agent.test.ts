@@ -49,6 +49,26 @@ describe("parseUserAgent", () => {
 			"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/450.0]",
 			{ device: "mobile", browser: "Other", os: "iOS", inApp: "facebook", bot: false },
 		],
+		[
+			"Telegram's browser",
+			"Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.6723.107 Mobile Safari/537.36 Telegram-Android/11.3.3 (Samsung SM-S911B; Android 14; SDK 34; HIGH)",
+			{ device: "mobile", browser: "Chrome", os: "Android", inApp: "telegram", bot: false },
+		],
+		[
+			"a CUBOT phone",
+			"Mozilla/5.0 (Linux; Android 11; CUBOT X30) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+			{ device: "mobile", browser: "Chrome", os: "Android", inApp: "", bot: false },
+		],
+		[
+			"Slack's desktop app",
+			"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Slack/4.36.140 Chrome/120.0.0.0 Electron/28.1.0 Safari/537.36",
+			{ device: "desktop", browser: "Chrome", os: "macOS", inApp: "", bot: false },
+		],
+		[
+			"Discord's desktop app",
+			"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) discord/1.0.9030 Chrome/120.0.0.0 Electron/28.2.0 Safari/537.36",
+			{ device: "desktop", browser: "Chrome", os: "Windows", inApp: "", bot: false },
+		],
 	])("reads %s", (_, userAgent, facts) => {
 		expect(parseUserAgent(userAgent)).toStrictEqual(facts);
 	});
@@ -57,6 +77,8 @@ describe("parseUserAgent", () => {
 		"WhatsApp/2.24.5.76 A",
 		"TelegramBot (like TwitterBot)",
 		"Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+		"Slack-ImgProxy (+https://api.slack.com/robots)",
+		"Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
 		"facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
 		"Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
 		"Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
