@@ -47,7 +47,7 @@ Related: [ROADMAP.md](ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [URLS
 - Per link and per bio page button: clicks and unique visitors per day over time, QR scans vs clicks, country and region, language, device type, browser and OS, in-app browser (Instagram, TikTok…), referrer and campaign (`utm_*`)
 - Hour of day and day of week, to find the best time to post
 - Per bio page: page views, unique visitors, click-through and top buttons
-- A live view of the last 30 minutes
+- The last 24 hours, hour by hour
 - No cookies on public pages, no identifier that lasts beyond a day; details in [STATS_PRIVACY.md](STATS_PRIVACY.md)
 - Bots filtered out
 - 25 months of history
