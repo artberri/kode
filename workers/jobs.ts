@@ -7,6 +7,7 @@ import { DeleteOldEmailRequests } from "@/accounts/application/delete-old-email-
 import { DeleteOldShortLinkCreations } from "@/short-links/application/delete-old-short-link-creations";
 import { ImportBlocklist } from "@/short-links/application/import-blocklist";
 import { RecheckDestinations } from "@/short-links/application/recheck-destinations";
+import { PrepareDailySalts } from "@/stats/application/prepare-daily-salts";
 
 import { jobsContainer } from "./jobs-container";
 import { BLOCKLIST_CRON } from "./jobs-crons";
@@ -25,6 +26,7 @@ const DAILY_JOBS: readonly ((container: Container) => Promise<unknown>)[] = [
 	async (container) => await container.get(DeleteExpiredSessions).execute(),
 	async (container) => await container.get(DeleteOldEmailRequests).execute(),
 	async (container) => await container.get(DeleteOldShortLinkCreations).execute(),
+	async (container) => await container.get(PrepareDailySalts).execute(),
 	reconcileShortLinks,
 	reconcileQrDesigns,
 ];

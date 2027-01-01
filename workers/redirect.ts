@@ -14,6 +14,7 @@ import {
 } from "@/short-links/infrastructure/web/paths";
 import { RecordHit } from "@/stats/application/record-hit";
 import { AnalyticsEngineHitRecorder } from "@/stats/infrastructure/analytics-engine-hit-recorder";
+import { KvDailySaltStore } from "@/stats/infrastructure/kv-daily-salt-store";
 
 // The redirect Worker's entry (docs/decisions/0006-redirect-worker.md), on kode.eus/k/* and /q/*.
 // It reads only KV, so redirects keep working when the app or D1 are down, and it builds
@@ -134,6 +135,7 @@ function recordVisit(
 				kind: pathname.toLowerCase().startsWith("/q/") ? "qr" : "click",
 				shortLinkId,
 				url: request.url,
+				ipAddress: request.headers.get("CF-Connecting-IP"),
 				userAgent: request.headers.get("User-Agent"),
 				acceptLanguage: request.headers.get("Accept-Language"),
 				referer: request.headers.get("Referer"),
@@ -175,6 +177,7 @@ export default {
 		return await respond(request, new ResolveRedirect(new KvRedirectDirectory(env.LINKS)), {
 			recordHit: new RecordHit(
 				new AnalyticsEngineHitRecorder(env.HITS),
+				new KvDailySaltStore(env.LINKS),
 				new SystemClock(),
 				new ConsoleLogger(),
 			),

@@ -149,6 +149,23 @@ describe("the jobs Worker", () => {
 		expect(await env.LINKS.get("itziarrena")).not.toBeNull();
 	});
 
+	it("makes the daily salts of today and tomorrow, and the same ones on a second run", async () => {
+		const now = Date.now();
+		const day = (offset: number) =>
+			new Date(now + offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+		const keys = [`stats-salt:${day(0)}`, `stats-salt:${day(1)}`];
+
+		await server.getWorker().scheduled({ cron: "0 3 * * *" });
+		const first = await Promise.all(keys.map(async (key) => await env.LINKS.get(key)));
+		await server.getWorker().scheduled({ cron: "0 3 * * *" });
+		const second = await Promise.all(keys.map(async (key) => await env.LINKS.get(key)));
+
+		for (const salt of first) {
+			expect(salt).toMatch(/^[0-9a-f]{64}$/u);
+		}
+		expect(second).toStrictEqual(first);
+	});
+
 	it("deletes the saved QR designs of accounts that are gone, and keeps the rest", async () => {
 		const now = Date.now();
 		const kept = newAccount(uuidv7(now), emailAddress("nerea@kode.eus"), new Date(now));

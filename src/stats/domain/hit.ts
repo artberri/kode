@@ -14,6 +14,8 @@ export interface Hit {
 	readonly referrer: string;
 	readonly campaign: Campaign;
 	readonly userAgent: UserAgentFacts;
+	/** The daily visitor hash, or empty when the day had no salt or the request no IP address. */
+	readonly visitor: string;
 }
 
 /**
@@ -33,6 +35,7 @@ export const HIT_BLOBS = [
 	"utmSource",
 	"utmMedium",
 	"utmCampaign",
+	"visitor",
 ] as const;
 
 export interface HitDataPoint {
@@ -56,6 +59,7 @@ export function hitDataPoint(hit: Hit): HitDataPoint {
 		utmSource: hit.campaign.source,
 		utmMedium: hit.campaign.medium,
 		utmCampaign: hit.campaign.campaign,
+		visitor: hit.visitor,
 	};
 	return {
 		index: hit.shortLinkId,

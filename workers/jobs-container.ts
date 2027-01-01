@@ -7,6 +7,7 @@ import { SystemClock } from "@/shared/building-blocks/infrastructure/system-cloc
 import { Logger } from "@/shared/observability";
 import { ConsoleLogger } from "@/shared/observability/infrastructure/console-logger";
 import { registerShortLinksJobs } from "@/short-links/infrastructure/register-short-links";
+import { registerStatsJobs } from "@/stats/infrastructure/register-stats";
 
 /**
  * The jobs Worker's container for one run, from that run's bindings: what every slice shares, and
@@ -19,5 +20,6 @@ export function jobsContainer(env: JobsEnv): Container {
 	registerAccountsJobs(builder, env);
 	registerShortLinksJobs(builder, env);
 	registerQrCodeJobs(builder, env);
+	registerStatsJobs(builder, env);
 	return builder.build({ autowire: false });
 }

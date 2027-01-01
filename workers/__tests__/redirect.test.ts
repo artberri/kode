@@ -1,3 +1,4 @@
+// oxlint-disable import/max-dependencies -- it wires the worker with each fake it needs
 import { createHash } from "node:crypto";
 
 import { describe, expect, it, vi } from "vitest";
@@ -8,6 +9,7 @@ import { ResolveRedirect } from "@/short-links/application/resolve-redirect";
 import { shortLinkCode } from "@/short-links/infrastructure/__testing__/fixtures";
 import { InMemoryRedirectDirectory } from "@/short-links/infrastructure/__testing__/in-memory-redirect-directory";
 import { RecordHit } from "@/stats/application/record-hit";
+import { InMemoryDailySaltStore } from "@/stats/infrastructure/__testing__/in-memory-daily-salt-store";
 import { InMemoryHitRecorder } from "@/stats/infrastructure/__testing__/in-memory-hit-recorder";
 
 import { respond } from "../redirect";
@@ -52,6 +54,7 @@ async function visit(
 		{
 			recordHit: new RecordHit(
 				recorder,
+				new InMemoryDailySaltStore(),
 				new FixedClock(new Date("2027-01-01T10:00:00Z")),
 				new InMemoryLogger(),
 			),
@@ -249,6 +252,7 @@ describe("the redirect Worker", () => {
 			const waitUntil = vi.fn<(promise: Promise<unknown>) => void>();
 			const recordHit = new RecordHit(
 				new InMemoryHitRecorder(),
+				new InMemoryDailySaltStore(),
 				new FixedClock(new Date("2027-01-01T10:00:00Z")),
 				new InMemoryLogger(),
 			);
