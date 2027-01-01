@@ -2,6 +2,14 @@
 
 **Status:** Accepted
 
+Amended 2027-01-01 ([0037](0037-bio-page-button-clicks.md), plan `link-stats`):
+
+- No foreign keys to other slices ([0031](0031-data-across-slices.md)): every row carries `account_id`, and the stats slice deletes a target's and an account's rows on their deletion events.
+- `stats_hourly` also keeps `hits` in a row of kind `all`, and `stats_daily` keeps a row of kind `all` with the visitors over every kind. Hit kinds are `click`, `qr`, `button` and `view`.
+- Figures per day use UTC days, for visits and visitors alike; only the hour of day, the day of week and the last 24 hours are shown in `TIME_ZONE` (`src/shared/i18n/dates.ts`).
+- Each breakdown keeps its 100 commonest values per hour and the rest as "Other".
+- The live view of the last 30 minutes, and its finer buckets, give way to the last 24 hours, read from the hourly totals.
+
 Amended 2026-12-09: the table conventions are 0028's, which superseded 0011, and a bucket's `timestamp_ms` column became integer milliseconds in `INTEGER` ([0028](0028-reylo-d1.md)).
 
 ## Context
@@ -13,11 +21,11 @@ Hits on short links, dynamic QR codes and bio pages are written to Analytics Eng
 - **`stats_hourly`**: one row per target, hour and hit kind, with `hits` and one breakdown column per field [STATS_PRIVACY.md](../STATS_PRIVACY.md) lists (country, region, language, device type, browser, OS, in-app browser, referrer host, and the three campaign fields), each a JSON map from value to hit count (`{"ES": 12, "FR": 3}`). Bots are not counted.
 - **`stats_daily`**: one row per target, day and hit kind, with `visitors`, the distinct daily visitor hashes that day. Nothing sums it over days.
 - **Buckets are UTC**, the hour or day's start as Unix milliseconds in an `INTEGER` column, like the daily salts. The dashboard shifts them to the viewer's time zone on read.
-- **Targets:** each row has `short_link_id` or `bio_page_id`, exactly one of them set (a `CHECK`), each a foreign key that deletes the totals with their owner. SQLite treats `NULL`s as distinct in a unique index, so each target column gets its own partial unique index on (target, bucket, kind), which the job's replace relies on.
+- **Targets:** each row has `short_link_id` or `bio_page_id`, exactly one of them set (a `CHECK`), and an `account_id`, none a foreign key (see the amendment). SQLite treats `NULL`s as distinct in a unique index, so each target column gets its own partial unique index on (target, bucket, kind), which the job's replace relies on.
 - **Rows are replaced, never incremented,** as 0007 says: the job writes whole rows for the buckets it recomputes.
 - **Small numbers are hidden on read,** over the period the dashboard shows: a value under 5 hits in that period folds into "Other". Rows store every value, since what is small depends on the period.
 - **Retention:** a job deletes rows older than 25 months.
-- **The live view of the last 30 minutes** needs buckets finer than an hour; #40 adds them in its own migration.
+- **The last 24 hours** are read from the hourly totals; there is no finer bucket.
 
 ## Alternatives considered
 

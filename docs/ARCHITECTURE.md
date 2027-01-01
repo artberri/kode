@@ -63,7 +63,7 @@ A small dedicated Worker bound to the `kode.eus/k/*` and `kode.eus/q/*` routes, 
 
 - Rendered by Next.js on the server and cached at the edge; the cache is purged when the bio page changes.
 - Very little client JavaScript. Themes are CSS, not components with logic.
-- Each button links to its own short link (`/k/<code>`), so bio page clicks use the same pipeline as other links. _(open: whether buttons show the destination URL on hover and redirect through `/k/`, or are counted another way.)_
+- Each button is a short link internally. By default its link is the destination's real URL, and a small script counts the click with a background request as a `button` hit; an owner can switch the whole page to `/k/<code>` addresses, which count more clicks as `click` hits and send no background request ([decision 0037](decisions/0037-bio-page-button-clicks.md)).
 
 ### Data
 
@@ -74,7 +74,7 @@ Cloudflare **D1** (SQLite) for accounts, sessions, bio pages, short links, QR de
 - `short_links` (account_id, code, destination, title, utm_*, status, bio_page_id, position): #17. A bio page button is a short link with `bio_page_id` set, and `position` is set exactly then; there is no `kind` column. Never `links`, which clashes with the Esteka content type ([GLOSSARY.md](GLOSSARY.md)).
 - `qr_designs` (account_id, short_link_code, JSON design, design_version): #26. Belongs to the qr-code slice and is keyed by the link's code, which is never reused, with no foreign key to `short_links` ([decision 0035](decisions/0035-saved-qr-designs.md)).
 - `abuse_reports`: #22
-- `stats_hourly` (target, hour, hit kind, `hits`, breakdowns as JSON maps) and `stats_daily` (target, day, hit kind, `visitors`), each target a `short_link_id` or a `bio_page_id`: #39, shaped by [decision 0013](decisions/0013-stats-totals-shape.md)
+- `stats_hourly` (account_id, target, hour, hit kind, `hits`, breakdowns as JSON maps) and `stats_daily` (account_id, target, day, hit kind, `visitors`), each target a `short_link_id` or a `bio_page_id`, with no foreign key and a kind `all` row: #39, shaped by [decision 0013](decisions/0013-stats-totals-shape.md)
 
 There is no `reserved_words` table: reserved words are computed in code from the slug table and fixed lists (#8, [URLS.md](URLS.md)).
 
@@ -84,8 +84,8 @@ There is no `reserved_words` table: reserved words are computed in code from the
 
 Analytics Engine and a scheduled job: [decision 0007](decisions/0007-analytics-engine-stats.md).
 
-1. The redirect Worker and bio pages write one event per hit to **Workers Analytics Engine**, with the fields [STATS_PRIVACY.md](STATS_PRIVACY.md) lists, including the daily visitor hash. No IP, no full user agent, no cookie.
-2. A **scheduled job** every 5 minutes recomputes the recent hours from Analytics Engine into the aggregates in D1, replacing rows rather than incrementing them. It also writes the next day's salt to KV and deletes the past day's.
+1. The redirect Worker and bio pages write one event per hit to **Workers Analytics Engine**, with the fields [STATS_PRIVACY.md](STATS_PRIVACY.md) lists, including the daily visitor hash, indexed by the link's id. No IP, no full user agent, no cookie.
+2. A **scheduled job** every 5 minutes recomputes the recent hours from Analytics Engine, read through the Analytics SQL binding, into the aggregates in D1, replacing rows rather than incrementing them. The daily job writes the salts for today and tomorrow to KV, each expiring at the end of its UTC day.
 3. The dashboard reads only the aggregates in D1.
 
 Analytics Engine keeps raw data for three months, which fits the privacy model: raw events disappear, totals stay for 25 months. Details in [STATS_PRIVACY.md](STATS_PRIVACY.md).
@@ -107,10 +107,10 @@ Analytics Engine keeps raw data for three months, which fits the privacy model: 
 ## Open decisions (each gets a decision record)
 
 1. ~~Redirect: dedicated Worker vs a Next.js route~~: a dedicated Worker, [decision 0006](decisions/0006-redirect-worker.md)
-2. How bio page buttons are counted
+2. ~~How bio page buttons are counted~~: the destination's real URL and a background request, [decision 0037](decisions/0037-bio-page-button-clicks.md)
 3. ~~D1 schema and migrations tool~~: Reylo, [decision 0028](decisions/0028-reylo-d1.md), which superseded 0011; the stats totals, [decision 0013](decisions/0013-stats-totals-shape.md)
 4. ~~Stats: Analytics Engine + cron vs Queues + D1~~: Analytics Engine and a scheduled job, [decision 0007](decisions/0007-analytics-engine-stats.md)
 5. ~~Email provider for sign-in emails~~: Cloudflare Email Sending, [decision 0009](decisions/0009-cloudflare-email-sending.md)
 6. ~~Whether `app.kode.eus` is the same Next.js app (host-based routing) or a separate deployment~~: the same app, [decision 0008](decisions/0008-app-subdomain-same-app.md)
-7. Where accounts and stats live in the code: slices of their own, or `src/shared/`. Accounts: a slice of their own, `src/accounts/`, [decision 0018](decisions/0018-accounts-and-sign-in.md); stats still open
+7. Where accounts and stats live in the code: slices of their own, or `src/shared/`. Accounts: a slice of their own, `src/accounts/`, [decision 0018](decisions/0018-accounts-and-sign-in.md); stats: a slice of their own, `src/stats/`, [decision 0037](decisions/0037-bio-page-button-clicks.md)
 8. How bio pages, which serve user content, move to a nonce-based CSP (supersedes [0002](decisions/0002-unsafe-inline-scripts.md) for them)

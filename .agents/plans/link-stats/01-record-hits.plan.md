@@ -71,7 +71,7 @@ Settle how hits are counted, bio page buttons included, then have the redirect W
 | 5   | A browser that prefetched a link may not ask again on the click, so that visit is missed.               | Audit    | Phase 2 | Resolved: accepted; counting prefetches would count visits nobody made                             |
 | 6   | The region is only the first level.                                                                     | Audit    | Phase 1 | Resolved: accepted by the user                                                                     |
 
-## Phase 1: Record how hits are counted
+## Phase 1: Record how hits are counted ✅
 
 > Sign-off: read the decision record and the amendments to 0007 and 0013
 
@@ -79,17 +79,17 @@ Settle how hits are counted, bio page buttons included, then have the redirect W
 
 **To-do:**
 
-- [ ] Write the decision record and add it to `docs/decisions/README.md`
-- [ ] Amend 0007 and 0013
-- [ ] Update `docs/ARCHITECTURE.md`: the bio page button paragraph, the stats tables and pipeline, and open decisions 2 and 7
-- [ ] Update `docs/STATS_PRIVACY.md`: the `button` kind, the salt that expires at the end of its day, and the region, which is the first level Cloudflare gives (Euskadi, not Gipuzkoa), since a finer one would need the city
-- [ ] Replace the live view of the last 30 minutes with the last 24 hours in `docs/STATS_PRIVACY.md` and `docs/MVP.md`
-- [ ] Correct `docs/SCANNER_COMPATIBILITY.md`: the real-phone check of the uppercase `/Q/` address is done, as plan 02 of the dynamic QR board records
+- [x] Write the decision record and add it to `docs/decisions/README.md`
+- [x] Amend 0007 and 0013
+- [x] Update `docs/ARCHITECTURE.md`: the bio page button paragraph, the stats tables and pipeline, and open decisions 2 and 7
+- [x] Update `docs/STATS_PRIVACY.md`: the `button` kind, the salt that expires at the end of its day, and the region, which is the first level Cloudflare gives (Euskadi, not Gipuzkoa), since a finer one would need the city
+- [x] Replace the live view of the last 30 minutes with the last 24 hours in `docs/STATS_PRIVACY.md` and `docs/MVP.md`
+- [x] Correct `docs/SCANNER_COMPATIBILITY.md`: the real-phone check of the uppercase `/Q/` address is done, as plan 02 of the dynamic QR board records
 
 **Verify:**
 
-- [ ] No document still says a button leads through `/k/` by default, or that stats tables reference another slice's
-- [ ] `bun run format:check` passes
+- [x] No document still says a button leads through `/k/` by default, or that stats tables reference another slice's
+- [x] `bun run format:check` passes
 
 ## Phase 2: Write one event per visit
 
@@ -144,4 +144,4 @@ Settle how hits are counted, bio page buttons included, then have the redirect W
 
 ## Next step
 
-Phase 1: write the decision record. Run `/execute-plan .agents/plans/link-stats`.
+Phase 2: write one event per visit. Run `/execute-plan .agents/plans/link-stats/01-record-hits.plan.md`.
