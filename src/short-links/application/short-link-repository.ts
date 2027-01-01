@@ -49,6 +49,10 @@ export abstract class ShortLinkRepository extends Repository<ShortLink> {
 	abstract findDueForCheck(before: Date, limit: number): Promise<readonly ShortLink[]>;
 	/** Records `checkedAt` as the check date of the links, in one go, skipping unknown ids. */
 	abstract markChecked(ids: readonly string[], checkedAt: Date): Promise<void>;
+	/** The id and account of each of the links that exist among `ids`; unknown ids are left out. */
+	abstract findOwners(
+		ids: readonly string[],
+	): Promise<readonly { readonly id: string; readonly accountId: string }[]>;
 	/** Deletes the link; its code stays taken for good. */
 	abstract delete(id: string): Promise<void>;
 	/** Deletes the links in one go, skipping unknown ids; their codes stay taken for good. */

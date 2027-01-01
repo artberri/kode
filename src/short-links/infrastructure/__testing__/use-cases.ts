@@ -5,6 +5,7 @@ import { DeleteAccountShortLinks } from "../../application/delete-account-short-
 import { DeleteOldShortLinkCreations } from "../../application/delete-old-short-link-creations";
 import { DeleteShortLink } from "../../application/delete-short-link";
 import { EditShortLink } from "../../application/edit-short-link";
+import { FindOwnersOfShortLinks } from "../../application/find-owners-of-short-links";
 import { GetShortLink } from "../../application/get-short-link";
 import { ListShortLinkOwners } from "../../application/list-short-link-owners";
 import { ListShortLinks } from "../../application/list-short-links";
@@ -58,6 +59,7 @@ export function shortLinkUseCases({
 			logger,
 		),
 		deleteOldShortLinkCreations: new DeleteOldShortLinkCreations(creations, clock, logger),
+		findOwnersOfShortLinks: new FindOwnersOfShortLinks(links),
 		getShortLink: new GetShortLink(links),
 		listShortLinks: new ListShortLinks(links),
 		listShortLinkOwners: new ListShortLinkOwners(links),

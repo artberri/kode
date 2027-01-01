@@ -14,6 +14,7 @@ import { DeleteShortLink } from "../application/delete-short-link";
 import { DestinationChecker } from "../application/destination-checker";
 import { EditShortLink } from "../application/edit-short-link";
 import { ExportShortLinkData } from "../application/export-short-link-data";
+import { FindOwnersOfShortLinks } from "../application/find-owners-of-short-links";
 import { GetShortLink } from "../application/get-short-link";
 import { ImportBlocklist } from "../application/import-blocklist";
 import { ListShortLinkOwners } from "../application/list-short-link-owners";
@@ -77,6 +78,7 @@ export function registerShortLinksJobs(
 ): void {
 	registerStores(builder, env);
 	builder.registerAndUse(ListShortLinkOwners).withDependencies([ShortLinkRepository]);
+	builder.registerAndUse(FindOwnersOfShortLinks).withDependencies([ShortLinkRepository]);
 	builder
 		.registerAndUse(DeleteAccountShortLinks)
 		.withDependencies([

@@ -14,6 +14,7 @@ import {
 	deleteShortLink,
 	deleteShortLinks,
 	findShortLinkByCode,
+	findShortLinkOwners,
 	findShortLinksDueForCheck,
 	findShortLinksByAccount,
 	issueShortLinkCode,
@@ -25,6 +26,9 @@ import {
 
 /** A `short_links` row as the queries read it. */
 type ShortLinkRow = findShortLinkByCode.Row;
+
+/** How many ids go to a query: a JSON array of UUIDs this long is about 40 KB. */
+const OWNER_BATCH = 1000;
 
 const STATUSES: ReadonlySet<string> = new Set<ShortLinkStatus>(["active", "paused", "blocked"]);
 
@@ -140,6 +144,20 @@ export class D1ShortLinkRepository implements ShortLinkRepository {
 			ids: JSON.stringify(ids),
 			checked_at: checkedAt.getTime(),
 		});
+	}
+
+	async findOwners(
+		ids: readonly string[],
+	): Promise<readonly { readonly id: string; readonly accountId: string }[]> {
+		const found: { id: string; accountId: string }[] = [];
+		for (let start = 0; start < ids.length; start += OWNER_BATCH) {
+			// oxlint-disable-next-line no-await-in-loop -- one query per batch
+			const rows = await findShortLinkOwners.run(this.#db, {
+				ids: JSON.stringify(ids.slice(start, start + OWNER_BATCH)),
+			});
+			found.push(...rows.map((row) => ({ id: row.id, accountId: row.account_id })));
+		}
+		return found;
 	}
 
 	async delete(id: string): Promise<void> {
