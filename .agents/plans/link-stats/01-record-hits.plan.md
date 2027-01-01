@@ -12,18 +12,18 @@ Settle how hits are counted, bio page buttons included, then have the redirect W
 
 ## Behaviour
 
-- **B1.** A `GET` visit that redirects through an active link records one hit: `click` for `/k/`, `qr` for `/q/`, in any letter case. — _proved by:_
-- **B2.** A `HEAD` request, another method, a prefetch the browser makes before anyone clicks (`Sec-Purpose` or `Purpose`), and a paused, blocked or unknown link record nothing; the answer is the same as without the header. — _proved by:_
-- **B3.** When recording fails or is slow, the redirect answers as before, with the same status and headers and no added wait. — _proved by:_
-- **B4.** A hit holds only the fields of STATS_PRIVACY.md's table. The IP address, the full user agent, and the referrer's path and query are never written or logged. — _proved by:_
-- **B5.** The campaign is the `utm_*` of the visited address, lowercased and cut to 100 characters, never the link's own campaign. A visit without them records none. — _proved by:_
-- **B6.** The language is the primary tag of the first `Accept-Language` entry; the referrer is its host, lowercased and without `www.`. A missing or malformed header records an empty value and never fails the hit. — _proved by:_
-- **B7.** A hit from a known bot, a link-preview fetcher (WhatsApp, Telegram, Slack…) or a request with no user agent is recorded and flagged as a bot. An in-app browser (Instagram, TikTok…) is a person, not a bot. — _proved by:_
+- **B1.** A `GET` visit that redirects through an active link records one hit: `click` for `/k/`, `qr` for `/q/`, in any letter case. — _proved by:_ workers/**tests**/redirect.test.ts "records one %s hit for %s"
+- **B2.** A `HEAD` request, another method, a prefetch the browser makes before anyone clicks (`Sec-Purpose` or `Purpose`), and a paused, blocked or unknown link record nothing; the answer is the same as without the header. — _proved by:_ workers/**tests**/redirect.test.ts "records nothing for %s"
+- **B3.** When recording fails or is slow, the redirect answers as before, with the same status and headers and no added wait. — _proved by:_ workers/**tests**/redirect.test.ts "answers the same when recording fails"
+- **B4.** A hit holds only the fields of STATS_PRIVACY.md's table. The IP address, the full user agent, and the referrer's path and query are never written or logged. — _proved by:_ src/stats/application/**tests**/record-hit.acceptance.test.ts "records one hit with the fields of STATS_PRIVACY.md and nothing else"
+- **B5.** The campaign is the `utm_*` of the visited address, lowercased and cut to 100 characters, never the link's own campaign. A visit without them records none. — _proved by:_ record-hit.acceptance.test.ts "records no campaign…", redirect.test.ts "reads the campaign from the visited address"
+- **B6.** The language is the primary tag of the first `Accept-Language` entry; the referrer is its host, lowercased and without `www.`. A missing or malformed header records an empty value and never fails the hit. — _proved by:_ visit-facts.test.ts; record-hit.acceptance.test.ts "records empty language, referrer and region…"
+- **B7.** A hit from a known bot, a link-preview fetcher (WhatsApp, Telegram, Slack…) or a request with no user agent is recorded and flagged as a bot. An in-app browser (Instagram, TikTok…) is a person, not a bot. — _proved by:_ user-agent.test.ts; record-hit.acceptance.test.ts "flags a link-preview fetcher…", "takes an in-app browser for a person"
 - **B8.** The same IP address and user agent give the same visitor hash on one link in one UTC day, and a different one on another link or another day. — _proved by:_
 - **B9.** With no salt for the day, the hit is recorded without a visitor hash. — _proved by:_
 - **B10.** Each night the salts for today and tomorrow exist: a missing one is made, an existing one is never replaced. Each expires at the end of its UTC day. — _proved by:_
-- **B11.** Every text field is cut to a fixed length, the referrer's host included, since visitors write them. — _proved by:_
-- **B12.** The region is recorded with its country (`ES-PV`), and is empty when either is missing. — _proved by:_
+- **B11.** Every text field is cut to a fixed length, the referrer's host included, since visitors write them. — _proved by:_ record-hit.acceptance.test.ts "cuts the campaign and the referrer's host"
+- **B12.** The region is recorded with its country (`ES-PV`), and is empty when either is missing. — _proved by:_ visit-facts.test.ts regionOf
 
 ## Context
 
@@ -91,7 +91,7 @@ Settle how hits are counted, bio page buttons included, then have the redirect W
 - [x] No document still says a button leads through `/k/` by default, or that stats tables reference another slice's
 - [x] `bun run format:check` passes
 
-## Phase 2: Write one event per visit
+## Phase 2: Write one event per visit ✅
 
 > Sign-off: enable Analytics Engine on the Cloudflare account before merging, or the deploy can fail
 
@@ -99,26 +99,26 @@ Settle how hits are counted, bio page buttons included, then have the redirect W
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B1, B4, B5, B6, B7, B11, B12): `RecordHit`, with an in-memory `HitRecorder`
-- [ ] Worker test (B1, B2, B3): `respond` records what it should, and answers the same when the recorder throws
-- [ ] Unit test (B6, B7): the user agent, language and referrer functions, over a table of real headers
-- [ ] Contract test: `HitRecorder`, against the fake and the real adapter over a stub dataset
+- [x] Acceptance test (B1, B4, B5, B6, B7, B11, B12): `RecordHit`, with an in-memory `HitRecorder`
+- [x] Worker test (B1, B2, B3): `respond` records what it should, and answers the same when the recorder throws
+- [x] Unit test (B6, B7): the user agent, language and referrer functions, over a table of real headers
+- [x] Contract test: `HitRecorder`, against the fake and the real adapter over a stub dataset
 
 **To-do:**
 
-- [ ] Create the slice, with `Hit`, `HitKind` and the parsing functions in `domain/`
-- [ ] Add `RecordHit`, `HitRecorder`, its fake and its Analytics Engine adapter
-- [ ] Return `shortLinkId` from `ResolveRedirect`
-- [ ] Record from `workers/redirect.ts` with `ctx.waitUntil`, built by hand like `ResolveRedirect`; update its comments, which say the query string is ignored
-- [ ] Add the `HITS` binding and regenerate the types
-- [ ] Say in `docs/DEPLOYMENT.md` that Analytics Engine must be enabled
-- [ ] Check that `privacy.eu.mdx` describes every recorded field, and change it only where it doesn't
-- [ ] Write this phase's **Terms** to the glossary
+- [x] Create the slice, with `Hit`, `HitKind` and the parsing functions in `domain/`
+- [x] Add `RecordHit`, `HitRecorder`, its fake and its Analytics Engine adapter
+- [x] Return `shortLinkId` from `ResolveRedirect`
+- [x] Record from `workers/redirect.ts` with `ctx.waitUntil`, built by hand like `ResolveRedirect`; update its comments, which say the query string is ignored
+- [x] Add the `HITS` binding and regenerate the types
+- [x] Say in `docs/DEPLOYMENT.md` that Analytics Engine must be enabled
+- [x] Check that `privacy.eu.mdx` describes every recorded field, and change it only where it doesn't
+- [x] Write this phase's **Terms** to the glossary
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`)
-- [ ] `bun run dev:redirect` still redirects, and `wrangler deploy --dry-run` lists the binding
+- [x] The project's checks pass for what this phase touched (see `execute-plan`)
+- [x] `bun run dev:redirect` still redirects, and `wrangler deploy --dry-run` lists the binding
 
 ## Phase 3: Count each visitor once a day
 
@@ -144,4 +144,4 @@ Settle how hits are counted, bio page buttons included, then have the redirect W
 
 ## Next step
 
-Phase 2: write one event per visit. Run `/execute-plan .agents/plans/link-stats/01-record-hits.plan.md`.
+Phase 3: count each visitor once a day. Run `/execute-plan .agents/plans/link-stats/01-record-hits.plan.md`.
