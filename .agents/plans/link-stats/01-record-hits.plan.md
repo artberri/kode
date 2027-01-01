@@ -19,9 +19,9 @@ Settle how hits are counted, bio page buttons included, then have the redirect W
 - **B5.** The campaign is the `utm_*` of the visited address, lowercased and cut to 100 characters, never the link's own campaign. A visit without them records none. — _proved by:_ record-hit.acceptance.test.ts "records no campaign…", redirect.test.ts "reads the campaign from the visited address"
 - **B6.** The language is the primary tag of the first `Accept-Language` entry; the referrer is its host, lowercased and without `www.`. A missing or malformed header records an empty value and never fails the hit. — _proved by:_ visit-facts.test.ts; record-hit.acceptance.test.ts "records empty language, referrer and region…"
 - **B7.** A hit from a known bot, a link-preview fetcher (WhatsApp, Telegram, Slack…) or a request with no user agent is recorded and flagged as a bot. An in-app browser (Instagram, TikTok…) is a person, not a bot. — _proved by:_ user-agent.test.ts; record-hit.acceptance.test.ts "flags a link-preview fetcher…", "takes an in-app browser for a person"
-- **B8.** The same IP address and user agent give the same visitor hash on one link in one UTC day, and a different one on another link or another day. — _proved by:_
-- **B9.** With no salt for the day, the hit is recorded without a visitor hash. — _proved by:_
-- **B10.** Each night the salts for today and tomorrow exist: a missing one is made, an existing one is never replaced. Each expires at the end of its UTC day. — _proved by:_
+- **B8.** The same IP address and user agent give the same visitor hash on one link in one UTC day, and a different one on another link or another day. — _proved by:_ record-hit.acceptance.test.ts "the daily visitor hash"
+- **B9.** With no salt for the day, the hit is recorded without a visitor hash. — _proved by:_ record-hit.acceptance.test.ts "records the hit without a hash when the day has no salt"
+- **B10.** Each night the salts for today and tomorrow exist: a missing one is made, an existing one is never replaced. Each expires at the end of its UTC day. — _proved by:_ prepare-daily-salts.acceptance.test.ts; daily-salt-store.contract.test.ts; jobs.integration.test.ts "makes the daily salts"
 - **B11.** Every text field is cut to a fixed length, the referrer's host included, since visitors write them. — _proved by:_ record-hit.acceptance.test.ts "cuts the campaign and the referrer's host"
 - **B12.** The region is recorded with its country (`ES-PV`), and is empty when either is missing. — _proved by:_ visit-facts.test.ts regionOf
 
@@ -120,28 +120,28 @@ Settle how hits are counted, bio page buttons included, then have the redirect W
 - [x] The project's checks pass for what this phase touched (see `execute-plan`)
 - [x] `bun run dev:redirect` still redirects, and `wrangler deploy --dry-run` lists the binding
 
-## Phase 3: Count each visitor once a day
+## Phase 3: Count each visitor once a day ✅
 
 **Description:** The daily salt and the visitor hash. The existing 03:00 UTC run makes the salts, so visitors are counted while the roll-up is off.
 
 **Outside-in TDD checklist:**
 
-- [ ] Acceptance test (B8, B9): `RecordHit` with a salt, without one, on two links and on two days
-- [ ] Acceptance test (B10): `PrepareDailySalts`, with a fixed clock
-- [ ] Contract test: `DailySaltStore`, against the fake and KV, the expiry included
+- [x] Acceptance test (B8, B9): `RecordHit` with a salt, without one, on two links and on two days
+- [x] Acceptance test (B10): `PrepareDailySalts`, with a fixed clock
+- [x] Contract test: `DailySaltStore`, against the fake and KV, the expiry included
 
 **To-do:**
 
-- [ ] Add `DailySalt`, `DailySaltStore`, its fake and its KV adapter, which writes with an absolute `expiration`
-- [ ] Hash as STATS_PRIVACY.md says, with Web Crypto
-- [ ] Add `PrepareDailySalts` to `DAILY_JOBS` and to the jobs container
-- [ ] Write this phase's **Terms** to the glossary; the commit that ends the plan closes #38 and leaves #37 open
+- [x] Add `DailySalt`, `DailySaltStore`, its fake and its KV adapter, which writes with an absolute `expiration`
+- [x] Hash as STATS_PRIVACY.md says, with Web Crypto
+- [x] Add `PrepareDailySalts` to `DAILY_JOBS` and to the jobs container
+- [x] Write this phase's **Terms** to the glossary; the commit that ends the plan closes #38 and leaves #37 open
 
 **Verify:**
 
-- [ ] The project's checks pass for what this phase touched (see `execute-plan`)
-- [ ] The jobs Worker's integration test shows both salts after a daily run, and the same ones after a second
+- [x] The project's checks pass for what this phase touched (see `execute-plan`)
+- [x] The jobs Worker's integration test shows both salts after a daily run, and the same ones after a second
 
 ## Next step
 
-Phase 3: count each visitor once a day. Run `/execute-plan .agents/plans/link-stats/01-record-hits.plan.md`.
+Plan complete: archive it with the closing commit.

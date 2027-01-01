@@ -12,6 +12,7 @@ const HIT: Hit = {
 	referrer: "",
 	campaign: { source: "", medium: "", campaign: "" },
 	userAgent: { device: "mobile", browser: "Safari", os: "iOS", inApp: "", bot: false },
+	visitor: "",
 };
 
 describe.each(HIT_RECORDER_BACKENDS)("HitRecorder, $name", (backend) => {

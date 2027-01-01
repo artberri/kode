@@ -144,11 +144,15 @@ A destination refused because it is on the blocklist: creating a link, or changi
 
 The network a Wifi code joins: its name, how it is secured, its password and whether it hides its name. The name keeps its spaces and holds at most 32 UTF-8 bytes. The security is `WifiSecurity`, one of `WIFI_SECURITIES`: wpa (_WPA/WPA2/WPA3_), wep (_WEP_) and open (_Irekia_), which holds no password. Code: the `wifi` member of `QrContent`, with `ssid`, `security`, `password` and `hidden` ([src/qr-code/domain/qr-content.ts](../src/qr-code/domain/qr-content.ts)), and `encodeWifi` ([src/qr-code/domain/content/wifi.ts](../src/qr-code/domain/content/wifi.ts)). Basque: _Wifi sarea_; its name _Sarearen izena_, the security _Segurtasuna_, a hidden network _sare ezkutua_.
 
-## Planned terms
+### Daily salt
+
+The random key of one UTC day that turns a visitor into that day's hash: made ahead by the jobs Worker's daily run, kept in KV as `stats-salt:<YYYY-MM-DD>`, and gone when its day ends, after which no hash can be tied to anyone. Code: `DailySalt` ([src/stats/domain/daily-salt.ts](../src/stats/domain/daily-salt.ts)), kept through `DailySaltStore` and made by `PrepareDailySalts`. Basque: none.
 
 ### Daily visitor
 
-One person counted once per day on one short link or bio page, through the daily visitor hash ([STATS_PRIVACY.md](STATS_PRIVACY.md)). Never summed over days: there is no weekly or monthly visitor. Basque: none for now.
+One person counted once per day on one short link or bio page, through the daily visitor hash: `hash(salt + IP address + user agent + link id)`, kept as the `visitor` field of a hit ([STATS_PRIVACY.md](STATS_PRIVACY.md)). Never summed over days: there is no weekly or monthly visitor. Code: `visitorHash` ([src/stats/domain/visitor-hash.ts](../src/stats/domain/visitor-hash.ts)). Basque: _Bisitari bakarra_.
+
+## Planned terms
 
 ### Bio page
 
